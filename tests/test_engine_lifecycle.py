@@ -531,3 +531,203 @@ async def test_a_failed_preparation_batch_keeps_the_committed_batches(
         assert len(rows) == 2  # the first batch is durable; the failed one left nothing
     finally:
         await engine.shutdown()
+
+
+# ------------------------------------------ cancellation accounting (2.1.1r)
+async def assert_cancelled_accounting(env: SimpleNamespace, investigation_id: str, snapshot) -> None:
+    """One terminal state per task, and the same numbers in progress and rows."""
+    rows = await read_tasks(env, investigation_id)
+    by_status: dict[str, int] = {}
+    for row in rows:
+        by_status[row.status] = by_status.get(row.status, 0) + 1
+
+    assert sum(by_status.values()) == snapshot.total_tasks
+    assert snapshot.status == "cancelled"
+    assert snapshot.successful_tasks == by_status.get("completed", 0)
+    assert snapshot.failed_tasks == by_status.get("failed", 0)
+    assert snapshot.cancelled_tasks == by_status.get("cancelled", 0)
+    # completed_tasks is the terminal total, not the database's "completed" status.
+    assert snapshot.completed_tasks == snapshot.total_tasks
+    assert snapshot.completed_tasks == sum(by_status.values())
+    assert await read_status(env, investigation_id) == "cancelled"
+    leftovers = [task for task in asyncio.all_tasks() if task.get_name().startswith("trace-")]
+    assert leftovers == []
+
+
+async def test_cancel_before_task_generation_completes(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/hold")], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(20)))
+        await engine.submit(investigation_id)
+        snapshot = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, snapshot)
+    finally:
+        await engine.shutdown()
+
+
+async def test_cancel_while_tasks_are_being_dispatched(env: SimpleNamespace) -> None:
+    env.settings = env.settings.model_copy(update={"task_queue_size": 1})
+    engine = await make_engine(env, [source(env, "/slow")], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(40)))
+        await engine.submit(investigation_id)
+        await asyncio.sleep(0.02)
+        snapshot = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, snapshot)
+    finally:
+        await engine.shutdown()
+
+
+async def test_cancel_while_workers_are_executing(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/slow")], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(12)))
+        await engine.submit(investigation_id)
+        await asyncio.sleep(0.12)
+        snapshot = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, snapshot)
+        assert snapshot.successful_tasks >= 1  # some work had landed before the stop
+    finally:
+        await engine.shutdown()
+
+
+async def test_cancel_immediately_after_a_task_is_persisted(env: SimpleNamespace) -> None:
+    """The narrow window: a row persisted just before the coroutine is cancelled."""
+    engine = await make_engine(env, [source(env, "/ok")], concurrency=1)
+    try:
+        investigation_id = await make_investigation(env, ("alice",))
+        await engine.submit(investigation_id)
+        await asyncio.sleep(0.01)
+        snapshot = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, snapshot)
+        # Whichever way the race fell, the row and the counters agree.
+        assert snapshot.successful_tasks + snapshot.cancelled_tasks == 1
+    finally:
+        await engine.shutdown()
+
+
+async def test_cancel_with_a_partially_filled_queue(env: SimpleNamespace) -> None:
+    env.settings = env.settings.model_copy(update={"task_queue_size": 2})
+    engine = await make_engine(env, [source(env, "/hold")], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(16)))
+        await engine.submit(investigation_id)
+        await asyncio.sleep(0.05)
+        snapshot = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, snapshot)
+    finally:
+        await engine.shutdown()
+
+
+async def test_cancel_after_some_tasks_have_completed(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/ok")], concurrency=1)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(30)))
+        await engine.submit(investigation_id)
+        for _ in range(200):
+            rows = await read_tasks(env, investigation_id)
+            if sum(1 for row in rows if row.status == "completed") >= 2:
+                break
+            await asyncio.sleep(0.01)
+        snapshot = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, snapshot)
+        assert snapshot.successful_tasks >= 2
+    finally:
+        await engine.shutdown()
+
+
+async def test_cancel_with_multiple_consumers(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/slow")], concurrency=4)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(24)))
+        await engine.submit(investigation_id)
+        await asyncio.sleep(0.08)
+        snapshot = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, snapshot)
+    finally:
+        await engine.shutdown()
+
+
+async def test_repeated_cancellation_returns_the_persisted_state(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/hold")], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(10)))
+        await engine.submit(investigation_id)
+        first = await engine.cancel(investigation_id)
+        second = await engine.cancel(investigation_id)
+        await assert_cancelled_accounting(env, investigation_id, second)
+        assert second.status == first.status == "cancelled"
+        assert second.total_tasks == first.total_tasks == 10
+        assert second.cancelled_tasks == first.cancelled_tasks
+    finally:
+        await engine.shutdown()
+
+
+# ------------------------------------- investigation status semantics (2.1.1r)
+async def test_status_is_completed_when_every_task_succeeds(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/ok")], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, ("alice", "bob"))
+        await engine.submit(investigation_id)
+        final = await engine.wait(investigation_id, timeout=5)
+        assert final.status == "completed"
+        assert (final.successful_tasks, final.failed_tasks) == (2, 0)
+        assert await read_status(env, investigation_id) == "completed"
+    finally:
+        await engine.shutdown()
+
+
+async def test_status_is_completed_with_partial_results_and_counts_show_the_failures(
+    env: SimpleNamespace,
+) -> None:
+    """COMPLETED means the run finished; the failed count says it was not clean."""
+    refused = SourceSpec(
+        name="refused",
+        host="127.0.0.1",
+        url_template="http://127.0.0.1:1/{value}",
+        category="test",
+    )
+    engine = await make_engine(env, [source(env, "/ok", name="good"), refused], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, ("alice",))
+        await engine.submit(investigation_id)
+        final = await engine.wait(investigation_id, timeout=5)
+        assert final.status == "completed"
+        assert (final.successful_tasks, final.failed_tasks) == (1, 1)
+        rows = await read_tasks(env, investigation_id)
+        assert sorted(row.status for row in rows) == ["completed", "failed"]
+    finally:
+        await engine.shutdown()
+
+
+async def test_status_is_failed_when_every_task_fails(env: SimpleNamespace) -> None:
+    refused = SourceSpec(
+        name="refused",
+        host="127.0.0.1",
+        url_template="http://127.0.0.1:1/{value}",
+        category="test",
+    )
+    engine = await make_engine(env, [refused], concurrency=2)
+    try:
+        investigation_id = await make_investigation(env, ("alice", "bob"))
+        await engine.submit(investigation_id)
+        final = await engine.wait(investigation_id, timeout=5)
+        assert final.status == "failed"
+        assert (final.successful_tasks, final.failed_tasks) == (0, 2)
+        assert await read_status(env, investigation_id) == "failed"
+    finally:
+        await engine.shutdown()
+
+
+async def test_status_is_cancelled_and_partial_results_stay_readable(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/slow")], concurrency=1)
+    try:
+        investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(10)))
+        await engine.submit(investigation_id)
+        await asyncio.sleep(0.12)
+        snapshot = await engine.cancel(investigation_id)
+        assert snapshot.status == "cancelled"
+        findings = await read_findings(env, investigation_id)
+        assert len(findings) == snapshot.successful_tasks
+    finally:
+        await engine.shutdown()

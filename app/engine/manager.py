@@ -228,9 +228,10 @@ class InvestigationEngine:
             with suppress(asyncio.CancelledError, Exception):
                 await asyncio.wait_for(asyncio.shield(run.task), timeout=grace)
         for run in runs:
-            run.tracker.cancelled_remaining()
-            run.tracker.finish("cancelled")
             await self._persist_cancellation(run.investigation_id)
+            with suppress(Exception):
+                await self._reconcile_tracker(run.investigation_id, run.tracker)
+            run.tracker.finish("cancelled")
             self._bus.close(run.investigation_id)
         self._runs.clear()
         if self._requests is not None:
@@ -354,9 +355,15 @@ class InvestigationEngine:
         async with self._lock:
             self._runs.pop(investigation_id, None)
         tracker = run.tracker
-        tracker.cancelled_remaining()
+        snapshot = tracker.snapshot()
+        if snapshot.completed_tasks != snapshot.total_tasks:
+            # The run stopped without reconciling (it had already finished, or it
+            # was cancelled before it started). The persisted rows are the
+            # record, so take the numbers from them.
+            with suppress(Exception):
+                await self._persist_cancellation(investigation_id)
+                await self._reconcile_tracker(investigation_id, tracker)
         snapshot = tracker.finish("cancelled")
-        await self._persist_cancellation(investigation_id)
         self._publish_done(investigation_id, snapshot)
         logger.info("investigation run cancelled", extra={"investigation_id": investigation_id})
         return snapshot
@@ -386,6 +393,12 @@ class InvestigationEngine:
             await self._set_status(investigation_id, InvestigationStatus(final))
         except asyncio.CancelledError:
             final = "cancelled"
+            # Persist the stop, then take the counters from the rows rather than
+            # from memory: a task can be persisted just before the coroutine is
+            # cancelled, and it must not then be counted as cancelled as well.
+            with suppress(Exception):
+                await self._persist_cancellation(investigation_id)
+                await self._reconcile_tracker(investigation_id, tracker)
             raise
         except Exception:
             final = "failed"
@@ -540,6 +553,14 @@ class InvestigationEngine:
         """Persist a lifecycle transition in its own short transaction."""
         async with self._database.transaction() as session:
             await InvestigationRepository(session).set_status(investigation_id, status)
+
+    async def _reconcile_tracker(
+        self, investigation_id: str, tracker: ProgressTracker
+    ) -> None:
+        """Bring the live counters onto the persisted task rows."""
+        async with self._database.transaction() as session:
+            counts = await EngineTaskRepository(session).count_by_status(investigation_id)
+        tracker.reconcile(counts)
 
     async def _persist_cancellation(self, investigation_id: str) -> None:
         """Persist the cancelled investigation and its unfinished tasks."""

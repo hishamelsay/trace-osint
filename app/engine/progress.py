@@ -9,6 +9,8 @@ read by the progress endpoint and the event bus.
 
 from __future__ import annotations
 
+from typing import Mapping
+
 from app.engine.models import ProgressSnapshot, TaskOutcome, utcnow
 
 
@@ -43,8 +45,37 @@ class ProgressTracker:
         self._snapshot.last_update = utcnow()
         return self.snapshot()
 
+    def reconcile(self, counts: Mapping[str, int]) -> ProgressSnapshot:
+        """Set every counter from the persisted task rows.
+
+        A run that is stopped can be interrupted between persisting a task row
+        and recording its outcome here, so at that moment the in-memory counters
+        are not authoritative. The persisted rows are: this copies them in, so
+        each task contributes to exactly one terminal state and the progress
+        numbers equal the database. ``completed_tasks`` stays the terminal total
+        (successful + failed + cancelled + interrupted), which is not the same
+        thing as the database's ``completed`` status.
+        """
+        successful = int(counts.get("completed", 0))
+        failed = int(counts.get("failed", 0))
+        cancelled = int(counts.get("cancelled", 0))
+        interrupted = int(counts.get("interrupted", 0))
+        self._snapshot.successful_tasks = successful
+        self._snapshot.failed_tasks = failed
+        self._snapshot.cancelled_tasks = cancelled
+        self._snapshot.interrupted_tasks = interrupted
+        self._snapshot.completed_tasks = successful + failed + cancelled + interrupted
+        self._snapshot.last_update = utcnow()
+        return self.snapshot()
+
     def cancelled_remaining(self) -> ProgressSnapshot:
-        """Count every task that never ran, when a run is cancelled."""
+        """Count every task this tracker has not seen finish, as cancelled.
+
+        Superseded by :meth:`reconcile` for the cancellation path: this can only
+        guess which tasks never ran, and a task that persisted its row just
+        before a stop would be counted here as cancelled while the database holds
+        it as completed. It is kept for callers that hold no database counts.
+        """
         remaining = self._snapshot.total_tasks - self._snapshot.completed_tasks
         if remaining > 0:
             self._snapshot.cancelled_tasks += remaining
