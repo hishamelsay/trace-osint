@@ -194,3 +194,55 @@ Every source's stored answer for one identifier, each with `change_count`. This 
 the way into the history without already holding a finding: a reader asks what the
 sources have said about a handle, not which run happened to see it first. An
 identifier nobody has answered returns `count: 0` and an empty list, not a 404.
+
+## Run comparison (2026-12-05)
+
+### GET /api/investigations/{a}/diff/{b}
+
+Compares two runs row by row: one row per identifier and platform, joined on that
+pair. Query: `only_changes=true` drops the rows that did not move.
+
+```console
+$ curl -s 'http://127.0.0.1:8000/api/investigations/inv_a/diff/inv_b?only_changes=true'
+{
+  "a": {"id": "inv_a", "label": null, "operator": "hisham", "status": "completed", "started_at": "..."},
+  "b": {"id": "inv_b", "label": "recheck", "operator": "hisham", "status": "completed", "started_at": "..."},
+  "complete": true,
+  "summary": {"changed": 1, "not_comparable": 0, "only_in_a": 0, "only_in_b": 0, "unchanged": 11},
+  "rows": [
+    {
+      "kind": "username", "value": "octocat", "source_id": 1, "source_name": "github",
+      "row_class": "changed",
+      "a": {"state": "FOUND", "verification_status": "VERIFIED", "confidence": 0.95, "public_url": "https://github.com/octocat"},
+      "b": {"state": "NOT_FOUND", "verification_status": "VERIFIED", "confidence": 0.9, "public_url": "https://github.com/octocat"},
+      "fields_changed": ["state"], "reason": null
+    }
+  ]
+}
+```
+
+What a row may say, and why:
+
+| `row_class` | Meaning |
+| --- | --- |
+| `changed` | Both runs reached a definitive answer (`FOUND` or `NOT_FOUND`) and a compared field moved. `fields_changed` names them. |
+| `not_comparable` | At least one side is `UNKNOWN`, `RATE_LIMITED` or `ERROR`. A failed check is not an answer, so nothing is claimed and `fields_changed` is empty. |
+| `only_in_a` / `only_in_b` | One run has a finding for the pair and the other does not. This is never reported as `NOT_FOUND`; `reason` says what the other run's own record explains. |
+| `unchanged` | Both sides reached the same definitive answer. |
+
+`reason` is read from stored facts and never guessed: the other run's
+`selected_sources`, the task rows its plan created, and the targets its plan
+recorded as not asked. When none of them explains the gap it says
+`unknown: the run has no finding and no record explaining why`.
+
+`complete` is `false` when either run has not finished or was cancelled. A partial
+run has missing pairs that are not evidence of absence, and the response says so
+rather than leaving a reader to infer it.
+
+The compared fields are `state`, `verification_status`, `confidence` and
+`public_url`. Evidence text is deliberately not compared: it carries durations and
+attempt counts, so comparing it would mark every row changed. This is the same rule
+the observation history follows.
+
+Errors: `422` with code `same_investigation` when both ids name the same run, and
+`404` for an unknown or deleted id.
