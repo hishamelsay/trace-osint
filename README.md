@@ -74,7 +74,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 166 tests
+./.venv/bin/python -m pytest -q            # 178 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -82,7 +82,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          166 tests across 18 modules
+tests/          178 tests across 19 modules
 migrations/     Alembic environment and versions
 docs/           architecture, API reference, decisions
 scripts/        dev server, evidence capture, schema head generator, dev schema utility

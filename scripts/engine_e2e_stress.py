@@ -51,13 +51,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy import event
 
 from app.core.config import Settings
-from app.core.states import TargetKind
+from app.core.states import FindingState, TargetKind
 from app.db.migrations import upgrade_to_head
 from app.db.repositories.investigations import InvestigationRepository, TargetSpec
 from app.db.session import Database
 from app.engine.concurrency import ConcurrencyController
 from app.engine.manager import InvestigationEngine
-from app.engine.models import SourceRegistry, SourceSpec
+from app.engine.models import SourceRegistry, SourceSpec, TaskOutcome, TaskStatus
 from app.engine.network import NetworkPolicy
 from app.engine.plan import plan_for
 from app.engine.rate_limiter import HostRateLimiter
@@ -165,6 +165,24 @@ def make_settings(database_url: str, *, batch_size: int) -> Settings:
     )
 
 
+class StubWorker:
+    """The worker's interface without the two per-task write transactions.
+
+    Used only for the 50,000 case, where the ORM write path costs minutes of
+    wall clock on SQLite and would make the dispatch measurement a measurement
+    of the disk. Every task still goes through the real queue, the real consumer
+    set and the real scheduler; only the persistence is skipped, and the
+    evidence labels that run.
+    """
+
+    def __init__(self) -> None:
+        self.executed = 0
+
+    async def execute(self, task, *, investigation_id: str) -> TaskOutcome:  # type: ignore[no-untyped-def]
+        self.executed += 1
+        return TaskOutcome(task=task, status=TaskStatus.COMPLETED, state=FindingState.UNKNOWN)
+
+
 def peak_rss_mib() -> float:
     """Peak resident memory of this process so far, in MiB.
 
@@ -249,6 +267,7 @@ async def measure_run(
     batch_size: int,
     workdir: Path,
     cancel: bool = False,
+    stub_persistence: bool = False,
 ) -> dict[str, object]:
     """One full lifecycle at one size, with peak memory spanning the whole run."""
     suffix = f"{combinations}-{batch_size}" + ("-cancel" if cancel else "")
@@ -268,6 +287,7 @@ async def measure_run(
         request_manager=manager,
     )
     result: dict[str, object] = {
+        "persistence": "stubbed" if stub_persistence else "real",
         "combinations": combinations,
         "targets": target_count,
         "sources": source_count,
@@ -276,6 +296,8 @@ async def measure_run(
     }
     try:
         await engine.start()
+        if stub_persistence:
+            engine._worker = lambda: StubWorker()  # type: ignore[method-assign]
         async with database.transaction() as session:
             investigation = await InvestigationRepository(session).create(
                 [
@@ -352,7 +374,10 @@ def print_row(label: str, row: dict[str, object]) -> None:
 
 def row_key(row: dict[str, object]) -> str:
     """A stable name for one measured row, so a rerun replaces its own result."""
-    return f"{row.get('combinations')}-{row.get('batch_size')}-{row.get('cancelled_run')}"
+    return (
+        f"{row.get('combinations')}-{row.get('batch_size')}-"
+        f"{row.get('cancelled_run')}-{row.get('persistence')}"
+    )
 
 
 def merge_results(path: Path, results: dict[str, object]) -> dict[str, object]:
@@ -389,6 +414,11 @@ async def main() -> int:
     parser.add_argument("--case", type=int, default=None, help="run only this lifecycle size")
     parser.add_argument("--batch-sweep", action="store_true", help="run only the batch-size comparison")
     parser.add_argument("--cancel", action="store_true", help="run only the cancellation cases")
+    parser.add_argument(
+        "--no-persist",
+        action="store_true",
+        help="stub the per-task write path (only for the 50,000 case, and labelled)",
+    )
     parser.add_argument("--quiet-json", action="store_true", help="do not print the raw JSON")
     arguments = parser.parse_args()
 
@@ -417,6 +447,7 @@ async def main() -> int:
                     source_count=source_count,
                     batch_size=500,
                     workdir=workdir,
+                    stub_persistence=arguments.no_persist,
                 )
                 row["materialised_plan"] = materialised
                 results["cases"].append(row)  # type: ignore[union-attr]
@@ -432,6 +463,7 @@ async def main() -> int:
                     source_count=source_count,
                     batch_size=batch_size,
                     workdir=workdir,
+                    stub_persistence=arguments.no_persist,
                 )
                 results["batch_sweep"].append(row)  # type: ignore[union-attr]
                 print_row(f"batch={batch_size}", row)
@@ -447,6 +479,7 @@ async def main() -> int:
                     batch_size=500,
                     workdir=workdir,
                     cancel=True,
+                    stub_persistence=arguments.no_persist,
                 )
                 results["cancellation"].append(row)  # type: ignore[union-attr]
                 print_row(f"{combinations:,} cancelled", row)

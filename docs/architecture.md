@@ -204,3 +204,15 @@ findings untouched.
 The engine adds one table, `engine_tasks` (migration `0003_engine_tasks`), one
 row per (target, source) pair. It is additive: no existing row is touched, and
 the downgrade drops only that table.
+
+## Planning is lazy, preparation is batched (Phase 2.1.1)
+
+An investigation of T targets and S sources is T x S units of work, and the
+engine used to build that list before it started. The plan is now a description:
+it keeps the targets and the approved sources, and yields one task at a time in a
+deterministic order with an exact length. Database preparation walks the same
+plan in bounded batches, one short transaction per batch, so the durable rows
+exist before the first request without an all-at-once write or an ORM object per
+task. The scheduler accepts any iterable, so the same plan object is walked twice
+without being cached.
+

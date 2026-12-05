@@ -71,6 +71,36 @@ pending rows, which are then marked cancelled, so the record of intent survives.
 
 Creating an investigation never starts it. `POST /run` is the only trigger.
 
+## Lazy planning and batched preparation (Phase 2.1.1)
+
+The plan for one investigation is a description, not a collection.
+`app/engine/plan.py` holds the targets and the approved sources and produces each
+`TaskSpec` when a consumer asks for it:
+
+* iteration is the same nested loop the engine used when it built a list, so the
+  order and the `index` numbering are unchanged;
+* `len(plan)` is `targets x sources`, computed without building anything, so
+  progress has a real denominator and the scheduler can size its consumer set
+  before the first task;
+* the plan can be walked more than once - once to prepare the durable rows, once
+  to execute - without caching the pairs;
+* `plan.batches(size)` yields one list at a time, which is what keeps database
+  preparation bounded for a plan of any length.
+
+Preparation writes the plan to the database before the first request, but a
+batch at a time: one multi-row insert per short transaction, with
+`ON CONFLICT DO NOTHING` against the unique constraint on
+(investigation, target, source). Re-preparing an existing plan inserts nothing,
+and a batch that fails rolls back alone while the batches already committed stay
+valid pending rows. The batch size is `TRACE_TASK_PREPARE_BATCH_SIZE`
+(default 500).
+
+Dispatch then runs the plan straight into the scheduler, which takes any
+iterable. A 50,000-task investigation therefore never holds 50,000 task objects,
+50,000 queue entries or 50,000 outcome objects at once: the queue is bounded, the
+consumer set is fixed, and finished tasks are counted rather than accumulated
+unless a caller asks for the outcomes.
+
 ## Concurrency
 
 `max_concurrent_requests` caps all in-flight requests in the process.

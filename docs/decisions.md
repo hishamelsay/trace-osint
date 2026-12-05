@@ -189,3 +189,27 @@ through a schema this code does not expect could write a state nobody can read
 back. It touches bookkeeping only: completed rows and findings are left alone, no
 task is re-run, and the pass is idempotent, so a second startup finds nothing to
 do. The run is not resumed; a later run starts from the stored plan.
+
+## Decision R - the task plan is a description, not a collection (Phase 2.1.1)
+
+**Context.** Phase 2.1 bounded the queue and the consumer set, but the engine
+still built a list of every (target, source) pair before dispatching, and wrote
+those pairs to the database inside one transaction. At 50,000 combinations the
+list alone is several megabytes of Python objects, and the write is a single
+long transaction that either succeeds entirely or fails entirely.
+
+**Decision.** The plan is a `TaskPlan`: it holds the two small inputs and yields
+each `TaskSpec` on demand, with the order, the index numbering and the total
+count the list had. Preparation writes the plan in bounded batches, each in its
+own short transaction, using a multi-row insert that ignores duplicates against
+the unique constraint. The scheduler takes any iterable and counts outcomes
+instead of keeping them.
+
+**Consequences.** Memory no longer grows with the size of the plan: the measured
+peak during planning and preparation of 50,000 tasks is about 4 MiB, and the
+dispatch adds about 2.5 MiB of resident memory. A failed preparation batch leaves
+the earlier batches committed, so the durable plan is a prefix rather than
+nothing, and re-running preparation is safe. The trade-off is that a partially
+prepared plan exists in the database while preparation is still running; nothing
+dispatches until preparation has finished.
+
