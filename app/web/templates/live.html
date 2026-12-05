@@ -16,6 +16,7 @@
 {% endblock %}
 
 {% block content %}
+{% set ended = ps in ('completed', 'cancelled', 'failed') %}
 <p class="crumb"><a href="/investigations">{{ S['crumb_history'] }}</a> / <a href="/investigations/{{ inv.id }}">{{ inv.label or inv.id }}</a> / {{ S['crumb_live'] }}</p>
 
 <div id="live" data-investigation="{{ inv.id }}" data-api="{{ api_prefix|default('/api') }}">
@@ -32,7 +33,7 @@
       {%- else %}{{ S['live_finished'].format(done=progress.completed_tasks, total=progress.total_tasks) }}{% endif -%}
     </p>
     <p class="hint">{{ S['live_no_estimate'] }}</p>
-    <p class="proves">{{ S['live_proves_html']|safe }}</p>
+    {% if not ended %}<p class="proves">{{ S['live_proves_html']|safe }}</p>{% endif %}
   </section>
 
   <div class="stats" style="--n:4" aria-label="{{ S['live_stats'] }}">
@@ -47,7 +48,9 @@
   {% set cur_span = '<span id="n-current" class="mono">' ~ cur_value ~ '</span>' %}
   <p class="hint">{{ S['live_note_html'].format(skipped=progress.skipped_pairs, notasked=progress.not_asked_targets, current=cur_span)|safe }}</p>
 
-  <p id="conn" class="conn" data-state="connecting" aria-live="polite">{{ S['live_waiting'] }}</p>
+  {#- A finished run gets no further event, so the first paint must already say so:
+      seeding "waiting" here would leave that line waiting for something that never comes. -#}
+  <p id="conn" class="conn" data-state="{{ 'closed' if ended else 'connecting' }}" aria-live="polite">{{ S['js']['finished_note'] if ended else S['live_waiting'] }}</p>
 
   {% if tasks is not none %}
   <h3>{{ S['live_checks_h'] }}</h3>
