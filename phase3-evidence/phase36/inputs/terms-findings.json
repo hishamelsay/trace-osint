@@ -4,7 +4,7 @@
   "classes": {
     "prohibits_automated_access": "the clause prohibits automated access, with no carve-out",
     "prohibits_without_permission": "the clause gates automated access behind the platform's prior written permission, and does not say whether a call through its published interface is permitted",
-    "prohibits_automated_access_except_api": "the clause prohibits automated access except through the platform's own APIs",
+    "prohibits_automated_access_except_api": "the clause gates automated access behind the platform's own APIs and their licence, and does not say whether an unkeyed call is permitted",
     "restricts_to_published_interfaces": "the clause limits access to the platform's published interfaces",
     "restricts_copying_and_use": "the clause restricts copying, downloading or storing public content rather than access",
     "requires_written_consent": "the clause requires explicit written consent before the data may be harvested",
@@ -286,8 +286,8 @@
       "terms_url": "https://vimeo.com/terms",
       "terms_status": "quote",
       "clause_source": "live_read",
-      "settles_access_question": true,
-      "reviewer_note": "The carve-out is its own APIs under the API License Addendum, which the addendum ties to an eligible account and credentials.",
+      "settles_access_question": false,
+      "reviewer_note": "The clause gates access: automated means are prohibited \"except (1) using our APIs, in accordance with our API License Addendum ... (2) public search engines ... or (3) with our prior written permission\". The check calls an API, so whether it falls inside the carve-out turns on the API License Addendum, which requires an eligible account and credentials; the clause does not itself forbid the call. What would satisfy the gate is a keyed client under the Addendum, which a default run does not have.",
       "reviewer_reading": {
         "documents": "Vimeo API License Addendum",
         "reading": [

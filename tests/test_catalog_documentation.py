@@ -142,7 +142,11 @@ def test_a_recorded_exemption_with_its_justification_is_allowed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     module = _script()
-    monkeypatch.setitem(module.EXEMPTIONS, "demo-exception", "why the marker check cannot apply")
+    monkeypatch.setitem(
+        module.EXEMPTIONS,
+        "demo-exception",
+        {"rows": ("demo",), "clause": "the words it covers", "why": "the check cannot apply"},
+    )
     rows = [
         _row(
             **{
@@ -152,6 +156,28 @@ def test_a_recorded_exemption_with_its_justification_is_allowed(
         )
     ]
     _check(rows, {"demo": "This clause says nothing about access."}, module)
+
+
+def test_an_exemption_fits_only_the_row_it_was_written_for(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script()
+    monkeypatch.setitem(
+        module.EXEMPTIONS,
+        "demo-exception",
+        {"rows": ("somewhere-else",), "clause": "the words it covers", "why": "read by hand"},
+    )
+    rows = [
+        _row(
+            **{
+                "class": "restricts_purpose",
+                "exemption": {"name": "demo-exception", "justification": "read by hand"},
+            }
+        )
+    ]
+    with pytest.raises(SystemExit) as error:
+        _check(rows, {"demo": "This clause says nothing about access."}, module)
+    assert "fits the row it was written for" in str(error.value)
 
 
 def test_a_documented_judgment_is_allowed() -> None:
@@ -202,5 +228,53 @@ def test_only_a_prohibition_class_can_settle_the_access_question() -> None:
         _check(
             [_row(**{"class": "restricts_volume", "settles_access_question": True})],
             {"demo": "Excessive automated requests will be blocked."},
+        )
+    assert "cannot settle" in str(error.value)
+
+
+def test_a_carve_out_does_not_switch_the_weaker_class_rule_off() -> None:
+    """A permission or consent clause is still a prohibition, so it is not a purpose class."""
+    with pytest.raises(SystemExit) as error:
+        _check(
+            [_row(**{"class": "restricts_purpose"})],
+            {"demo": "Using bots for any purpose except with our approval is prohibited."},
+        )
+    assert "weaker class" in str(error.value)
+
+
+def test_a_prohibition_without_automation_words_cannot_be_a_weaker_class() -> None:
+    with pytest.raises(SystemExit) as error:
+        _check(
+            [_row(**{"class": "restricts_data_collection"})],
+            {"demo": "Copying member data for any purpose is prohibited without our consent."},
+        )
+    assert "weaker class" in str(error.value)
+
+
+def test_plural_and_compound_bot_forms_are_matched() -> None:
+    _check(
+        [_row(**{"class": "prohibits_automated_access", "settles_access_question": True})],
+        {"demo": "You may not use bots or botnets to access the Services."},
+    )
+    with pytest.raises(SystemExit):
+        _check(
+            [_row(**{"class": "restricts_purpose"})],
+            {"demo": "You may not use bots to access the Services."},
+        )
+
+
+def test_an_api_gate_cannot_settle_the_question() -> None:
+    with pytest.raises(SystemExit) as error:
+        _check(
+            [
+                _row(
+                    **{
+                        "class": "prohibits_automated_access_except_api",
+                        "settles_access_question": True,
+                        "reviewer_note": "the API carve-out is a gate",
+                    }
+                )
+            ],
+            {"demo": "Access by automated means is prohibited except through our APIs."},
         )
     assert "cannot settle" in str(error.value)

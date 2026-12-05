@@ -68,6 +68,10 @@ AUTOMATION_WORDS = (
     "harvest",
     "data mining",
     "data-mining",
+    "bots",
+    "botnet",
+    "botnets",
+    "crawlers",
 )
 #: Words that attach a condition to a prohibition, so the clause is not an outright one.
 CARVE_WORDS = (
@@ -83,9 +87,14 @@ CARVE_WORDS = (
 #: carry settles_access_question = true. A class that gates access behind a permission the
 #: platform could grant is not one of them: it does not say a call through the published
 #: interface is forbidden, so its rows record settles = false and name the gate.
-SETTLING_CLASSES = (
-    "prohibits_automated_access",
+SETTLING_CLASSES = ("prohibits_automated_access",)
+#: Classes that gate automated access behind something the platform grants: a permission,
+#: its own API licence, or written consent. They forbid the check only if the gate is shut,
+#: so they do not settle the question and their rows name the gate.
+GATE_CLASSES = (
+    "prohibits_without_permission",
     "prohibits_automated_access_except_api",
+    "requires_written_consent",
 )
 #: Every class that says the clause prohibits automated access. A clause with this shape
 #: may not be filed under a weaker class.
@@ -100,13 +109,27 @@ PROHIBITION_VERBS = (
     "shall not",
     "not permitted",
     "not allowed",
+    "agree not to",
+    "cannot",
+    "not use",
+    "must never",
+    "off-limits",
+)
+#: Classes whose subject is not a prohibition of the act itself. A clause that prohibits
+#: something outright may not be filed under one of these, whatever carve-out it carries.
+WEAKER_CLASSES = (
+    "restricts_purpose",
+    "restricts_volume",
+    "restricts_data_collection",
+    "restricts_to_published_interfaces",
 )
 
-#: The exemptions a row may claim when a marker check refuses it, and why each exists.
-#: A row that claims one has to name it here and give its own justification, so an
-#: exception is a decision someone can read rather than free text that switches a check
-#: off. A reviewer note never excuses a failed check.
-EXEMPTIONS: dict[str, str] = {}
+#: The exemptions a row may claim when a marker check refuses it. Each entry names the one
+#: row it fits, the clause it covers and why the check cannot apply there, so an exemption
+#: is a recorded decision bound to its row rather than text that switches a check off. A
+#: reviewer note never excuses a failed check, and an exemption claimed anywhere but its
+#: own row is refused.
+EXEMPTIONS: dict[str, dict] = {}
 
 
 def clause_text(quote: str) -> str:
@@ -123,7 +146,10 @@ def has(text: str, words: tuple[str, ...]) -> bool:
     """
     for word in words:
         pattern = r"\b" + re.escape(word)
-        if len(word) <= 3:
+        # Only the markers short enough to hide inside an ordinary word need a closing
+        # boundary: "bot" must not match "both", while "api" must still match "apis" and
+        # "scrap" must still match "scraping".
+        if word in ("bot",):
             pattern += r"\b"
         if re.search(pattern, text):
             return True
@@ -202,6 +228,17 @@ def check_classification(
                     f"{name}: unknown exemption {key!r}; only the exemptions recorded in the "
                     "script's EXEMPTIONS exist"
                 )
+            entry = EXEMPTIONS[key]
+            if not isinstance(entry, dict) or not entry.get("rows") or not entry.get("why"):
+                raise SystemExit(
+                    f"{name}: exemption {key!r} must record the rows it fits and why the check "
+                    "cannot apply there"
+                )
+            if name not in entry["rows"]:
+                raise SystemExit(
+                    f"{name}: exemption {key!r} is recorded for {', '.join(entry['rows'])}, not "
+                    f"for {name}; an exemption fits the row it was written for and nowhere else"
+                )
             if not (exemption.get("justification") or "").strip():
                 raise SystemExit(f"{name}: exemption {key!r} needs its own justification")
         if source not in (None, "live_read", "capture"):
@@ -222,16 +259,29 @@ def check_classification(
             failures.append(
                 f"the quoted clause reads as a volume or excess limit, so it cannot be classed {kind}"
             )
+        # A carve-out changes which class is right, it does not switch this check off: a
+        # clause that prohibits automated access belongs in a prohibition or gate class even
+        # when it is qualified by a permission, a consent or an exception.
+        # does_not_govern is the one class that says the prohibition in the clause is about a
+        # different act, so these two rules cannot decide it; its note has to, and it must.
         if (
-            has(text, PROHIBITION_VERBS)
+            kind != "does_not_govern"
+            and has(text, PROHIBITION_VERBS)
             and has(text, AUTOMATION_WORDS)
-            and not has(text, CARVE_WORDS)
             and not has(text, VOLUME_WORDS)
             and kind not in PROHIBITION_CLASSES
+            and kind not in GATE_CLASSES
         ):
             failures.append(
-                "the quoted clause prohibits automated access outright, so it cannot be filed "
-                f"under the weaker class {kind}"
+                "the quoted clause prohibits automated access, so it cannot be filed under the "
+                f"weaker class {kind}"
+            )
+        # A clause that prohibits something outright is not a purpose, volume, collection or
+        # interface restriction, whatever carve-out it carries.
+        if has(text, PROHIBITION_VERBS) and kind in WEAKER_CLASSES and kind != "does_not_govern":
+            failures.append(
+                f"the quoted clause prohibits something outright, so it cannot be filed under "
+                f"the weaker class {kind}"
             )
         rule = RULES.get(kind)
         if rule is not None and not rule(text):
@@ -462,7 +512,12 @@ def main() -> None:
         for kind, names in ((k, by_class[k]) for k in classes if k in by_class)
     )
     settling = sum(1 for v in held if classified[v["platform"]]["settles_access_question"])
-    gated = len(by_class.get("prohibits_without_permission", []))
+    gated = sum(
+        1
+        for v in held
+        if classified[v["platform"]]["class"] in GATE_CLASSES
+        and not classified[v["platform"]]["settles_access_question"]
+    )
     add(
         f"These {len(held)} platforms are held out until the user answers, and the hold does not "
         f"depend on the class: it was set by the user's open question, not by what the clauses "
@@ -475,9 +530,10 @@ def main() -> None:
     add("")
     add(
         f"Only {settling} of the {len(held)} clauses prohibit the access this check would make. "
-        f"{gated} more gate it behind a permission the platform could grant and do not say whether "
-        "a call through the published interface is permitted. The rest restrict something else - "
-        "volume, copying, purpose, collection - or were read and do not govern this. Every row "
+        f"{gated} more gate it behind a permission, a licence or a written consent, and do not say "
+        "whether a call through the published interface is permitted; each names the gate and what "
+        "would satisfy it. The rest restrict something else - "
+        "volume, copying, purpose, collection, consent - or were read and do not govern this. Every row "
         "that does not settle the question records what its clause does say and, where there is "
         "one, what would satisfy the gate. The classification is a reading of each clause, dated "
         "2026-12-05, and not a legal opinion. The guard in the script checks marker words and the "
