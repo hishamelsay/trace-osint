@@ -1,0 +1,27 @@
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/chain.db upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/chain.db current
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+0002_findings_confidence_range (head)
+
+$ python scripts/dump_schema.py /tmp/phase12/chain.db
+tables: alembic_version, findings, investigations, sources, targets
+indexes: ix_findings_investigation_id on findings, ix_findings_investigation_state on findings, ix_findings_source_id on findings, ix_findings_state on findings, ix_findings_target_id on findings, ix_investigations_status on investigations, ix_targets_investigation_id on targets, ix_targets_value_kind on targets
+alembic revision: 0002_findings_confidence_range
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/chain.db downgrade base
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0002_findings_confidence_range -> 72b110d04877, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running downgrade 72b110d04877 -> , Initial schema: investigations, targets, sources and findings.
+
+$ python scripts/dump_schema.py /tmp/phase12/chain.db
+tables: alembic_version
+alembic revision: (empty)
+
+the database file still exists after downgrade: yes

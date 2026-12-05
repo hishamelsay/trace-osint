@@ -1,0 +1,25 @@
+$ git ls-files | grep -E '\.(db|env|pyc)$|\.env$|secret|credential'
+(no tracked database, environment or credential file)
+
+$ git status --porcelain
+ M README.md
+ M app/db/session.py
+ M app/main.py
+ M docs/architecture.md
+ M docs/decisions.md
+ M tests/conftest.py
+ M tests/test_migrations.py
+ M tests/test_settings_isolation.py
+ M tests/test_transactions.py
+?? app/db/migrations.py
+?? app/db/schema_guard.py
+?? app/db/schema_head.py
+?? phase12-evidence/
+?? scripts/capture_evidence_12.sh
+?? scripts/dev_create_schema.py
+?? scripts/write_schema_head.py
+?? tests/test_schema_lifecycle.py
+
+$ grep -rIn 'password\|api_key\|secret' app/ --include='*.py' | grep -v 'PASSWORD_PLACEHOLDER' || echo '(no hard-coded credential in app/)'
+app/core/logging.py:1:"""Structured logging with request correlation and secret redaction.
+app/core/logging.py:23:_SENSITIVE_MARKERS = ("password", "secret", "token", "api_key", "apikey", "authorization", "cookie")

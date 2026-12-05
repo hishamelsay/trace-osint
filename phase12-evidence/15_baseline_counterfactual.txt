@@ -1,0 +1,26 @@
+# The Phase 1.1 application, checked out from cf32cf3, started against a
+# database that does not exist yet. This is the behaviour the reviewer found.
+
+$ git worktree add /tmp/phase12/base cf32cf3
+Preparing worktree (detached HEAD cf32cf3)
+HEAD is now at cf32cf3 Phase 1.1: refresh repo-state evidence and report
+
+$ git -C /tmp/phase12/base log --oneline -1
+cf32cf3 Phase 1.1: refresh repo-state evidence and report
+
+$ TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/counterfactual.db uvicorn app.main:app --port 8019   # Phase 1.1 code
+startup log: 1 line(s) of 'Application startup complete'
+
+$ curl -s http://127.0.0.1:8019/api/health
+{"status":"ok","app":"TRACE OSINT","version":"0.1.0","environment":"test","uptime_seconds":0.051,"database":{"status":"ok","dialect":"sqlite"}}
+
+$ sqlite3 tables in the database the Phase 1.1 app just built
+['investigations', 'sources', 'targets', 'findings']
+
+alembic_version present: 0 (0 means the tables exist with no revision history)
+
+# The Phase 1.2 application, same probe, same empty database name:
+$ TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/counterfactual2.db uvicorn app.main:app --port 8020   # Phase 1.2 code
+exit status: 3
+SchemaNotMigrated: Database schema is not managed by Alembic: there is no alembic_version table in sqlite+aiosqlite:////tmp/phase12/counterfactual2.db. Alembic owns the schema and
+tables after the Phase 1.2 refusal: []

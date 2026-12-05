@@ -1,0 +1,10 @@
+      5 tests/test_errors.py
+      5 tests/test_health.py
+      5 tests/test_investigations.py
+      5 tests/test_migrations.py
+      5 tests/test_repositories.py
+      7 tests/test_schema_lifecycle.py
+      4 tests/test_settings_isolation.py
+     12 tests/test_states.py
+     17 tests/test_target_validation.py
+      2 tests/test_transactions.py

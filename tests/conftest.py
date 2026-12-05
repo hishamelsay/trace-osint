@@ -1,8 +1,11 @@
 """Shared test fixtures.
 
-Each test gets its own application instance pointed at a temporary SQLite file,
-and the ASGI lifespan runs for real, so schema creation, the startup log line
-and engine disposal are all exercised rather than mocked.
+Each test gets its own application instance pointed at a temporary SQLite file.
+The database is initialised the way production is: the Alembic chain runs
+(``alembic upgrade head``), and only then does the application start, because
+the lifespan verifies the recorded revision and refuses to start otherwise. The
+ASGI lifespan runs for real, so the verification, the startup log line and
+engine disposal are all exercised rather than mocked.
 """
 
 from __future__ import annotations
@@ -19,8 +22,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 os.environ.setdefault("TRACE_ENVIRONMENT", "test")
 
 from app.core.config import Settings  # noqa: E402  (after env default)
+from app.db.migrations import upgrade_to_head  # noqa: E402
 from app.db.session import Database  # noqa: E402
 from app.main import create_app  # noqa: E402
+
+
+@pytest.fixture
+def migrate():
+    """Initialise a database the way production is initialised."""
+
+    async def _migrate(database_url: str) -> None:
+        await upgrade_to_head(database_url)
+
+    return _migrate
 
 
 @pytest.fixture
@@ -39,6 +53,7 @@ def settings(tmp_path: Path) -> Settings:
 @pytest_asyncio.fixture
 async def app(settings: Settings):  # type: ignore[no-untyped-def]
     """A running application with its lifespan started."""
+    await upgrade_to_head(settings.database_url)
     application = create_app(settings)
     async with application.router.lifespan_context(application):
         yield application

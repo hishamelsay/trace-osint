@@ -1,0 +1,14 @@
+"""The schema revision this code expects - generated, do not edit.
+
+Written by ``scripts/write_schema_head.py`` from the migration chain in
+``migrations/``. Keeping it generated is what lets the application verify the
+database revision at startup without importing Alembic, which stays a
+development dependency.
+"""
+
+from __future__ import annotations
+
+SCHEMA_HEAD = "0002_findings_confidence_range"
+
+#: Every revision in the chain, oldest first.
+KNOWN_REVISIONS: tuple[str, ...] = ("72b110d04877", "0002_findings_confidence_range")

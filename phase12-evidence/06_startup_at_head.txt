@@ -1,0 +1,24 @@
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/athead.db upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/athead.db current
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+0002_findings_confidence_range (head)
+
+$ TRACE_LOG_LEVEL=INFO TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/athead.db uvicorn app.main:app --port 8015
+
+$ curl -s http://127.0.0.1:8015/api/health
+{"status":"ok","app":"TRACE OSINT","version":"0.1.0","environment":"test","uptime_seconds":0.246,"database":{"status":"ok","dialect":"sqlite"}}
+
+$ curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8015/api/investigations -H 'Content-Type: application/json' -d '{"targets":[{"kind":"username","value":"torvalds"}]}'
+201
+
+$ curl -s http://127.0.0.1:8015/api/investigations
+{"items":[{"id":"81e6ad64a6854eb78c3a9d7eaa8c3113","status":"pending","label":null,"created_at":"2026-12-05T03:33:20.366380Z","updated_at":"2026-12-05T03:33:20.366384Z","targets":[{"id":1,"kind":"username","value":"torvalds"}]}],"total":1,"limit":50,"offset":0}
+
+--- the startup line, with the verified revision
+{"timestamp": "2026-12-05T03:33:20.096552+00:00", "level": "INFO", "logger": "app.main", "message": "application started", "context": {"environment": "test", "database_dialect": "sqlite", "schema_revision": "0002_findings_confidence_range", "version": "0.1.0"}}

@@ -1,0 +1,38 @@
+$ grep -rn 'create_all\|drop_all\|create_schema' app/ --include='*.py'
+app/db/migrations.py:6:``scripts/dev_create_schema.py``, the documented development utility. Both go
+app/db/session.py:72:    async def create_schema(self) -> None:
+app/db/session.py:81:            await connection.run_sync(Base.metadata.create_all)
+app/db/session.py:87:            await connection.run_sync(Base.metadata.drop_all)
+
+(the only match is the definition of Database.create_schema; no call site exists in app/)
+
+$ grep -rn 'alembic' app/ --include='*.py'
+app/db/schema_guard.py:11:``MISSING_VERSION_TABLE``  the database has no ``alembic_version`` table
+app/db/schema_guard.py:39:ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
+app/db/schema_guard.py:41:VERSION_TABLE = "alembic_version"
+app/db/schema_guard.py:78:                "it. Run `alembic upgrade head` for a new database, or, for a database that "
+app/db/schema_guard.py:80:                "`alembic stamp head` after checking the schema matches. Verify with "
+app/db/schema_guard.py:81:                "`alembic current`, then start the application."
+app/db/schema_guard.py:86:                f"version is unknown. Expected head is {self.head}. Run `alembic stamp "
+app/db/schema_guard.py:87:                f"{self.head}` once the schema is known to match, or `alembic upgrade head` "
+app/db/schema_guard.py:88:                "if it is empty. Verify with `alembic current`, then start the application."
+app/db/schema_guard.py:93:                f"{self.head}. Apply the pending migrations with `alembic upgrade head`, "
+app/db/schema_guard.py:94:                "review the plan first with `alembic history --verbose`, then start the "
+app/db/schema_guard.py:145:    """Revision rows in ``alembic_version`` (more than one only with branches)."""
+app/db/migrations.py:3:Production changes the schema from the command line (``alembic upgrade head``).
+app/db/migrations.py:21:def alembic_config(database_url: str):
+app/db/migrations.py:23:    from alembic.config import Config
+app/db/migrations.py:25:    config = Config(str(PROJECT_ROOT / "alembic.ini"))
+app/db/migrations.py:37:    from alembic import command
+app/db/migrations.py:39:    await asyncio.to_thread(command.upgrade, alembic_config(database_url), "head")
+app/db/migrations.py:44:    from alembic import command
+app/db/migrations.py:46:    await asyncio.to_thread(command.downgrade, alembic_config(database_url), "base")
+app/db/migrations.py:54:    from alembic import command
+app/db/migrations.py:56:    await asyncio.to_thread(command.stamp, alembic_config(database_url), "head")
+app/db/session.py:76:        Alembic (``alembic upgrade head``); the application never calls this on
+
+$ grep -rn 'alembic' app/main.py app/api/ app/core/ app/db/session.py app/db/models.py
+app/db/session.py:76:        Alembic (``alembic upgrade head``); the application never calls this on
+
+$ grep -rn 'create_schema' app/main.py
+(no match: the lifespan no longer creates the schema)

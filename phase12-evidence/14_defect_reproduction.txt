@@ -1,0 +1,24 @@
+database built the Phase 1.1 way: create_all, no alembic_version
+
+$ sqlite3 tables
+['investigations', 'sources', 'targets', 'findings']
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/repro.db upgrade head      # the reviewer's failure
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+sqlite3.OperationalError: table investigations already exists
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) table investigations already exists
+exit status: 1
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/repro.db stamp head        # the documented repair
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running stamp_revision  -> 0002_findings_confidence_range
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/repro.db upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/repro.db current
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+0002_findings_confidence_range (head)

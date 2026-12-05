@@ -31,7 +31,10 @@ environment.
 | `app/core/states.py` | The five result states and their semantics |
 | `app/core/identifiers.py` | Username, email and phone normalisation |
 | `app/db/models.py` | `Investigation`, `Target`, `Source`, `Finding` |
-| `app/db/session.py` | Async engine, session factory, transactions, ping |
+| `app/db/session.py` | Async engine, session factory, transactions, ping, `create_schema` for tests only |
+| `app/db/schema_guard.py` | Startup revision check: reads the database, classifies it, refuses or allows |
+| `app/db/schema_head.py` | Generated: the head revision and the known revisions this code ships |
+| `app/db/migrations.py` | Programmatic `upgrade` / `downgrade` / `stamp` for tests and the dev utility |
 | `app/db/repositories` | All queries, with explicit eager loading |
 | `migrations/env.py` | Alembic environment on the async engine, batch mode for SQLite |
 | `migrations/versions` | The versioned schema chain |
@@ -87,7 +90,43 @@ investigations 1---n targets 1---n findings n---1 sources
 
 ## Schema and migrations
 
-`app.db.models` is the source of truth for the schema; Alembic versions it.
+Alembic is the only authority over the schema. `app.db.models` describes the
+tables; `migrations/versions` is the history; the application reads the result
+and never writes it.
+
+**Ownership.** The lifespan does not create, migrate or stamp anything. It builds
+the engine, calls `verify_schema()` from `app/db/schema_guard.py`, and either
+records the revision on `app.state.schema_revision` and starts, or raises
+`SchemaNotMigrated` and stops. A refused startup writes nothing to the database.
+
+**What the check reads.** `schema_guard` asks the database two questions: which
+tables exist, and what `alembic_version` holds. It compares that with
+`app/db/schema_head.py`, a module generated from `migrations/` by
+`scripts/write_schema_head.py`. Because the expected head is a constant rather
+than a live Alembic call, Alembic stays a development dependency and the runtime
+never imports it. `tests/test_migrations.py` fails if the generated module is
+stale.
+
+| State | Meaning | Result |
+| --- | --- | --- |
+| `missing_version_table` | no `alembic_version` table | refuse: run `alembic upgrade head`, or `alembic stamp` for a legacy database |
+| `no_revision` | the table exists, holds no row | refuse: stamp the head once the schema is known to match |
+| `outdated` | a known revision that is not the head | refuse: `alembic upgrade head`, printing current and expected |
+| `unknown_revision` | a revision this code does not know | refuse: the database was written by a newer checkout |
+| `current` | the head this code ships | start |
+
+**Three workflows, kept apart.**
+
+* *Production*: `alembic upgrade head`, then `alembic current`, then start. The
+  documented sequence in `README.md` is the only supported path.
+* *Tests*: a temporary database is brought to head by the fixture through
+  `app/db/migrations.py`, so every test starts an application against a database
+  the migration chain built. `Database.create_schema()` is used only where the
+  test deliberately needs a pre-Alembic database.
+* *Legacy adoption*: a database that already has the tables is stamped once by
+  hand, after a human checks the schema. The application never stamps.
+
+**Migration mechanics.**
 
 * `migrations/env.py` builds an async engine and runs Alembic through
   `connection.run_sync`, so migrations use the same driver as the application.
@@ -99,9 +138,6 @@ investigations 1---n targets 1---n findings n---1 sources
 * `tests/test_migrations.py` compares the migrated schema against
   `Base.metadata` (columns, indexes, unique constraints, check constraints,
   foreign keys) on every run, so the two paths cannot drift.
-* The lifespan still calls `create_all` for tests and throwaway databases; a
-  deployed database is brought up with `alembic upgrade head`, and a database
-  created before Alembic existed is adopted with `alembic stamp <baseline>`.
 
 ## Async database rules
 

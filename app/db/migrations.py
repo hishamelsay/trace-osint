@@ -1,0 +1,56 @@
+"""Programmatic access to the migration chain.
+
+Production changes the schema from the command line (``alembic upgrade head``).
+Two callers cannot use a shell: the test suite, which has to bring a temporary
+database to head before an application may start, and
+``scripts/dev_create_schema.py``, the documented development utility. Both go
+through this module.
+
+Alembic is imported inside the functions, so nothing on the application's import
+or request path pulls in a development dependency.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def alembic_config(database_url: str):
+    """Alembic configuration aimed at one database URL."""
+    from alembic.config import Config
+
+    config = Config(str(PROJECT_ROOT / "alembic.ini"))
+    config.set_main_option("script_location", str(PROJECT_ROOT / "migrations"))
+    config.set_main_option("sqlalchemy.url", database_url)
+    return config
+
+
+async def upgrade_to_head(database_url: str) -> None:
+    """Apply every pending migration to a database URL.
+
+    Alembic's environment builds its own event loop, so the command runs in a
+    worker thread and a caller inside a running loop keeps going.
+    """
+    from alembic import command
+
+    await asyncio.to_thread(command.upgrade, alembic_config(database_url), "head")
+
+
+async def downgrade_to_base(database_url: str) -> None:
+    """Roll the schema back to an empty database (schema only, not the file)."""
+    from alembic import command
+
+    await asyncio.to_thread(command.downgrade, alembic_config(database_url), "base")
+
+
+async def stamp_head(database_url: str) -> None:
+    """Record the head revision without running migrations.
+
+    The documented adoption route for a database that already has the tables.
+    """
+    from alembic import command
+
+    await asyncio.to_thread(command.stamp, alembic_config(database_url), "head")

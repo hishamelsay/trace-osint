@@ -21,7 +21,9 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from app.core.config import Settings
+from app.db.migrations import upgrade_to_head
 from app.main import create_app
+
 
 pytestmark = pytest.mark.integration
 
@@ -49,7 +51,12 @@ def make_settings(tmp_path: Path, name: str, **overrides: object) -> Settings:
 
 @asynccontextmanager
 async def running(settings: Settings) -> AsyncIterator[FastAPI]:
-    """An application with its real lifespan started and stopped."""
+    """An application with its real lifespan started and stopped.
+
+    The database is migrated first: the lifespan verifies the schema revision
+    and refuses to start a database that Alembic has not brought to head.
+    """
+    await upgrade_to_head(settings.database_url)
     application = create_app(settings)
     async with application.router.lifespan_context(application):
         yield application
@@ -114,6 +121,8 @@ async def test_c_two_applications_do_not_leak_configuration(tmp_path: Path) -> N
         tmp_path, "second", max_targets_per_investigation=4, default_phone_region="GB"
     )
 
+    await upgrade_to_head(first_settings.database_url)
+    await upgrade_to_head(second_settings.database_url)
     first = create_app(first_settings)
     second = create_app(second_settings)
     assert first.state.settings is first_settings

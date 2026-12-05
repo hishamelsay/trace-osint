@@ -4,8 +4,10 @@ An asynchronous, passive-OSINT investigation service for academic use. It
 accepts a username, email address or phone number, and (from Phase 3) checks
 public sources concurrently and reports what was observed.
 
-**Current status: Phase 1.1 complete - backend foundation only.** There is no
-platform scanner yet and the application never fabricates a finding.
+**Current status: Phase 1.2 complete - backend foundation only.** There is no
+platform scanner yet and the application never fabricates a finding. Alembic is
+the only authority over the database schema, and the application refuses to
+start a database that is not migrated.
 
 ## What exists today
 
@@ -23,6 +25,7 @@ platform scanner yet and the application never fabricates a finding.
 | `GET /api/investigations/{id}` | Implemented |
 | SQLAlchemy 2 async models, repositories, eager loading | Implemented |
 | Alembic migrations (async engine, SQLite batch mode) | Implemented in Phase 1.1 |
+| Alembic owns the schema; startup verifies the revision and refuses to run otherwise | Implemented in Phase 1.2 |
 | Platform scanner, email/phone analysis, dashboard, reports | Phases 2-8 |
 
 ## Requirements
@@ -40,11 +43,28 @@ cp .env.example .env                   # adjust if needed
 
 ## Run
 
+The startup sequence is mandatory and ordered. The application does not create,
+migrate or stamp the schema; it verifies the revision and refuses to start when
+the database is not at the head this code ships.
+
 ```bash
-./.venv/bin/alembic upgrade head       # bring the database to the current schema
+# 1. install dependencies
+uv pip install --python ./.venv/bin/python -r requirements-dev.txt
+# 2. configure the environment
+cp .env.example .env                   # TRACE_DATABASE_URL, TRACE_ENVIRONMENT, ...
+# 3. apply the migration chain
+./.venv/bin/alembic upgrade head
+# 4. verify the revision the database records
+./.venv/bin/alembic current            # must print 0002_findings_confidence_range (head)
+# 5. start the application
 ./.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 curl -s http://127.0.0.1:8000/api/health | python -m json.tool
 ```
+
+If step 4 is skipped, step 5 fails instead of serving: startup logs
+`startup refused: database is not at the expected schema revision` with the
+state, the current and expected revisions, and the command that fixes it, then
+exits with a non-zero status. Nothing is written to the database.
 
 Interactive API documentation: <http://127.0.0.1:8000/docs>
 
@@ -54,7 +74,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 59 tests
+./.venv/bin/python -m pytest -q            # 66 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -62,10 +82,10 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          59 tests across 9 modules
+tests/          66 tests across 10 modules
 migrations/     Alembic environment and versions
 docs/           architecture, API reference, decisions
-scripts/        dev server, evidence capture, database checks
+scripts/        dev server, evidence capture, schema head generator, dev schema utility
 alembic.ini     migration configuration
 ```
 
@@ -94,14 +114,18 @@ process without leaking configuration into each other.
 
 ## Database and migrations
 
-SQLite through `aiosqlite`, driven by SQLAlchemy 2 async. The schema is
-versioned with Alembic, which runs on the same async engine:
+SQLite through `aiosqlite`, driven by SQLAlchemy 2 async. **Alembic is the only
+authority over the schema.** The application never calls `create_all`, never
+stamps and never migrates; it reads the revision the database records and
+refuses to start unless that revision is the head it ships.
+
+### Production migration workflow
 
 ```bash
 ./.venv/bin/alembic upgrade head            # apply every pending migration
+./.venv/bin/alembic current                 # the revision the database is on
 ./.venv/bin/alembic downgrade -1            # roll back one migration
 ./.venv/bin/alembic downgrade base          # drop everything the migrations created
-./.venv/bin/alembic current                 # revision the database is on
 ./.venv/bin/alembic history --verbose       # the migration chain
 ./.venv/bin/alembic revision --autogenerate -m "add column"
 ```
@@ -114,19 +138,73 @@ Point a command at a different database without editing a file:
 
 Otherwise the URL comes from `TRACE_DATABASE_URL` (or `.env`), and failing that
 from the application default. Nothing in the repository contains a credential.
+Downgrading removes schema objects only; the database file and its rows are not
+deleted.
 
-**An existing database from Phase 1** already has the tables but no revision
-history. Adopt it without touching its rows:
+### Test database initialization
+
+Tests never touch a real database file and never rely on the application to
+build one. Each test gets a temporary SQLite file, the fixture runs the real
+migration chain (`upgrade head`) through `app/db/migrations.py`, and only then
+does the application start, because startup verifies the revision. That is why
+the suite exercises the production path instead of a shortcut.
+
+`Database.create_schema()` still exists, but only for tests that deliberately
+need the pre-Alembic shape of a database (the adoption test) and for the
+development utility below.
+
+### Legacy database adoption
+
+A database written before Alembic existed has the tables but no revision
+history, so the application refuses to start it. Check the schema against the
+chain, then record the revision once, by hand:
 
 ```bash
 ./.venv/bin/alembic stamp 72b110d04877     # mark the baseline as applied
 ./.venv/bin/alembic upgrade head           # apply what came after it
+./.venv/bin/alembic current                # confirm the head
 ```
 
-`tests/test_migrations.py` checks that `upgrade head` produces exactly the schema
-the ORM models declare, that `downgrade base` removes it, that a stamped
-database keeps every row, and that the confidence constraint rejects a score
-outside 0..1.
+Rows are untouched: `stamp` writes one row into `alembic_version` and nothing
+else. The application never performs this step for you.
+
+### Startup verification
+
+`app/db/schema_guard.py` classifies the database before anything is served:
+
+| State | What it means | What startup does |
+| --- | --- | --- |
+| `missing_version_table` | no `alembic_version` table | refuses, names `alembic upgrade head` / `alembic stamp` |
+| `no_revision` | the table exists, holds no row | refuses, names the head to stamp |
+| `outdated` | a known revision that is not the head | refuses, prints current and expected revision |
+| `unknown_revision` | a revision this code does not know | refuses, prints the known revisions |
+| `current` | the head this code ships | starts, logs `schema_revision` |
+
+The head comes from `app/db/schema_head.py`, which
+`scripts/write_schema_head.py` generates from `migrations/`. Run that script
+after adding a migration; `tests/test_migrations.py` fails if it is stale. This
+is what lets startup check the revision without importing Alembic, which stays a
+development dependency.
+
+### Development utility
+
+```bash
+./.venv/bin/python scripts/dev_create_schema.py --url sqlite+aiosqlite:///./scratch.db
+```
+
+Creates the tables from the ORM metadata and stamps the head, for a throwaway
+scratch database only. Never point it at a database whose contents matter.
+
+### What the tests prove
+
+`tests/test_schema_lifecycle.py` covers the reviewer's six cases: a fresh
+database is usable after `upgrade head`; startup against an unmigrated database
+fails and creates no tables; an outdated revision produces a clear error;
+startup at head succeeds; an existing database is adopted with `stamp` and keeps
+its rows; and the application package contains no schema mutation at all.
+`tests/test_migrations.py` proves `upgrade head` matches the ORM metadata,
+`downgrade base` removes it, and the confidence constraint holds at the storage
+layer.
 
 ## API
 

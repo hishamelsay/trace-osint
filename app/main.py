@@ -19,6 +19,7 @@ from app.api.routers import health, investigations
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
+from app.db.schema_guard import SchemaNotMigrated, verify_schema
 from app.db.session import Database
 
 DESCRIPTION = """
@@ -44,16 +45,39 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        """Create the schema on startup and dispose the engine on shutdown."""
+        """Verify the schema revision on startup, dispose the engine on shutdown.
+
+        Alembic owns the schema (see :mod:`app.db.schema_guard`). The application
+        never creates, migrates or stamps it: it reads the revision the database
+        records and refuses to start unless that revision is the head this code
+        ships. A refusal names the state, the current and expected revisions, and
+        the command that fixes it.
+        """
         database = Database(resolved.database_url, echo=resolved.database_echo)
         app.state.db = database
+        try:
+            revision = await verify_schema(database)
+        except SchemaNotMigrated as refusal:
+            await database.dispose()
+            logger.error(
+                "startup refused: database is not at the expected schema revision",
+                extra={
+                    "schema_state": refusal.state.value,
+                    "schema_revision": refusal.current,
+                    "schema_head": refusal.report.head,
+                    "database_dialect": database.dialect,
+                    "environment": resolved.environment,
+                },
+            )
+            raise
+        app.state.schema_revision = revision
         app.state.started_at = time.monotonic()
-        await database.create_schema()
         logger.info(
             "application started",
             extra={
                 "environment": resolved.environment,
                 "database_dialect": database.dialect,
+                "schema_revision": revision,
                 "version": resolved.app_version,
             },
         )

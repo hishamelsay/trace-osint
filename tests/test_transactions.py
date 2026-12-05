@@ -16,8 +16,10 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 
 from app.core.config import Settings
+from app.db.migrations import upgrade_to_head
 from app.db.session import Database
 from app.main import create_app
+
 
 pytestmark = pytest.mark.integration
 
@@ -34,6 +36,7 @@ def make_settings(tmp_path: Path, name: str) -> Settings:
 
 async def test_a_failed_commit_returns_500_and_stores_nothing(tmp_path: Path) -> None:
     settings = make_settings(tmp_path, "commit-failure")
+    await upgrade_to_head(settings.database_url)
     application = create_app(settings)
 
     async with application.router.lifespan_context(application):
@@ -73,6 +76,7 @@ async def test_a_failed_commit_returns_500_and_stores_nothing(tmp_path: Path) ->
 async def test_a_successful_write_is_committed_when_the_response_arrives(tmp_path: Path) -> None:
     """A separate connection sees the row as soon as the 201 is in hand."""
     settings = make_settings(tmp_path, "commit-success")
+    await upgrade_to_head(settings.database_url)
     application = create_app(settings)
     database_url = settings.database_url
 

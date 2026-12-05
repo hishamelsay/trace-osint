@@ -71,3 +71,17 @@ SQLite. No migration and no script deletes a database file or a row; an existing
 database is adopted with `alembic stamp` and upgraded in place. The migrated
 schema is compared against the ORM metadata on every test run so the two cannot
 drift. Enforced by `migrations/`, `alembic.ini` and `tests/test_migrations.py`.
+
+## I. Alembic owns the schema; startup only verifies it
+
+The application never creates, migrates or stamps the schema. The lifespan reads
+the recorded revision and refuses to start unless it is the head this code ships,
+naming the state, the current and expected revisions, and the command that fixes
+it. A refused startup writes nothing.
+
+Why: two entry points to the schema is how a database ends up with tables but no
+`alembic_version` row, after which `alembic upgrade head` fails on tables that
+already exist. Verification is a read; repair is a deliberate command run by a
+person. Enforced in `app/db/schema_guard.py`, pinned by
+`tests/test_schema_lifecycle.py`, and the head it compares against is generated
+into `app/db/schema_head.py` so the runtime needs no Alembic import.

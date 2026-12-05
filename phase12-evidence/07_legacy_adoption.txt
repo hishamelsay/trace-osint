@@ -1,0 +1,22 @@
+legacy database written with create_schema and one row
+
+$ TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/legacy.db uvicorn app.main:app --port 8016   # before adoption
+exit status: 3
+SchemaNotMigrated: Database schema is not managed by Alembic: there is no alembic_version table in sqlite+aiosqlite:////tmp/phase12/legacy.db. Alembic owns the schema and the application never creates it. Run `alembic upgrade head` for a new database, or, for a database that already has the tables from an earlier release, adopt it once with `alembic stamp head` after checking the schema matches. Verify with `alembic current`, then start the application.\n"}
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/legacy.db stamp head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running stamp_revision  -> 0002_findings_confidence_range
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/legacy.db current
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+0002_findings_confidence_range (head)
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/legacy.db upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+
+$ curl -s http://127.0.0.1:8017/api/investigations   # after adoption
+{"items":[{"id":"4c4238e5ff75402db002315ba9a05f96","status":"pending","label":"written before alembic","created_at":"2026-12-05T03:33:20.916618Z","updated_at":"2026-12-05T03:33:20.916623Z","targets":[]}],"total":1,"limit":50,"offset":0}

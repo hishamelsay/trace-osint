@@ -29,6 +29,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 
+from app.db import schema_head
 from app.db.base import Base
 from app.db.models import Investigation  # noqa: F401  (registers the tables)
 from app.db.session import Database
@@ -58,6 +59,20 @@ def table_names(database_path: Path) -> set[str]:
         return set(inspect(engine).get_table_names()) - {"alembic_version"}
     finally:
         engine.dispose()
+
+
+def test_generated_schema_head_matches_the_chain(tmp_path: Path) -> None:
+    """``app/db/schema_head.py`` is generated; it must still match ``migrations/``.
+
+    The application compares the database revision against that generated
+    constant, so a forgotten ``scripts/write_schema_head.py`` run would make a
+    correctly migrated database look outdated. This test fails first.
+    """
+    script = ScriptDirectory.from_config(alembic_config(tmp_path / "unused.db"))
+    assert schema_head.SCHEMA_HEAD == script.get_current_head()
+    assert set(schema_head.KNOWN_REVISIONS) == {
+        revision.revision for revision in script.walk_revisions()
+    }
 
 
 async def test_upgrade_creates_the_schema_the_models_declare(tmp_path: Path) -> None:

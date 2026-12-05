@@ -1,0 +1,25 @@
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/outdated.db upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/outdated.db downgrade -1
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0002_findings_confidence_range -> 72b110d04877, Enforce the confidence score range in the database.
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase12/outdated.db current
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+72b110d04877
+
+$ TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/outdated.db uvicorn app.main:app --port 8013
+exit status: 3
+
+--- process log
+{"timestamp": "2026-12-05T03:33:16.064286+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Started server process [4888]", "context": {"color_message": "Started server process [\u001b[36m%d\u001b[0m]"}}
+{"timestamp": "2026-12-05T03:33:16.064464+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Waiting for application startup."}
+{"timestamp": "2026-12-05T03:33:16.077032+00:00", "level": "ERROR", "logger": "app.main", "message": "startup refused: database is not at the expected schema revision", "context": {"schema_state": "outdated", "schema_revision": "72b110d04877", "schema_head": "0002_findings_confidence_range", "database_dialect": "sqlite", "environment": "test"}}
+{"timestamp": "2026-12-05T03:33:16.078647+00:00", "level": "ERROR", "logger": "uvicorn.error", "message": "Traceback (most recent call last):\n  File \"/downloads/trace-osint/.venv/lib/python3.12/site-packages/starlette/routing.py\", line 661, in lifespan\n    async with self.lifespan_context(app) as maybe_state:\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py\", line 210, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/routing.py\", line 258, in merged_lifespan\n    async with original_context(app) as maybe_original_state:\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py\", line 210, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/routing.py\", line 258, in merged_lifespan\n    async with original_context(app) as maybe_original_state:\n               ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py\", line 210, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/downloads/trace-osint/app/main.py\", line 59, in lifespan\n    revision = await verify_schema(database)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/downloads/trace-osint/app/db/schema_guard.py\", line 197, in verify_schema\n    raise SchemaNotMigrated(report)\napp.db.schema_guard.SchemaNotMigrated: Database sqlite+aiosqlite:////tmp/phase12/outdated.db is at revision 72b110d04877 but this code expects 0002_findings_confidence_range. Apply the pending migrations with `alembic upgrade head`, review the plan first with `alembic history --verbose`, then start the application. The application will not migrate the database itself.\n"}
+{"timestamp": "2026-12-05T03:33:16.078804+00:00", "level": "ERROR", "logger": "uvicorn.error", "message": "Application startup failed. Exiting."}

@@ -70,10 +70,16 @@ class Database:
             await session.close()
 
     async def create_schema(self) -> None:
-        """Create any missing tables."""
+        """Create any missing tables from the ORM metadata.
+
+        Test and development utility only. Production schema changes belong to
+        Alembic (``alembic upgrade head``); the application never calls this on
+        startup, and a database built this way is not migrated until it is
+        stamped (see :mod:`app.db.schema_guard`).
+        """
         async with self._engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
-        logger.info("database schema ready", extra={"dialect": self.dialect})
+        logger.info("database schema created from metadata", extra={"dialect": self.dialect})
 
     async def drop_schema(self) -> None:
         """Drop every table. Used by tests and local resets only."""
