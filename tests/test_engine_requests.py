@@ -1,0 +1,175 @@
+"""The HTTP request manager against controlled local servers.
+
+Every case here runs a real aiohttp client against a real local server. What
+each test proves is a property of the manager: the classification of a status,
+that a temporary failure is retried and a permanent one is not, that a timeout
+is bounded, that a body is capped, and that a redirect into the local network
+is refused.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from app.core.config import Settings
+from app.core.states import FindingState, classify_transport_status
+from app.engine.exceptions import ConnectTimeout, ResponseTooLarge, SourceNotApproved
+from tests.engine_support import FailingTransport, LocalServer, build_test_manager
+
+
+async def test_a_successful_response(settings: Settings) -> None:
+    async with LocalServer() as server:
+        manager = build_test_manager(settings=settings)
+        try:
+            result = await manager.fetch(server.url("/ok"))
+        finally:
+            await manager.aclose()
+    assert result.ok
+    assert result.status == 200
+    assert result.body == b"ok"
+    assert result.attempts == 1
+    assert server.requests == ["/ok"]
+
+
+async def test_a_404_is_returned_once_and_classified_without_claiming_absence(
+    settings: Settings,
+) -> None:
+    async with LocalServer() as server:
+        manager = build_test_manager(settings=settings, max_attempts=2)
+        try:
+            result = await manager.fetch(server.url("/notfound"))
+        finally:
+            await manager.aclose()
+    assert result.status == 404
+    assert result.attempts == 1  # a permanent client error is not retried
+    # Phase 1's rule holds: a bare 404 is not proof that an account is absent.
+    assert classify_transport_status(404) is FindingState.UNKNOWN
+
+
+async def test_a_429_is_retried_and_retry_after_is_honoured(settings: Settings) -> None:
+    async with LocalServer(retry_after="1") as server:
+        manager = build_test_manager(settings=settings, max_attempts=1, max_backoff=2.0)
+        try:
+            result = await manager.fetch(server.url("/rate"))
+        finally:
+            await manager.aclose()
+    assert result.status == 429
+    assert result.attempts == 2
+    assert result.elapsed_seconds >= 0.9  # the Retry-After delay, not our backoff
+    assert len(server.arrivals) == 2
+
+
+async def test_a_temporary_server_failure_is_retried_until_it_recovers(
+    settings: Settings,
+) -> None:
+    async with LocalServer(flaky_failures=2) as server:
+        manager = build_test_manager(settings=settings, max_attempts=2)
+        try:
+            result = await manager.fetch(server.url("/flaky"))
+        finally:
+            await manager.aclose()
+    assert result.status == 200
+    assert result.body == b"recovered"
+    assert result.attempts == 3
+    assert server.requests == ["/flaky", "/flaky", "/flaky"]
+
+
+async def test_a_permanent_client_error_is_not_retried(settings: Settings) -> None:
+    async with LocalServer() as server:
+        manager = build_test_manager(settings=settings, max_attempts=3)
+        try:
+            result = await manager.fetch(server.url("/bad"))
+        finally:
+            await manager.aclose()
+    assert result.status == 400
+    assert result.attempts == 1
+
+
+async def test_a_total_timeout_is_bounded_and_classified(settings: Settings) -> None:
+    async with LocalServer(slow_seconds=0.5) as server:
+        manager = build_test_manager(settings=settings, total_timeout=0.1)
+        try:
+            result = await manager.fetch(server.url("/slow"))
+        finally:
+            await manager.aclose()
+    assert result.status is None
+    assert result.error_type == "TotalTimeout"
+    assert result.elapsed_seconds < 0.5
+
+
+async def test_a_connect_timeout_is_classified(settings: Settings) -> None:
+    # A connect timeout cannot be produced reliably against a local socket, so the
+    # transport raises the same typed error the aiohttp transport maps to.
+    transport = FailingTransport(ConnectTimeout("connect timed out"))
+    manager = build_test_manager(settings=settings, transport=transport, max_attempts=1)
+    try:
+        result = await manager.fetch("http://127.0.0.1:9/ok")
+    finally:
+        await manager.aclose()
+    assert result.status is None
+    assert result.error_type == "ConnectTimeout"
+    assert transport.calls == 2  # a network failure is retried once
+
+
+async def test_an_oversized_response_is_refused(settings: Settings) -> None:
+    async with LocalServer(large_bytes=8192) as server:
+        manager = build_test_manager(settings=settings, max_bytes=1024)
+        try:
+            result = await manager.fetch(server.url("/large"))
+        finally:
+            await manager.aclose()
+    assert result.status is None
+    assert result.error_type == "refused"
+    assert "exceeded" in (result.error or "")
+
+
+async def test_a_redirect_to_a_public_path_is_followed(settings: Settings) -> None:
+    async with LocalServer() as server:
+        manager = build_test_manager(settings=settings)
+        try:
+            result = await manager.fetch(server.url("/redirect-ok"))
+        finally:
+            await manager.aclose()
+    assert result.status == 200
+    assert result.body == b"ok"
+
+
+async def test_a_redirect_into_the_local_network_is_refused(settings: Settings) -> None:
+    async with LocalServer() as server:
+        manager = build_test_manager(settings=settings)
+        try:
+            result = await manager.fetch(server.url("/redirect-metadata"))
+        finally:
+            await manager.aclose()
+    assert result.status is None
+    assert result.error_type == "blocked"
+    assert "metadata" in (result.error or "")
+    # The redirect target was never contacted: only the first hop was requested.
+    assert server.requests == ["/redirect-metadata"]
+
+
+async def test_a_redirect_loop_stops_at_the_configured_limit(settings: Settings) -> None:
+    async with LocalServer() as server:
+        manager = build_test_manager(settings=settings)
+        try:
+            result = await manager.fetch(server.url("/redirect-loop"))
+        finally:
+            await manager.aclose()
+    assert result.status is None
+    assert result.error_type == "refused"
+    assert "redirect" in (result.error or "")
+
+
+async def test_an_unapproved_host_never_reaches_the_network(settings: Settings) -> None:
+    # A URL outside the registry is a caller error, so it raises before any socket
+    # is opened rather than being reported as a source failure.
+    manager = build_test_manager(settings=settings, hosts=("example.com",))
+    try:
+        with pytest.raises(SourceNotApproved):
+            await manager.fetch("http://127.0.0.1:9/ok")
+    finally:
+        await manager.aclose()
+
+
+async def test_the_body_limit_error_is_typed(settings: Settings) -> None:
+    assert issubclass(ResponseTooLarge, Exception)

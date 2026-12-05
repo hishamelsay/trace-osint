@@ -85,3 +85,44 @@ already exist. Verification is a read; repair is a deliberate command run by a
 person. Enforced in `app/db/schema_guard.py`, pinned by
 `tests/test_schema_lifecycle.py`, and the head it compares against is generated
 into `app/db/schema_head.py` so the runtime needs no Alembic import.
+
+
+## Decision J - outbound requests are allowlisted, and loopback is test-only
+
+The engine never fetches a URL a caller supplies. A URL is requestable only when
+its host belongs to a registered source, and its destination is then checked
+address by address: loopback, private, link-local, reserved and multicast ranges
+are refused, cloud metadata endpoints are refused, and every redirect hop is
+re-checked before it is followed. Non-standard ports are refused as well.
+
+Loopback can be permitted only by a `NetworkPolicy` built with
+`allow_loopback=True`, and the production factory never builds one. Tests inject
+their own policy, which is the single place the exception exists. The alternative
+- a global switch or an environment variable - would make the exception
+reachable from configuration, which is exactly what an SSRF defence must not do.
+
+## Decision K - a bare HTTP status never becomes NOT_FOUND
+
+`classify_transport_status` maps 404 to `UNKNOWN`, as it has since Phase 1. Phase
+0 evidence showed that platforms answer 200 for accounts that cannot exist and
+404 for pages behind a login. A transport observation therefore records that the
+check happened, and only a platform rule (later phase) may say "absent". Phase 2
+keeps that rule in the engine: a failure is a failure, and an ambiguity stays an
+ambiguity.
+
+## Decision L - the plan is persisted before the first request
+
+`POST /run` writes the source rows and one `pending` row per (target, source)
+before the run task is created. Two reasons: a run cancelled immediately still
+records what it intended to do, and the per-task path becomes a plain lookup, so
+the tasks never race each other on a shared insert. The `sources` lookup keeps a
+savepoint-based retry for the same reason.
+
+## Decision M - the event bus is in process, and that is documented
+
+Server-Sent Events are served from an in-memory bus. Subscribers get bounded
+queues, heartbeats and cleanup, but a second uvicorn worker would not share the
+bus. The engine is therefore specified for a single worker, the limitation is
+stated in `docs/engine.md`, in the API documentation and in the Phase 2 report,
+and a shared broker is the documented upgrade path rather than an implied
+capability.

@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     log_level: LogLevel = "INFO"
     log_format: LogFormat = "json"
 
-    # --- asynchronous engine limits (consumed by the engine in Phase 2)
+    # --- asynchronous engine limits (consumed by app/engine/)
     max_concurrent_requests: int = Field(default=10, ge=1, le=25)
     per_host_max_concurrent: int = Field(default=2, ge=1, le=10)
     request_timeout_seconds: float = Field(default=12.0, gt=0, le=60)
@@ -70,6 +70,16 @@ class Settings(BaseSettings):
     retry_base_backoff_seconds: float = Field(default=0.5, ge=0)
     retry_max_backoff_seconds: float = Field(default=8.0, ge=0)
     retry_statuses: list[int] = Field(default_factory=lambda: [429, 500, 502, 503, 504])
+
+    # --- engine transport safety (Phase 2)
+    max_redirects: int = Field(default=3, ge=0, le=10)
+    per_host_min_interval_seconds: float = Field(default=0.0, ge=0.0, le=60.0)
+
+    # --- live progress and events (Phase 2)
+    sse_heartbeat_seconds: float = Field(default=15.0, gt=0, le=120)
+    sse_queue_size: int = Field(default=64, ge=1, le=1024)
+    sse_max_subscribers: int = Field(default=8, ge=1, le=64)
+    engine_shutdown_grace_seconds: float = Field(default=5.0, ge=0, le=60)
 
     # --- investigation input rules
     max_targets_per_investigation: int = Field(default=5, ge=1, le=20)

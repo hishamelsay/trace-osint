@@ -183,3 +183,45 @@ class Finding(Base, TimestampMixin):
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"Finding(id={self.id!r}, state={self.state!r})"
+
+
+class EngineTask(Base, TimestampMixin):
+    """Durable state of one (target, source) unit of engine work.
+
+    The engine keeps its live counters in memory, but every task it starts and
+    every task it finishes is written here, so progress survives a restart and a
+    later reader can tell what was actually attempted. The unique constraint is
+    what prevents duplicate execution of the same pair inside one investigation.
+    """
+
+    __tablename__ = "engine_tasks"
+    __table_args__ = (
+        UniqueConstraint(
+            "investigation_id",
+            "target_id",
+            "source_id",
+            name="uq_engine_tasks_investigation_target_source",
+        ),
+        Index("ix_engine_tasks_investigation_status", "investigation_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    investigation_id: Mapped[str] = mapped_column(
+        ForeignKey("investigations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    target_id: Mapped[int] = mapped_column(
+        ForeignKey("targets.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_id: Mapped[int] = mapped_column(
+        ForeignKey("sources.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending", index=True)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    http_status: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    finding_state: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"EngineTask(id={self.id!r}, status={self.status!r})"

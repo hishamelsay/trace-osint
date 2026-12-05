@@ -32,6 +32,7 @@ from sqlalchemy import create_engine, inspect
 from app.core.config import Settings
 from app.db.models import Investigation
 from app.db.schema_guard import SchemaNotMigrated, SchemaState, expected_head
+from app.db.schema_head import KNOWN_REVISIONS
 from app.db.session import Database
 from app.main import create_app
 
@@ -181,7 +182,8 @@ async def test_c_startup_against_an_outdated_revision_reports_both_revisions(
 
     report = refusal.value.report
     assert report.state is SchemaState.OUTDATED
-    assert report.current == "72b110d04877"
+    # One step behind the head this code ships, whatever that step is now.
+    assert report.current == KNOWN_REVISIONS[-2]
     assert report.head == expected_head()
     message = str(refusal.value)
     assert report.current in message and report.head in message
@@ -261,18 +263,15 @@ async def test_f_the_application_never_creates_or_changes_the_schema(
     settings = make_settings(migrated_path, "started-twice")
     await upgrade(settings.database_url)
     revision = expected_head()
+    # The tables the migration chain produced, whatever the chain contains now.
+    before = table_names(migrated_path)
 
     for _ in range(2):
         application = create_app(settings)
         async with application.router.lifespan_context(application):
             assert application.state.schema_revision == revision
-    assert table_names(migrated_path) == {
-        "alembic_version",
-        "findings",
-        "investigations",
-        "sources",
-        "targets",
-    }
+    # Starting the application twice adds and removes nothing.
+    assert table_names(migrated_path) == before
 
 
 async def test_g_a_revision_this_code_does_not_know_is_refused(tmp_path: Path) -> None:

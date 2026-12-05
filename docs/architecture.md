@@ -163,3 +163,28 @@ stale.
    is sent.
 6. The response is serialised from the fully loaded aggregate.
 7. One access log line is emitted with method, path, status and duration.
+
+
+## The engine (Phase 2)
+
+`app/engine/` is a package of single-purpose modules behind one facade,
+`InvestigationEngine`, which the application factory puts on `app.state.engine`.
+The HTTP layer never touches the transport: routers call the engine, the engine
+calls the request manager, and the request manager is the only code that opens a
+socket.
+
+Three boundaries are worth remembering:
+
+* **Safety before I/O.** `NetworkPolicy` decides whether a URL may be requested
+  at all: scheme, credentials, approved host, port, every resolved address, and
+  every redirect hop. Loopback is refused unless a test injects a policy that
+  allows it; the production factory never does.
+* **Limits around the request.** The rate limiter spaces requests per host, the
+  concurrency controller holds one global and one host permit for the duration,
+  and both release on success, failure, timeout and cancellation.
+* **Persistence outside the request.** Task rows and findings are written in
+  short transactions before and after the request, never during it.
+
+The engine adds one table, `engine_tasks` (migration `0003_engine_tasks`), one
+row per (target, source) pair. It is additive: no existing row is touched, and
+the downgrade drops only that table.

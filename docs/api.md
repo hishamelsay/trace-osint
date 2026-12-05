@@ -80,3 +80,36 @@ Returns the investigation with targets and findings, or `404`.
 
 Every response carries `X-Request-ID`, and the same id appears in error bodies
 and in the structured log line for that request.
+
+
+## Engine endpoints (Phase 2)
+
+### POST /api/investigations/{id}/run
+
+Starts a run. `202` with the initial progress. `404` when the investigation does
+not exist, `409` when it is already running or the engine is shutting down.
+Creating an investigation never starts one.
+
+```json
+{"investigation_id": "...", "status": "pending", "total_tasks": 2, "completed_tasks": 0,
+ "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": null,
+ "progress_percent": 0, "started_at": "2026-12-05T03:00:00+00:00",
+ "last_update": "2026-12-05T03:00:00+00:00"}
+```
+
+### POST /api/investigations/{id}/cancel
+
+Cancels the active run and returns the final progress. Tasks that never ran are
+counted as cancelled, and the persisted task rows are marked cancelled.
+
+### GET /api/investigations/{id}/progress
+
+The same shape. While the run is active the numbers come from the live tracker;
+afterwards they are rebuilt from the `engine_tasks` rows.
+
+### GET /api/investigations/{id}/events
+
+`text/event-stream`. Events: `snapshot` (first), `progress` (per task
+transition), `heartbeat` (when quiet), `done` (terminal; the stream then ends).
+A finished investigation delivers `snapshot` and `done` and closes. `429` when
+the investigation already has `sse_max_subscribers` streams.

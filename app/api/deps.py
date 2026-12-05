@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.db.repositories import FindingRepository, InvestigationRepository, SourceRepository
 from app.db.session import Database
+from app.engine.manager import InvestigationEngine
 
 
 def get_db(request: Request) -> Database:
@@ -43,7 +44,13 @@ async def get_session(db: Annotated[Database, Depends(get_db)]) -> AsyncIterator
         yield session
 
 
+def get_engine(request: Request) -> InvestigationEngine:
+    """The investigation engine belonging to this application instance."""
+    return request.app.state.engine
+
+
 SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
+EngineDep = Annotated[InvestigationEngine, Depends(get_engine)]
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 
 

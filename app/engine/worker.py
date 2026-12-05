@@ -1,0 +1,166 @@
+"""One unit of engine work: check one target against one source.
+
+The worker is deliberately thin. It asks the request manager for one URL, maps
+the result to a finding state, and persists two things in short-lived sessions:
+the task row (what the engine did) and the finding (what was observed). No
+database session is open while the request is in flight, and nothing here ever
+turns a transport problem into a negative finding.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from typing import Callable
+
+from app.core.logging import get_logger
+from app.core.states import FindingState, VerificationStatus, classify_transport_status
+from app.db.repositories.engine_tasks import EngineTaskRepository
+from app.db.repositories.findings import FindingRepository, SourceRepository
+from app.db.session import Database
+from app.engine.exceptions import EngineError
+from app.engine.models import FetchResult, TaskOutcome, TaskSpec, TaskStatus
+from app.engine.request_manager import HttpRequestManager
+
+logger = get_logger(__name__)
+
+
+class SourceWorker:
+    """Execute one (target, source) task."""
+
+    def __init__(
+        self,
+        *,
+        request_manager: HttpRequestManager,
+        database: Database,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None:
+        self._requests = request_manager
+        self._database = database
+        self._clock = clock
+
+    async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+        """Run one task and persist its task row and finding."""
+        url = task.source.url_for(task.target.value)
+        started = self._clock()
+        await self._mark_running(task, investigation_id)
+        try:
+            result = await self._requests.fetch(url, label=task.key)
+        except asyncio.CancelledError:
+            raise
+        except EngineError as exc:
+            logger.warning(
+                "task failed before a response",
+                extra={"investigation_id": investigation_id, "task": task.key, "reason": str(exc)},
+            )
+            outcome = TaskOutcome(
+                task=task,
+                status=TaskStatus.FAILED,
+                state=FindingState.ERROR,
+                error=str(exc),
+                duration_seconds=self._clock() - started,
+            )
+            await self._persist(task, investigation_id, outcome, None)
+            return outcome
+        duration = self._clock() - started
+        outcome = self._classify(task, result, duration)
+        await self._persist(task, investigation_id, outcome, result)
+        return outcome
+
+    def _classify(self, task: TaskSpec, result: FetchResult, duration: float) -> TaskOutcome:
+        """Map a fetch result to a task status and a finding state."""
+        if result.status is None:
+            state = FindingState.RATE_LIMITED if result.error_type == "status" else FindingState.ERROR
+            return TaskOutcome(
+                task=task,
+                status=TaskStatus.FAILED,
+                state=state,
+                attempts=result.attempts,
+                error=result.error or "no response",
+                duration_seconds=duration,
+            )
+        state = classify_transport_status(result.status)
+        status = TaskStatus.COMPLETED
+        if state in (FindingState.ERROR, FindingState.RATE_LIMITED):
+            status = TaskStatus.FAILED
+        return TaskOutcome(
+            task=task,
+            status=status,
+            state=state,
+            attempts=result.attempts,
+            http_status=result.status,
+            duration_seconds=duration,
+            bytes_received=len(result.body),
+        )
+
+    async def _mark_running(self, task: TaskSpec, investigation_id: str) -> None:
+        """Record that this task started, in its own short transaction."""
+        async with self._database.transaction() as session:
+            source = await SourceRepository(session).get_or_create(
+                task.source.name,
+                category=task.source.category,
+                base_url=task.source.base_url or task.source.url_template,
+            )
+            repository = EngineTaskRepository(session)
+            row = await repository.get_or_create(
+                investigation_id=investigation_id,
+                target_id=task.target.id,
+                source_id=source.id,
+            )
+            await repository.mark_running(row)
+
+    async def _persist(
+        self,
+        task: TaskSpec,
+        investigation_id: str,
+        outcome: TaskOutcome,
+        result: FetchResult | None,
+    ) -> None:
+        """Store the task result and the finding in one short transaction."""
+        evidence = self._evidence_text(task, outcome, result)
+        async with self._database.transaction() as session:
+            sources = SourceRepository(session)
+            source = await sources.get_or_create(
+                task.source.name,
+                category=task.source.category,
+                base_url=task.source.base_url or task.source.url_template,
+            )
+            tasks = EngineTaskRepository(session)
+            row = await tasks.get_or_create(
+                investigation_id=investigation_id,
+                target_id=task.target.id,
+                source_id=source.id,
+            )
+            await tasks.mark_finished(
+                row,
+                status=outcome.status,
+                finding_state=outcome.state,
+                attempts=outcome.attempts,
+                http_status=outcome.http_status,
+                error=outcome.error,
+            )
+            await FindingRepository(session).upsert(
+                investigation_id=investigation_id,
+                target_id=task.target.id,
+                source=source,
+                state=outcome.state,
+                verification_status=VerificationStatus.INCONCLUSIVE,
+                evidence_summary=evidence,
+                public_url=result.url if result and result.status is not None else None,
+            )
+
+    @staticmethod
+    def _evidence_text(task: TaskSpec, outcome: TaskOutcome, result: FetchResult | None) -> str:
+        """Describe the check that produced the row, without guessing an identity."""
+        if outcome.http_status is None:
+            return (
+                f"No response from {task.source.name}: {outcome.error}. "
+                f"This is a transport outcome after {outcome.attempts} attempt(s), not a statement "
+                f"about whether the target exists there."
+            )
+        return (
+            f"HTTP {outcome.http_status} from {task.source.name} in "
+            f"{outcome.duration_seconds:.3f}s, {outcome.bytes_received} bytes, "
+            f"{outcome.attempts} attempt(s). The transport reached the source; this phase records "
+            f"the check, not an account verdict."
+        )

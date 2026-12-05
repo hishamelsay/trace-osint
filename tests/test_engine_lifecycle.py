@@ -1,0 +1,467 @@
+"""Investigation lifecycle, persistence and live progress.
+
+Each test builds a real engine against a temporary migrated database and a real
+local HTTP server. Nothing is mocked except the source's behaviour: the engine
+starts, sends requests, persists task rows and findings, and publishes events
+exactly as it does in production.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from types import SimpleNamespace
+from typing import AsyncIterator, Sequence
+
+import pytest
+import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+
+from app.core.config import Settings
+from app.core.states import InvestigationStatus, TargetKind
+from app.db.migrations import upgrade_to_head
+from app.db.repositories.engine_tasks import EngineTaskRepository
+from app.db.repositories.investigations import InvestigationRepository, TargetSpec
+from app.db.session import Database
+from app.engine.concurrency import ConcurrencyController
+from app.engine.events import EventBus
+from app.engine.exceptions import (
+    InvestigationAlreadyRunning,
+    InvestigationNotFound,
+    SubscriberLimitReached,
+)
+from app.engine.manager import InvestigationEngine
+from app.engine.models import SourceRegistry, SourceSpec
+from app.engine.network import NetworkPolicy
+from app.engine.rate_limiter import HostRateLimiter
+from app.engine.request_manager import AiohttpTransport, HttpRequestManager
+from app.engine.retry import RetryPolicy
+from app.engine.timeout import Timeouts
+from app.main import create_app
+from tests.engine_support import LocalServer
+
+
+@pytest_asyncio.fixture
+async def env(settings: Settings) -> AsyncIterator[SimpleNamespace]:
+    """A migrated database and a local server, shared by the tests below."""
+    await upgrade_to_head(settings.database_url)
+    database = Database(settings.database_url)
+    async with LocalServer(slow_seconds=0.05) as server:
+        yield SimpleNamespace(settings=settings, database=database, server=server)
+    await database.dispose()
+
+
+def source(env: SimpleNamespace, path: str = "/ok", name: str = "local") -> SourceSpec:
+    """An approved source pointing at the local server."""
+    return SourceSpec(name=name, host="127.0.0.1", url_template=env.server.url(path), category="test")
+
+
+async def make_engine(
+    env: SimpleNamespace,
+    sources: Sequence[SourceSpec],
+    *,
+    total_timeout: float = 2.0,
+    concurrency: int = 4,
+    bus: EventBus | None = None,
+) -> InvestigationEngine:
+    """Build and start an engine wired to the local server."""
+    registry = SourceRegistry(sources=tuple(sources))
+    policy = NetworkPolicy(allowed_hosts=registry.hosts, allow_loopback=True)
+    timeouts = Timeouts(connect_seconds=1.0, total_seconds=total_timeout)
+    manager = HttpRequestManager(
+        transport=AiohttpTransport(
+            policy=policy,
+            timeouts=timeouts,
+            user_agent="trace-test",
+            max_connections=concurrency,
+            max_connections_per_host=concurrency,
+            max_bytes=65536,
+        ),
+        policy=policy,
+        retry_policy=RetryPolicy(max_attempts=0, base_backoff_seconds=0.01, max_backoff_seconds=0.02),
+        limiter=HostRateLimiter(),
+        controller=ConcurrencyController(
+            max_concurrent_requests=concurrency, per_host_max_concurrent=concurrency
+        ),
+        timeouts=timeouts,
+        max_bytes=65536,
+        user_agent="trace-test",
+    )
+    engine = InvestigationEngine(
+        settings=env.settings,
+        database=env.database,
+        registry=registry,
+        request_manager=manager,
+        bus=bus,
+    )
+    await engine.start()
+    return engine
+
+
+async def make_investigation(env: SimpleNamespace, values: Sequence[str] = ("alice",)) -> str:
+    """Store an investigation with one target per value."""
+    async with env.database.transaction() as session:
+        investigation = await InvestigationRepository(session).create(
+            [TargetSpec(kind=TargetKind.USERNAME, value=value) for value in values]
+        )
+        return investigation.id
+
+
+async def read_status(env: SimpleNamespace, investigation_id: str) -> str:
+    """The persisted status of one investigation."""
+    async with env.database.transaction() as session:
+        investigation = await InvestigationRepository(session).get(investigation_id)
+        assert investigation is not None
+        return investigation.status
+
+
+async def read_tasks(env: SimpleNamespace, investigation_id: str):
+    """The persisted task rows of one investigation."""
+    async with env.database.transaction() as session:
+        return list(await EngineTaskRepository(session).list_for_investigation(investigation_id))
+
+
+async def read_findings(env: SimpleNamespace, investigation_id: str):
+    """The persisted findings of one investigation."""
+    from app.db.repositories.findings import FindingRepository
+
+    async with env.database.transaction() as session:
+        return list(await FindingRepository(session).list_for_investigation(investigation_id))
+
+
+async def test_a_run_completes_and_persists_progress_and_findings(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env)])
+    try:
+        investigation_id = await make_investigation(env, ("alice", "bob"))
+        initial = await engine.submit(investigation_id)
+        assert initial.total_tasks == 2
+        assert initial.status == "pending"
+        final = await engine.wait(investigation_id, timeout=5)
+    finally:
+        await engine.shutdown()
+
+    assert final.status == "completed"
+    assert final.completed_tasks == 2
+    assert final.successful_tasks == 2
+    assert final.failed_tasks == 0
+    assert final.progress_percent == 100
+    assert await read_status(env, investigation_id) == InvestigationStatus.COMPLETED.value
+    tasks = await read_tasks(env, investigation_id)
+    assert [task.status for task in tasks] == ["completed", "completed"]
+    findings = await read_findings(env, investigation_id)
+    assert len(findings) == 2
+    # A 200 from a transport is not proof that an account exists; the state says so.
+    assert {finding.state for finding in findings} == {"UNKNOWN"}
+    assert all("not an account verdict" in (finding.evidence_summary or "") for finding in findings)
+
+
+async def test_a_second_run_of_the_same_investigation_is_refused(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/slow")])
+    try:
+        investigation_id = await make_investigation(env)
+        await engine.submit(investigation_id)
+        with pytest.raises(InvestigationAlreadyRunning):
+            await engine.submit(investigation_id)
+        await engine.wait(investigation_id, timeout=5)
+        # Once finished, the same investigation may be run again; findings are
+        # updated in place rather than duplicated.
+        await engine.submit(investigation_id)
+        await engine.wait(investigation_id, timeout=5)
+        findings = await read_findings(env, investigation_id)
+    finally:
+        await engine.shutdown()
+    assert len(findings) == 1
+
+
+async def test_an_unknown_investigation_is_reported(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env)])
+    try:
+        with pytest.raises(InvestigationNotFound):
+            await engine.submit("does-not-exist")
+        with pytest.raises(InvestigationNotFound):
+            await engine.progress("does-not-exist")
+    finally:
+        await engine.shutdown()
+
+
+async def test_cancellation_stops_the_run_and_persists_it(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/never")])
+    try:
+        investigation_id = await make_investigation(env, ("alice", "bob", "carol"))
+        await engine.submit(investigation_id)
+        for _ in range(200):
+            if (await engine.progress(investigation_id)).status == "running":
+                break
+            await asyncio.sleep(0.01)
+        snapshot = await engine.cancel(investigation_id)
+        assert engine.active_runs == 0
+    finally:
+        await engine.shutdown()
+
+    assert snapshot.status == "cancelled"
+    assert snapshot.cancelled_tasks == 3
+    assert await read_status(env, investigation_id) == InvestigationStatus.CANCELLED.value
+    tasks = await read_tasks(env, investigation_id)
+    assert {task.status for task in tasks} == {"cancelled"}
+
+
+async def test_partial_findings_survive_a_failing_task(env: SimpleNamespace) -> None:
+    failing = SourceSpec(name="slow", host="127.0.0.1", url_template=env.server.url("/slow"), category="test")
+    engine = await make_engine(env, [source(env), failing], total_timeout=0.05)
+    try:
+        investigation_id = await make_investigation(env)
+        await engine.submit(investigation_id)
+        final = await engine.wait(investigation_id, timeout=5)
+    finally:
+        await engine.shutdown()
+
+    assert final.total_tasks == 2
+    assert final.completed_tasks == 2
+    assert final.successful_tasks == 1
+    assert final.failed_tasks == 1
+    # The successful check is kept, and the failure is recorded as a failure
+    # rather than as a negative finding about the target.
+    findings = await read_findings(env, investigation_id)
+    assert len(findings) == 2
+    assert {finding.state for finding in findings} == {"UNKNOWN", "ERROR"}
+    tasks = await read_tasks(env, investigation_id)
+    statuses = {task.status for task in tasks}
+    assert statuses == {"completed", "failed"}
+    failed = next(task for task in tasks if task.status == "failed")
+    assert failed.finding_state == "ERROR"
+    assert await read_status(env, investigation_id) == InvestigationStatus.COMPLETED.value
+
+
+async def test_two_investigations_run_at_the_same_time(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/slow")])
+    try:
+        first = await make_investigation(env, ("alice",))
+        second = await make_investigation(env, ("bob",))
+        await engine.submit(first)
+        await engine.submit(second)
+        assert engine.active_runs == 2
+        await engine.wait(first, timeout=5)
+        await engine.wait(second, timeout=5)
+    finally:
+        await engine.shutdown()
+
+    assert len(await read_findings(env, first)) == 1
+    assert len(await read_findings(env, second)) == 1
+
+
+async def test_shutdown_cancels_active_runs_and_records_them(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/never")])
+    investigation_id = await make_investigation(env, ("alice",))
+    await engine.submit(investigation_id)
+    for _ in range(200):
+        if (await engine.progress(investigation_id)).status == "running":
+            break
+        await asyncio.sleep(0.01)
+    await engine.shutdown()
+    assert engine.active_runs == 0
+    assert await read_status(env, investigation_id) == InvestigationStatus.CANCELLED.value
+    tasks = await read_tasks(env, investigation_id)
+    assert {task.status for task in tasks} == {"cancelled"}
+
+
+async def test_progress_of_a_finished_run_is_rebuilt_from_the_database(
+    env: SimpleNamespace,
+) -> None:
+    engine = await make_engine(env, [source(env)])
+    investigation_id = await make_investigation(env, ("alice", "bob"))
+    await engine.submit(investigation_id)
+    await engine.wait(investigation_id, timeout=5)
+    await engine.shutdown()
+
+    fresh = await make_engine(env, [source(env)])
+    try:
+        snapshot = await fresh.progress(investigation_id)
+    finally:
+        await fresh.shutdown()
+    assert snapshot.status == "completed"
+    assert snapshot.total_tasks == 2
+    assert snapshot.completed_tasks == 2
+    assert snapshot.successful_tasks == 2
+
+
+async def test_the_progress_endpoint_serves_an_unstarted_investigation(
+    env: SimpleNamespace,
+) -> None:
+    engine = await make_engine(env, [source(env)])
+    application = create_app(env.settings)
+    try:
+        async with application.router.lifespan_context(application):
+            application.state.engine = engine
+            investigation_id = await make_investigation(env)
+            transport = ASGITransport(app=application)
+            async with AsyncClient(transport=transport, base_url="http://trace.test") as client:
+                progress = await client.get(f"/api/investigations/{investigation_id}/progress")
+                missing = await client.get("/api/investigations/nope/progress")
+                unknown_run = await client.post("/api/investigations/nope/run")
+    finally:
+        await engine.shutdown()
+
+    assert progress.status_code == 200
+    body = progress.json()
+    assert body["status"] == "pending"
+    assert body["total_tasks"] == 0
+    assert body["progress_percent"] == 0
+    assert missing.status_code == 404
+    assert unknown_run.status_code == 404
+
+
+async def test_the_run_endpoint_reports_a_conflict_while_running(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/hold")])
+    application = create_app(env.settings)
+    try:
+        async with application.router.lifespan_context(application):
+            application.state.engine = engine
+            investigation_id = await make_investigation(env)
+            transport = ASGITransport(app=application)
+            async with AsyncClient(transport=transport, base_url="http://trace.test") as client:
+                accepted = await client.post(f"/api/investigations/{investigation_id}/run")
+                conflict = await client.post(f"/api/investigations/{investigation_id}/run")
+                cancelled = await client.post(f"/api/investigations/{investigation_id}/cancel")
+            await engine.wait(investigation_id, timeout=5)
+    finally:
+        await engine.shutdown()
+
+    assert accepted.status_code == 202
+    assert accepted.json()["total_tasks"] == 1
+    assert conflict.status_code == 409
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "cancelled"
+
+
+async def test_the_events_endpoint_streams_real_progress(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/hold")])
+    application = create_app(env.settings)
+    try:
+        async with application.router.lifespan_context(application):
+            application.state.engine = engine
+            investigation_id = await make_investigation(env)
+            await engine.submit(investigation_id)
+            transport = ASGITransport(app=application)
+            async with AsyncClient(transport=transport, base_url="http://trace.test") as client:
+                response = await client.get(
+                    f"/api/investigations/{investigation_id}/events", timeout=10
+                )
+            await engine.wait(investigation_id, timeout=5)
+    finally:
+        await engine.shutdown()
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    body = response.text
+    assert "event: snapshot" in body
+    assert "event: progress" in body
+    assert "event: done" in body
+    assert '"progress_percent"' in body
+    # The subscriber was removed when the stream ended.
+    assert engine.bus.stats()["subscribers"] == 0
+
+
+async def test_the_events_endpoint_ends_for_a_finished_investigation(
+    env: SimpleNamespace,
+) -> None:
+    engine = await make_engine(env, [source(env)])
+    application = create_app(env.settings)
+    try:
+        async with application.router.lifespan_context(application):
+            application.state.engine = engine
+            investigation_id = await make_investigation(env)
+            await engine.submit(investigation_id)
+            await engine.wait(investigation_id, timeout=5)
+            transport = ASGITransport(app=application)
+            async with AsyncClient(transport=transport, base_url="http://trace.test") as client:
+                response = await client.get(
+                    f"/api/investigations/{investigation_id}/events", timeout=10
+                )
+    finally:
+        await engine.shutdown()
+
+    assert response.status_code == 200
+    assert "event: snapshot" in response.text
+    assert "event: done" in response.text
+
+
+async def test_a_subscriber_gets_the_snapshot_first_and_heartbeats_after(
+    env: SimpleNamespace,
+) -> None:
+    bus = EventBus(queue_size=4, heartbeat_seconds=0.05, max_subscribers=2)
+    engine = await make_engine(env, [source(env, "/hold")], bus=bus)
+    try:
+        investigation_id = await make_investigation(env)
+        await engine.submit(investigation_id)
+        subscription = await engine.subscribe(investigation_id)
+        stream = subscription.stream()
+        first = await anext(stream)
+        heartbeat = {"event": "none"}
+        for _ in range(10):
+            event = await anext(stream)
+            if event["event"] == "heartbeat":
+                heartbeat = event
+                break
+        await stream.aclose()
+    finally:
+        await engine.shutdown()
+
+    assert first["event"] == "snapshot"
+    assert first["data"]["investigation_id"] == investigation_id
+    assert heartbeat["event"] == "heartbeat"
+
+
+async def test_a_slow_subscriber_cannot_grow_its_queue_without_limit(
+    env: SimpleNamespace,
+) -> None:
+    bus = EventBus(queue_size=2, heartbeat_seconds=5.0, max_subscribers=2)
+    engine = await make_engine(env, [source(env, "/hold")], bus=bus)
+    try:
+        investigation_id = await make_investigation(env)
+        await engine.submit(investigation_id)
+        subscription = await engine.subscribe(investigation_id)
+        for _ in range(10):
+            bus.publish(investigation_id, {"event": "progress", "data": {"n": 1}})
+        stats = bus.stats()
+        await subscription.stream().aclose()
+    finally:
+        await engine.shutdown()
+
+    assert subscription.dropped >= 8  # bounded queue, oldest dropped
+    assert stats["queue_size"] == 2
+    assert stats["dropped"] >= 8
+
+
+async def test_the_subscriber_limit_is_enforced(env: SimpleNamespace) -> None:
+    bus = EventBus(queue_size=2, heartbeat_seconds=5.0, max_subscribers=1)
+    engine = await make_engine(env, [source(env, "/hold")], bus=bus)
+    try:
+        investigation_id = await make_investigation(env)
+        await engine.submit(investigation_id)
+        subscription = await engine.subscribe(investigation_id)
+        with pytest.raises(SubscriberLimitReached):
+            bus.subscribe(investigation_id, initial={})
+        subscription.close()
+        assert bus.stats()["subscribers"] == 0
+    finally:
+        await engine.shutdown()
+
+
+async def test_a_disconnected_subscriber_is_cleaned_up(env: SimpleNamespace) -> None:
+    bus = EventBus(queue_size=4, heartbeat_seconds=5.0, max_subscribers=2)
+    engine = await make_engine(env, [source(env, "/hold")], bus=bus)
+    try:
+        investigation_id = await make_investigation(env)
+        await engine.submit(investigation_id)
+        subscription = await engine.subscribe(investigation_id)
+        assert bus.stats()["subscribers"] == 1
+        stream = subscription.stream()
+        await anext(stream)  # the snapshot
+        await stream.aclose()  # the client went away
+        assert bus.stats()["subscribers"] == 0
+        # A new subscriber is accepted immediately, so nothing was left behind.
+        replacement = await engine.subscribe(investigation_id)
+        assert bus.stats()["subscribers"] == 1
+        replacement.close()
+    finally:
+        await engine.shutdown()

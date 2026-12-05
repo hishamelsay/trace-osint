@@ -21,14 +21,18 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.db.schema_guard import SchemaNotMigrated, verify_schema
 from app.db.session import Database
+from app.engine.init import create_engine
 
 DESCRIPTION = """
 TRACE OSINT is an asynchronous, passive-OSINT investigation service.
 
 Phase 1 provides the backend foundation: validated investigation intake, an
 asynchronous SQLite persistence layer, typed errors and structured logging.
-Platform scanning, email/phone analysis and reporting are delivered in later
-phases and are not simulated here.
+Phase 2 adds the asynchronous investigation engine: bounded global and per-host
+concurrency, an SSRF-safe HTTP request manager, retries with backoff and
+Retry-After handling, a task lifecycle with cancellation, durable progress and
+Server-Sent Events. Platform-specific scanning is a later phase and is not
+simulated here.
 """
 
 
@@ -71,6 +75,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             raise
         app.state.schema_revision = revision
+        engine = create_engine(settings=resolved, database=database)
+        app.state.engine = engine
+        await engine.start()
         app.state.started_at = time.monotonic()
         logger.info(
             "application started",
@@ -84,6 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await engine.shutdown()
             await database.dispose()
             logger.info("application stopped")
 

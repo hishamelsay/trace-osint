@@ -74,7 +74,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 66 tests
+./.venv/bin/python -m pytest -q            # 129 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -82,7 +82,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          66 tests across 10 modules
+tests/          129 tests across 13 modules
 migrations/     Alembic environment and versions
 docs/           architecture, API reference, decisions
 scripts/        dev server, evidence capture, schema head generator, dev schema utility
@@ -111,6 +111,30 @@ application.state.settings          # the only settings this app will use
 
 Two applications built with different settings can therefore run in one
 process without leaking configuration into each other.
+
+## The asynchronous engine
+
+Phase 2 adds the engine that actually performs checks. It is documented in
+[docs/engine.md](docs/engine.md); the short version:
+
+```
+POST /api/investigations/{id}/run       start a run (202, one task per target and source)
+POST /api/investigations/{id}/cancel    cancel it (tasks that never ran become cancelled)
+GET  /api/investigations/{id}/progress  live counters while running, persisted counts after
+GET  /api/investigations/{id}/events    Server-Sent Events: snapshot, progress, heartbeat, done
+```
+
+A source is contactable only after an operator registers it in the `sources`
+table with a base URL. The engine ships with no platform list, so nothing
+external is scanned in this phase.
+
+Limits come from the existing settings, not from new duplicates:
+`max_concurrent_requests`, `per_host_max_concurrent`, `request_timeout_seconds`,
+`connect_timeout_seconds`, `max_response_bytes`, `retry_max_attempts`,
+`retry_base_backoff_seconds`, `retry_max_backoff_seconds`, `retry_statuses`.
+Phase 2 adds `max_redirects`, `per_host_min_interval_seconds`,
+`sse_heartbeat_seconds`, `sse_queue_size`, `sse_max_subscribers` and
+`engine_shutdown_grace_seconds`.
 
 ## Database and migrations
 

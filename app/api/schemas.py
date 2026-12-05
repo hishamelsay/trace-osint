@@ -178,6 +178,45 @@ class InvestigationListOut(BaseModel):
     offset: int
 
 
+class ProgressOut(BaseModel):
+    """Live or persisted progress of one investigation run."""
+
+    investigation_id: str
+    status: str
+    total_tasks: int
+    completed_tasks: int
+    successful_tasks: int
+    failed_tasks: int
+    cancelled_tasks: int
+    current_source: str | None = None
+    progress_percent: int
+    started_at: datetime | None = None
+    last_update: datetime
+
+    @field_validator("last_update", "started_at", mode="before")
+    @classmethod
+    def _utc(cls, value: datetime | None) -> datetime | None:
+        """Normalise timestamps to UTC, as everywhere else in this API."""
+        return _as_utc(value) if value is not None else None
+
+    @classmethod
+    def from_snapshot(cls, snapshot: object) -> "ProgressOut":
+        """Build the response model from an engine snapshot."""
+        return cls(
+            investigation_id=snapshot.investigation_id,  # type: ignore[attr-defined]
+            status=snapshot.status,  # type: ignore[attr-defined]
+            total_tasks=snapshot.total_tasks,  # type: ignore[attr-defined]
+            completed_tasks=snapshot.completed_tasks,  # type: ignore[attr-defined]
+            successful_tasks=snapshot.successful_tasks,  # type: ignore[attr-defined]
+            failed_tasks=snapshot.failed_tasks,  # type: ignore[attr-defined]
+            cancelled_tasks=snapshot.cancelled_tasks,  # type: ignore[attr-defined]
+            current_source=snapshot.current_source,  # type: ignore[attr-defined]
+            progress_percent=snapshot.progress_percent,  # type: ignore[attr-defined]
+            started_at=snapshot.started_at,  # type: ignore[attr-defined]
+            last_update=snapshot.last_update,  # type: ignore[attr-defined]
+        )
+
+
 class DatabaseHealth(BaseModel):
     """Database status as reported by the health endpoint."""
 
