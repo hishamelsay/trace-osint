@@ -1,5 +1,5 @@
 {
-  "_note": "DRAFT working artifact for the tier-A entries, derived mechanically from candidates.json. Do not copy into the catalog as-is: identifier_field_path is None wherever the recorded existing body does not carry the handle as a leaf (dev-code pack rows do not record existing_handle), and absent_body_fields is empty where the absent body's values sit under arrays the snippet truncated. handle_pattern, policy_url and profile_template are pending the documented metadata and are listed per row.",
+  "_note": "DRAFT working artifact for the tier-A entries, derived mechanically from candidates.json. Do not copy into the catalog as-is: identifier_field_path is the path at which the recorded existing body carries the identifier that was probed, resolved on 2026-12-05 from existing-bodies.json (full bodies; the snippets in candidates.json stop at 2000 bytes and hid the field for two platforms). Two earlier values were wrong and are corrected here: gitee names the handle at $.login, not $.remark, and huggingface names it at $.user. absent_body_fields is empty where the absent body's values sit under arrays the snippet truncated. handle_pattern, policy_url and profile_template are pending the documented metadata and are listed per row.",
   "rows": [
     {
       "platform": "stackoverflow",
@@ -7,7 +7,7 @@
       "profile_template": null,
       "base_url": "https://api.stackexchange.com",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.items[0].user_id",
       "absent_http_statuses": [
         200
       ],
@@ -34,7 +34,7 @@
       "profile_template": null,
       "base_url": "https://api.stackexchange.com",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.items[0].account_id",
       "absent_http_statuses": [
         200
       ],
@@ -61,7 +61,7 @@
       "profile_template": null,
       "base_url": "https://api.stackexchange.com",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.items[0].account_id",
       "absent_http_statuses": [
         200
       ],
@@ -88,7 +88,7 @@
       "profile_template": null,
       "base_url": "https://api.bitbucket.org",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.name",
       "absent_http_statuses": [
         404
       ],
@@ -124,7 +124,7 @@
       "profile_template": null,
       "base_url": "https://rubygems.org",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.handle",
       "absent_http_statuses": [
         404
       ],
@@ -155,7 +155,7 @@
       "profile_template": null,
       "base_url": "https://huggingface.co",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.user",
       "absent_http_statuses": [
         404
       ],
@@ -186,7 +186,7 @@
       "profile_template": null,
       "base_url": "https://codeforces.com",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.result[0].handle",
       "absent_http_statuses": [
         400
       ],
@@ -222,7 +222,7 @@
       "profile_template": null,
       "base_url": "https://www.codewars.com",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.username",
       "absent_http_statuses": [
         404
       ],
@@ -254,7 +254,7 @@
       "profile_template": null,
       "base_url": "https://gitee.com",
       "detection": "json_object",
-      "identifier_field_path": "$.remark",
+      "identifier_field_path": "$.login",
       "absent_http_statuses": [
         404
       ],
@@ -285,7 +285,7 @@
       "profile_template": null,
       "base_url": "https://api.dailymotion.com",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.screenname",
       "absent_http_statuses": [
         404
       ],
@@ -311,7 +311,7 @@
       "profile_template": null,
       "base_url": "https://public.api.bsky.app",
       "detection": "json_object",
-      "identifier_field_path": null,
+      "identifier_field_path": "$.handle",
       "absent_http_statuses": [
         400
       ],

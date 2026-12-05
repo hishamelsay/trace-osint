@@ -367,3 +367,43 @@ is never sent anywhere, which is right, but it left a finished investigation
 looking like a run that found nothing. The run entry now lists those targets and
 the count of pairs the plan left out, and says in words that they were not asked.
 They are not failures and are never counted as such.
+
+## Decision X - a pinned shape is worth nothing until it names an account (wave 2)
+
+Criterion 2 asked for a shape that can be pinned, and the wave-2 script checked
+three things: that the pair distinguishes, that the absent body is a JSON shape
+with leaf paths, and that a bogus route answers something else. It never checked
+the sentence the criterion rests on, that the existing record names the handle
+that was asked about. A pinned error shape with no account behind it proves only
+that a platform has a JSON error body.
+
+The check is now part of the tier: `identifier_check` reads the full existing
+body, resolves the identifier the probe asked about (from the query parameter or
+the path segment the URL carries it in), and requires a leaf of the recorded body
+to equal it. The comparison covers numbers, because a platform keyed by an id
+answers with the id as a number. An unanswered question is not a pass: a platform
+with no captured body is excluded rather than admitted on the snippet.
+
+The evidence had to be re-captured to ask the question honestly. The bodies in
+`candidates.json` stop at 2000 bytes, and for huggingface the field that names the
+account sits past that point, so the snippet made a correct platform look like it
+named nobody. `existing-bodies.json` records one fresh capture per tier-A platform,
+the same URL the original probe used. Re-derived on that evidence, no platform
+moved: all nineteen tier-A candidates name the identifier they were probed with.
+Two paths in the earlier draft artifact were wrong and are corrected by the
+recorded bodies: gitee names the handle at `$.login` (its `$.remark` is empty),
+and huggingface names it at `$.user`.
+
+## Decision Y - the row says where a platform lives, the catalog says how to ask
+
+`_load_registry` built the request URL from the stored source's base URL, so every
+check went to the API root with `?q=<handle>`. No platform answers that with an
+account record, and the collectors correctly refused to read it, which is why the
+product returned nothing but UNKNOWN while every test passed: the tests built
+sources from catalog objects and never went through the row production uses.
+
+The registry now takes the URL template from the catalog by source name and derives
+the host from that template, so the request and the host agree. A source whose name
+the catalog does not know keeps its configured base URL. The row still supplies the
+base URL a finding points at. The rule behind it: a stored row records where a
+platform lives, and only the catalog knows how to ask it a question.

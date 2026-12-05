@@ -6,7 +6,12 @@ is the one the review set:
 
 * **Tier A** - the platform distinguishes an absent account, its absent body is a
   shape that can be pinned (JSON media type, a known status, a fixed set of leaf
-  paths), and a bogus route under the same API prefix answers something different.
+  paths), a bogus route under the same API prefix answers something different, and
+  the existing record names the identifier that was asked about. The last part is
+  what ties the absent shape to an account: without it, a pinned body could be
+  describing anything. It is read from the full existing body captured in
+  ``existing-bodies.json``, not from the truncated snippet in ``candidates.json``,
+  because the field that names the account can sit past the 2000th byte.
 * **Tier B** - the platform distinguishes by status or media type but the absent body
   is HTML with no stable JSON shape, and the bogus route differs. Admitted, but its
   absence is an indicator, and the reason is recorded.
@@ -24,11 +29,32 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
+from urllib.parse import parse_qsl, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "phase3-evidence" / "phase35"
 SOURCE = OUT / "candidates.json"
+
+#: Full existing-account bodies, re-captured because the snippets in candidates.json
+#: stop at 2000 bytes. Absent means the identifier check cannot be decided and the
+#: platform cannot be tier A.
+BODIES = OUT / "existing-bodies.json"
+
+#: Where the probed identifier sits in an existing-probe URL: a query parameter, or
+#: the path segment after one of these words.
+IDENTIFIER_PARAMS = ("actor", "acct", "username", "usernames", "handles", "url", "login")
+IDENTIFIER_SEGMENTS = (
+    "users",
+    "user",
+    "profiles",
+    "profile",
+    "player",
+    "workspaces",
+    "workspace",
+    "accounts",
+    "account",
+)
 
 #: Already in the catalog: their evidence is checked, not their admission.
 IN_CATALOG = {
@@ -86,8 +112,101 @@ def _leaf_paths(shape: dict[str, Any]) -> dict[str, Any]:
     return paths if isinstance(paths, dict) and paths else {}
 
 
-def classify(row: dict[str, Any]) -> tuple[str, str]:
-    """Return (tier, reason) for one candidate, from the probes alone."""
+def _probed_identifier(url: str) -> tuple[str | None, str]:
+    """The identifier the existing probe asked about, and where it was read from."""
+    parts = urlsplit(url)
+    if parts.query:
+        query = dict(parse_qsl(parts.query))
+        for key in IDENTIFIER_PARAMS:
+            if key in query:
+                return query[key], f"?{key}="
+    segments = [segment for segment in parts.path.split("/") if segment]
+    for index, segment in enumerate(segments):
+        if segment.casefold() in IDENTIFIER_SEGMENTS and index + 1 < len(segments):
+            value = segments[index + 1]
+            return (value[:-5] if value.endswith(".json") else value), f"/{segment}/"
+    if segments:
+        last = segments[-1]
+        return (last[:-5] if last.endswith(".json") else last), "last path segment"
+    return None, "no identifier in the URL"
+
+
+def _leaves(node: Any, path: str = "$") -> Iterator[tuple[str, Any]]:
+    """Every leaf of a parsed body with the path that reaches it."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            yield from _leaves(value, f"{path}.{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from _leaves(value, f"{path}[{index}]")
+    else:
+        yield path, node
+
+
+def _names_identifier(body: str | None, identifier: str | None) -> tuple[bool, str | None]:
+    """Whether the recorded body carries the probed identifier as a value, and where.
+
+    The comparison is case-insensitive and covers numbers, because a platform keyed
+    by a numeric id answers with the id as a number (``"user_id": 22656``), and that
+    number is the identifier the probe asked about.
+    """
+    if not body or not identifier:
+        return False, None
+    try:
+        document = json.loads(body)
+    except ValueError:
+        return False, None
+    for path, value in _leaves(document):
+        if isinstance(value, bool):
+            continue
+        if str(value).casefold() == identifier.casefold():
+            return True, path
+    return False, None
+
+
+def load_bodies() -> dict[str, dict[str, Any]]:
+    """The re-captured existing bodies, by platform, or an empty map."""
+    if not BODIES.exists():
+        return {}
+    payload = json.loads(BODIES.read_text())
+    return {row["platform"]: row for row in payload.get("rows", [])}
+
+
+def identifier_check(
+    row: dict[str, Any], bodies: dict[str, dict[str, Any]]
+) -> tuple[bool | None, str]:
+    """Does the existing record name the identifier that was probed?
+
+    Returns ``(True, path)`` when a leaf of the recorded existing body equals the
+    identifier, ``(None, why)`` when the question cannot be answered from the
+    recorded evidence. Tier A cannot be granted on an unanswered question.
+    """
+    identifier, source = _probed_identifier(row["existing_probe"].get("url") or "")
+    if not identifier:
+        return None, f"no identifier could be read from the probe URL ({source})"
+    body = (bodies.get(row["platform"]) or {}).get("body")
+    if not body:
+        return None, (
+            "no full existing body was captured for this platform, and the recorded "
+            "snippet is truncated"
+        )
+    found, path = _names_identifier(body, identifier)
+    if not found:
+        return None, (
+            f"the captured existing body does not carry {identifier!r} as a value at any path"
+        )
+    return True, f"{path} = {identifier!r} (identifier read from {source})"
+
+
+def classify(
+    row: dict[str, Any], bodies: dict[str, dict[str, Any]] | None = None
+) -> tuple[str, str]:
+    """Return (tier, reason) for one candidate, from the probes alone.
+
+    ``bodies`` carries the re-captured existing bodies. Without them the identifier
+    check cannot be decided, and a platform that would otherwise be tier A is
+    excluded rather than admitted on a shape nobody tied to an account.
+    """
     name = row["platform"]
     if not row["distinguishes"]:
         return "excluded", (
@@ -105,8 +224,16 @@ def classify(row: dict[str, Any]) -> tuple[str, str]:
         )
     shape = _shape(row)
     if _is_json_shape(shape) and _leaf_paths(shape):
+        names, path = identifier_check(row, bodies or {})
+        if names is None:
+            return "excluded", (
+                "the absent body is a pinnable JSON shape, but the existing record cannot "
+                "be shown to name the identifier that was probed, so the shape is not tied "
+                f"to an account: {path}"
+            )
         reason = (
-            "the absent body is a pinnable JSON shape and the bogus route differs"
+            "the absent body is a pinnable JSON shape, the bogus route differs, and the "
+            f"existing record names the identifier at {path}"
         )
         if name in NUMERIC_ID:
             reason += "; keyed by a numeric id, not a handle"
@@ -123,9 +250,18 @@ def classify(row: dict[str, Any]) -> tuple[str, str]:
 
 def main() -> int:
     payload = json.loads(SOURCE.read_text())
+    bodies = load_bodies()
     verdicts = []
     for row in payload["rows"]:
-        tier, reason = classify(row)
+        tier, reason = classify(row, bodies)
+        identifier, identifier_source = _probed_identifier(
+            row["existing_probe"].get("url") or ""
+        )
+        names, identifier_path = (
+            identifier_check(row, bodies)
+            if tier == "A"
+            else (None, "not applicable: this tier does not claim a named record")
+        )
         verdicts.append(
             {
                 "platform": row["platform"],
@@ -133,6 +269,10 @@ def main() -> int:
                 "reason": reason,
                 "in_catalog": row["platform"] in IN_CATALOG,
                 "numeric_id": row["platform"] in NUMERIC_ID,
+                "existing_identifier": identifier,
+                "existing_identifier_source": identifier_source,
+                "existing_names_identifier": names,
+                "existing_identifier_path": identifier_path,
                 "distinguishes": row["distinguishes"],
                 "existing": {
                     "url": row["existing_probe"].get("url"),
@@ -174,6 +314,12 @@ def main() -> int:
         "`candidates.json` - the packs' own labels are not copied, the tier is computed",
         "from the recorded bodies.",
         "",
+        "A tier-A platform also has to show that its existing record names the identifier",
+        "that was probed, because that is what ties the pinned absent shape to an account.",
+        "The check reads the full existing body from `existing-bodies.json`, re-captured",
+        "on 2026-12-05: the snippets in `candidates.json` stop at 2000 bytes, which is not",
+        "always enough to reach the field that names the account.",
+        "",
         f"- probed: {len(verdicts)}",
         f"- tier A: {counts['A']} ({len(new['A'])} new)",
         f"- tier B: {counts['B']} ({len(new['B'])} new)",
@@ -182,14 +328,17 @@ def main() -> int:
         "",
         "## Admitted tiers",
         "",
-        "| platform | tier | in catalog | note |",
-        "| --- | --- | --- | --- |",
+        "| platform | tier | in catalog | identifier the probe asked about | note |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for v in verdicts:
         if v["tier"] == "excluded":
             continue
+        identifier = v["existing_identifier"] or "none read"
+        where = v["existing_identifier_path"] or "not checked"
         lines.append(
-            f"| {v['platform']} | {v['tier']} | {'yes' if v['in_catalog'] else 'new'} | {v['reason']} |"
+            f"| {v['platform']} | {v['tier']} | {'yes' if v['in_catalog'] else 'new'} | "
+            f"{identifier} - {where} | {v['reason']} |"
         )
     lines += ["", "## Excluded, with the observed response", ""]
     lines += ["| platform | observed absent response | why it cannot be used |", "| --- | --- | --- |"]

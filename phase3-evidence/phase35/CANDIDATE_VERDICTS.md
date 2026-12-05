@@ -4,6 +4,12 @@ Derived by `scripts/build_wave_verdicts.py` from the merged probes in
 `candidates.json` - the packs' own labels are not copied, the tier is computed
 from the recorded bodies.
 
+A tier-A platform also has to show that its existing record names the identifier
+that was probed, because that is what ties the pinned absent shape to an account.
+The check reads the full existing body from `existing-bodies.json`, re-captured
+on 2026-12-05: the snippets in `candidates.json` stop at 2000 bytes, which is not
+always enough to reach the field that names the account.
+
 - probed: 62
 - tier A: 19 (11 new)
 - tier B: 11 (11 new)
@@ -12,44 +18,44 @@ from the recorded bodies.
 
 ## Admitted tiers
 
-| platform | tier | in catalog | note |
-| --- | --- | --- | --- |
-| bitbucket | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| bluesky | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| chess.com | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| codeforces | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| codewars | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| dailymotion | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| devto | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| dockerhub | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| gitee | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| gitlab | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| huggingface | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| keybase | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| lichess | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| mastodon.social | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| mixcloud | A | yes | the absent body is a pinnable JSON shape and the bogus route differs |
-| rubygems | A | new | the absent body is a pinnable JSON shape and the bogus route differs |
-| serverfault | A | new | the absent body is a pinnable JSON shape and the bogus route differs; keyed by a numeric id, not a handle |
-| stackoverflow | A | new | the absent body is a pinnable JSON shape and the bogus route differs; keyed by a numeric id, not a handle |
-| superuser | A | new | the absent body is a pinnable JSON shape and the bogus route differs; keyed by a numeric id, not a handle |
-| flickr | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| itch.io | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| kaggle | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| packagist | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| soundcloud | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| sourceforge | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| spotify | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| tumblr | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| vimeo | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| write.as | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| youtube | B | new | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| crates.io | C | new | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| deviantart | C | new | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| dribbble | C | new | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| exercism | C | new | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| goodreads | C | new | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| hackerrank | C | new | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
+| platform | tier | in catalog | identifier the probe asked about | note |
+| --- | --- | --- | --- | --- |
+| bitbucket | A | new | atlassian - $.name = 'atlassian' (identifier read from /workspaces/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.name = 'atlassian' (identifier read from /workspaces/) |
+| bluesky | A | new | bsky.app - $.handle = 'bsky.app' (identifier read from ?actor=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.handle = 'bsky.app' (identifier read from ?actor=) |
+| chess.com | A | yes | hikaru - $.username = 'hikaru' (identifier read from /player/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'hikaru' (identifier read from /player/) |
+| codeforces | A | new | tourist - $.result[0].handle = 'tourist' (identifier read from ?handles=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.result[0].handle = 'tourist' (identifier read from ?handles=) |
+| codewars | A | new | jhoffner - $.username = 'jhoffner' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'jhoffner' (identifier read from /users/) |
+| dailymotion | A | new | dailymotion - $.screenname = 'dailymotion' (identifier read from /user/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.screenname = 'dailymotion' (identifier read from /user/) |
+| devto | A | yes | ben - $.username = 'ben' (identifier read from ?url=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'ben' (identifier read from ?url=) |
+| dockerhub | A | yes | jfrazelle - $.username = 'jfrazelle' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'jfrazelle' (identifier read from /users/) |
+| gitee | A | new | ld - $.login = 'ld' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.login = 'ld' (identifier read from /users/) |
+| gitlab | A | yes | gitlab-bot - $[0].username = 'gitlab-bot' (identifier read from ?username=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $[0].username = 'gitlab-bot' (identifier read from ?username=) |
+| huggingface | A | new | julien-c - $.user = 'julien-c' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.user = 'julien-c' (identifier read from /users/) |
+| keybase | A | yes | chris - $.them[0].basics.username = 'chris' (identifier read from ?usernames=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.them[0].basics.username = 'chris' (identifier read from ?usernames=) |
+| lichess | A | yes | thibault - $.id = 'thibault' (identifier read from /user/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.id = 'thibault' (identifier read from /user/) |
+| mastodon.social | A | yes | Gargron - $.username = 'Gargron' (identifier read from ?acct=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'Gargron' (identifier read from ?acct=) |
+| mixcloud | A | yes | NTSRadio - $.username = 'NTSRadio' (identifier read from last path segment) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'NTSRadio' (identifier read from last path segment) |
+| rubygems | A | new | dhh - $.handle = 'dhh' (identifier read from /profiles/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.handle = 'dhh' (identifier read from /profiles/) |
+| serverfault | A | new | 3 - $.items[0].account_id = '3' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.items[0].account_id = '3' (identifier read from /users/); keyed by a numeric id, not a handle |
+| stackoverflow | A | new | 22656 - $.items[0].user_id = '22656' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.items[0].user_id = '22656' (identifier read from /users/); keyed by a numeric id, not a handle |
+| superuser | A | new | 3 - $.items[0].account_id = '3' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.items[0].account_id = '3' (identifier read from /users/); keyed by a numeric id, not a handle |
+| flickr | B | new | flickr - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| itch.io | B | new | none read - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| kaggle | B | new | jhoward - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| packagist | B | new | fabpot - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| soundcloud | B | new | soundcloud - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| sourceforge | B | new | beuc - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| spotify | B | new | spotify - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| tumblr | B | new | none read - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| vimeo | B | new | staff - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| write.as | B | new | matt - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| youtube | B | new | @YouTube - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
+| crates.io | C | new | carols10cents - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
+| deviantart | C | new | spyed - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
+| dribbble | C | new | dribbble - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
+| exercism | C | new | iHiD - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
+| goodreads | C | new | show - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
+| hackerrank | C | new | profile - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
 
 ## Excluded, with the observed response
 
