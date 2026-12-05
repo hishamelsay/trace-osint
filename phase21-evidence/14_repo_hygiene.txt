@@ -1,0 +1,6 @@
+# nothing secret, no database and no environment file is tracked
+$ git ls-files | grep -Ei '(^|/)(\.env$|\.env\.|.*\.db$|.*\.sqlite3$|id_rsa|credentials)' ; echo exit=$?
+exit=1
+
+$ grep -rIn --include='*.py' -E '(api[_-]?key|secret|password)\s*=\s*["'\'']' app/ | wc -l
+0

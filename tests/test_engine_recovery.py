@@ -196,3 +196,28 @@ async def test_recovery_leaves_a_finished_investigation_alone(env: SimpleNamespa
     assert report is not None
     assert report.investigations_recovered == 0
     assert after == before
+
+
+def test_the_task_repository_imports_without_the_engine_facade() -> None:
+    """Importing a repository must not drag the engine facade in.
+
+    The task rows store a task status, so the repository imports
+    ``app.engine.models``. If the engine package re-exported the facade eagerly,
+    that import would load the manager, which imports the repository back, and
+    the two would fail on a partially initialised module. Recovery is the first
+    code path that imports the repository before the facade, which is how the
+    cycle surfaced.
+    """
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    result = subprocess.run(
+        [sys.executable, "-c", "import app.db.repositories.engine_tasks as m; print(m.EngineTaskRepository.__name__)"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "EngineTaskRepository" in result.stdout

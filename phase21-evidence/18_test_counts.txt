@@ -1,0 +1,23 @@
+# tests per module, as collected
+     28 tests/test_engine_network.py
+     18 tests/test_engine_pinning.py
+     17 tests/test_target_validation.py
+     16 tests/test_engine_lifecycle.py
+     13 tests/test_engine_requests.py
+     12 tests/test_states.py
+      9 tests/test_engine_retry_after.py
+      7 tests/test_schema_lifecycle.py
+      6 tests/test_engine_queue.py
+      5 tests/test_repositories.py
+      5 tests/test_migrations.py
+      5 tests/test_investigations.py
+      5 tests/test_health.py
+      5 tests/test_errors.py
+      5 tests/test_engine_recovery.py
+      5 tests/test_engine_concurrency.py
+      4 tests/test_settings_isolation.py
+      2 tests/test_transactions.py
+
+# $ ./.venv/bin/python -m pytest --collect-only -q | tail -2
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+167 tests collected in 0.21s

@@ -1,0 +1,325 @@
+# $ git log --oneline --stat
+e2ccc73 Phase 2.1: pinned destinations, Retry-After deferral, bounded dispatch and startup recovery
+ .env.example                          |   9 ++
+ README.md                             |  31 +++-
+ app/api/schemas.py                    |   2 +
+ app/core/config.py                    |   3 +
+ app/db/repositories/engine_tasks.py   |  32 ++++
+ app/db/repositories/investigations.py |  13 ++
+ app/engine/manager.py                 | 127 +++++++++++++++-
+ app/engine/models.py                  |  12 +-
+ app/engine/network.py                 |  33 ++++-
+ app/engine/progress.py                |   1 +
+ app/engine/rate_limiter.py            |  91 +++++++++---
+ app/engine/request_manager.py         |  64 +++++++-
+ app/engine/resolver.py                | 121 +++++++++++++++
+ app/engine/scheduler.py               | 181 +++++++++++++++++------
+ app/main.py                           |   8 +-
+ docs/api.md                           |   8 +-
+ docs/architecture.md                  |  22 ++-
+ docs/decisions.md                     |  63 ++++++++
+ docs/engine.md                        | 100 +++++++++++--
+ scripts/capture_evidence_21.sh        | 242 ++++++++++++++++++++++++++++++
+ scripts/dns_pinning_demo.py           |  73 ++++++++++
+ scripts/engine_stress.py              | 267 ++++++++++++++++++++++++++++++++++
+ tests/engine_support.py               |   8 +
+ tests/test_engine_pinning.py          | 267 ++++++++++++++++++++++++++++++++++
+ tests/test_engine_queue.py            | 241 ++++++++++++++++++++++++++++++
+ tests/test_engine_recovery.py         | 198 +++++++++++++++++++++++++
+ tests/test_engine_retry_after.py      | 184 +++++++++++++++++++++++
+ 27 files changed, 2298 insertions(+), 103 deletions(-)
+bb10a03 Phase 2: evidence captures, report and snapshot
+ README.md                                   |   2 +-
+ phase2-evidence/01_pytest_full.txt          |  10 +
+ phase2-evidence/02_engine_tests_verbose.txt |  81 +++++
+ phase2-evidence/03_benchmark.txt            |  20 ++
+ phase2-evidence/04_sse_stream.txt           |  32 ++
+ phase2-evidence/05_persistence.txt          |  26 ++
+ phase2-evidence/06_retry_timeout_cancel.txt |  35 ++
+ phase2-evidence/07_ssrf_tests.txt           |  47 +++
+ phase2-evidence/08_settings.txt             |  23 ++
+ phase2-evidence/09_migration.txt            |  17 +
+ phase2-evidence/10_import_graph.txt         | 159 +++++++++
+ phase2-evidence/11_repo_hygiene.txt         |   6 +
+ phase2-evidence/12_git_log.txt              | 273 ++++++++++++++
+ phase2-evidence/13_tracked_files.txt        | 185 ++++++++++
+ phase2-evidence/14_project_tree.txt         | 205 +++++++++++
+ phase2-evidence/15_test_counts.txt          |  19 +
+ phase2-evidence/build_p2_report.py          | 531 ++++++++++++++++++++++++++++
+ phase2-evidence/rpt2_common.py              | 226 ++++++++++++
+ reports/TRACE_OSINT_Phase2_Report.pdf       | 271 ++++++++++++++
+ scripts/capture_evidence_13.sh              | 110 ++++++
+ scripts/engine_benchmark.py                 | 296 ++++++++++++++++
+ 21 files changed, 2573 insertions(+), 1 deletion(-)
+e187ec9 Phase 2: asynchronous investigation engine with bounded concurrency, SSRF-safe requests, retries and SSE progress
+ README.md                                |  28 +-
+ app/api/deps.py                          |   7 +
+ app/api/routers/investigations.py        | 124 +++++++-
+ app/api/schemas.py                       |  39 +++
+ app/core/config.py                       |  12 +-
+ app/db/models.py                         |  42 +++
+ app/db/repositories/engine_tasks.py      | 112 ++++++++
+ app/db/repositories/findings.py          |  63 ++++-
+ app/db/schema_head.py                    |   4 +-
+ app/engine/__init__.py                   |  23 ++
+ app/engine/concurrency.py                |  96 +++++++
+ app/engine/events.py                     | 161 +++++++++++
+ app/engine/exceptions.py                 |  75 +++++
+ app/engine/init.py                       |  26 ++
+ app/engine/manager.py                    | 422 ++++++++++++++++++++++++++++
+ app/engine/models.py                     | 195 +++++++++++++
+ app/engine/network.py                    | 203 ++++++++++++++
+ app/engine/progress.py                   |  75 +++++
+ app/engine/rate_limiter.py               |  69 +++++
+ app/engine/request_manager.py            | 379 +++++++++++++++++++++++++
+ app/engine/retry.py                      |  99 +++++++
+ app/engine/scheduler.py                  | 102 +++++++
+ app/engine/timeout.py                    |  42 +++
+ app/engine/worker.py                     | 166 +++++++++++
+ app/main.py                              |  12 +-
+ docs/api.md                              |  33 +++
+ docs/architecture.md                     |  25 ++
+ docs/decisions.md                        |  41 +++
+ docs/engine.md                           | 156 +++++++++++
+ migrations/versions/0003_engine_tasks.py |  71 +++++
+ tests/engine_support.py                  | 212 ++++++++++++++
+ tests/test_engine_concurrency.py         | 130 +++++++++
+ tests/test_engine_lifecycle.py           | 467 +++++++++++++++++++++++++++++++
+ tests/test_engine_network.py             | 141 ++++++++++
+ tests/test_engine_requests.py            | 175 ++++++++++++
+ tests/test_schema_lifecycle.py           |  15 +-
+ 36 files changed, 4019 insertions(+), 23 deletions(-)
+054cf97 Phase 1.2: repository evidence refreshed at delivery
+ phase12-evidence/17_git_log.txt         | 12 +++++++++++
+ phase12-evidence/18_tracked_files.txt   |  4 ++++
+ phase12-evidence/19_project_tree.txt    | 18 +----------------
+ reports/TRACE_OSINT_Phase1.2_Report.pdf | 36 ++++++++++++++++-----------------
+ 4 files changed, 35 insertions(+), 35 deletions(-)
+ef01a63 Phase 1.2: evidence captures, report and snapshot
+ phase12-evidence/08_documented_sequence.txt      |  11 +-
+ phase12-evidence/09_no_schema_mutation_audit.txt |  30 +--
+ phase12-evidence/11_dependencies.txt             |  11 +-
+ phase12-evidence/17_git_log.txt                  | 216 +++++++++++++++++
+ phase12-evidence/18_tracked_files.txt            | 157 ++++++++++++
+ phase12-evidence/19_project_tree.txt             | 180 ++++++++++++++
+ phase12-evidence/p12_part2.py                    |   6 +-
+ phase12-evidence/p12_part3.py                    |  58 +++--
+ reports/TRACE_OSINT_Phase1.2_Report.pdf          | 296 +++++++++++++++++++++++
+ scripts/capture_evidence_12.sh                   |  23 +-
+ 10 files changed, 917 insertions(+), 71 deletions(-)
+5a83b3c Phase 1.2: Alembic owns the schema, startup verifies the revision
+ README.md                                        | 108 +++++-
+ app/db/migrations.py                             |  56 ++++
+ app/db/schema_guard.py                           | 199 +++++++++++
+ app/db/schema_head.py                            |  14 +
+ app/db/session.py                                |  10 +-
+ app/main.py                                      |  28 +-
+ docs/architecture.md                             |  46 ++-
+ docs/decisions.md                                |  14 +
+ phase12-evidence/01_pytest_full.txt              |   8 +
+ phase12-evidence/02_schema_lifecycle_tests.txt   |  17 +
+ phase12-evidence/03_startup_unmigrated.txt       |  13 +
+ phase12-evidence/04_startup_outdated.txt         |  25 ++
+ phase12-evidence/05_startup_no_revision.txt      |  10 +
+ phase12-evidence/06_startup_at_head.txt          |  24 ++
+ phase12-evidence/07_legacy_adoption.txt          |  22 ++
+ phase12-evidence/08_documented_sequence.txt      |  23 ++
+ phase12-evidence/09_no_schema_mutation_audit.txt |  38 +++
+ phase12-evidence/10_alembic_lifecycle.txt        |  27 ++
+ phase12-evidence/11_dependencies.txt             |  12 +
+ phase12-evidence/12_import_graph.txt             |  85 +++++
+ phase12-evidence/13_repository_hygiene.txt       |  25 ++
+ phase12-evidence/14_defect_reproduction.txt      |  24 ++
+ phase12-evidence/15_baseline_counterfactual.txt  |  26 ++
+ phase12-evidence/16_test_counts.txt              |  10 +
+ phase12-evidence/build_p12_report.py             |  56 ++++
+ phase12-evidence/p12_helpers.py                  | 110 +++++++
+ phase12-evidence/p12_part1.py                    | 220 +++++++++++++
+ phase12-evidence/p12_part2.py                    | 170 ++++++++++
+ phase12-evidence/p12_part3.py                    | 250 ++++++++++++++
+ phase12-evidence/rpt_common.py                   | 226 +++++++++++++
+ scripts/capture_evidence_12.sh                   | 400 +++++++++++++++++++++++
+ scripts/dev_create_schema.py                     |  55 ++++
+ scripts/write_schema_head.py                     |  66 ++++
+ tests/conftest.py                                |  21 +-
+ tests/test_migrations.py                         |  15 +
+ tests/test_schema_lifecycle.py                   | 303 +++++++++++++++++
+ tests/test_settings_isolation.py                 |  11 +-
+ tests/test_transactions.py                       |   4 +
+ 38 files changed, 2743 insertions(+), 28 deletions(-)
+cf32cf3 Phase 1.1: refresh repo-state evidence and report
+ phase11-evidence/12_git_log.txt         | 28 ++++++++++++++
+ phase11-evidence/13_tracked_files.txt   | 12 ++++++
+ phase11-evidence/14_project_tree.txt    |  8 ----
+ reports/TRACE_OSINT_Phase1.1_Report.pdf | 66 ++++++++++++++++-----------------
+ 4 files changed, 73 insertions(+), 41 deletions(-)
+14e23e5 Phase 1.1: evidence captures, report and snapshot
+ phase11-evidence/01_pytest_full.txt             |   2 +-
+ phase11-evidence/03_migration_tests.txt         |   2 +-
+ phase11-evidence/04_transaction_tests.txt       |   2 +-
+ phase11-evidence/05_alembic_lifecycle.txt       |  10 +-
+ phase11-evidence/07_stamp_adoption.txt          |   6 +-
+ phase11-evidence/08_settings_isolation_demo.txt |   6 +-
+ phase11-evidence/10_http_smoke.txt              |  36 +-
+ phase11-evidence/12_git_log.txt                 |  43 +++
+ phase11-evidence/13_tracked_files.txt           |  28 ++
+ phase11-evidence/14_project_tree.txt            |  12 +
+ phase11-evidence/15_dependencies.txt            |   2 +-
+ phase11-evidence/16_baseline_counterfactual.txt |  46 +++
+ phase11-evidence/17_import_graph.txt            |  81 +++++
+ phase11-evidence/18_repository_hygiene.txt      |  14 +
+ phase11-evidence/build_p11_report.py            |  58 +++
+ phase11-evidence/p11_helpers.py                 | 110 ++++++
+ phase11-evidence/p11_part1.py                   | 309 ++++++++++++++++
+ phase11-evidence/p11_part2.py                   | 273 +++++++++++++++
+ phase11-evidence/p11_part3.py                   | 200 +++++++++++
+ phase11-evidence/p11_part4.py                   | 160 +++++++++
+ phase11-evidence/rpt_common.py                  | 226 ++++++++++++
+ phase11-evidence/server.log                     |  20 +-
+ reports/TRACE_OSINT_Phase1.1_Report.pdf         | 446 ++++++++++++++++++++++++
+ scripts/capture_evidence_11.sh                  |  12 +-
+ scripts/dump_schema.py                          |   2 +-
+ scripts/import_graph.py                         |  91 +++++
+ 26 files changed, 2146 insertions(+), 51 deletions(-)
+74ce2ac Phase 1.1: settings isolation, Alembic migrations, transaction scope
+ .gitignore                                         |   2 +
+ README.md                                          |  84 +++++++-
+ alembic.ini                                        |  54 ++++++
+ app/api/deps.py                                    |  23 ++-
+ app/api/routers/investigations.py                  |   4 +-
+ app/api/schemas.py                                 |  45 ++---
+ app/api/validation.py                              |  67 +++++++
+ app/core/config.py                                 |  19 +-
+ app/core/errors.py                                 |  16 ++
+ app/db/models.py                                   |   8 +
+ app/main.py                                        |  11 +-
+ docs/api.md                                        |  15 +-
+ docs/architecture.md                               |  83 +++++++-
+ docs/decisions.md                                  |  31 +++
+ migrations/env.py                                  |  94 +++++++++
+ migrations/script.py.mako                          |  27 +++
+ .../versions/0002_findings_confidence_range.py     |  43 +++++
+ migrations/versions/72b110d04877_initial_schema.py | 149 ++++++++++++++
+ phase11-evidence/01_pytest_full.txt                |   8 +
+ phase11-evidence/02_settings_isolation_tests.txt   |  17 ++
+ phase11-evidence/03_migration_tests.txt            |  17 ++
+ phase11-evidence/04_transaction_tests.txt          |  17 ++
+ phase11-evidence/05_alembic_lifecycle.txt          |  35 ++++
+ phase11-evidence/06_alembic_history.txt            |  36 ++++
+ phase11-evidence/07_stamp_adoption.txt             |  25 +++
+ phase11-evidence/08_settings_isolation_demo.txt    |   6 +
+ phase11-evidence/09_global_settings_audit.txt      |  13 ++
+ phase11-evidence/10_http_smoke.txt                 |  59 ++++++
+ phase11-evidence/11_api_docs.png                   | Bin 0 -> 80551 bytes
+ phase11-evidence/12_git_log.txt                    |  99 ++++++++++
+ phase11-evidence/13_tracked_files.txt              |  88 +++++++++
+ phase11-evidence/14_project_tree.txt               | 143 ++++++++++++++
+ phase11-evidence/15_dependencies.txt               |  59 ++++++
+ phase11-evidence/server.log                        |  10 +
+ requirements-dev.txt                               |   1 +
+ scripts/capture_evidence_11.sh                     | 191 ++++++++++++++++++
+ scripts/demo_settings_isolation.py                 |  93 +++++++++
+ scripts/dump_schema.py                             |  40 ++++
+ tests/test_migrations.py                           | 214 +++++++++++++++++++++
+ tests/test_settings_isolation.py                   | 171 ++++++++++++++++
+ tests/test_transactions.py                         |  95 +++++++++
+ 41 files changed, 2150 insertions(+), 62 deletions(-)
+384d5f4 docs: add plain-text source bundle for WhatsApp delivery
+ reports/TRACE_OSINT_phase1_source_bundle.txt | 4478 ++++++++++++++++++++++++++
+ 1 file changed, 4478 insertions(+)
+970d1ec docs: refresh git evidence and rebuild Phase 1 report
+ phase1-evidence/12_git_log.txt        |  27 +++++
+ phase1-evidence/13_tracked_files.txt  |  25 +++++
+ reports/TRACE_OSINT_Phase1_Report.pdf | 187 +++++++++++++++++++---------------
+ 3 files changed, 155 insertions(+), 84 deletions(-)
+d6c821f Phase 1: acceptance evidence, PDF report and evidence capture script
+ phase1-evidence/01_health.txt             |   8 +
+ phase1-evidence/02_post_investigation.txt |   8 +
+ phase1-evidence/03_list.txt               |   8 +
+ phase1-evidence/04_detail.txt             |   8 +
+ phase1-evidence/05_validation_error.txt   |   8 +
+ phase1-evidence/06_not_found.txt          |   8 +
+ phase1-evidence/07_openapi.json           |   8 +
+ phase1-evidence/08_sqlite_dump.txt        |  41 +++
+ phase1-evidence/09_api_docs.png           | Bin 0 -> 80551 bytes
+ phase1-evidence/10_foreign_keys.txt       |   2 +
+ phase1-evidence/11_pytest.txt             |   8 +
+ phase1-evidence/12_git_log.txt            |  64 +++++
+ phase1-evidence/13_tracked_files.txt      |  62 +++++
+ phase1-evidence/14_project_tree.txt       |  36 +++
+ phase1-evidence/build_p1_report.py        |  62 +++++
+ phase1-evidence/investigation_id.txt      |   1 +
+ phase1-evidence/p1_part1.py               | 268 +++++++++++++++++++
+ phase1-evidence/p1_part2.py               | 213 +++++++++++++++
+ phase1-evidence/p1_part3.py               | 219 +++++++++++++++
+ phase1-evidence/p1_part4.py               | 166 ++++++++++++
+ phase1-evidence/rpt_common.py             | 224 ++++++++++++++++
+ phase1-evidence/server.log                |  24 ++
+ reports/TRACE_OSINT_Phase1_Report.pdf     | 427 ++++++++++++++++++++++++++++++
+ scripts/capture_evidence.sh               |  87 ++++++
+ scripts/check_foreign_keys.py             |  22 ++
+ 25 files changed, 1982 insertions(+)
+58dc2c3 Phase 1: backend foundation
+ .env.example                               |  36 +++
+ .gitignore                                 |  13 +
+ README.md                                  |  84 ++++++
+ app/__init__.py                            |   8 +
+ app/api/__init__.py                        |   1 +
+ app/api/deps.py                            |  52 ++++
+ app/api/middleware.py                      |  58 ++++
+ app/api/routers/__init__.py                |   1 +
+ app/api/routers/health.py                  |  53 ++++
+ app/api/routers/investigations.py          |  96 +++++++
+ app/api/schemas.py                         | 240 ++++++++++++++++
+ app/core/__init__.py                       |   1 +
+ app/core/config.py                         | 117 ++++++++
+ app/core/errors.py                         | 158 +++++++++++
+ app/core/identifiers.py                    | 120 ++++++++
+ app/core/logging.py                        | 127 +++++++++
+ app/core/states.py                         |  94 +++++++
+ app/db/__init__.py                         |   1 +
+ app/db/base.py                             |  40 +++
+ app/db/models.py                           | 177 ++++++++++++
+ app/db/repositories/__init__.py            |   6 +
+ app/db/repositories/findings.py            | 115 ++++++++
+ app/db/repositories/investigations.py      |  92 ++++++
+ app/db/session.py                          |  95 +++++++
+ app/main.py                                |  88 ++++++
+ docs/api.md                                |  73 +++++
+ docs/architecture.md                       |  66 +++++
+ docs/decisions.md                          |  42 +++
+ phase0-evidence/async_username_result.json | 266 ++++++++++++++++++
+ phase0-evidence/build_report.py            |  66 +++++
+ phase0-evidence/dns_phone_result.json      | 101 +++++++
+ phase0-evidence/probe_async_username.py    |  49 ++++
+ phase0-evidence/probe_browser.png          | Bin 0 -> 14549 bytes
+ phase0-evidence/probe_browser.py           |  21 ++
+ phase0-evidence/probe_db.py                |  40 +++
+ phase0-evidence/probe_dns_phone.py         |  37 +++
+ phase0-evidence/probe_report.html          |   8 +
+ phase0-evidence/probe_report.pdf           |  99 +++++++
+ phase0-evidence/probe_report_p1-1.png      | Bin 0 -> 32321 bytes
+ phase0-evidence/probe_reporting.py         |  50 ++++
+ phase0-evidence/probe_web_app.py           |  23 ++
+ phase0-evidence/rpt_common.py              | 224 +++++++++++++++
+ phase0-evidence/rpt_part1.py               | 147 ++++++++++
+ phase0-evidence/rpt_part2.py               | 337 ++++++++++++++++++++++
+ phase0-evidence/rpt_part3.py               | 208 ++++++++++++++
+ phase0-evidence/rpt_part4.py               | 207 ++++++++++++++
+ phase0-evidence/rpt_part5.py               | 104 +++++++
+ phase0-evidence/uvicorn.log                |   0
+ pyproject.toml                             |  16 ++
+ reports/TRACE_OSINT_Phase0_Report.pdf      | 438 +++++++++++++++++++++++++++++
+ reports/TRACE_OSINT_phase0_snapshot.tar.gz | Bin 0 -> 208819 bytes
+ requirements-dev.txt                       |   5 +
+ requirements.txt                           |  15 +
+ scripts/dev.sh                             |   6 +
+ tests/__init__.py                          |   1 +
+ tests/conftest.py                          |  65 +++++
+ tests/test_errors.py                       |  69 +++++
+ tests/test_health.py                       |  50 ++++
+ tests/test_investigations.py               |  89 ++++++
+ tests/test_repositories.py                 | 138 +++++++++
+ tests/test_states.py                       |  50 ++++
+ tests/test_target_validation.py            | 117 ++++++++
+ 62 files changed, 5100 insertions(+)

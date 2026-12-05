@@ -1,0 +1,58 @@
+# the four new modules, verbose
+# $ ./.venv/bin/python -m pytest tests/test_engine_pinning.py tests/test_engine_retry_after.py \
+#       tests/test_engine_queue.py tests/test_engine_recovery.py -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 38 items
+
+tests/test_engine_pinning.py::test_a_public_answer_followed_by_a_private_answer_is_blocked PASSED [  2%]
+tests/test_engine_pinning.py::test_mixed_public_and_private_answers_are_blocked PASSED [  5%]
+tests/test_engine_pinning.py::test_public_ipv4_and_ipv6_destinations_are_accepted[93.184.216.34] PASSED [  7%]
+tests/test_engine_pinning.py::test_public_ipv4_and_ipv6_destinations_are_accepted[2606:2800:220:1:248:1893:25c8:1946] PASSED [ 10%]
+tests/test_engine_pinning.py::test_private_ipv6_and_metadata_answers_are_blocked[::1] PASSED [ 13%]
+tests/test_engine_pinning.py::test_private_ipv6_and_metadata_answers_are_blocked[fd00::5] PASSED [ 15%]
+tests/test_engine_pinning.py::test_private_ipv6_and_metadata_answers_are_blocked[fe80::1] PASSED [ 18%]
+tests/test_engine_pinning.py::test_private_ipv6_and_metadata_answers_are_blocked[169.254.169.254] PASSED [ 21%]
+tests/test_engine_pinning.py::test_the_resolver_refuses_a_host_that_was_never_pinned PASSED [ 23%]
+tests/test_engine_pinning.py::test_the_resolver_answers_only_with_the_pinned_addresses PASSED [ 26%]
+tests/test_engine_pinning.py::test_a_release_removes_the_pin_so_a_later_request_is_refused PASSED [ 28%]
+tests/test_engine_pinning.py::test_a_pin_for_another_family_is_refused_rather_than_silently_used PASSED [ 31%]
+tests/test_engine_pinning.py::test_the_connector_uses_the_pinned_destination PASSED [ 34%]
+tests/test_engine_pinning.py::test_a_pin_that_disagrees_with_the_system_answer_is_the_one_used PASSED [ 36%]
+tests/test_engine_pinning.py::test_a_redirect_to_a_privately_resolving_host_is_refused PASSED [ 39%]
+tests/test_engine_pinning.py::test_every_hop_of_a_redirect_chain_is_validated PASSED [ 42%]
+tests/test_engine_pinning.py::test_the_peer_address_is_checked_against_the_pinned_set PASSED [ 44%]
+tests/test_engine_pinning.py::test_the_production_transport_is_pinned_and_keeps_loopback_off PASSED [ 47%]
+tests/test_engine_retry_after.py::test_a_deferral_is_respected_when_the_minimum_interval_is_zero PASSED [ 50%]
+tests/test_engine_retry_after.py::test_a_second_concurrent_request_cannot_pass_the_deadline PASSED [ 52%]
+tests/test_engine_retry_after.py::test_another_host_is_not_delayed_by_a_deferral PASSED [ 55%]
+tests/test_engine_retry_after.py::test_two_deferrals_keep_the_later_deadline PASSED [ 57%]
+tests/test_engine_retry_after.py::test_the_configured_spacing_still_applies_after_a_deferral PASSED [ 60%]
+tests/test_engine_retry_after.py::test_cancellation_during_a_rate_limit_wait_does_not_corrupt_the_limiter PASSED [ 63%]
+tests/test_engine_retry_after.py::test_a_429_defers_the_host_through_the_request_manager PASSED [ 65%]
+tests/test_engine_retry_after.py::test_a_503_with_retry_after_also_defers_the_host PASSED [ 68%]
+tests/test_engine_retry_after.py::test_a_response_without_retry_after_does_not_defer PASSED [ 71%]
+tests/test_engine_queue.py::test_a_large_task_collection_stays_bounded PASSED [ 73%]
+tests/test_engine_queue.py::test_no_asyncio_task_is_created_per_unit_of_work PASSED [ 76%]
+tests/test_engine_queue.py::test_a_raising_task_does_not_stop_the_run PASSED [ 78%]
+tests/test_engine_queue.py::test_cancellation_leaves_no_blocked_producer_or_consumer PASSED [ 81%]
+tests/test_engine_queue.py::test_progress_accounting_matches_the_outcomes PASSED [ 84%]
+tests/test_engine_queue.py::test_real_requests_stay_bounded_under_a_large_task_list PASSED [ 86%]
+tests/test_engine_recovery.py::test_startup_recovery_closes_an_interrupted_investigation PASSED [ 89%]
+tests/test_engine_recovery.py::test_recovery_is_idempotent PASSED        [ 92%]
+tests/test_engine_recovery.py::test_recovery_does_not_run_without_a_verified_schema_revision PASSED [ 94%]
+tests/test_engine_recovery.py::test_recovery_leaves_a_finished_investigation_alone PASSED [ 97%]
+tests/test_engine_recovery.py::test_the_task_repository_imports_without_the_engine_facade PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 38 passed, 1 warning in 3.03s =========================

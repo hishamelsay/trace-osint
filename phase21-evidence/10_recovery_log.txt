@@ -1,0 +1,31 @@
+# a crash, then a new process starting against the same database
+# $ ./.venv/bin/python -   (the program is shown in the source, scripts/capture_evidence_21.sh)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+WARNI [app.engine.manager] recovered an interrupted investigation
+== state left by the crashed process
+before: investigation running
+  task target=1 status=completed error=None
+  task target=2 status=running error=None
+  task target=3 status=pending error=None
+  findings: 1 -> ['HTTP 200 from example in 0.010s, 2 bytes']
+
+== a new process starts: engine.start(schema_verified_revision='0003_engine_tasks')
+recovery report: {"schema_revision": "0003_engine_tasks", "investigations_recovered": 1, "tasks_interrupted": 2, "findings_preserved": 1}
+after: investigation failed
+  task target=1 status=completed error=None
+  task target=2 status=interrupted error='interrupted: the process stopped while this task was in flight (closed by startup recovery at schema revision 0003_engine_tasks)'
+  task target=3 status=interrupted error='interrupted: the process stopped while this task was in flight (closed by startup recovery at schema revision 0003_engine_tasks)'
+  findings: 1 -> ['HTTP 200 from example in 0.010s, 2 bytes']
+progress: {"investigation_id": "0307f21370654ff581c59fc3b9a8f70c", "status": "failed", "total_tasks": 3, "completed_tasks": 3, "successful_tasks": 1, "failed_tasks": 0, "cancelled_tasks": 0, "interrupted_tasks": 2, "current_source": null, "progress_percent": 100, "last_update": "2026-12-05T04:33:09.009434+00:00", "started_at": "2026-12-05T04:33:08.979382"}
+
+== the same process starts a second time: recovery must change nothing
+recovery report: {"schema_revision": "0003_engine_tasks", "investigations_recovered": 0, "tasks_interrupted": 0, "findings_preserved": 0}
+after the second start: investigation failed
+  task target=1 status=completed error=None
+  task target=2 status=interrupted error='interrupted: the process stopped while this task was in flight (closed by startup recovery at schema revision 0003_engine_tasks)'
+  task target=3 status=interrupted error='interrupted: the process stopped while this task was in flight (closed by startup recovery at schema revision 0003_engine_tasks)'
+  findings: 1 -> ['HTTP 200 from example in 0.010s, 2 bytes']

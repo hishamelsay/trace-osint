@@ -1,0 +1,17 @@
+# the migration chain, unchanged by Phase 2.1 (no new migration)
+$ ./.venv/bin/python -m alembic -x url=sqlite+aiosqlite:////tmp/tmp.yXXpSNo0Xs/ev.db upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+
+$ ./.venv/bin/python -m alembic -x url=sqlite+aiosqlite:////tmp/tmp.yXXpSNo0Xs/ev.db current
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+0003_engine_tasks (head)
+
+$ ./.venv/bin/python scripts/dump_schema.py /tmp/tmp.yXXpSNo0Xs/ev.db   # tables and columns
+tables: alembic_version, engine_tasks, findings, investigations, sources, targets
+indexes: ix_engine_tasks_investigation_id on engine_tasks, ix_engine_tasks_investigation_status on engine_tasks, ix_engine_tasks_source_id on engine_tasks, ix_engine_tasks_status on engine_tasks, ix_engine_tasks_target_id on engine_tasks, ix_findings_investigation_id on findings, ix_findings_investigation_state on findings, ix_findings_source_id on findings, ix_findings_state on findings, ix_findings_target_id on findings, ix_investigations_status on investigations, ix_targets_investigation_id on targets, ix_targets_value_kind on targets
+alembic revision: 0003_engine_tasks

@@ -1,0 +1,24 @@
+# the settings the engine consumes, and where they are defined
+61:    max_concurrent_requests: int = Field(default=10, ge=1, le=25)
+62:    per_host_max_concurrent: int = Field(default=2, ge=1, le=10)
+63:    request_timeout_seconds: float = Field(default=12.0, gt=0, le=60)
+64:    connect_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+65:    max_response_bytes: int = Field(default=524_288, ge=1024)
+69:    retry_max_attempts: int = Field(default=2, ge=0, le=5)
+70:    retry_base_backoff_seconds: float = Field(default=0.5, ge=0)
+71:    retry_max_backoff_seconds: float = Field(default=8.0, ge=0)
+72:    retry_statuses: list[int] = Field(default_factory=lambda: [429, 500, 502, 503, 504])
+75:    max_redirects: int = Field(default=3, ge=0, le=10)
+76:    per_host_min_interval_seconds: float = Field(default=0.0, ge=0.0, le=60.0)
+79:    task_queue_size: int = Field(default=64, ge=1, le=10_000)
+82:    sse_heartbeat_seconds: float = Field(default=15.0, gt=0, le=120)
+83:    sse_queue_size: int = Field(default=64, ge=1, le=1024)
+84:    sse_max_subscribers: int = Field(default=8, ge=1, le=64)
+85:    engine_shutdown_grace_seconds: float = Field(default=5.0, ge=0, le=60)
+121:        if self.retry_max_backoff_seconds < self.retry_base_backoff_seconds:
+122:            raise ValueError("retry_max_backoff_seconds must be >= retry_base_backoff_seconds")
+123:        if self.per_host_max_concurrent > self.max_concurrent_requests:
+124:            raise ValueError("per_host_max_concurrent cannot exceed max_concurrent_requests")
+
+# $ grep -c 'TRACE_' .env.example
+27

@@ -1,0 +1,17 @@
+# $ ./.venv/bin/python scripts/dns_pinning_demo.py
+DNS pinning - what the policy decides for each answer
+======================================================================
+public answer (93.184.216.34)                ALLOWED  pinned to 93.184.216.34
+private answer (10.0.0.5)                    BLOCKED  10.0.0.5 is in the blocked range 10.0.0.0/8
+mixed answer (93.184.216.34 + 10.0.0.5)      BLOCKED  10.0.0.5 is in the blocked range 10.0.0.0/8
+IPv6 loopback (::1)                          BLOCKED  ::1 is in the blocked range ::1/128
+IPv6 unique-local (fd00::5)                  BLOCKED  fd00::5 is in the blocked range fc00::/7
+cloud metadata (169.254.169.254)             BLOCKED  169.254.169.254 is a cloud metadata endpoint
+
+pinned resolver - a connection may only use a validated address
+======================================================================
+unpinned host                               REFUSED  example.com has no validated address for this request; refusing to resolve it
+after pinning                              RESOLVED 93.184.216.34
+after the request ends                      REFUSED  example.com has no validated address for this request; refusing to resolve it
+
+resolver counters: {'resolutions': 1, 'refusals': 2, 'pinned_hosts': 0}

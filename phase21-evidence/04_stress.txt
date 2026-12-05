@@ -1,0 +1,30 @@
+# $ ./.venv/bin/python scripts/engine_stress.py
+engine stress - bounded dispatch, measured
+============================================================
+
+stub worker: 5000 tasks, queue 16, consumers 8
+  consumers (coroutines)        8
+  max queue depth               16 (bound 16)
+  tasks with an outcome         5000
+  abandoned                     0
+  peak concurrent executions    8
+  peak traced memory            0.52 MiB
+  wall                          0.803 s
+
+real HTTP: 200 requests, global 8, per-host 8, queue 16, 20 ms delay
+  requests the server saw       200
+  max in flight at the server   8 (limit 8)
+  max queue depth               16 (bound 16)
+  consumers (coroutines)        8
+  tasks with an outcome         200
+  peak traced memory            0.80 MiB
+  wall                          0.685 s
+  throughput                    292.1 req/s
+
+cancellation: 5000 tasks, cancelled after 0.1 s
+  tasks with an outcome         344
+  abandoned (no outcome)        4656
+  outcomes + abandoned          5000
+  leftover engine coroutines    0
+  peak traced memory            0.06 MiB
+
