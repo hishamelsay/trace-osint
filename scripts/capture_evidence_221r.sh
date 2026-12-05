@@ -28,27 +28,8 @@ else
   echo "no cancellation JSON at /tmp/stress_r.json: run scripts/engine_e2e_stress.py --cancel first" \
     > "$OUT/03_cancellation_stress.json"
 fi
-$PY - "$OUT/03_cancellation_stress.json" > "$OUT/03_cancellation_consistency.txt" <<'PY'
-import json, sys
-data = json.load(open(sys.argv[1]))
-print(f"{'combinations':>13} {'run':>10} {'progress cancelled':>19} {'rows cancelled':>15} "
-      f"{'progress completed':>19} {'rows completed':>15} {'agree':>6}")
-print("-" * 106)
-for row in data.get("cancellation", []) or []:
-    progress = row.get("progress") or {}
-    rows = row.get("task_rows_by_status") or {}
-    agree = (
-        progress.get("cancelled") == rows.get("cancelled", 0)
-        and progress.get("completed") == rows.get("completed", 0) + rows.get("failed", 0)
-        and progress.get("total") == row.get("task_rows")
-    )
-    print(f"{row.get('combinations'):>13,} {str(row.get('total_seconds')) + ' s':>10} "
-          f"{progress.get('cancelled'):>19,} {rows.get('cancelled', 0):>15,} "
-          f"{progress.get('completed'):>19,} "
-          f"{rows.get('completed', 0) + rows.get('failed', 0):>15,} {str(agree):>6}")
-print()
-print("progress completed = terminal total; rows completed + failed = the same set.")
-PY
+$PY scripts/cancellation_consistency_table.py "$OUT/03_cancellation_stress.json" \
+  > "$OUT/03_cancellation_consistency.txt" 2>&1
 cat "$OUT/03_cancellation_consistency.txt"
 
 echo "== 04 lazy versus materialised planning"
@@ -100,6 +81,6 @@ head -5 "$OUT/10_import_graph.txt"
 
 echo "== 11 evidence manifest"
 $PY scripts/write_evidence_manifest.py "$OUT" > "$OUT/MANIFEST.md" 2>&1
-head -12 "$OUT/MANIFEST.md"
+head -8 "$OUT/MANIFEST.md"
 
 echo "== done: $(ls -1 "$OUT" | wc -l) files in $OUT"

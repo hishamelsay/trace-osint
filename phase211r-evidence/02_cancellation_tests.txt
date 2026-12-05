@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 30 items / 16 deselected / 14 selected
+
+tests/test_engine_lifecycle.py::test_cancellation_stops_the_run_and_persists_it PASSED [  7%]
+tests/test_engine_lifecycle.py::test_shutdown_cancels_active_runs_and_records_them PASSED [ 14%]
+tests/test_engine_lifecycle.py::test_cancel_before_task_generation_completes PASSED [ 21%]
+tests/test_engine_lifecycle.py::test_cancel_while_tasks_are_being_dispatched PASSED [ 28%]
+tests/test_engine_lifecycle.py::test_cancel_while_workers_are_executing PASSED [ 35%]
+tests/test_engine_lifecycle.py::test_cancel_immediately_after_a_task_is_persisted PASSED [ 42%]
+tests/test_engine_lifecycle.py::test_cancel_with_a_partially_filled_queue PASSED [ 50%]
+tests/test_engine_lifecycle.py::test_cancel_after_some_tasks_have_completed PASSED [ 57%]
+tests/test_engine_lifecycle.py::test_cancel_with_multiple_consumers PASSED [ 64%]
+tests/test_engine_lifecycle.py::test_repeated_cancellation_returns_the_persisted_state PASSED [ 71%]
+tests/test_engine_lifecycle.py::test_status_is_completed_when_every_task_succeeds PASSED [ 78%]
+tests/test_engine_lifecycle.py::test_status_is_completed_with_partial_results_and_counts_show_the_failures PASSED [ 85%]
+tests/test_engine_lifecycle.py::test_status_is_failed_when_every_task_fails PASSED [ 92%]
+tests/test_engine_lifecycle.py::test_status_is_cancelled_and_partial_results_stay_readable PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 14 passed, 16 deselected, 1 warning in 3.29s =================

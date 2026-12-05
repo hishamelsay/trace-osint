@@ -1,0 +1,9 @@
+$ grep -n -i "task_prepare_batch_size" app/core/config.py .env.example
+app/core/config.py:82:    task_prepare_batch_size: int = Field(default=500, ge=1, le=5_000)
+.env.example:34:TRACE_TASK_PREPARE_BATCH_SIZE=500
+
+$ .venv/bin/alembic heads
+0003_engine_tasks (head)
+
+$ git status --porcelain app/db/schema_head.py
+(empty means the generated schema head matches the committed one)

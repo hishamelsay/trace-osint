@@ -1,0 +1,7 @@
+ combinations        run  progress cancelled  rows cancelled  progress completed  rows completed  agree
+----------------------------------------------------------------------------------------------------------
+        5,000    0.782 s               4,948           4,948               5,000              52  False
+       20,000    2.234 s              19,949          19,949              20,000              51  False
+       50,000    5.208 s              49,949          49,949              50,000              51  False
+
+progress completed = terminal total; rows completed + failed = the same set.
