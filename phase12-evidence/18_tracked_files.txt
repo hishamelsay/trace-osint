@@ -119,6 +119,9 @@ phase12-evidence/13_repository_hygiene.txt
 phase12-evidence/14_defect_reproduction.txt
 phase12-evidence/15_baseline_counterfactual.txt
 phase12-evidence/16_test_counts.txt
+phase12-evidence/17_git_log.txt
+phase12-evidence/18_tracked_files.txt
+phase12-evidence/19_project_tree.txt
 phase12-evidence/build_p12_report.py
 phase12-evidence/p12_helpers.py
 phase12-evidence/p12_part1.py
@@ -128,6 +131,7 @@ phase12-evidence/rpt_common.py
 pyproject.toml
 reports/TRACE_OSINT_Phase0_Report.pdf
 reports/TRACE_OSINT_Phase1.1_Report.pdf
+reports/TRACE_OSINT_Phase1.2_Report.pdf
 reports/TRACE_OSINT_Phase1_Report.pdf
 reports/TRACE_OSINT_phase0_snapshot.tar.gz
 reports/TRACE_OSINT_phase1_source_bundle.txt

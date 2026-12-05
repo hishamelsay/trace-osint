@@ -1,3 +1,15 @@
+ef01a63 Phase 1.2: evidence captures, report and snapshot
+ phase12-evidence/08_documented_sequence.txt      |  11 +-
+ phase12-evidence/09_no_schema_mutation_audit.txt |  30 +--
+ phase12-evidence/11_dependencies.txt             |  11 +-
+ phase12-evidence/17_git_log.txt                  | 216 +++++++++++++++++
+ phase12-evidence/18_tracked_files.txt            | 157 ++++++++++++
+ phase12-evidence/19_project_tree.txt             | 180 ++++++++++++++
+ phase12-evidence/p12_part2.py                    |   6 +-
+ phase12-evidence/p12_part3.py                    |  58 +++--
+ reports/TRACE_OSINT_Phase1.2_Report.pdf          | 296 +++++++++++++++++++++++
+ scripts/capture_evidence_12.sh                   |  23 +-
+ 10 files changed, 917 insertions(+), 71 deletions(-)
 5a83b3c Phase 1.2: Alembic owns the schema, startup verifies the revision
  README.md                                        | 108 +++++-
  app/db/migrations.py                             |  56 ++++
