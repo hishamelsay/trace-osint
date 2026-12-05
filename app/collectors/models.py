@@ -99,6 +99,11 @@ class Platform:
     #: absence from a wrong URL, so the absence is recorded as the weaker claim
     #: (an indicator, not a verified finding).
     absent_shape_shared_with_route: bool = False
+    #: The HTTP statuses that can carry this platform's absence. 404 for almost
+    #: every API; a few reject an unknown handle with 400 instead, which is still
+    #: the platform's own answer and not a failed check. The body must still match
+    #: the declared absent shape - the status alone is never enough.
+    absent_http_statuses: tuple[int, ...] = (404,)
 
 
 @dataclass(frozen=True, slots=True)

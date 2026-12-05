@@ -189,7 +189,7 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
     if status >= 500:
         return _server_failure(platform, handle, status, result.attempts)
 
-    if status == 404:
+    if status in platform.absent_http_statuses:
         return _absent_404(platform, handle, url, result)
 
     if 300 <= status < 400:

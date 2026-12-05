@@ -213,3 +213,91 @@ def test_the_check_default_stays_a_username() -> None:
     assert CollectorRegistry.default().require("github").supported_target_kinds == ("username",)
     assert has("github", "absent")
     assert observed_body("github", "absent")
+
+
+# ------------------------------------------- an absence status that is not 404
+
+
+def _status_platform(**overrides: object):
+    """A platform whose absence is a 400, as codeforces and bluesky answer."""
+    from app.collectors.models import Platform
+
+    fields = dict(
+        name="rejects-with-400",
+        category="developer",
+        api_template="https://api.example.test/users/{value}",
+        profile_template="https://example.test/{value}",
+        base_url="https://api.example.test",
+        detection="json_object",
+        identifier_field="username",
+        absent_http_statuses=(400,),
+        absent_content_types=("application/json",),
+        absent_body_fields=(("error", r"handle not found"),),
+        handle_pattern=r"^[A-Za-z0-9_]{1,30}$",
+        policy_url="https://example.test/terms",
+        policy_note="Documented public lookup.",
+        rate_limit_note="Throttled per client.",
+    )
+    fields.update(overrides)
+    return Platform(**fields)  # type: ignore[arg-type]
+
+
+def test_a_declared_400_is_an_absence_only_in_the_platforms_shape() -> None:
+    """codeforces and bluesky reject an unknown handle with 400, not 404.
+
+    The status has to be declared, and the body still has to match: a 400 with
+    somebody else's body is not an absence.
+    """
+    from app.collectors.detection import interpret
+    from app.core.states import FindingState
+    from tests.collectors_shared import response
+
+    platform = _status_platform()
+    declared = interpret(
+        platform,
+        "nobody",
+        response(
+            status=400,
+            body=b'{"error": "handle not found"}',
+            headers={"content-type": "application/json"},
+        ),
+    )
+    assert declared.state is FindingState.NOT_FOUND
+    assert declared.detail["absence"] == "documented_404_body"
+
+    foreign = interpret(
+        platform,
+        "nobody",
+        response(
+            status=400,
+            body=b'{"error": "bad request syntax"}',
+            headers={"content-type": "application/json"},
+        ),
+    )
+    assert foreign.state is FindingState.UNKNOWN
+
+
+def test_a_404_is_not_an_absence_when_the_platform_declares_400() -> None:
+    """The declared set is what counts: an undeclared status is not read as absence."""
+    from app.collectors.detection import interpret
+    from app.core.states import FindingState
+    from tests.collectors_shared import response
+
+    detection = interpret(
+        _status_platform(),
+        "nobody",
+        response(
+            status=404,
+            body=b'{"error": "handle not found"}',
+            headers={"content-type": "application/json"},
+        ),
+    )
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "unexpected_status"
+
+
+def test_the_default_absence_status_is_still_404() -> None:
+    """Nothing changes for the twelve platforms already in the catalog."""
+    from app.collectors import PLATFORMS
+
+    assert all(platform.absent_http_statuses == (404,) for platform in PLATFORMS)
