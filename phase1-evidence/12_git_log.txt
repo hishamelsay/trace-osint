@@ -1,3 +1,30 @@
+d6c821f Phase 1: acceptance evidence, PDF report and evidence capture script
+ phase1-evidence/01_health.txt             |   8 +
+ phase1-evidence/02_post_investigation.txt |   8 +
+ phase1-evidence/03_list.txt               |   8 +
+ phase1-evidence/04_detail.txt             |   8 +
+ phase1-evidence/05_validation_error.txt   |   8 +
+ phase1-evidence/06_not_found.txt          |   8 +
+ phase1-evidence/07_openapi.json           |   8 +
+ phase1-evidence/08_sqlite_dump.txt        |  41 +++
+ phase1-evidence/09_api_docs.png           | Bin 0 -> 80551 bytes
+ phase1-evidence/10_foreign_keys.txt       |   2 +
+ phase1-evidence/11_pytest.txt             |   8 +
+ phase1-evidence/12_git_log.txt            |  64 +++++
+ phase1-evidence/13_tracked_files.txt      |  62 +++++
+ phase1-evidence/14_project_tree.txt       |  36 +++
+ phase1-evidence/build_p1_report.py        |  62 +++++
+ phase1-evidence/investigation_id.txt      |   1 +
+ phase1-evidence/p1_part1.py               | 268 +++++++++++++++++++
+ phase1-evidence/p1_part2.py               | 213 +++++++++++++++
+ phase1-evidence/p1_part3.py               | 219 +++++++++++++++
+ phase1-evidence/p1_part4.py               | 166 ++++++++++++
+ phase1-evidence/rpt_common.py             | 224 ++++++++++++++++
+ phase1-evidence/server.log                |  24 ++
+ reports/TRACE_OSINT_Phase1_Report.pdf     | 427 ++++++++++++++++++++++++++++++
+ scripts/capture_evidence.sh               |  87 ++++++
+ scripts/check_foreign_keys.py             |  22 ++
+ 25 files changed, 1982 insertions(+)
 58dc2c3 Phase 1: backend foundation
  .env.example                               |  36 +++
  .gitignore                                 |  13 +
