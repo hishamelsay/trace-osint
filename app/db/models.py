@@ -26,6 +26,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
+from sqlalchemy import event, inspect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.states import (
@@ -176,10 +177,17 @@ class Finding(Base, TimestampMixin):
     evidence_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     public_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    #: The canonical observation this finding reported. Several investigations
+    #: share one row, which is what keeps two runs from storing two different
+    #: answers for the same handle.
+    observation_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("finding_observations.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     investigation: Mapped[Investigation] = relationship(back_populates="findings", lazy="raise")
     target: Mapped[Target] = relationship(back_populates="findings", lazy="raise")
     source: Mapped[Source] = relationship(back_populates="findings", lazy="raise")
+    observation: Mapped[Optional["FindingObservation"]] = relationship(lazy="raise")
 
     @property
     def finding_state(self) -> FindingState:
@@ -230,3 +238,184 @@ class EngineTask(Base, TimestampMixin):
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"EngineTask(id={self.id!r}, status={self.status!r})"
+
+
+class FindingObservation(Base, TimestampMixin):
+    """The canonical record of one (source, target) check, shared across runs.
+
+    Findings are per investigation: each run keeps its own row so it can be read,
+    exported and deleted on its own. What must not diverge is the *observation*
+    - what a given source said about a given identifier - so it lives here, keyed
+    by the source and the identifier rather than by the run. Two investigations
+    that probe the same handle therefore point at one row, and a re-probe that
+    comes back different is written to :class:`FindingChange` with both sides
+    instead of silently replacing the earlier answer.
+    """
+
+    __tablename__ = "finding_observations"
+    __table_args__ = (
+        UniqueConstraint(
+            "source_id",
+            "target_kind",
+            "target_value",
+            name="uq_finding_observations_source_target",
+        ),
+        Index("ix_finding_observations_target", "target_value", "target_kind"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source_id: Mapped[int] = mapped_column(
+        ForeignKey("sources.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    target_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    target_value: Mapped[str] = mapped_column(String(254), nullable=False)
+
+    state: Mapped[str] = mapped_column(String(16), nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    evidence_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    public_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+
+    first_observed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    last_observed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    observation_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+    changes: Mapped[list["FindingChange"]] = relationship(
+        back_populates="observation",
+        cascade="all, delete-orphan",
+        lazy="raise",
+        order_by="FindingChange.id",
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"FindingObservation(id={self.id!r}, state={self.state!r})"
+
+
+class FindingChange(Base, TimestampMixin):
+    """One recorded difference between two observations of the same pair.
+
+    A change row keeps both sides: what the earlier observation said and what the
+    later one said, with the investigation that saw the later one. Nothing is
+    overwritten, so a reader can tell "the account disappeared between Tuesday and
+    Friday" from "the collector answered differently this time".
+    """
+
+    __tablename__ = "finding_changes"
+    __table_args__ = (Index("ix_finding_changes_observation", "observation_id", "detected_at"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    observation_id: Mapped[int] = mapped_column(
+        ForeignKey("finding_observations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    #: The run that observed the newer answer. Kept as a plain string so the
+    #: history of a shared observation outlives the deletion of any one run.
+    investigation_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+
+    previous_state: Mapped[str] = mapped_column(String(16), nullable=False)
+    previous_verification_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    previous_confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    previous_evidence_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    previous_public_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    previous_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    new_state: Mapped[str] = mapped_column(String(16), nullable=False)
+    new_verification_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    new_confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    new_evidence_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    new_public_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    observation: Mapped[FindingObservation] = relationship(back_populates="changes", lazy="raise")
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"FindingChange(id={self.id!r}, {self.previous_state!r}->{self.new_state!r})"
+
+
+class AuditEntry(Base, TimestampMixin):
+    """One investigative action, in plain language, append-only.
+
+    The log answers a question the findings cannot: what did this system do, on
+    whose behalf, against which platform, and what did it store. It is written to
+    be read without the code, so every entry carries a sentence a reviewer can
+    follow, and the structured ``detail`` beside it for anyone who wants the
+    fields.
+
+    Two rules are enforced in this module rather than left to callers:
+
+    * an entry is never updated or deleted - the ORM guards below raise on both,
+      with one exception, the redaction that deletion performs;
+    * a redacted entry keeps its identity (when, which action, which
+      investigation) and loses its content, so a deleted investigation leaves a
+      tombstone rather than a hole.
+    """
+
+    __tablename__ = "audit_log"
+    __table_args__ = (
+        Index("ix_audit_log_investigation_created", "investigation_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    #: Deliberately not a foreign key: the log outlives the row it describes.
+    investigation_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)
+    action: Mapped[str] = mapped_column(String(48), nullable=False, index=True)
+    actor: Mapped[str] = mapped_column(String(32), nullable=False, default="system")
+    #: What was asked, in the same plain words the summary uses.
+    subject: Mapped[Optional[str]] = mapped_column(String(254), nullable=True)
+    #: The sentence a reviewer reads. Redacted on deletion.
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    #: Structured facts: platform, status, state, stored ids. Redacted on deletion.
+    detail: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    redacted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    redacted_reason: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+
+    @property
+    def is_tombstone(self) -> bool:
+        """Whether this entry's content was removed by a deletion."""
+        return self.redacted_at is not None
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"AuditEntry(id={self.id!r}, action={self.action!r})"
+
+
+#: The columns a redaction may touch. Everything else on the row is immutable.
+_REDACTABLE_AUDIT_COLUMNS = frozenset({"subject", "summary", "detail", "redacted_at", "redacted_reason"})
+
+
+@event.listens_for(AuditEntry, "before_update")
+def _audit_entry_is_append_only(_mapper, _connection, target: AuditEntry) -> None:
+    """Refuse any update to an audit entry except the redaction of its content.
+
+    A redaction must say why and when, and may only clear content; anything else
+    - rewriting a sentence, changing an action or a timestamp - is refused here,
+    before it reaches the database.
+    """
+    state = inspect(target)
+    changed = {attribute.key for attribute in state.attrs if attribute.history.has_changes()}
+    if not changed:
+        return
+    if not getattr(target, "_redaction_authorised", False):
+        raise ValueError(
+            "audit entries are append-only: the only permitted update is the redaction "
+            "performed when an investigation is deleted"
+        )
+    unauthorised = changed - _REDACTABLE_AUDIT_COLUMNS
+    if unauthorised:
+        raise ValueError(
+            "a redaction may only clear content and record itself; it cannot change "
+            f"{sorted(unauthorised)}"
+        )
+    if target.redacted_at is None or not target.redacted_reason:
+        raise ValueError("a redaction must record when it happened and why")
+
+
+@event.listens_for(AuditEntry, "before_delete")
+def _audit_entry_cannot_be_deleted(_mapper, _connection, target: AuditEntry) -> None:
+    """Refuse deletion of an audit entry: the log has no delete path."""
+    raise ValueError("audit entries cannot be deleted; a deleted investigation leaves a tombstone")

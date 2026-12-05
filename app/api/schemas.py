@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import inspect as sa_inspect
 
 from app.core.states import (
     CONFIDENCE_SEMANTICS,
@@ -21,7 +22,8 @@ from app.core.states import (
     TargetKind,
     VerificationStatus,
 )
-from app.db.models import Finding, Investigation
+from app.db.models import AuditEntry, Finding, FindingChange, FindingObservation, Investigation
+from app.results.explain import ConfidenceExplanation, explain
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -34,6 +36,20 @@ def _as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
+
+
+def _loaded_observation(finding: Finding) -> FindingObservation | None:
+    """Return the finding's observation when the caller loaded it.
+
+    The models declare ``lazy="raise"``, so an unloaded relationship raises on
+    access. A finding read by a path that did not ask for the observation still
+    renders: the fields that need it are left null rather than failing the whole
+    response.
+    """
+    state = sa_inspect(finding)
+    if "observation" in state.unloaded:
+        return None
+    return finding.observation
 
 
 class TargetIn(BaseModel):
@@ -117,6 +133,25 @@ class SourceOut(BaseModel):
     category: str
 
 
+class ConfidenceExplanationOut(BaseModel):
+    """Why a stored result carries the confidence it does, and what it misses."""
+
+    score: float | None = Field(default=None, description="The stored evidence-strength score")
+    basis: str = Field(description="The class of evidence that produced the score")
+    missing: list[str] = Field(default_factory=list, description="What the evidence does not cover")
+    summary: str = Field(description="One plain-language paragraph combining the two")
+
+    @classmethod
+    def from_explanation(cls, explanation: ConfidenceExplanation) -> "ConfidenceExplanationOut":
+        """Build the response model from the derived explanation."""
+        return cls(
+            score=explanation.score,
+            basis=explanation.basis,
+            missing=list(explanation.missing),
+            summary=explanation.summary,
+        )
+
+
 class FindingOut(BaseModel):
     """A stored finding with its evidence."""
 
@@ -131,6 +166,23 @@ class FindingOut(BaseModel):
     public_url: str | None
     collected_at: datetime
     source: SourceOut | None = None
+    observation_id: int | None = Field(
+        default=None,
+        description=(
+            "The canonical observation this finding reports. Two investigations that checked the "
+            "same identifier on the same source share one observation id."
+        ),
+    )
+    observation_count: int | None = Field(
+        default=None, description="How many times this pair has been observed in total"
+    )
+    confidence_explanation: ConfidenceExplanationOut | None = Field(
+        default=None,
+        description=(
+            "Derived on read from the stored fields: which evidence produced the confidence and "
+            "what it does not cover."
+        ),
+    )
 
     @field_validator("collected_at", mode="before")
     @classmethod
@@ -141,6 +193,12 @@ class FindingOut(BaseModel):
     @classmethod
     def from_model(cls, finding: Finding) -> "FindingOut":
         """Build the response model from a fully loaded ORM row."""
+        observation = _loaded_observation(finding)
+        explanation = explain(
+            state=finding.finding_state,
+            verification=VerificationStatus(finding.verification_status),
+            confidence=finding.confidence,
+        )
         return cls(
             id=finding.id,
             target_id=finding.target_id,
@@ -151,6 +209,9 @@ class FindingOut(BaseModel):
             public_url=finding.public_url,
             collected_at=finding.collected_at,
             source=SourceOut.model_validate(finding.source) if finding.source is not None else None,
+            observation_id=finding.observation_id,
+            observation_count=observation.observation_count if observation is not None else None,
+            confidence_explanation=ConfidenceExplanationOut.from_explanation(explanation),
         )
 
 
@@ -296,3 +357,167 @@ class ErrorResponse(BaseModel):
     """Envelope for every error the API returns."""
 
     error: ErrorBody
+
+
+class AuditEntryOut(BaseModel):
+    """One entry of the append-only audit log."""
+
+    id: int
+    investigation_id: str | None
+    action: str
+    action_description: str = Field(description="What this action means, in plain words")
+    actor: str
+    subject: str | None = Field(default=None, description="What was asked; null once redacted")
+    summary: str = Field(description="A sentence a reviewer can follow without the code")
+    detail: dict[str, Any] | None = Field(default=None, description="Structured facts; null once redacted")
+    redacted_at: datetime | None = Field(
+        default=None, description="When the content was removed, if it was"
+    )
+    redacted_reason: str | None = None
+    created_at: datetime
+
+    @field_validator("created_at", "redacted_at", mode="before")
+    @classmethod
+    def _utc(cls, value: datetime | None) -> datetime | None:
+        """Normalise timestamps to UTC, as everywhere else in this API."""
+        return _as_utc(value) if value is not None else None
+
+    @classmethod
+    def from_model(cls, entry: AuditEntry) -> "AuditEntryOut":
+        """Build the response model from a stored entry."""
+        from app.audit import ACTION_DESCRIPTIONS
+
+        return cls(
+            id=entry.id,
+            investigation_id=entry.investigation_id,
+            action=entry.action,
+            action_description=ACTION_DESCRIPTIONS.get(
+                entry.action, "An action this build does not describe."
+            ),
+            actor=entry.actor,
+            subject=entry.subject,
+            summary=entry.summary,
+            detail=entry.detail,
+            redacted_at=entry.redacted_at,
+            redacted_reason=entry.redacted_reason,
+            created_at=entry.created_at,
+        )
+
+
+class AuditListOut(BaseModel):
+    """A page of audit entries."""
+
+    items: list[AuditEntryOut]
+    total: int
+    limit: int
+    offset: int
+
+
+class DeletionResultOut(BaseModel):
+    """What deleting an investigation removed, and what it left behind."""
+
+    investigation_id: str
+    findings_deleted: int
+    targets_deleted: int
+    engine_tasks_deleted: int
+    observations_removed: int = Field(
+        description="Observations deleted because no other investigation still reports them"
+    )
+    observations_kept: int = Field(
+        description="Observations kept because another investigation still reports them"
+    )
+    audit_entries_redacted: int = Field(
+        description="Audit entries reduced to a tombstone instead of being deleted"
+    )
+
+
+class ObservationChangeOut(BaseModel):
+    """One recorded difference between two observations of the same pair."""
+
+    id: int
+    investigation_id: str | None
+    previous_state: FindingState
+    previous_verification_status: VerificationStatus
+    previous_confidence: float | None
+    previous_observed_at: datetime
+    new_state: FindingState
+    new_verification_status: VerificationStatus
+    new_confidence: float | None
+    detected_at: datetime
+
+    @field_validator("previous_observed_at", "detected_at", mode="before")
+    @classmethod
+    def _utc(cls, value: datetime) -> datetime:
+        """Normalise timestamps to UTC."""
+        return _as_utc(value)
+
+    @classmethod
+    def from_model(cls, change: FindingChange) -> "ObservationChangeOut":
+        """Build the response model from a stored change row."""
+        return cls(
+            id=change.id,
+            investigation_id=change.investigation_id,
+            previous_state=FindingState(change.previous_state),
+            previous_verification_status=VerificationStatus(change.previous_verification_status),
+            previous_confidence=change.previous_confidence,
+            previous_observed_at=change.previous_observed_at,
+            new_state=FindingState(change.new_state),
+            new_verification_status=VerificationStatus(change.new_verification_status),
+            new_confidence=change.new_confidence,
+            detected_at=change.detected_at,
+        )
+
+
+class ObservationOut(BaseModel):
+    """The canonical answer for one (source, identifier) pair and its history."""
+
+    id: int
+    source: SourceOut | None = None
+    target_kind: TargetKind
+    target_value: str
+    state: FindingState
+    verification_status: VerificationStatus
+    confidence: float | None
+    evidence_summary: str | None
+    public_url: str | None
+    first_observed_at: datetime
+    last_observed_at: datetime
+    observation_count: int
+    confidence_explanation: ConfidenceExplanationOut
+    changes: list[ObservationChangeOut] = Field(default_factory=list)
+
+    @field_validator("first_observed_at", "last_observed_at", mode="before")
+    @classmethod
+    def _utc(cls, value: datetime) -> datetime:
+        """Normalise timestamps to UTC."""
+        return _as_utc(value)
+
+    @classmethod
+    def from_model(
+        cls,
+        observation: FindingObservation,
+        changes: list[FindingChange],
+        source: Any | None = None,
+    ) -> "ObservationOut":
+        """Build the response model from the stored observation and its history."""
+        explanation = explain(
+            state=FindingState(observation.state),
+            verification=VerificationStatus(observation.verification_status),
+            confidence=observation.confidence,
+        )
+        return cls(
+            id=observation.id,
+            source=SourceOut.model_validate(source) if source is not None else None,
+            target_kind=TargetKind(observation.target_kind),
+            target_value=observation.target_value,
+            state=FindingState(observation.state),
+            verification_status=VerificationStatus(observation.verification_status),
+            confidence=observation.confidence,
+            evidence_summary=observation.evidence_summary,
+            public_url=observation.public_url,
+            first_observed_at=observation.first_observed_at,
+            last_observed_at=observation.last_observed_at,
+            observation_count=observation.observation_count,
+            confidence_explanation=ConfidenceExplanationOut.from_explanation(explanation),
+            changes=[ObservationChangeOut.from_model(change) for change in changes],
+        )

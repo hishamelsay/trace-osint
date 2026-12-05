@@ -22,6 +22,8 @@ from app.core.states import (
     classify_transport_status,
 )
 from app.db.repositories.engine_tasks import EngineTaskRepository
+from app.audit import record_probe
+from app.db.repositories.audit import AuditRepository
 from app.db.repositories.findings import FindingRepository, SourceRepository
 from app.db.session import Database
 from app.engine.exceptions import EngineError
@@ -234,7 +236,9 @@ class SourceWorker:
                 http_status=outcome.http_status,
                 error=outcome.error,
             )
-            await FindingRepository(session).upsert(
+            finding, observation, change, _created = await FindingRepository(
+                session
+            ).upsert_with_observation(
                 investigation_id=investigation_id,
                 target_id=task.target.id,
                 source=source,
@@ -245,6 +249,25 @@ class SourceWorker:
                 public_url=outcome.public_url
                 or (result.url if result and result.status is not None else None),
             )
+            if observation is not None:
+                # The audit entry is written in the same transaction as the
+                # finding, so a reader cannot find an action without its record
+                # or a record without its action.
+                await record_probe(
+                    AuditRepository(session),
+                    investigation_id=investigation_id,
+                    target_kind=task.target.kind,
+                    target_value=task.target.value,
+                    platform=task.source.name,
+                    state=outcome.state,
+                    verification=outcome.verification or VerificationStatus.INCONCLUSIVE,
+                    confidence=outcome.confidence,
+                    http_status=outcome.http_status,
+                    finding_id=finding.id,
+                    observation_id=observation.id,
+                    change=change,
+                    observation_count=observation.observation_count,
+                )
 
     @staticmethod
     def _evidence_text(task: TaskSpec, outcome: TaskOutcome, result: FetchResult | None) -> str:

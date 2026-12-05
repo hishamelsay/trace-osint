@@ -11,13 +11,25 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.states import InvestigationStatus, TargetKind
 from app.db.base import utcnow
-from app.db.models import Finding, Investigation, Target
+from app.db.models import EngineTask, Finding, FindingObservation, Investigation, Target
+
+
+@dataclass(frozen=True, slots=True)
+class DeletionSummary:
+    """What a deletion removed, and what it deliberately left behind."""
+
+    investigation_id: str
+    findings_deleted: int
+    targets_deleted: int
+    engine_tasks_deleted: int
+    observations_removed: int
+    observations_kept: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +78,7 @@ class InvestigationRepository:
                 selectinload(Investigation.targets),
                 selectinload(Investigation.findings).selectinload(Finding.source),
                 selectinload(Investigation.findings).selectinload(Finding.target),
+                selectinload(Investigation.findings).selectinload(Finding.observation),
             )
         )
         return await self._session.scalar(statement)
@@ -77,6 +90,7 @@ class InvestigationRepository:
             .options(
                 selectinload(Investigation.targets),
                 selectinload(Investigation.findings).selectinload(Finding.source),
+                selectinload(Investigation.findings).selectinload(Finding.observation),
             )
             .order_by(Investigation.created_at.desc(), Investigation.id.desc())
             .limit(limit)
@@ -114,3 +128,78 @@ class InvestigationRepository:
             investigation.completed_at = utcnow()
         await self._session.flush()
         return investigation
+
+    async def delete(self, investigation_id: str) -> DeletionSummary:
+        """Delete an investigation and everything derived from it.
+
+        Derived rows go with it: its targets, its findings and its engine tasks.
+        A canonical observation is *shared*, so it is removed only when no other
+        investigation still reports it; otherwise it stays, because deleting one
+        run must not rewrite what another run recorded. The audit log is not
+        touched here - the caller redacts it and appends the tombstone in the
+        same transaction.
+        """
+        # Read the rows rather than the relationship: the caller may have added a
+        # finding earlier in this session, and a collection loaded before that
+        # would under-report what has to go.
+        investigation = await self._session.get(Investigation, investigation_id)
+        if investigation is None:
+            raise LookupError(investigation_id)
+
+        observation_rows = await self._session.execute(
+            select(Finding.observation_id).where(
+                Finding.investigation_id == investigation_id,
+                Finding.observation_id.is_not(None),
+            )
+        )
+        observation_ids = {row[0] for row in observation_rows}
+        targets_deleted = int(
+            await self._session.scalar(
+                select(func.count())
+                .select_from(Target)
+                .where(Target.investigation_id == investigation_id)
+            )
+            or 0
+        )
+
+        tasks = await self._session.execute(
+            delete(EngineTask).where(EngineTask.investigation_id == investigation_id)
+        )
+        findings = await self._session.execute(
+            delete(Finding).where(Finding.investigation_id == investigation_id)
+        )
+        await self._session.execute(
+            delete(Target).where(Target.investigation_id == investigation_id)
+        )
+        await self._session.execute(
+            delete(Investigation).where(Investigation.id == investigation_id)
+        )
+        await self._session.flush()
+
+        removed = 0
+        kept = 0
+        for observation_id in sorted(observation_ids):
+            still_reported = int(
+                await self._session.scalar(
+                    select(func.count())
+                    .select_from(Finding)
+                    .where(Finding.observation_id == observation_id)
+                )
+                or 0
+            )
+            if still_reported:
+                kept += 1
+                continue
+            await self._session.execute(
+                delete(FindingObservation).where(FindingObservation.id == observation_id)
+            )
+            removed += 1
+        await self._session.flush()
+        return DeletionSummary(
+            investigation_id=investigation_id,
+            findings_deleted=int(findings.rowcount or 0),
+            targets_deleted=targets_deleted,
+            engine_tasks_deleted=int(tasks.rowcount or 0),
+            observations_removed=removed,
+            observations_kept=kept,
+        )

@@ -15,7 +15,7 @@ from fastapi import FastAPI
 
 from app import __version__
 from app.api.middleware import RequestContextMiddleware
-from app.api.routers import health, investigations
+from app.api.routers import audit, health, investigations, observations
 from app.collectors.bootstrap import register_catalog_sources
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
@@ -126,6 +126,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = resolved
     register_exception_handlers(app)
     app.include_router(health.router, prefix=resolved.api_prefix)
+    app.include_router(audit.router, prefix=resolved.api_prefix)
+    app.include_router(observations.router, prefix=resolved.api_prefix)
     app.include_router(investigations.router, prefix=resolved.api_prefix)
 
     @app.get("/", include_in_schema=False)

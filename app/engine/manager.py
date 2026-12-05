@@ -22,15 +22,17 @@ import asyncio
 import time
 from contextlib import suppress
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any, Awaitable, Callable, Sequence
 from urllib.parse import urlsplit
 
 from sqlalchemy import func, select
 
+from app.audit import record_run_cancelled, record_run_started
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import InvestigationStatus, TargetKind
 from app.db.models import Finding, Investigation
+from app.db.repositories.audit import AuditRepository
 from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.db.repositories.findings import SourceRepository
 from app.db.repositories.investigations import InvestigationRepository
@@ -568,7 +570,13 @@ class InvestigationEngine:
         tracker = run.tracker
         final = "failed"
         try:
-            await self._set_status(investigation_id, InvestigationStatus.RUNNING)
+            await self._set_status(
+                investigation_id,
+                InvestigationStatus.RUNNING,
+                audit=lambda audit: record_run_started(
+                    audit, investigation_id=investigation_id, total_tasks=len(plan)
+                ),
+            )
             self._publish(investigation_id, tracker.started(plan.first_source or "engine"))
             worker = self._worker()
             scheduler = TaskScheduler(
@@ -590,6 +598,7 @@ class InvestigationEngine:
             # from memory: a task can be persisted just before the coroutine is
             # cancelled, and it must not then be counted as cancelled as well.
             await self._stop_persisted(investigation_id, tracker)
+            await self._audit_cancellation(investigation_id, tracker.snapshot())
             raise
         except Exception:
             final = "failed"
@@ -815,10 +824,50 @@ class InvestigationEngine:
         registry = self._registry or await self._load_registry()
         return registry.hosts
 
-    async def _set_status(self, investigation_id: str, status: InvestigationStatus) -> None:
-        """Persist a lifecycle transition in its own short transaction."""
+    async def _set_status(
+        self,
+        investigation_id: str,
+        status: InvestigationStatus,
+        *,
+        audit: Callable[[AuditRepository], Awaitable[object]] | None = None,
+    ) -> None:
+        """Persist a lifecycle transition in its own short transaction.
+
+        When an audit writer is given, its entry is written in the same
+        transaction as the transition: a reader never sees the status change
+        without the record of it, and a failure rolls both back together.
+        """
         async with self._database.transaction() as session:
             await InvestigationRepository(session).set_status(investigation_id, status)
+            if audit is not None:
+                await audit(AuditRepository(session))
+
+    async def _audit_cancellation(
+        self, investigation_id: str, snapshot: ProgressSnapshot
+    ) -> None:
+        """Record the stop, with the counters the rows were just reconciled to.
+
+        The entry needs the final counts, which only exist once the stop is
+        persisted, so it is written immediately after in its own transaction. A
+        failure is logged loudly and never re-raised: the run is already
+        stopping, and its own bookkeeping must not turn a cancellation into an
+        error. The reconciliation is the record of the counts; this is the
+        sentence a person reads.
+        """
+        try:
+            async with self._database.transaction() as session:
+                await record_run_cancelled(
+                    AuditRepository(session),
+                    investigation_id=investigation_id,
+                    completed_tasks=snapshot.completed_tasks,
+                    failed_tasks=snapshot.failed_tasks,
+                    total_tasks=snapshot.total_tasks,
+                )
+        except Exception:
+            logger.exception(
+                "the cancellation was not written to the audit log",
+                extra={"investigation_id": investigation_id},
+            )
 
     async def _stop_persisted(self, investigation_id: str, tracker: ProgressTracker) -> None:
         """Record a stop, then take the counters from the persisted rows."""

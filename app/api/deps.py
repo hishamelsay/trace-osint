@@ -13,7 +13,13 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.db.repositories import FindingRepository, InvestigationRepository, SourceRepository
+from app.db.repositories import (
+    AuditRepository,
+    FindingRepository,
+    InvestigationRepository,
+    ObservationRepository,
+    SourceRepository,
+)
 from app.db.session import Database
 from app.engine.manager import InvestigationEngine
 
@@ -69,6 +75,18 @@ def get_source_repository(session: SessionDep) -> SourceRepository:
     return SourceRepository(session)
 
 
+def get_audit_repository(session: SessionDep) -> AuditRepository:
+    """Repository for the append-only audit log."""
+    return AuditRepository(session)
+
+
+def get_observation_repository(session: SessionDep) -> ObservationRepository:
+    """Repository for canonical observations and their change history."""
+    return ObservationRepository(session)
+
+
 InvestigationRepoDep = Annotated[InvestigationRepository, Depends(get_investigation_repository)]
 FindingRepoDep = Annotated[FindingRepository, Depends(get_finding_repository)]
 SourceRepoDep = Annotated[SourceRepository, Depends(get_source_repository)]
+AuditRepoDep = Annotated[AuditRepository, Depends(get_audit_repository)]
+ObservationRepoDep = Annotated[ObservationRepository, Depends(get_observation_repository)]

@@ -13,8 +13,17 @@ import json
 from fastapi import APIRouter, Query, status
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import EngineDep, InvestigationRepoDep, SettingsDep, SourceRepoDep
+from app.api.deps import (
+    AuditRepoDep,
+    EngineDep,
+    InvestigationRepoDep,
+    SettingsDep,
+    SourceRepoDep,
+)
 from app.api.schemas import (
+    AuditEntryOut,
+    AuditListOut,
+    DeletionResultOut,
     InvestigationCreate,
     InvestigationDetailOut,
     InvestigationListOut,
@@ -22,7 +31,14 @@ from app.api.schemas import (
     ProgressOut,
 )
 from app.api.validation import normalise_source_selection, normalise_targets
+from app.audit import (
+    record_deletion,
+    record_investigation_created,
+    record_run_cancelled,
+    record_run_started,
+)
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateLimitedError
+from app.core.states import InvestigationStatus
 from app.core.logging import get_logger
 from app.engine.exceptions import (
     EngineShutdown,
@@ -53,6 +69,7 @@ async def create_investigation(
     repository: InvestigationRepoDep,
     sources: SourceRepoDep,
     settings: SettingsDep,
+    audit: AuditRepoDep,
 ) -> InvestigationDetailOut:
     """Persist a new investigation."""
     if len(payload.targets) > settings.max_targets_per_investigation:
@@ -64,6 +81,12 @@ async def create_investigation(
     selected = normalise_source_selection(payload.sources, await sources.list())
     investigation = await repository.create(
         specs, label=payload.label, selected_sources=selected
+    )
+    await record_investigation_created(
+        audit,
+        investigation_id=investigation.id,
+        targets=[(spec.kind.value, spec.value) for spec in specs],
+        selected_sources=selected,
     )
     logger.info(
         "investigation created",
@@ -128,7 +151,9 @@ async def get_investigation(
     ),
     responses={404: {"description": "No investigation with that id"}, 409: {"description": "Already running"}},
 )
-async def run_investigation(investigation_id: str, engine: EngineDep) -> ProgressOut:
+async def run_investigation(
+    investigation_id: str, engine: EngineDep, audit: AuditRepoDep
+) -> ProgressOut:
     """Submit one investigation to the engine."""
     try:
         snapshot = await engine.submit(investigation_id)
@@ -138,6 +163,9 @@ async def run_investigation(investigation_id: str, engine: EngineDep) -> Progres
         raise ConflictError("this investigation is already running") from None
     except EngineShutdown:
         raise ConflictError("the engine is shutting down and accepts no new runs") from None
+    await record_run_started(
+        audit, investigation_id=investigation_id, total_tasks=snapshot.total_tasks
+    )
     logger.info(
         "investigation run accepted",
         extra={"investigation_id": investigation_id, "tasks": snapshot.total_tasks},
@@ -156,12 +184,22 @@ async def run_investigation(investigation_id: str, engine: EngineDep) -> Progres
     ),
     responses={404: {"description": "No investigation with that id"}},
 )
-async def cancel_investigation(investigation_id: str, engine: EngineDep) -> ProgressOut:
+async def cancel_investigation(
+    investigation_id: str, engine: EngineDep, audit: AuditRepoDep
+) -> ProgressOut:
     """Cancel the active run of one investigation."""
     try:
         snapshot = await engine.cancel(investigation_id)
     except InvestigationNotFound:
         raise NotFoundError("investigation", investigation_id) from None
+    if snapshot.status == InvestigationStatus.CANCELLED.value:
+        await record_run_cancelled(
+            audit,
+            investigation_id=investigation_id,
+            completed_tasks=snapshot.completed_tasks,
+            failed_tasks=snapshot.failed_tasks,
+            total_tasks=snapshot.total_tasks,
+        )
     return ProgressOut.from_snapshot(snapshot)
 
 
@@ -215,4 +253,93 @@ async def stream_events(investigation_id: str, engine: EngineDep) -> StreamingRe
         event_source(),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.delete(
+    "/{investigation_id}",
+    response_model=DeletionResultOut,
+    summary="Delete an investigation and everything derived from it",
+    description=(
+        "Removes the investigation, its targets, its findings and its queued task rows in one "
+        "transaction. A canonical observation shared with another investigation is kept, because "
+        "deleting one run must not rewrite what another run recorded. The audit log keeps a "
+        "tombstone: the actions stay visible, their content is redacted, and a new entry records "
+        "the deletion itself."
+    ),
+    responses={404: {"description": "No investigation with that id"}},
+)
+async def delete_investigation(
+    investigation_id: str,
+    repository: InvestigationRepoDep,
+    audit: AuditRepoDep,
+) -> DeletionResultOut:
+    """Delete one investigation, its derived rows and the content of its audit entries."""
+    try:
+        summary = await repository.delete(investigation_id)
+    except LookupError:
+        raise NotFoundError("investigation", investigation_id) from None
+    redacted = await audit.redact_for_investigation(investigation_id)
+    await record_deletion(
+        audit,
+        investigation_id=investigation_id,
+        findings_deleted=summary.findings_deleted,
+        observations_removed=summary.observations_removed,
+        observations_kept=summary.observations_kept,
+        audit_entries_redacted=redacted,
+        detail_extra={
+            "targets_deleted": summary.targets_deleted,
+            "engine_tasks_deleted": summary.engine_tasks_deleted,
+        },
+    )
+    logger.info(
+        "investigation deleted",
+        extra={
+            "investigation_id": investigation_id,
+            "findings_deleted": summary.findings_deleted,
+            "observations_removed": summary.observations_removed,
+            "observations_kept": summary.observations_kept,
+            "audit_entries_redacted": redacted,
+        },
+    )
+    return DeletionResultOut(
+        investigation_id=investigation_id,
+        findings_deleted=summary.findings_deleted,
+        targets_deleted=summary.targets_deleted,
+        engine_tasks_deleted=summary.engine_tasks_deleted,
+        observations_removed=summary.observations_removed,
+        observations_kept=summary.observations_kept,
+        audit_entries_redacted=redacted,
+    )
+
+
+@router.get(
+    "/{investigation_id}/audit",
+    response_model=AuditListOut,
+    summary="Read the audit log of one investigation",
+    description=(
+        "Every recorded action for this investigation, oldest first, in plain language. After a "
+        "deletion the entries remain as tombstones: the action, the time and the actor stay, the "
+        "content is gone."
+    ),
+    responses={404: {"description": "No investigation with that id"}},
+)
+async def get_investigation_audit(
+    investigation_id: str,
+    repository: InvestigationRepoDep,
+    audit: AuditRepoDep,
+    limit: int = Query(default=200, ge=1, le=1000, description="Page size"),
+    offset: int = Query(default=0, ge=0, description="Rows to skip"),
+) -> AuditListOut:
+    """Return the audit entries of one investigation."""
+    investigation = await repository.get(investigation_id)
+    entries = await audit.list_for_investigation(investigation_id, limit=limit, offset=offset)
+    total = await audit.count(investigation_id=investigation_id)
+    if investigation is None and total == 0:
+        raise NotFoundError("investigation", investigation_id)
+    return AuditListOut(
+        items=[AuditEntryOut.from_model(entry) for entry in entries],
+        total=total,
+        limit=limit,
+        offset=offset,
     )
