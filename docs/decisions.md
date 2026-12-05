@@ -431,3 +431,56 @@ answered: wave 2 verified the workspaces endpoint, which answers about workspace
 slugs rather than user accounts, and the users endpoint answers 404 with only the
 identifier echoed for both a real slug and an absent one, so no positive control
 for a username existed. It is held, and the reason says so.
+
+## Decision AA - the product reports what it can show, not what it can estimate (2026-12-05)
+
+The incoming frontend has panels for an exposure score and for an identity block: a
+number with a band and its factors, and lines asserting how many accounts are
+"confirmed" or "derived" for one person. Both are declined, and the panels come out
+of the interface rather than being fed with an empty answer or a zero.
+
+**Ground.** This product states that a handle exists on a platform. It does not
+state that a person owns it, and it cannot: a public page naming a handle is
+evidence about the page, not about who is behind it. An exposure number is a
+judgement about a person built out of those facts, and the evidence cannot carry the
+weight of the judgement. An identity block is the same fault one step further: it
+asserts that several accounts belong to one individual, which is exactly what
+Decision C says a confidence value is not, and what the footer of every page says
+the product does not claim.
+
+The absence is deliberate and should be read that way. A reader who looks for an
+exposure score and does not find one should conclude that this system refused to
+estimate it, not that a feature is missing.
+
+**What we show instead, and why it is the stronger claim.** Every finding carries its
+own state, its own evidence sentence, its own confidence with the explanation of
+what that evidence does not cover, and the run carries the list of what was not
+checked at all: the targets no approved source could ask about, the pairs the plan
+left out, and the platforms the run did not request. Those are countable, checkable,
+and each one can be pointed at. A score collapses all of it into a number nobody can
+audit, and an identity line collapses several platforms into a claim no single check
+supports. Counted states with their evidence are the stronger claim because they
+survive being questioned one at a time.
+
+**Deferred, with reasons, not by oversight.**
+
+- *Breach data.* It needs a paid feed, and it raises a legal question that has not
+  been answered: whether this product may hold and display breach records about
+  people who did not ask to be in them.
+- *Subdomain enumeration.* It is an active technique: it queries for hosts that were
+  not published to be found. Every check this product makes is a passive read of a
+  public page (Decision E), and this one is not.
+- *internetdb and similar lookups.* A third-party dependency plus a vendor decision:
+  whose data it is, what it may be used for, and what happens when the vendor changes
+  its terms. None of that is settled.
+
+**Owner-scoping of reports.** The incoming contract says a report requested from
+another session gets a 404, not a 403. That cannot be honoured: there is no
+authentication and no session, so the system cannot tell one caller from another. The
+requirement is dropped from the interface rather than faked, and it stays open with
+the hosting question in the roadmap: whoever exposes this has to answer both at once.
+
+**Enforced by.** No exposure score and no identity field exists in any schema, and the
+pages render the counted states, the per-finding evidence and the not-checked lists
+instead. A future contributor who wants to add either has to change this record,
+which is the point of writing it down.

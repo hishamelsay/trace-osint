@@ -103,3 +103,13 @@ whether authentication is in scope before it is exposed anywhere.
   honestly until a platform is found that answers for an email or a phone.
 - The 17 terms-restricted platforms stay held until that decision arrives; nothing
   above unblocks them.
+
+## Arabic report edition (not scheduled, not promised)
+
+An Arabic edition of the HTML and PDF report (`?lang=ar`) is real work rather than a
+string swap: the layout is left-to-right throughout, and an Arabic page needs the
+direction reversed, the numerals and dates reconsidered, and the result checked for
+overflow and truncation one page at a time. The strings can be moved to one place per
+template without touching the markup logic, and the pages are built so that stays
+possible; the layout work is what has to be estimated, and it has not been. It is not
+promised for any date.
