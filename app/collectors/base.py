@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from app.collectors.detection import interpret, profile_url
 from app.collectors.models import Detection, Platform
-from app.core.states import FindingState, VerificationStatus
+from app.core.states import FindingState, TargetKind, VerificationStatus
 from app.engine.models import FetchResult
 
 
@@ -27,6 +27,12 @@ class Fetcher(Protocol):
 
 class UsernameCollector:
     """Check one username against one platform."""
+
+    # The target kinds this collector can answer for. It is a property of the
+    # platform, not of a request: a platform with no way to look up an email
+    # address must never be handed one, because the request itself discloses the
+    # address to that platform and the answer could only be a transport status.
+    supported_target_kinds: tuple[str, ...] = (TargetKind.USERNAME.value,)
 
     def __init__(self, platform: Platform) -> None:
         self._platform = platform
@@ -45,6 +51,10 @@ class UsernameCollector:
     def normalise(self, handle: str) -> str:
         """Trim a leading @ and surrounding space from a handle."""
         return handle.strip().lstrip("@").strip()
+
+    def supports_kind(self, kind: str) -> bool:
+        """Whether this platform can answer for a target of this kind."""
+        return kind in self.supported_target_kinds
 
     def invalid_reason(self, handle: str) -> str | None:
         """Why this handle cannot be checked here, or None when it can."""

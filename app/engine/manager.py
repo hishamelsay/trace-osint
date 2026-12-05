@@ -29,7 +29,7 @@ from sqlalchemy import func, select
 
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
-from app.core.states import InvestigationStatus
+from app.core.states import InvestigationStatus, TargetKind
 from app.db.models import Finding, Investigation
 from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.db.repositories.findings import SourceRepository
@@ -533,6 +533,8 @@ class InvestigationEngine:
                 "investigation_id": investigation_id,
                 "tasks": len(plan),
                 "sources": len(registry),
+                "skipped_pairs": plan.skipped_pairs,
+                "unplannable_kinds": list(plan.unplannable_kinds),
             },
         )
         return tracker.snapshot()
@@ -741,6 +743,12 @@ class InvestigationEngine:
         one that named none keeps the historical behaviour of covering every
         source the engine can contact. The selection is applied here, at plan
         time, so a run can never contact a source it did not ask for.
+
+        A pair is planned only when the source can answer for the target's kind.
+        The alternative - sending an email address or a phone number to a source
+        that only knows how to look up a username - discloses the target to that
+        platform and records a transport status that says nothing about it, so
+        the pair is left out and ``len(plan)`` reports the work that will happen.
         """
         sources = tuple(registry)
         selected = investigation.selected_sources
@@ -753,7 +761,19 @@ class InvestigationEngine:
                 for target in investigation.targets
             ),
             sources=sources,
+            kind_support=self._can_answer,
         )
+
+    def _can_answer(self, source: SourceSpec, kind: str) -> bool:
+        """Whether this source can produce an answer for a target of this kind.
+
+        The collector registry owns the answer: a platform declares the kinds it
+        can check. A source with no collector keeps the engine's built-in
+        capability, which is a username probe and nothing else.
+        """
+        if self._collectors is None:
+            return kind == TargetKind.USERNAME.value
+        return self._collectors.supports_kind(source.name, kind)
 
     async def _load(self, investigation_id: str) -> Investigation:
         """Load one investigation with its targets."""

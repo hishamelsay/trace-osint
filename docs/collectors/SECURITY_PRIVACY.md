@@ -10,6 +10,13 @@ request from becoming something else.
   `False` for every entry, and there is no code path that adds a credential.
 - **One request per platform per handle.** No pagination, no crawling, no
   enumeration of nearby handles, no polling loop.
+- **Only the platforms that can answer for the target's kind.** A target is a
+  username, an email address or a phone number, and a platform declares the
+  kinds it can check. A pair the platform cannot answer for is not planned at
+  all, so the value is never URL-encoded into a request to it. Today every
+  catalog platform declares `username` only: an email address or a phone number
+  produces no task and no request against any of them, because sending it would
+  disclose the value and the only possible answer would be a transport status.
 - **A descriptive User-Agent.** Requests identify themselves as
   `trace-osint-collector-research/0.1 (public account-existence check)` so an
   operator on the other side can see what is happening and block it if they
@@ -98,8 +105,9 @@ caveats are recorded honestly:
 - Findings live in the investigation's rows; deleting the investigation removes
   them by cascade. There is no separate archive, cache or export of response
   bodies.
-- Nothing is sent anywhere except the platform being checked. There is no
-  analytics call, no third-party lookup and no enrichment service.
+- Nothing is sent anywhere except the platform being checked, and only to the
+  platforms that can answer for the target's kind. There is no analytics call,
+  no third-party lookup and no enrichment service.
 
 ## Limits of this document
 

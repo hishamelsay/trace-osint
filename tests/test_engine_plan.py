@@ -95,17 +95,34 @@ def test_an_empty_plan_is_empty_in_every_direction() -> None:
 def test_plan_for_builds_from_stored_targets() -> None:
     class Row:
         id = 7
-        kind = "email"
-        value = "person@example.com"
+        kind = "username"
+        value = "alice"
 
     plan = plan_for([Row()], sources(2))
 
     assert isinstance(plan, TaskPlan)
     assert len(plan) == 2
     assert [(task.target.id, task.target.value) for task in plan] == [
-        (7, "person@example.com"),
-        (7, "person@example.com"),
+        (7, "alice"),
+        (7, "alice"),
     ]
+
+
+def test_plan_for_leaves_a_kind_no_source_can_answer_unplanned() -> None:
+    """Phase 3.2.2: the default capability is a username probe, not everything."""
+
+    class Row:
+        id = 7
+        kind = "email"
+        value = "person@example.com"
+
+    plan = plan_for([Row()], sources(2))
+
+    assert isinstance(plan, TaskPlan)
+    assert len(plan) == 0
+    assert list(plan) == []
+    assert plan.skipped_pairs == 2
+    assert plan.unplannable_kinds == ("email",)
 
 
 def test_fifty_thousand_tasks_are_not_materialised() -> None:

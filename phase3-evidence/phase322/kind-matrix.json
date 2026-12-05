@@ -1,0 +1,435 @@
+{
+  "phase": "3.2.2",
+  "catalog_platforms": [
+    "github",
+    "gitlab",
+    "codeberg",
+    "reddit",
+    "hackernews",
+    "keybase",
+    "devto",
+    "dockerhub",
+    "mastodon",
+    "chesscom",
+    "lichess",
+    "mixcloud",
+    "gitea"
+  ],
+  "enabled_platforms": [
+    "github",
+    "gitlab",
+    "codeberg",
+    "hackernews",
+    "keybase",
+    "devto",
+    "dockerhub",
+    "mastodon",
+    "chesscom",
+    "lichess",
+    "mixcloud",
+    "gitea"
+  ],
+  "kinds": [
+    "username",
+    "email",
+    "phone"
+  ],
+  "catalog_wide": {
+    "username": {
+      "target_value": "alice",
+      "enabled_platforms": 12,
+      "tasks": 12,
+      "planned_sources": [
+        "github",
+        "gitlab",
+        "codeberg",
+        "hackernews",
+        "keybase",
+        "devto",
+        "dockerhub",
+        "mastodon",
+        "chesscom",
+        "lichess",
+        "mixcloud",
+        "gitea"
+      ],
+      "skipped_pairs": 0,
+      "unplannable_kinds": []
+    },
+    "email": {
+      "target_value": "hisham.elsayed@example.com",
+      "enabled_platforms": 12,
+      "tasks": 0,
+      "planned_sources": [],
+      "skipped_pairs": 12,
+      "unplannable_kinds": [
+        "email"
+      ]
+    },
+    "phone": {
+      "target_value": "+201001234567",
+      "enabled_platforms": 12,
+      "tasks": 0,
+      "planned_sources": [],
+      "skipped_pairs": 12,
+      "unplannable_kinds": [
+        "phone"
+      ]
+    }
+  },
+  "per_platform": [
+    {
+      "platform": "github",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://api.github.com/users/alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "gitlab",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://gitlab.com/api/v4/users?username=alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "codeberg",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://codeberg.org/api/v1/users/alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "reddit",
+      "enabled_by_default": false,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://www.reddit.com/user/alice/about.json"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "hackernews",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://hacker-news.firebaseio.com/v0/user/alice.json"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "keybase",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://keybase.io/_/api/1.0/user/lookup.json?username=alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "devto",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://dev.to/api/users/by_username?url=alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "dockerhub",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://hub.docker.com/v2/users/alice/"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "mastodon",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://mastodon.social/api/v1/accounts/lookup?acct=alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "chesscom",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://api.chess.com/pub/player/alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "lichess",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://lichess.org/api/user/alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "mixcloud",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://api.mixcloud.com/alice/"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    },
+    {
+      "platform": "gitea",
+      "enabled_by_default": true,
+      "declared_kinds": [
+        "username"
+      ],
+      "tasks_per_kind": {
+        "username": {
+          "target_value": "alice",
+          "tasks": 1,
+          "requests": [
+            "https://gitea.com/api/v1/users/alice"
+          ]
+        },
+        "email": {
+          "target_value": "hisham.elsayed@example.com",
+          "tasks": 0,
+          "requests": []
+        },
+        "phone": {
+          "target_value": "+201001234567",
+          "tasks": 0,
+          "requests": []
+        }
+      }
+    }
+  ],
+  "username_plan_order": [
+    "github",
+    "gitlab",
+    "codeberg",
+    "hackernews",
+    "keybase",
+    "devto",
+    "dockerhub",
+    "mastodon",
+    "chesscom",
+    "lichess",
+    "mixcloud",
+    "gitea"
+  ],
+  "username_plan_matches_catalog_order": true
+}

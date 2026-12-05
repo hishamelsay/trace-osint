@@ -15,7 +15,12 @@ from typing import Callable
 
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
-from app.core.states import FindingState, VerificationStatus, classify_transport_status
+from app.core.states import (
+    FindingState,
+    TargetKind,
+    VerificationStatus,
+    classify_transport_status,
+)
 from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.db.repositories.findings import FindingRepository, SourceRepository
 from app.db.session import Database
@@ -47,6 +52,28 @@ class SourceWorker:
 
     async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
         """Run one task and persist its task row and finding."""
+        if not self._can_answer(task):
+            # The plan leaves these pairs out, so reaching this means a durable row
+            # that predates the rule. The request is not sent: it would disclose the
+            # target value to a platform that cannot answer for that kind, and the
+            # only possible result is a transport classification that says nothing
+            # about the target.
+            outcome = TaskOutcome(
+                task=task,
+                status=TaskStatus.CANCELLED,
+                state=FindingState.UNKNOWN,
+                error=(
+                    f"{task.source.name} cannot check a {task.target.kind} target, "
+                    "so no request was sent"
+                ),
+                evidence=(
+                    f"No request was sent: {task.source.name} cannot check a "
+                    f"{task.target.kind} target, so the value was not disclosed to it. "
+                    "Nothing is claimed about the target."
+                ),
+            )
+            await self._persist(task, investigation_id, outcome, None)
+            return outcome
         url = task.source.url_for(task.target.value)
         started = self._clock()
         await self._mark_running(task, investigation_id)
@@ -75,9 +102,15 @@ class SourceWorker:
 
     def _collector_for(self, task: TaskSpec):
         """The platform collector for this task, when there is one."""
-        if self._collectors is None or task.target.kind != "username":
+        if self._collectors is None or not self._can_answer(task):
             return None
         return self._collectors.get(task.source.name)
+
+    def _can_answer(self, task: TaskSpec) -> bool:
+        """Whether this source can produce an answer for this target kind."""
+        if self._collectors is None:
+            return task.target.kind == TargetKind.USERNAME.value
+        return self._collectors.supports_kind(task.source.name, task.target.kind)
 
     def _classify(self, task: TaskSpec, result: FetchResult, duration: float) -> TaskOutcome:
         """Map a fetch result to a task status and a finding state.

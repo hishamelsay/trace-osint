@@ -77,11 +77,18 @@ The plan for one investigation is a description, not a collection.
 `app/engine/plan.py` holds the targets and the approved sources and produces each
 `TaskSpec` when a consumer asks for it:
 
-* iteration is the same nested loop the engine used when it built a list, so the
-  order and the `index` numbering are unchanged;
-* `len(plan)` is `targets x sources`, computed without building anything, so
-  progress has a real denominator and the scheduler can size its consumer set
-  before the first task;
+* iteration is targets in stored order crossed with sources in registry order,
+  so the order and the `index` numbering are unchanged;
+* a pair is planned only when the source can answer for the target's kind
+  (Phase 3.2.2). The collector registry owns the answer, and a source with no
+  collector keeps the engine's built-in capability, which is a username probe
+  and nothing else. An email address or a phone number is therefore never
+  URL-encoded into a request to a platform that could only answer with a
+  transport status, and `plan.skipped_pairs` / `plan.unplannable_kinds` say what
+  was left out;
+* `len(plan)` is the number of tasks that will run, computed without building
+  anything, so progress has a real denominator and the scheduler can size its
+  consumer set before the first task;
 * the plan can be walked more than once - once to prepare the durable rows, once
   to execute - without caching the pairs;
 * `plan.batches(size)` yields one list at a time, which is what keeps database

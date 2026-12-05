@@ -13,6 +13,7 @@ from typing import Iterator, Mapping, Sequence
 from app.collectors.base import UsernameCollector
 from app.collectors.models import Platform
 from app.collectors.platforms import PLATFORMS
+from app.core.states import TargetKind
 
 
 class CollectorRegistry:
@@ -38,6 +39,19 @@ class CollectorRegistry:
         if collector is None:
             raise KeyError(name)
         return collector
+
+    def supports_kind(self, name: str, kind: str) -> bool:
+        """Whether the source can answer for a target of this kind.
+
+        A platform declares the kinds it can check. A source with no collector
+        keeps the engine's built-in capability, which is a username probe and
+        nothing else, so an email address or a phone number is never handed to a
+        source that would only record a transport status for it.
+        """
+        collector = self.get(name)
+        if collector is None:
+            return kind == TargetKind.USERNAME.value
+        return collector.supports_kind(kind)
 
     def names(self) -> tuple[str, ...]:
         """Platform names the registry can serve."""

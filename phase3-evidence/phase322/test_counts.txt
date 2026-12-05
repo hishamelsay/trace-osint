@@ -1,0 +1,3 @@
+before (5908919): 1345 passed, 4 skipped (full); 1290 passed, 4 skipped, 55 deselected (not integration)
+after  (3.2.2):    1358 passed, 4 skipped (full); 1303 passed, 4 skipped, 55 deselected (not integration)
+delta: +13 tests (12 in tests/test_target_kind_planning.py, 1 in tests/test_engine_plan.py)
