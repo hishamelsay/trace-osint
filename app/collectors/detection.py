@@ -216,8 +216,21 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
             ),
         )
 
-    if platform.detection == "page":
-        return _interpret_page(platform, handle, result, url)
+    if platform.detection == "page":  # pragma: no cover - the model refuses this shape
+        # Unreachable through the catalog: Platform refuses ``page`` when it is built.
+        # Kept as a refusal rather than a reading, so a platform built around the model
+        # cannot turn "the handle appears on the page" into a finding.
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "page_shape_unverified",
+            (
+                f"{platform.name} answers with an HTML page. A page cannot tell an account that "
+                "exists from one that does not - a 'no such account' page names the handle too - "
+                "and no absence marker is documented for it, so nothing is recorded from it."
+            ),
+        )
     return _interpret_json(platform, handle, result, url)
 
 
@@ -463,48 +476,6 @@ def _fixed_content_type(media_type: str) -> str:
 
 
 # --------------------------------------------------------------- 200 responses
-
-
-def _interpret_page(
-    platform: Platform, handle: str, result: FetchResult, url: str
-) -> Detection:
-    """A profile page that carries the handle is a weak, unverified signal."""
-    body = (result.body or b"").decode("utf-8", "replace")
-    if not body:
-        return _unknown(
-            platform,
-            handle,
-            200,
-            "shape_mismatch",
-            (
-                f"{platform.name} answered HTTP 200 with an empty body for '{handle}', which is "
-                "not a statement about the account."
-            ),
-        )
-    if handle.casefold() not in body.casefold():
-        return _unknown(
-            platform,
-            handle,
-            200,
-            "shape_mismatch",
-            (
-                f"The {platform.name} page for '{handle}' does not name the handle, so the page "
-                "is not evidence that the account exists."
-            ),
-        )
-    return Detection(
-        state=FindingState.FOUND,
-        verification=VerificationStatus.INDICATOR,
-        confidence=CONFIDENCE_INDICATOR,
-        evidence=(
-            f"The {platform.name} profile page for '{handle}' was returned and names the handle. "
-            "A page is an indicator only: it is not the platform's own account record, and it is "
-            "not evidence that it belongs to any particular person."
-        ),
-        public_url=url,
-        http_status=200,
-        detail={"platform": platform.name, "shape": "page", "status": 200},
-    )
 
 
 def _interpret_json(

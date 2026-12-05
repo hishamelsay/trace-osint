@@ -291,19 +291,34 @@ def test_unknown_platform_status_code_is_neither_absence_nor_hit() -> None:
 
 
 def test_unknown_detection_mode_is_reported_not_crashed() -> None:
-    """A catalog entry with an unreadable shape produces a finding, not a raise."""
+    """An unreadable shape cannot be declared; built around the model, it still reports."""
+    with pytest.raises(ValueError, match="does not support"):
+        Platform(
+            name="broken",
+            category="other",
+            api_template="https://example.test/{value}",
+            profile_template="https://example.test/{value}",
+            detection="xml",
+            identifier_field="login",
+            policy_url="https://example.test/policy",
+            policy_note="test fixture",
+            rate_limit_note="test fixture",
+            base_url="https://example.test",
+        )
+
     broken = Platform(
         name="broken",
         category="other",
         api_template="https://example.test/{value}",
         profile_template="https://example.test/{value}",
-        detection="xml",
+        detection="json_object",
         identifier_field="login",
         policy_url="https://example.test/policy",
         policy_note="test fixture",
         rate_limit_note="test fixture",
         base_url="https://example.test",
     )
+    object.__setattr__(broken, "detection", "xml")
     from app.collectors import UsernameCollector
 
     detection = UsernameCollector(broken).interpret("alice", json_response({"login": "alice"}))

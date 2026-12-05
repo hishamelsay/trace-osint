@@ -132,9 +132,15 @@ async def test_an_entry_cannot_be_deleted(db) -> None:  # type: ignore[no-untype
 async def test_a_redaction_clears_content_and_keeps_the_record(session) -> None:  # type: ignore[no-untyped-def]
     """The tombstone keeps when and what, and loses the content it described."""
     audit = AuditRepository(session)
+    # The investigation has to have existed and been deleted through the table: the
+    # database records that deletion itself, and both the deletion entry and the
+    # tombstone now require that record.
+    investigation = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
+    )
     entry = await record_probe(
         audit,
-        investigation_id="abc123",
+        investigation_id=investigation.id,
         target_kind="username",
         target_value="alice",
         platform="github",
@@ -149,16 +155,17 @@ async def test_a_redaction_clears_content_and_keeps_the_record(session) -> None:
     )
     original_action = entry.action
     original_created = entry.created_at
+    await InvestigationRepository(session).delete(investigation.id)
     await record_deletion(
         audit,
-        investigation_id="abc123",
+        investigation_id=investigation.id,
         findings_deleted=0,
         observations_removed=0,
         observations_kept=0,
         audit_entries_redacted=1,
     )
 
-    redacted = await audit.redact_for_investigation("abc123")
+    redacted = await audit.redact_for_investigation(investigation.id)
 
     assert redacted == 1
     assert entry.is_tombstone
@@ -193,20 +200,26 @@ async def test_a_redaction_cannot_change_what_happened(db) -> None:  # type: ign
 async def test_redacting_twice_changes_nothing_more(session) -> None:  # type: ignore[no-untyped-def]
     """A second deletion of the same id does not rewrite a tombstone."""
     audit = AuditRepository(session)
-    await audit.append(
-        action="investigation.created", investigation_id="abc123", summary="Created x."
+    investigation = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
     )
+    await audit.append(
+        action="investigation.created",
+        investigation_id=investigation.id,
+        summary="Created x.",
+    )
+    await InvestigationRepository(session).delete(investigation.id)
 
     await record_deletion(
         audit,
-        investigation_id="abc123",
+        investigation_id=investigation.id,
         findings_deleted=0,
         observations_removed=0,
         observations_kept=0,
         audit_entries_redacted=1,
     )
-    assert await audit.redact_for_investigation("abc123") == 1
-    assert await audit.redact_for_investigation("abc123") == 0
+    assert await audit.redact_for_investigation(investigation.id) == 1
+    assert await audit.redact_for_investigation(investigation.id) == 0
 
 
 async def test_an_entry_requires_a_sentence(session) -> None:  # type: ignore[no-untyped-def]

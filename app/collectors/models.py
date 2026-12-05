@@ -14,6 +14,11 @@ from typing import Any, Mapping
 
 from app.core.states import FindingState, VerificationStatus
 
+#: The response shapes the interpreter can read. ``page`` was one until round 7: it read
+#: "the handle appears in the body" as existence, which a "no such account" page also
+#: satisfies. It is refused rather than approximated.
+SUPPORTED_DETECTIONS: tuple[str, ...] = ("json_object", "json_array", "json_null_field")
+
 #: Default handle shape: letters, digits, dot, dash and underscore, 1-39 chars.
 DEFAULT_HANDLE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$"
 
@@ -28,7 +33,11 @@ class Platform:
     * ``json_array`` - a JSON list that is empty when there is no such account
     * ``json_null_field`` - a JSON object whose identifier field is null, or
       absent altogether, when there is no such account
-    * ``page`` - an HTML profile page, used only where no public API exists
+    ``page`` is not one of them: an HTML page cannot tell an account that exists from one
+    that does not (the same page names the handle in a "does not exist" message, and a
+    short handle matches inside other words), and no platform here publishes a documented
+    absence marker for a page. A shape that cannot distinguish the two is refused when the
+    platform is built, rather than stored as a guess.
 
     ``identifier_field`` is the field the platform itself uses to name the
     account. A match is only reported when that field equals the requested
@@ -40,6 +49,14 @@ class Platform:
     api_template: str
     profile_template: str
     detection: str
+
+    def __post_init__(self) -> None:
+        """Refuse a response shape this collector cannot read without guessing."""
+        if self.detection not in SUPPORTED_DETECTIONS:
+            raise ValueError(
+                f"platform {self.name!r} declares detection {self.detection!r}, which this "
+                f"collector does not support; supported shapes are {SUPPORTED_DETECTIONS}"
+            )
     identifier_field: str | None
     policy_url: str
     policy_note: str

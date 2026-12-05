@@ -171,7 +171,7 @@ def test_catalog_is_reviewable_data() -> None:
         assert "{value}" in platform.profile_template
         assert platform.policy_url.startswith("https://")
         assert platform.policy_note and platform.rate_limit_note and platform.notes
-        assert platform.detection in {"json_object", "json_array", "json_null_field", "page"}
+        assert platform.detection in {"json_object", "json_array", "json_null_field"}
         assert platform.requires_auth is False
         assert re.compile(platform.handle_pattern)
         if not platform.enabled_by_default:

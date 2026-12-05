@@ -232,3 +232,72 @@ async def test_a_kept_observation_describes_only_the_runs_that_remain(session) -
     assert kept.first_observed_at.replace(tzinfo=None) == second_finding.collected_at.replace(
         tzinfo=None
     )
+
+
+async def test_the_shared_observation_takes_the_surviving_runs_answer(session) -> None:  # type: ignore[no-untyped-def]
+    """The reviewer's case: A found it, B found nothing, B was deleted last.
+
+    Every field of the shared observation is B's answer until B goes, because B was the
+    last writer. Once B is deleted that answer is not evidence any more, so the
+    observation must read A: A's state, A's evidence, A's URL and A's time.
+    """
+    source = await SourceRepository(session).get_or_create("github", category="code_hosting")
+    findings = FindingRepository(session)
+
+    first = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
+    )
+    a_finding, observation, _c1, _created = await findings.upsert_with_observation(
+        investigation_id=first.id,
+        target_id=first.targets[0].id,
+        source=source,
+        state=FindingState.FOUND,
+        verification_status=VerificationStatus.VERIFIED,
+        evidence_summary="The platform's own record named alice.",
+        confidence=0.95,
+        public_url="https://github.com/alice",
+    )
+    second = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
+    )
+    await findings.upsert_with_observation(
+        investigation_id=second.id,
+        target_id=second.targets[0].id,
+        source=source,
+        state=FindingState.NOT_FOUND,
+        verification_status=VerificationStatus.VERIFIED,
+        evidence_summary="The platform answered with its documented absence signal.",
+        confidence=0.9,
+        public_url="https://github.com/zq7xk3vw9trp2mhd",
+    )
+
+    shared = (
+        await session.execute(
+            select(FindingObservation)
+            .where(FindingObservation.id == observation.id)
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one()
+    assert shared.state == FindingState.NOT_FOUND.value
+    assert shared.confidence == 0.9
+
+    await InvestigationRepository(session).delete(second.id)
+    await session.flush()
+
+    kept = (
+        await session.execute(
+            select(FindingObservation)
+            .where(FindingObservation.id == observation.id)
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one()
+    assert kept.state == FindingState.FOUND.value
+    assert kept.verification_status == VerificationStatus.VERIFIED.value
+    assert kept.confidence == 0.95
+    assert kept.evidence_summary == "The platform's own record named alice."
+    assert kept.public_url == "https://github.com/alice"
+    assert kept.last_observed_at.replace(tzinfo=None) == a_finding.collected_at.replace(
+        tzinfo=None
+    )
+    assert kept.observation_count == 1
+    assert kept.last_investigation_id == first.id

@@ -17,6 +17,7 @@ the shapes come from the live capture in ``phase3-evidence/platform-probes.json`
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 from contextlib import contextmanager
 from typing import Any, Iterator
@@ -527,13 +528,20 @@ def test_a_known_absence_does_not_warn() -> None:
 
 def test_catalog_platforms_use_only_the_documented_detection_modes() -> None:
     """A catalog entry cannot smuggle in a shape the interpreter does not read."""
-    documented = {"json_object", "json_array", "json_null_field", "page"}
+    documented = {"json_object", "json_array", "json_null_field"}
     for platform in PLATFORMS:
         assert platform.detection in documented
         assert platform.identifier_field
 
 
-def test_no_catalog_platform_relies_on_page_scraping() -> None:
-    """Page mode exists for a future platform; nothing approved uses it today."""
+def test_the_page_shape_cannot_be_declared_at_all() -> None:
+    """Round 7 removed it: "the handle appears in the body" is not an existence signal.
+
+    A "no such account" page names the handle too, and a short handle matches inside
+    other words, so the shape could only ever store a guess. The model refuses it.
+    """
     assert all(platform.detection != "page" for platform in PLATFORMS)
     assert isinstance(platform_by_name("github"), Platform)
+
+    with pytest.raises(ValueError, match="does not support"):
+        dataclasses.replace(platform_by_name("github"), detection="page")

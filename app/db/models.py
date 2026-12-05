@@ -364,6 +364,23 @@ AUDIT_TOMBSTONE_SUMMARY = (
     "removed with that investigation; what remains is the record that this action took place."
 )
 
+class InvestigationDeletion(Base):
+    """The database's own record that an investigation was deleted.
+
+    Written by an ``AFTER DELETE`` trigger on ``investigations``, never by application
+    code. A tombstone in the audit log and an ``investigation.deleted`` entry both
+    require one, so the guard can tell "this investigation was deleted" from "this id
+    was typed into a row", which a plain insert cannot.
+    """
+
+    __tablename__ = "investigation_deletions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    deleted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+
 #: Why an entry may be redacted. A closed list, so the reason is always a fact
 #: about the system rather than free text.
 AUDIT_REDACTION_REASONS = ("investigation_deleted",)

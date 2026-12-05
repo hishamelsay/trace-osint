@@ -12,6 +12,7 @@ no kind concept.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 from typing import Any
@@ -303,29 +304,22 @@ def test_the_default_absence_status_is_still_404() -> None:
     assert all(platform.absent_http_statuses == (404,) for platform in PLATFORMS)
 
 
-def test_the_page_branch_names_a_verification_status_that_exists() -> None:
-    """``interpret`` used to name a status the enum does not have.
+def test_the_page_shape_is_refused_and_a_page_records_nothing() -> None:
+    """The page branch was right on type and wrong on content.
 
-    Nothing exercised the page branch, so the typo sat there as an ``AttributeError``
-    waiting for the first platform that answers a 200 with a body naming the handle.
-    This runs every platform through that branch.
+    ``handle.casefold() in body`` reported FOUND for a page saying "alice does not
+    exist", and matched "al" inside any word. The shape is refused when a platform is
+    built, and a platform built around the model records nothing from a page.
     """
-    import dataclasses
+    with pytest.raises(ValueError, match="does not support"):
+        dataclasses.replace(PLATFORMS[0], detection="page")
 
-    # No platform in the catalog uses the page shape today, which is exactly why the
-    # branch went untested. One is built here so the branch is covered whether or not
-    # the catalog happens to contain one.
-    page_platforms = [dataclasses.replace(p, detection="page") for p in PLATFORMS[:1]]
-    page_platforms += [p for p in PLATFORMS if p.detection == "page"]
-    assert page_platforms, "the catalog has no platform to build the page case from"
-
-    for platform in page_platforms:
-        detection = interpret(
-            platform, "alice", response(body=b"<html><body>alice profile</body></html>")
-        )
-        assert isinstance(detection.verification, VerificationStatus)
-        assert detection.detail["shape"] == "page"
-        assert detection.state is FindingState.FOUND
-        assert detection.verification is VerificationStatus.INDICATOR
-        assert detection.confidence == CONFIDENCE_INDICATOR
-        assert detection.public_url
+    platform = dataclasses.replace(PLATFORMS[0], detection="json_object")
+    object.__setattr__(platform, "detection", "page")
+    detection = interpret(
+        platform, "alice", response(body=b"<html><body>Sorry, alice does not exist.</body></html>")
+    )
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.confidence is None
+    assert detection.detail["error_class"] == "page_shape_unverified"
+    assert "cannot tell an account that exists" in detection.evidence

@@ -285,3 +285,81 @@ def test_the_migration_tombstone_matches_the_model() -> None:
     spec.loader.exec_module(module)
 
     assert module.TOMBSTONE_SUMMARY == AUDIT_TOMBSTONE_SUMMARY
+
+
+async def test_the_audit_guard_reaches_a_database_already_at_0006(tmp_path: Path) -> None:
+    """0006 was edited in place, so a database that ran the earlier version kept the hole.
+
+    0007 is the revision that reaches it. This builds a database at 0006, strips the
+    objects 0007 adds (which is what the earlier build of 0006 produced), upgrades to
+    head, and proves the guard is there afterwards.
+    """
+    database_path = tmp_path / "at-0006.db"
+    config = alembic_config(database_path)
+    await asyncio.to_thread(command.upgrade, config, "0006_audit_guard_and_change_provenance")
+
+    engine = create_engine(f"sqlite:///{database_path}")
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("DROP TRIGGER IF EXISTS audit_log_no_replace"))
+            connection.execute(text("DROP TRIGGER IF EXISTS audit_log_deletion_requires_record"))
+            connection.execute(text("DROP TABLE IF EXISTS investigation_deletions"))
+        with engine.connect() as connection:
+            triggers = {
+                row[0]
+                for row in connection.execute(
+                    text("SELECT name FROM sqlite_master WHERE type='trigger'")
+                )
+            }
+        assert "audit_log_no_replace" not in triggers
+    finally:
+        engine.dispose()
+
+    await asyncio.to_thread(command.upgrade, config, "head")
+
+    engine = create_engine(f"sqlite:///{database_path}")
+    try:
+        with engine.connect() as connection:
+            triggers = {
+                row[0]
+                for row in connection.execute(
+                    text("SELECT name FROM sqlite_master WHERE type='trigger'")
+                )
+            }
+        assert {
+            "audit_log_no_update",
+            "audit_log_no_delete",
+            "audit_log_no_replace",
+            "audit_log_deletion_requires_record",
+            "investigations_record_deletion",
+            "investigation_deletions_no_live_row",
+        } <= triggers
+        with engine.connect() as connection:
+            tables = {
+                row[0]
+                for row in connection.execute(
+                    text("SELECT name FROM sqlite_master WHERE type='table'")
+                )
+            }
+        assert "investigation_deletions" in tables
+
+        # The guard the earlier 0006 lacked now refuses the statement it used to allow.
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO audit_log (id, action, actor, summary, investigation_id, "
+                    "created_at, updated_at) VALUES (1, 'probe.recorded', 'system', 'One entry.', "
+                    "NULL, '2026-12-05 10:00:00', '2026-12-05 10:00:00')"
+                )
+            )
+        with pytest.raises(IntegrityError, match="cannot be replaced"):
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "INSERT INTO audit_log (id, action, actor, summary, investigation_id, "
+                        "created_at, updated_at) VALUES (1, 'probe.recorded', 'system', "
+                        "'Rewritten.', NULL, '2026-12-05 10:00:00', '2026-12-05 10:00:00')"
+                    )
+                )
+    finally:
+        engine.dispose()

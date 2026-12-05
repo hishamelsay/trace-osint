@@ -320,7 +320,8 @@ async def test_a_deleted_runs_own_change_rows_go_with_it(db) -> None:  # type: i
             )
         ).scalars().all()
         assert remaining == []
-        assert observation.last_investigation_id is None
+        # The observation now names the run that still reports it, not the deleted one.
+        assert observation.last_investigation_id == second.id
     finally:
         await session.rollback()
         await session.close()
@@ -674,4 +675,103 @@ async def test_the_deletion_entry_is_the_one_record_that_stays_readable(db) -> N
         assert redacted.is_tombstone
     finally:
         await session.rollback()
+        await session.close()
+
+
+# ------------------------------------------------- round 7: the append and the NULL
+#
+# The reviewer showed that two plain inserts reopened the ghost tombstone, and that a
+# NULL in the redaction reason slipped past the guard because the WHEN clause
+# evaluated to NULL rather than false. Both are closed here.
+
+
+async def test_a_deletion_is_recorded_by_the_database_not_by_a_caller(db) -> None:  # type: ignore[no-untyped-def]
+    """Deleting the investigation row is what puts it in the registry."""
+    session = db.session()
+    try:
+        investigation = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        await session.flush()
+        await InvestigationRepository(session).delete(investigation.id)
+        await session.flush()
+
+        registered = (
+            await session.execute(
+                text("SELECT id FROM investigation_deletions WHERE id = :id"),
+                {"id": investigation.id},
+            )
+        ).all()
+        assert registered == [(investigation.id,)]
+    finally:
+        await session.rollback()
+        await session.close()
+
+
+async def test_a_deletion_entry_cannot_be_appended_for_a_ghost(db) -> None:  # type: ignore[no-untyped-def]
+    """Step two of the reviewer's path: log a deletion for an investigation that never was."""
+    session = db.session()
+    try:
+        with pytest.raises(IntegrityError, match="never saw deleted"):
+            await session.execute(
+                text(
+                    "INSERT INTO audit_log (id, action, actor, summary, investigation_id, "
+                    "created_at, updated_at) VALUES (901, 'investigation.deleted', 'system', "
+                    "'Deleted a ghost.', 'ghost-investigation', :now, :now)"
+                ),
+                {"now": utcnow()},
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_the_ghost_tombstone_path_stops_at_the_second_statement(db) -> None:  # type: ignore[no-untyped-def]
+    """The reviewer's two inserts and an update: the second insert is refused.
+
+    The first insert - an ordinary entry naming an investigation that never existed -
+    still succeeds, because the log is append-only and an append is what the
+    application does too. What it cannot do any more is *record a deletion*, and
+    without that record the tombstone update has nothing to satisfy.
+    """
+    session = db.session()
+    try:
+        await session.execute(
+            text(
+                "INSERT INTO audit_log (id, action, actor, summary, investigation_id, "
+                "created_at, updated_at) VALUES (902, 'probe.recorded', 'system', "
+                "'An entry naming an investigation that never existed.', "
+                "'ghost-investigation', :now, :now)"
+            ),
+            {"now": utcnow()},
+        )
+        with pytest.raises(IntegrityError, match="never saw deleted"):
+            await session.execute(
+                text(
+                    "INSERT INTO audit_log (id, action, actor, summary, investigation_id, "
+                    "created_at, updated_at) VALUES (903, 'investigation.deleted', 'system', "
+                    "'Deleted a ghost.', 'ghost-investigation', :now, :now)"
+                ),
+                {"now": utcnow()},
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_a_tombstone_is_refused_when_the_reason_is_null(db) -> None:  # type: ignore[no-untyped-def]
+    """A NULL comparison made the guard evaluate to NULL, and SQLite let it pass."""
+    session = db.session()
+    try:
+        entry = await _deleted_investigation_with_one_entry(session)
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text(
+                    "UPDATE audit_log SET summary = :tombstone, subject = NULL, detail = NULL, "
+                    "redacted_at = :now, redacted_reason = NULL, updated_at = :now WHERE id = :id"
+                ),
+                {"tombstone": AUDIT_TOMBSTONE_SUMMARY, "now": utcnow(), "id": entry.id},
+            )
+        await session.rollback()
+    finally:
         await session.close()

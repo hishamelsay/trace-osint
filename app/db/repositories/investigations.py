@@ -234,23 +234,40 @@ class InvestigationRepository:
                 or 0
             )
             if still_reported:
-                # The observation stays, so it must describe what the runs that are
-                # left actually saw: its count and its first-seen time were the
-                # deleted run's as much as theirs.
-                surviving = (
+                # The observation stays, so every field of it must describe what the
+                # runs that are left actually saw. The deleted run may have been the
+                # last writer, and its answer is not evidence any more: the canonical
+                # answer becomes the most recent surviving finding, which is the same
+                # rule a re-probe uses.
+                latest = (
+                    await self._session.execute(
+                        select(Finding)
+                        .where(Finding.observation_id == observation_id)
+                        .order_by(Finding.collected_at.desc(), Finding.id.desc())
+                        .limit(1)
+                    )
+                ).scalar_one()
+                counts = (
                     await self._session.execute(
                         select(func.count(), func.min(Finding.collected_at)).where(
                             Finding.observation_id == observation_id
                         )
                     )
                 ).one()
-                count, earliest = int(surviving[0] or 0), surviving[1]
+                count, earliest = int(counts[0] or 0), counts[1]
                 await self._session.execute(
                     update(FindingObservation)
                     .where(FindingObservation.id == observation_id)
                     .values(
+                        state=latest.state,
+                        verification_status=latest.verification_status,
+                        confidence=latest.confidence,
+                        evidence_summary=latest.evidence_summary,
+                        public_url=latest.public_url,
                         observation_count=max(count, 1),
                         first_observed_at=earliest or utcnow(),
+                        last_observed_at=latest.collected_at,
+                        last_investigation_id=latest.investigation_id,
                     )
                 )
                 kept += 1
