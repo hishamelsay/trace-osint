@@ -185,8 +185,10 @@ async def test_a_platform_run_stores_confirmed_and_absent_findings(
     assert "not evidence that it belongs to any particular person" in found.evidence_summary
 
     absent = by_state[FindingState.NOT_FOUND.value]
-    assert absent.verification_status == VerificationStatus.VERIFIED.value
-    assert absent.confidence == 0.9
+    # The catalog platform here is github, whose route 404 carries the same body
+    # (Phase 3.2.4), so the weaker claim is what must survive to the stored row.
+    assert absent.verification_status == VerificationStatus.INDICATOR.value
+    assert absent.confidence == 0.5
     assert absent.public_url == "https://github.com/bob"
     assert absent.evidence_summary and "at the time of the check" in absent.evidence_summary
 

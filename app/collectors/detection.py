@@ -298,9 +298,8 @@ def _absent_404(
         )
 
     body = (result.body or b"").decode("utf-8", "replace")
-    try:
-        payload = json.loads(body)
-    except (json.JSONDecodeError, UnicodeDecodeError):
+    payload = _parse_json(body)
+    if payload is _NOT_JSON:
         # No text fallback: a platform whose absent body does not parse as JSON is
         # a shape this collector does not know, not an absence.
         return _unknown(
@@ -350,7 +349,33 @@ def _absent_404(
 def _absent_404_record(
     platform: Platform, handle: str, url: str, absence: str
 ) -> Detection:
-    """The shape-verified 404: the platform's own absence, as a negative finding."""
+    """The shape-verified 404: the platform's own absence, as a negative finding.
+
+    When the same host answers the same body for a route that does not exist, the
+    shape cannot tell an absence from a wrong URL, so the answer is recorded as an
+    indicator rather than a verified absence.
+    """
+    if platform.absent_shape_shared_with_route:
+        return Detection(
+            state=FindingState.NOT_FOUND,
+            verification=VerificationStatus.INDICATOR,
+            confidence=CONFIDENCE_INDICATOR,
+            evidence=(
+                f"{platform.name} answered HTTP 404 for '{handle}' with the same body it returns "
+                "for a route that does not exist, so the platform has no account under that "
+                "handle at the time of the check, but that body is also what a wrong URL "
+                "produces. It is recorded as an indicator, not a verified absence: the "
+                "platform's own absence signal and its route 404 are the same shape."
+            ),
+            public_url=url,
+            http_status=404,
+            detail={
+                "platform": platform.name,
+                "shape": platform.detection,
+                "absence": f"{absence}_shared_with_route",
+                "status": 404,
+            },
+        )
     return _absent(
         platform,
         handle,
@@ -365,6 +390,24 @@ def _absent_404_record(
     )
 
 
+#: Distinguishes "the body is not JSON" from "the body is JSON null", which are
+#: different facts: a null body is a shape, an unparseable body is not.
+_NOT_JSON = object()
+
+
+def _parse_json(body: bytes | str) -> Any:
+    """Parse a body as JSON, or None when it is not JSON this process can read.
+
+    RecursionError is caught with the decode errors: a deeply nested body is a body
+    this collector cannot read, not a crash. Without this, ``json.loads`` raises out
+    of ``interpret()``, the task is recorded FAILED and the finding is lost.
+    """
+    try:
+        return json.loads(body)
+    except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+        return _NOT_JSON
+
+
 def _media_type(content_type: str | None) -> str:
     """The media type of a Content-Type header: everything before the first ';'.
 
@@ -376,7 +419,7 @@ def _media_type(content_type: str | None) -> str:
     return content_type.split(";", 1)[0].strip().casefold()
 
 
-def _json_leaves(payload: object, prefix: str = "") -> dict[str, str]:
+def _json_leaves(payload: object, prefix: str = "", depth: int = 0) -> dict[str, str]:
     """Every leaf of a JSON value, as a dotted path mapped to the value's text.
 
     The absent-shape rule compares these paths with the declared paths for
@@ -387,13 +430,18 @@ def _json_leaves(payload: object, prefix: str = "") -> dict[str, str]:
     """
     leaves: dict[str, str] = {}
     name = prefix or "."
+    if depth > 32:
+        # A body nested deeper than this is not a shape this catalog declares, so
+        # it is recorded as unreadable rather than walked to the recursion limit.
+        leaves[name] = "<too deep to compare>"
+        return leaves
     if isinstance(payload, Mapping):
         if not payload:
             leaves[name] = "{}"
             return leaves
         for key, value in payload.items():
             child = f"{prefix}.{key}" if prefix else str(key)
-            leaves.update(_json_leaves(value, child))
+            leaves.update(_json_leaves(value, child, depth + 1))
         return leaves
     if isinstance(payload, list):
         leaves[name] = "[]" if not payload else json.dumps(payload, sort_keys=True)
@@ -463,9 +511,8 @@ def _interpret_json(
     platform: Platform, handle: str, result: FetchResult, url: str
 ) -> Detection:
     """Read a JSON body according to the platform's documented shape."""
-    try:
-        payload = json.loads(result.body or b"")
-    except (json.JSONDecodeError, UnicodeDecodeError):
+    payload = _parse_json(result.body or b"")
+    if payload is _NOT_JSON:
         return _unknown(
             platform,
             handle,

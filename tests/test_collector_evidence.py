@@ -17,7 +17,7 @@ import json
 import pytest
 
 from app.collectors import PLATFORMS
-from app.collectors.detection import ERROR_CLASSES
+from app.collectors.detection import CONFIDENCE_INDICATOR, ERROR_CLASSES
 from app.core.states import FindingState, VerificationStatus
 from tests.capture_fixtures import observed
 from tests.collectors_shared import (
@@ -114,9 +114,17 @@ def test_detail_is_storable_and_short(case: str) -> None:
 
 @pytest.mark.parametrize("case", sorted(STATE_CASES))
 def test_confidence_and_verification_match_the_state(case: str) -> None:
-    """Definitive findings are verified with a score; the rest are inconclusive."""
+    """Definitive findings are verified with a score; the rest are inconclusive.
+
+    The one exception is a shape the same host also returns for a route that does
+    not exist (Phase 3.2.4): the state is still definitive, but the claim is an
+    indicator, so it carries the indicator score rather than the verified one.
+    """
     detection = collector("github").interpret("alice", STATE_CASES[case])  # type: ignore[arg-type]
-    if detection.is_definitive:
+    if str(detection.detail.get("absence", "")).endswith("_shared_with_route"):
+        assert detection.verification is VerificationStatus.INDICATOR
+        assert detection.confidence == CONFIDENCE_INDICATOR
+    elif detection.is_definitive:
         assert detection.verification is VerificationStatus.VERIFIED
         assert detection.confidence is not None and 0 < detection.confidence <= 1
     else:
@@ -136,6 +144,15 @@ def test_absence_says_it_is_a_statement_about_a_moment() -> None:
     """A negative finding is bounded in time, and says so."""
     detection = collector("github").interpret("alice", observed("github", "absent"))
     assert detection.state is FindingState.NOT_FOUND
+    assert "at the time of the check" in detection.evidence
+    assert "indicator" in detection.evidence
+
+
+def test_a_verified_absence_says_it_is_verified() -> None:
+    """Where the shape is the platform's alone, the sentence says verified."""
+    detection = collector("lichess").interpret("alice", observed("lichess", "absent"))
+    assert detection.state is FindingState.NOT_FOUND
+    assert detection.verification is VerificationStatus.VERIFIED
     assert "at the time of the check" in detection.evidence
     assert "verified negative finding" in detection.evidence
 

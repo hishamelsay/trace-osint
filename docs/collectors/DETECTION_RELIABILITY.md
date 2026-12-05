@@ -239,3 +239,47 @@ same rule (no platform-written text in a finding, no guessed label):
   (`TRANSPORT_REASONS`); the message is used only to classify, never stored.
 * **A spent retry budget with no parseable status** was labelled `RATE_LIMITED`.
   It is now `UNKNOWN`: a rate limit is recorded only when a 429 was observed.
+
+## Phase 3.2.4: the route 404, and the limits of a shape
+
+The review's residual risk was that a framework-wide route 404 might carry the same
+body as a missing-account 404, which would make the shape unable to tell an absence
+from a wrong URL. `scripts/capture_route_404_evidence.py` asked each of the nine
+documented platforms for both, live, on the same host, and the comparison is
+`phase3-evidence/phase324/ROUTE_404_COMPARISON.md`.
+
+Seven platforms answer differently (a different body, or a different content type:
+`text/plain`, `text/html`, or a `Resource not found` object). **GitHub and mixcloud
+answer the same body for a route that does not exist.** For those two, the shape
+cannot prove an absence, so the catalog declares
+`absent_shape_shared_with_route=True` and the absence is recorded as the weaker
+claim: `NOT_FOUND` with `verification=indicator`, confidence 0.5, and an evidence
+sentence that says the same host answers the same body for a route that does not
+exist. Every other platform keeps `verified`, 0.9.
+
+GitHub's `documentation_url` was captured verbatim
+(`https://docs.github.com/rest`, no fragment) and the declared pattern is now a
+prefix match on that path, so a documentation link that gains a suffix does not cost
+every GitHub absence.
+
+Three limits found in the same review are closed:
+
+* a deeply nested JSON body raised `RecursionError` out of `interpret()`; the parse
+  now treats it as "not JSON this collector can read", and the leaf walk stops at
+  depth 32, so the answer is `UNKNOWN` rather than a lost finding;
+* a classification failure after a response left the durable task row in `running`;
+  the worker now persists a `failed` task with an `ERROR` finding whose evidence
+  says the response could not be classified, and records the exception class only;
+* `UsernameCollector.check` had no kind concept, so an all-digit phone number
+  without a plus would have been requested if the standalone runner were wired in;
+  `check(kind=...)` now refuses a kind the platform does not declare before any
+  request is built.
+
+### Later phases: a shape-drift canary
+
+The open risk this phase cannot close by construction is silent shape drift: a
+platform rewords its absence, the rule goes `UNKNOWN`, and nobody notices until a
+run produces no negative findings. The planned answer is a periodic canary that
+probes a known-existing handle on each enabled platform, compares the response shape
+with the recorded one, and raises a warning when the shape changes. It belongs with
+the scheduled-work phase, not this batch, and it is recorded here so it is not lost.

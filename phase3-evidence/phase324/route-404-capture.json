@@ -1,0 +1,241 @@
+{
+  "captured_at": "2026-12-05T16:58:19Z",
+  "rows": [
+    {
+      "platform": "github",
+      "absent_account": {
+        "url": "https://api.github.com/users/zzq-trace-absent-9f3k2",
+        "status": 404,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest\",\"status\":\"404\"}",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://api.github.com/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\r\n  \"message\": \"Not Found\",\r\n  \"documentation_url\": \"https://docs.github.com/rest\",\r\n  \"status\": \"404\"\r\n}",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "documentation_url",
+        "message",
+        "status"
+      ],
+      "route_leaf_paths": [
+        "documentation_url",
+        "message",
+        "status"
+      ],
+      "identical_body": false,
+      "identical_leaf_paths": true,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "codeberg",
+      "absent_account": {
+        "url": "https://codeberg.org/api/v1/users/zzq-trace-absent-9f3k2",
+        "status": 404,
+        "content_type": "application/json;charset=utf-8",
+        "body": "{\"message\":\"user redirect does not exist [name: zzq-trace-absent-9f3k2]\",\"url\":\"https://codeberg.org/api/swagger\"}\n",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://codeberg.org/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "text/plain;charset=utf-8",
+        "body": "Not found.\n",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "message",
+        "url"
+      ],
+      "route_leaf_paths": [],
+      "identical_body": false,
+      "identical_leaf_paths": false,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "devto",
+      "absent_account": {
+        "url": "https://dev.to/api/users/by_username?url=zzq-trace-absent-9f3k2",
+        "status": 404,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":\"not found\",\"status\":404}",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://dev.to/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "text/html; charset=UTF-8",
+        "body": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\">\n    <title>404: Page Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n    <style>\n      :root {\n        color-scheme: light;\n        --ink: #0f172a;\n        --ink-soft: #334155;\n        --accent: #4f46e5;\n        --accent-2: #22c55e;\n        --accent-3: #f97316;\n        --paper: #f8fafc;\n        --card: #ffffff;\n        --shadow: 0 20px 50px rgba(15, 23, 42, 0.15);\n      }\n\n      * {\n        box-sizing: border-box;\n      }\n\n      body {\n        margin: 0;\n        font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen,\n          Ubuntu, Cantarell, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif;\n        color: var(--ink);\n        background:\n          radial-gradient(1200px 600px at 10% 10%, rgba(79, 70, 229, 0.15), transparent 60%),\n          radial-gradient(900px 500px at 90% 20%, rgba(34, 197, 94, 0.12), transparent 55%),\n          radial-gradient(700px 400px at 50% 90%, rgba(249, 115, 22, 0.12), transparent 60%),\n          var(--paper);\n        min-height: 100vh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 24px;\n      }\n\n      .card {\n        background: var(--card);\n        border-radius: 24px;\n        box-shadow: var(--shadow);\n        padding: 32px;\n        max-width: 720px;\n        width: 100%;\n        position: relative;\n        overflow: hidden;\n      }\n\n      .card::before {\n        content: \"\";\n        position: absolute;\n        inset: 0;\n        background: linear-gradient(120deg, rgba(79, 70, 229, 0.08), transparent 40%);\n        pointer-events: none;\n      }\n\n      .badge {\n        display: inline-flex;\n        align-items: center;\n        gap: 8px;\n        background: #eef2ff;\n        color: #3730a3;\n        padding: 6px 12px;\n        border-radius: 999px;\n        font-size: 12px;\n        font-weight: 700;\n        letter-spacing: 0.08em;\n        text-transform: uppercase;\n      }\n\n      .headline {\n        font-size: clamp(32px, 5vw, 44px);\n        margin: 18px 0 8px;\n      }\n\n      .subhead {\n        color: var(--ink-soft);\n        font-size: 18px;\n        line-height: 1.6;\n        margin: 0 0 24px;\n      }\n\n      .terminal {\n        background: #0f172a;\n        color: #e2e8f0;\n        border-radius: 16px;\n        padding: 18px 20px;\n        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace;\n        font-size: 14px;\n        line-height: 1.6;\n        margin-bottom: 24px;\n        position: relative;\n      }\n\n      .terminal::before {\n        content: \"\u25cf \u25cf \u25cf\";\n        color: #64748b;\n        position: absolute;\n        top: 8px;\n        right: 16px;\n        font-size: 12px;\n        letter-spacing: 2px;\n      }\n\n      .terminal strong {\n        color: #f8fafc;\n      }\n\n      .actions {\n        display: flex;\n        flex-wrap: wrap;\n        gap: 12px;\n      }\n\n      .btn {\n        appearance: none;\n        border: 0;\n        padding: 12px 18px;\n        border-radius: 12px;\n        font-weight: 600;\n        text-decoration: none;\n        display: inline-flex;\n        align-items: center;\n        gap: 10px;\n        transition: transform 120ms ease, box-shadow 120ms ease;\n      }\n\n      .btn-primary {\n        background: var(--accent);\n        color: white;\n        box-shadow: 0 12px 25px rgba(79, 70, 229, 0.25);\n      }\n\n      .btn-secondary {\n        background: #e2e8f0;\n        color: #1e293b;\n      }\n\n      .btn:hover {\n        transform: translateY(-1px);\n      }\n\n      .text-link {\n        color: var(--accent);\n      }\n\n      .chips {\n        display: flex;\n        flex-wrap: wrap;\n        gap: 8px;\n        margin-top: 20px;\n      }\n\n      .chip {\n        background: #f1f5f9;\n        color: #475569;\n        padding: 6px 10px;\n        border-radius: 999px;\n        font-size: 12px;\n      }\n\n      .footer {\n        margin-top: 26px;\n        font-size: 13px;\n        color: #647",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "error",
+        "status"
+      ],
+      "route_leaf_paths": [],
+      "identical_body": false,
+      "identical_leaf_paths": false,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "dockerhub",
+      "absent_account": {
+        "url": "https://hub.docker.com/v2/users/zzq-trace-absent-9f3k2/",
+        "status": 404,
+        "content_type": "application/json",
+        "body": "{\"errinfo\":{\"username\":\"zzq-trace-absent-9f3k2\"},\"message\":\"User not found\"}\n",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://hub.docker.com/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "text/html; charset=utf-8",
+        "body": "<!DOCTYPE html><html lang=\"en\" style=\"font-size:14px\" data-hydrated=\"false\" class=\"\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"/><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin=\"anonymous\"/><meta name=\"traceparent\" content=\"00-d007fee6e847ec8516d3ff3af97b36d5-83b7cb92356a4c76-01\"/><meta property=\"og:image\" content=\"https://dockerstatic.com/hub-ui/cwst10gy.png\"/><meta name=\"twitter:card\" content=\"summary_large_image\"/><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"/><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin=\"anonymous\"/><link rel=\"icon\" href=\"data:image/x-icon;base64,AAABAAMAMDAAAAEAIACoJQAANgAAACAgAAABACAAqBAAAN4lAAAQEAAAAQAgAGgEAACGNgAAKAAAADAAAABgAAAAAQAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wD///8A9fv/e/T7/+v1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9Pv/6/X7/3v///8A////AP///wD0+//C9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///0+/+7////APX6/2j1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fr/aPX7/8n1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv/yfX7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv//+ft8f+bnqH/TlBR/yQlJf8QEBD/EBAQ/xAQEP8QEBD/EBAQ/xAQEP8QEBD/EBAQ/xAQEP8QEBD/EBAQ/xAQEP8QEBD/EBAQ/xAQEP8QEBD/EBAQ/xAQEP8QEBD/EBAQ/zk6Ov9xc3X/v8TH//X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///9fv///X7///1+///goWH/xAQEP8QEBD/EBAQ/xAQEP8QEBD/E",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "errinfo.username",
+        "message"
+      ],
+      "route_leaf_paths": [],
+      "identical_body": false,
+      "identical_leaf_paths": false,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "mastodon",
+      "absent_account": {
+        "url": "https://mastodon.social/api/v1/accounts/lookup?acct=zzq-trace-absent-9f3k2",
+        "status": 404,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":\"Record not found\"}",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://mastodon.social/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "*/*; charset=utf-8",
+        "body": "<!DOCTYPE html>\n<html data-color-scheme=\"auto\" data-contrast=\"auto\" lang=\"en\">\n<head>\n<meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\">\n<meta charset=\"utf-8\">\n<title>The page you are looking for isn&#39;t here.\n - Mastodon</title>\n<meta content=\"width=device-width,initial-scale=1\" name=\"viewport\">\n\n\n<script src=\"/packs/polyfills-D4wufmFf.js\" crossorigin=\"anonymous\" type=\"module\" integrity=\"sha384-KPCbyGRLCE1rZ4Qpl3tYyaxJXzhBlS1utaCtUXtAVQ0rcs2/EQCpOgnuaSqn2sS/\"></script>\n<script src=\"/packs/theme-selection-CsHSifyN.js\" crossorigin=\"anonymous\" integrity=\"sha384-IUsVvmu169uH0bLPEievIRMV8CzFUzT9/o+TlQY8yhFN4MHruN/RWHLJd/AEp6gL\" type=\"module\" blocking=\"render\"></script>\n<link rel=\"stylesheet\" crossorigin=\"anonymous\" href=\"/packs/assets/themes/default-BxfZ3p80.css\" integrity=\"sha384-7LoPBIQEi9kHq9aXKBAvtKbDJvAJ8eY9gRpyJaPG0qPnb8A3TcEth0S1f/mvnM3K\" media=\"all\" />\n<script src=\"/packs/error-BVgPTIG-.js\" crossorigin=\"anonymous\" integrity=\"sha384-rZH143yE//bTLW26hWgnUGP1vLOs3pNcph0Wtir8L54pqj4YiVYsOxoT4buyHTia\" type=\"module\"></script><link rel=\"modulepreload\" href=\"/packs/ready-B3bZnx13.js\" as=\"script\" crossorigin=\"anonymous\" integrity=\"sha384-nTEv3TKyDyKr3e4qK2oN+eC8U/HypVFL2mkgEIOeCkg0JKQpaxDFc3Y4nX46gXb8\">\n</head>\n<body class=\"error\">\n<main class=\"dialog\">\n<div class=\"dialog__illustration\">\n<img alt=\"Mastodon\" src=\"/oops.png\">\n</div>\n<div class=\"dialog__message\">\n<h1>The page you are looking for isn&#39;t here.\n</h1>\n<a class=\"button button-secondary\" href=\"/\">Go home</a>\n</div>\n</main>\n</body>\n</html>\n",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "error"
+      ],
+      "route_leaf_paths": [],
+      "identical_body": false,
+      "identical_leaf_paths": false,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "chesscom",
+      "absent_account": {
+        "url": "https://api.chess.com/pub/player/zzq-trace-absent-9f3k2",
+        "status": 404,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"code\":0,\"message\":\"User \\\"zzq-trace-absent-9f3k2\\\" not found.\"}",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://api.chess.com/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "application/json",
+        "body": "{\"status\":\"error\",\"message\":\"Resource not found.\",\"code\":9,\"more_info\":\"https:\\/\\/api.chess.com\\/codes#9\"}",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "code",
+        "message"
+      ],
+      "route_leaf_paths": [
+        "code",
+        "message",
+        "more_info",
+        "status"
+      ],
+      "identical_body": false,
+      "identical_leaf_paths": false,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "lichess",
+      "absent_account": {
+        "url": "https://lichess.org/api/user/zzq-trace-absent-9f3k2",
+        "status": 404,
+        "content_type": "application/json",
+        "body": "{\"error\":\"Not found\"}",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://lichess.org/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "text/html; charset=utf-8",
+        "body": "<!DOCTYPE html><html lang=\"en-GB\" class=\"\" style=\"---ui-roundness:8px;---bg-opacity:50;\"><!-- Lichess is open source! See https://lichess.org/source --><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; connect-src 'self' blob: data: ws://*.lichess.org https://explorer.lichess.org https://tablebase.lichess.org; style-src 'self' 'unsafe-inline'; frame-src 'self' www.youtube.com www.youtube-nocookie.com player.twitch.tv player.vimeo.com; worker-src 'self' blob:; img-src 'self' blob: data: *; media-src 'self' blob:; script-src 'nonce-drexuOK5slFWzEMzV0YHtPlx' 'self'; font-src 'self'; base-uri 'none';\"><meta name=\"theme-color\" content=\"#2e2a24\"><title>Page not found \u2022 lichess.org</title><link data-css-key=\"lib.theme.all\" href=\"/assets/css/lib.theme.all.3d5454d2.css\" rel=\"stylesheet\" /><link data-css-key=\"site\" href=\"/assets/css/site.28b66a89.css\" rel=\"stylesheet\" /><link data-css-key=\"bits.not-found\" href=\"/assets/css/bits.not-found.40545adc.css\" rel=\"stylesheet\" /><meta content=\"Free online chess server. Play chess in a clean interface. No registration, no ads, no plugin required. Play chess with the computer, friends or random opponents.\" name=\"description\" /><link rel=\"mask-icon\" href=\"/assets/logo/lichess.svg\" color=\"black\" /><link rel=\"alternate icon\" type=\"image/png\" href=\"/assets/logo/lichess-favicon-64.png\"><link id=\"favicon\" rel=\"icon\" type=\"image/svg+xml\" href=\"/assets/logo/lichess-favicon.svg\"><meta name=\"google\" content=\"notranslate\"><link href=\"/feed.atom\" title=\"Lichess feed\" type=\"application/atom+xml\" rel=\"alternate\" /><link rel=\"preload\" href=\"/assets/hashed/lichess.8c5aace8.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"preload\" href=\"/assets/hashed/noto-sans-latin.086bfcad.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"preload\" href=\"/assets/hashed/roboto-latin.20b535fa.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"preload\" href=\"/assets/hashed/lichess-chess.02d5eb8f.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"preload\" href=\"/assets/hashed/brown.d4a5fe34.png\" as=\"image\" fetchpriority=\"high\"><link rel=\"manifest\" href=\"/manifest.json\"><script defer=\"defer\" src=\"/assets/hashed/cash.min.cbb7928a.js\"></script><script type=\"module\" src=\"/assets/compiled/manifest.20c9e4f5.js\"></script><script type=\"module\" src=\"/assets/compiled/i18n/site.en-GB.234a14b9.js\"></script><script type=\"module\" src=\"/assets/compiled/i18n/timeago.en-GB.ed9b21dc.js\"></script><script type=\"module\" src=\"/assets/compiled/i18n/preferences.en-GB.4fd37ded.js\"></script><script type=\"module\" src=\"/assets/compiled/site.OARGWJ77.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.4GDVGLWV.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.IGQ5PG5N.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.Q7ZIBNL6.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.D5NYXPQ3.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.2JRPEKFR.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.L3AIHYPF.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.P2KHB2MX.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.TYDCY4NN.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.S4KISWTM.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.QF3FOUVW.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.CRMM5WHF.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.2ILECFWQ.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.L3KHHWOW.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.GNHOY3YV.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.5ZD55P5T.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.FNESZ7M2.js\"></script><script type=\"module\" src=\"/assets/compiled/lib.7SRJHU6I.js\"></script><script type=\"module\" src=\"/assets/compiled/lib",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "error"
+      ],
+      "route_leaf_paths": [],
+      "identical_body": false,
+      "identical_leaf_paths": false,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "mixcloud",
+      "absent_account": {
+        "url": "https://api.mixcloud.com/zzq-trace-absent-9f3k2/",
+        "status": 404,
+        "content_type": "text/javascript; charset=utf-8",
+        "body": "{\n    \"error\": {\n        \"type\": \"ResourceNotFoundException\",\n        \"message\": \"User does not exist.\"\n    }\n}",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://api.mixcloud.com/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "text/javascript; charset=utf-8",
+        "body": "{\n    \"error\": {\n        \"type\": \"ResourceNotFoundException\",\n        \"message\": \"User does not exist.\"\n    }\n}",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "error.message",
+        "error.type"
+      ],
+      "route_leaf_paths": [
+        "error.message",
+        "error.type"
+      ],
+      "identical_body": true,
+      "identical_leaf_paths": true,
+      "account_is_declared_shape": true
+    },
+    {
+      "platform": "gitea",
+      "absent_account": {
+        "url": "https://gitea.com/api/v1/users/zzq-trace-absent-9f3k2",
+        "status": 404,
+        "content_type": "application/json;charset=utf-8",
+        "body": "{\"message\":\"user not found\",\"url\":\"https://gitea.com/api/swagger\"}",
+        "error": null
+      },
+      "absent_route": {
+        "url": "https://gitea.com/zzq-trace-absent-route-9f3k2",
+        "status": 404,
+        "content_type": "text/plain;charset=utf-8",
+        "body": "user not found",
+        "error": null
+      },
+      "account_leaf_paths": [
+        "message",
+        "url"
+      ],
+      "route_leaf_paths": [],
+      "identical_body": false,
+      "identical_leaf_paths": false,
+      "account_is_declared_shape": true
+    }
+  ]
+}

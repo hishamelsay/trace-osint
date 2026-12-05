@@ -1,0 +1,16 @@
+ M README.md
+ M app/collectors/base.py
+ M app/collectors/detection.py
+ M app/collectors/models.py
+ M app/collectors/platforms.py
+ M app/engine/worker.py
+ M docs/collectors/DETECTION_RELIABILITY.md
+ M docs/collectors/EDGE_CASES.md
+ M docs/collectors/PLATFORM_MATRIX.md
+ M tests/test_capture_contract.py
+ M tests/test_collector_evidence.py
+ M tests/test_collectors.py
+ M tests/test_collectors_integration.py
+?? phase3-evidence/phase324/
+?? scripts/capture_route_404_evidence.py
+?? tests/test_absent_shape_route_and_limits.py

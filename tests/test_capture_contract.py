@@ -96,8 +96,15 @@ def test_the_recorded_absent_body_is_a_verified_absence(platform) -> None:  # ty
     detection = collector(platform.name).interpret("alice", observed(platform.name, "absent"))
 
     assert detection.state is FindingState.NOT_FOUND
-    assert detection.verification.value == "verified"
-    assert detection.detail["absence"] == "documented_404_body"
+    if platform.absent_shape_shared_with_route:
+        # Phase 3.2.4: the same host answers the same body for a route that does not
+        # exist, so the shape cannot prove an absence. The weaker claim is recorded.
+        assert detection.verification.value == "indicator"
+        assert detection.confidence == 0.5
+        assert detection.detail["absence"] == "documented_404_body_shared_with_route"
+    else:
+        assert detection.verification.value == "verified"
+        assert detection.detail["absence"] == "documented_404_body"
 
 
 @pytest.mark.parametrize(

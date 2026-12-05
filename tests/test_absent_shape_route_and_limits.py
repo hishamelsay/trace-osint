@@ -1,0 +1,215 @@
+"""Phase 3.2.4: the route-404 capture, and the three limits it exposed.
+
+The reviewer's residual risk: if a framework-wide route 404 has the same body as a
+missing-account 404, the shape cannot tell an absence from a wrong URL. The capture
+in ``phase3-evidence/phase324/`` answers that per platform, and the catalog now
+carries the answer in ``absent_shape_shared_with_route``. These tests pin the flag
+to the capture, pin what a shared shape produces, and cover the three other defects
+the same review found: a deeply nested body raising out of ``interpret()``, a
+classification failure leaving the durable row in ``running``, and a collector with
+no kind concept.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from sqlalchemy import select
+
+from app.collectors import PLATFORMS
+from app.collectors.detection import _json_leaves
+from app.collectors.registry import CollectorRegistry
+from app.core.states import FindingState, TargetKind, VerificationStatus
+from app.db.models import EngineTask
+from app.db.repositories.investigations import InvestigationRepository, TargetSpec
+from app.db.session import Database
+from app.engine.models import SourceSpec, TargetView, TaskSpec, TaskStatus
+from app.engine.worker import SourceWorker
+from tests.capture_fixtures import has, observed, observed_body
+from tests.collectors_shared import collector, response
+
+CAPTURE = Path(__file__).resolve().parents[1] / "phase3-evidence" / "phase324" / "route-404-capture.json"
+DOCUMENTED = tuple(
+    platform
+    for platform in PLATFORMS
+    if platform.absent_content_types and platform.absent_body_fields
+)
+
+
+def leaves_of(body: str) -> dict[str, str] | None:
+    try:
+        return _json_leaves(json.loads(body))
+    except json.JSONDecodeError:
+        return None
+
+
+# ---------------------------------------------------------- the capture itself
+
+
+def test_the_route_404_flag_is_the_capture() -> None:
+    """The catalog says a shape is shared only where the capture shows it is."""
+    rows = {row["platform"]: row for row in json.loads(CAPTURE.read_text())["rows"]}
+
+    for platform in DOCUMENTED:
+        row = rows[platform.name]
+        account = leaves_of(row["absent_account"]["body"] or "")
+        route = leaves_of(row["absent_route"]["body"] or "")
+        shared = account is not None and account == route
+        assert platform.absent_shape_shared_with_route is shared, platform.name
+
+
+def test_the_capture_compared_both_answers_on_the_same_host() -> None:
+    from urllib.parse import urlsplit
+
+    rows = json.loads(CAPTURE.read_text())["rows"]
+    assert len(rows) == len(DOCUMENTED)
+    for row in rows:
+        assert row["absent_account"]["status"] == 404
+        account_host = urlsplit(row["absent_account"]["url"]).hostname
+        route_host = urlsplit(row["absent_route"]["url"]).hostname
+        assert account_host == route_host
+
+
+# ------------------------------------------------- what a shared shape produces
+
+
+@pytest.mark.parametrize("name", [p.name for p in DOCUMENTED if p.absent_shape_shared_with_route])
+def test_a_shared_shape_is_an_indicator_not_a_verified_absence(name: str) -> None:
+    """Same body for a route 404 means the answer cannot prove an absence."""
+    detection = collector(name).interpret("alice", observed(name, "absent"))
+
+    assert detection.state is FindingState.NOT_FOUND
+    assert detection.verification is VerificationStatus.INDICATOR
+    assert detection.confidence == 0.5
+    assert detection.detail["absence"].endswith("_shared_with_route")
+    assert "route that does not exist" in detection.evidence
+    assert "not a verified absence" in detection.evidence
+
+
+@pytest.mark.parametrize(
+    "name", [p.name for p in DOCUMENTED if not p.absent_shape_shared_with_route]
+)
+def test_a_distinct_route_404_keeps_the_verified_absence(name: str) -> None:
+    detection = collector(name).interpret("alice", observed(name, "absent"))
+
+    assert detection.state is FindingState.NOT_FOUND
+    assert detection.verification is VerificationStatus.VERIFIED
+    assert detection.confidence == 0.9
+
+
+# ------------------------------------------------------------ the three limits
+
+
+def nested(depth: int) -> bytes:
+    body: Any = "leaf"
+    for _ in range(depth):
+        body = {"a": body}
+    return json.dumps(body).encode()
+
+
+def test_a_deeply_nested_404_body_is_unknown_and_does_not_raise() -> None:
+    result = response(
+        status=404, body=nested(2000), headers={"content-type": "application/json"}
+    )
+
+    detection = collector("lichess").interpret("alice", result)
+
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "absent_shape_unverified"
+
+
+def test_a_deeply_nested_200_body_is_unknown_and_does_not_raise() -> None:
+    result = response(status=200, body=nested(2000), headers={"content-type": "application/json"})
+
+    detection = collector("github").interpret("alice", result)
+
+    assert detection.state is FindingState.UNKNOWN
+
+
+@pytest.mark.asyncio
+async def test_a_classification_failure_does_not_leave_the_task_running(db: Database) -> None:
+    """A raise after the response must end the row, not strand it in `running`."""
+
+    class Exploding:
+        def normalise(self, handle: str) -> str:
+            return handle
+
+        def interpret(self, handle: str, result: Any) -> Any:
+            raise RuntimeError("boom")
+
+    class Registry:
+        def get(self, name: str) -> Exploding:
+            return Exploding()
+
+        def supports_kind(self, name: str, kind: str) -> bool:
+            return True
+
+    class OneResponse:
+        async def fetch(self, url: str, *, label: str = ""):  # type: ignore[no-untyped-def]
+            return response(status=200, body=b'{"login": "alice"}')
+
+    worker = SourceWorker(
+        request_manager=OneResponse(),  # type: ignore[arg-type]
+        database=db,
+        collectors=Registry(),  # type: ignore[arg-type]
+    )
+    async with db.transaction() as session:
+        investigation = await InvestigationRepository(session).create(
+            [TargetSpec(kind=TargetKind.USERNAME, value="alice")]
+        )
+        investigation_id = investigation.id
+        target_id = investigation.targets[0].id
+
+    task = TaskSpec(
+        index=0,
+        target=TargetView(id=target_id, kind=TargetKind.USERNAME.value, value="alice"),
+        source=SourceSpec(
+            name="github",
+            host="api.github.com",
+            url_template="https://api.github.com/users/{value}",
+            category="code_hosting",
+        ),
+    )
+    outcome = await worker.execute(task, investigation_id=investigation_id)
+
+    assert outcome.status is TaskStatus.FAILED
+    assert outcome.state is FindingState.ERROR
+    assert outcome.error == "classification failed: RuntimeError"
+    assert "boom" not in (outcome.error or "")
+    assert "could not classify" in (outcome.evidence or "")
+
+    async with db.transaction() as session:
+        rows = (
+            await session.scalars(
+                select(EngineTask).where(EngineTask.investigation_id == investigation_id)
+            )
+        ).all()
+    assert len(rows) == 1
+    assert rows[0].status == TaskStatus.FAILED.value
+    assert rows[0].finished_at is not None
+
+
+@pytest.mark.asyncio
+async def test_a_collector_refuses_a_kind_it_cannot_check() -> None:
+    """No request is made for a phone number, even without a plus."""
+    calls: list[str] = []
+
+    class Recording:
+        async def fetch(self, url: str, *, label: str = ""):  # type: ignore[no-untyped-def]
+            calls.append(url)
+            return response(status=200, body=b"{}")
+
+    with pytest.raises(ValueError, match="cannot check a phone target"):
+        await collector("github").check("201001234567", fetcher=Recording(), kind="phone")
+
+    assert calls == []
+
+
+def test_the_check_default_stays_a_username() -> None:
+    """The guard does not change the existing username path."""
+    assert CollectorRegistry.default().require("github").supported_target_kinds == ("username",)
+    assert has("github", "absent")
+    assert observed_body("github", "absent")

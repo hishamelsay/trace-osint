@@ -1,0 +1,14 @@
+ README.md                                |  4 +-
+ app/collectors/base.py                   | 20 +++++++++-
+ app/collectors/detection.py              | 65 +++++++++++++++++++++++++++-----
+ app/collectors/models.py                 |  6 +++
+ app/collectors/platforms.py              | 10 ++++-
+ app/engine/worker.py                     | 27 ++++++++++++-
+ docs/collectors/DETECTION_RELIABILITY.md | 44 +++++++++++++++++++++
+ docs/collectors/EDGE_CASES.md            |  8 ++++
+ docs/collectors/PLATFORM_MATRIX.md       | 19 ++++++++++
+ tests/test_capture_contract.py           | 11 +++++-
+ tests/test_collector_evidence.py         | 23 +++++++++--
+ tests/test_collectors.py                 | 32 +++++++++++++++-
+ tests/test_collectors_integration.py     |  6 ++-
+ 13 files changed, 252 insertions(+), 23 deletions(-)

@@ -92,12 +92,30 @@ class UsernameCollector:
             public_url=None,
         )
 
-    async def check(self, handle: str, *, fetcher: Fetcher, label: str = "") -> Detection:
+    async def check(
+        self,
+        handle: str,
+        *,
+        fetcher: Fetcher,
+        label: str = "",
+        kind: str = TargetKind.USERNAME.value,
+    ) -> Detection:
         """Fetch and classify one handle.
 
         Used by the standalone runner; the engine calls :meth:`interpret` with a
         response it fetched itself.
+
+        The kind is checked before anything is fetched. A collector that speaks for
+        usernames must never be handed an email address or a phone number: the
+        request itself would disclose the value to the platform for an answer it
+        cannot give. (An all-digit phone number without a plus passes a username
+        pattern, which is exactly how this would have bitten.)
         """
+        if not self.supports_kind(kind):
+            raise ValueError(
+                f"the {self.name} collector cannot check a {kind} target "
+                f"(it declares {', '.join(self.supported_target_kinds) or 'no kind'})"
+            )
         normalised = self.normalise(handle)
         reason = self.invalid_reason(normalised)
         if reason is not None:

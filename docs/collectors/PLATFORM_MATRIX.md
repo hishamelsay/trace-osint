@@ -229,3 +229,22 @@ interpreter requires all three before it records a negative finding.
 Anything else a platform answers with a 404 is `UNKNOWN` with
 `absent_shape_unverified`. The computed per-platform result, including a foreign
 404 for comparison, is `phase3-evidence/phase321/ABSENT_SHAPE_MATRIX.md`.
+
+### Phase 3.2.4: the route 404, per platform
+
+A 404 in the platform's own shape only means "absent" if the same host does not
+answer a missing route with the same body. `scripts/capture_route_404_evidence.py`
+asked every documented platform for both, live, on the same host
+(`phase3-evidence/phase324/ROUTE_404_COMPARISON.md`).
+
+| Platform | Absent account | Absent route | Verdict |
+| --- | --- | --- | --- |
+| github | `404` JSON, `message` | `404` the same JSON object | **same shape: absence is an indicator (0.5)** |
+| mixcloud | `404` `error.type` | `404` the identical body | **same shape: absence is an indicator (0.5)** |
+| codeberg / gitea | `404` JSON, `message` | `404` `text/plain` `Not found.` | distinct: verified |
+| devto / dockerhub / mastodon / lichess | `404` JSON, named key | `404` `text/html` | distinct: verified |
+| chesscom | `404` `code: 0` | `404` `code: 9` | distinct: verified |
+
+`Platform.absent_shape_shared_with_route` records the verdict, and
+`tests/test_absent_shape_route_and_limits.py` fails if the catalog and the capture
+disagree.

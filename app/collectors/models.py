@@ -93,6 +93,12 @@ class Platform:
     #: case-insensitively at most. Patterns are matched against the value, never
     #: searched over the whole body, and the body text itself is never stored.
     absent_body_fields: tuple[tuple[str, str], ...] = ()
+    #: Whether the platform's 404 for a missing account has the same body it
+    #: returns for a route that does not exist. Captured per platform in
+    #: ``phase3-evidence/phase324/``: when it is true the shape cannot tell an
+    #: absence from a wrong URL, so the absence is recorded as the weaker claim
+    #: (an indicator, not a verified finding).
+    absent_shape_shared_with_route: bool = False
 
 
 @dataclass(frozen=True, slots=True)

@@ -27,7 +27,11 @@ from app.collectors import (
     UsernameCollector,
     platform_by_name,
 )
-from app.collectors.detection import CONFIDENCE_ABSENT, CONFIDENCE_CONFIRMED
+from app.collectors.detection import (
+    CONFIDENCE_ABSENT,
+    CONFIDENCE_CONFIRMED,
+    CONFIDENCE_INDICATOR,
+)
 from tests.capture_fixtures import OBSERVED, has, observed
 from app.core.states import FindingState, VerificationStatus
 from app.engine.models import (
@@ -353,6 +357,13 @@ def test_a_404_in_the_platforms_own_shape_is_a_verified_absence(platform: Any) -
         "alice", observed(platform.name, "absent")
     )
     assert detection.state is FindingState.NOT_FOUND
+    if platform.absent_shape_shared_with_route:
+        # Phase 3.2.4: the route 404 on the same host carries the same body, so the
+        # answer is an indicator rather than a verified absence.
+        assert detection.verification is VerificationStatus.INDICATOR
+        assert detection.confidence == CONFIDENCE_INDICATOR
+        assert "route that does not exist" in detection.evidence
+        return
     assert detection.verification is VerificationStatus.VERIFIED
     assert detection.confidence == CONFIDENCE_ABSENT
     assert "at the time of the check" in detection.evidence
@@ -577,12 +588,29 @@ def test_worker_records_the_collectors_verdict_for_a_catalog_source() -> None:
 
 
 def test_worker_records_a_verified_absence_for_a_catalog_source() -> None:
+    """A platform whose route 404 differs keeps a verified absence through the worker.
+
+    GitHub and mixcloud are excluded here on purpose: Phase 3.2.4's capture shows
+    the same host answers their route 404 with the same body, so their absence is
+    an indicator (see ``test_a_shared_absence_shape_is_an_indicator_through_the_worker``).
+    """
+    outcome = worker(CollectorRegistry.default())._classify(
+        task_for("lichess"), observed("lichess", "absent"), 0.1
+    )
+    assert outcome.status is TaskStatus.COMPLETED
+    assert outcome.state is FindingState.NOT_FOUND
+    assert outcome.verification is VerificationStatus.VERIFIED
+
+
+def test_a_shared_absence_shape_is_an_indicator_through_the_worker() -> None:
+    """The weaker claim survives the trip out of the collector."""
     outcome = worker(CollectorRegistry.default())._classify(
         task_for("github"), observed("github", "absent"), 0.1
     )
     assert outcome.status is TaskStatus.COMPLETED
     assert outcome.state is FindingState.NOT_FOUND
-    assert outcome.verification is VerificationStatus.VERIFIED
+    assert outcome.verification is VerificationStatus.INDICATOR
+    assert outcome.confidence == CONFIDENCE_INDICATOR
 
 
 def test_worker_marks_a_rate_limited_catalog_check_as_failed() -> None:

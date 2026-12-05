@@ -96,7 +96,32 @@ class SourceWorker:
             await self._persist(task, investigation_id, outcome, None)
             return outcome
         duration = self._clock() - started
-        outcome = self._classify(task, result, duration)
+        try:
+            outcome = self._classify(task, result, duration)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            # A classification bug must not leave the durable row in "running": that
+            # row is what a later reader trusts. The exception class is recorded and
+            # its message is not, because it can carry a platform's own words. The
+            # finding says the check produced no usable answer, which is true.
+            logger.exception(
+                "classification failed after a response arrived",
+                extra={"investigation_id": investigation_id, "task": task.key},
+            )
+            outcome = TaskOutcome(
+                task=task,
+                status=TaskStatus.FAILED,
+                state=FindingState.ERROR,
+                attempts=result.attempts,
+                http_status=result.status,
+                error=f"classification failed: {type(exc).__name__}",
+                duration_seconds=self._clock() - started,
+                evidence=(
+                    "A response arrived, but this collector could not classify it, so the "
+                    "check produced no usable answer. Nothing is claimed about the target."
+                ),
+            )
         await self._persist(task, investigation_id, outcome, result)
         return outcome
 

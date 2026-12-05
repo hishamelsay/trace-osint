@@ -60,9 +60,13 @@ PLATFORMS: tuple[Platform, ...] = (
         absent_content_types=("application/json",),
         absent_body_fields=(
             ("message", r"Not Found"),
-            ("documentation_url", r"https://docs\.github\.com/rest"),
+            ("documentation_url", r"https://docs\.github\.com/rest.*"),
             ("status", r"404"),
         ),
+        # Captured 2026-12-05 (phase3-evidence/phase324): a route that does not exist
+        # answers the same JSON object, so the shape cannot tell an absence from a
+        # wrong URL. The absence is therefore an indicator, not a verified finding.
+        absent_shape_shared_with_route=True,
         handle_pattern=r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
         policy_url="https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
         policy_note=(
@@ -287,6 +291,10 @@ PLATFORMS: tuple[Platform, ...] = (
             ("error.type", r"ResourceNotFoundException"),
             ("error.message", r"User does not exist\."),
         ),
+        # Captured 2026-12-05 (phase3-evidence/phase324): the route 404 on this host
+        # carries the identical body, so the shape cannot tell an absence from a
+        # wrong URL. The absence is therefore an indicator, not a verified finding.
+        absent_shape_shared_with_route=True,
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$",
         policy_url="https://www.mixcloud.com/terms/",
         policy_note="Public JSON profile endpoint; no uploads are listed.",
