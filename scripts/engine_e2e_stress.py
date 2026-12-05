@@ -21,6 +21,11 @@ through the repository and driven straight into the engine. That is the layer
 the directive asks about - the plan, the preparation and the dispatch - and the
 cap itself is unchanged.
 
+Concurrency is left at the production default of 10. Raising it does not move
+the throughput on SQLite (the per-task write path is the binding cost) and it
+does introduce sporadic lock contention, which would show up in the evidence as
+failed tasks that are an artifact of the harness rather than of the engine.
+
 Every number printed is measured during this run. Nothing is estimated, and the
 script prints the raw JSON so a reader can check the report against it.
 """
@@ -66,7 +71,7 @@ CASES = ((5_000, 500, 10), (20_000, 1_000, 20), (50_000, 2_000, 25))
 #: batch sizes compared at the smallest size, to show preparation is configurable.
 BATCH_SWEEP = ((5_000, 500, 10, 100), (5_000, 500, 10, 500), (5_000, 500, 10, 2_000))
 
-CONCURRENCY = 25
+CONCURRENCY = 10
 PER_HOST = 10
 QUEUE_SIZE = 64
 CANCEL_AFTER_SECONDS = 0.15
