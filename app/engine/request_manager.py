@@ -38,8 +38,9 @@ from app.engine.exceptions import (
     TransportFailure,
 )
 from app.engine.models import FetchResult
-from app.engine.network import NetworkPolicy
+from app.engine.network import NetworkPolicy, PinnedDestination
 from app.engine.rate_limiter import HostRateLimiter
+from app.engine.resolver import PinnedResolver
 from app.engine.retry import RetryPolicy, parse_retry_after
 from app.engine.timeout import Timeouts
 
@@ -75,7 +76,12 @@ class Transport(Protocol):
 
 
 class AiohttpTransport:
-    """Real HTTP transport: pooled connections, bounded bodies, typed failures."""
+    """Real HTTP transport: pooled connections, bounded bodies, typed failures.
+
+    The connector is built with :class:`~app.engine.resolver.PinnedResolver`, so
+    name resolution during connection setup cannot disagree with the address the
+    policy checked: only the addresses pinned for this request are ever used.
+    """
 
     def __init__(
         self,
@@ -86,14 +92,22 @@ class AiohttpTransport:
         max_connections: int,
         max_connections_per_host: int,
         max_bytes: int,
+        resolver: PinnedResolver | None = None,
     ) -> None:
         self._policy = policy
         self._timeouts = timeouts
         self._user_agent = user_agent
         self._max_bytes = max_bytes
+        self._resolver = resolver or PinnedResolver()
         self._session: aiohttp.ClientSession | None = None
         self._connector_limit = max_connections
         self._connector_limit_per_host = max_connections_per_host
+        self._peer_checks = 0
+
+    @property
+    def resolver(self) -> PinnedResolver:
+        """The pinned resolver the connector uses."""
+        return self._resolver
 
     async def _session_or_create(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
@@ -101,6 +115,8 @@ class AiohttpTransport:
                 connector=aiohttp.TCPConnector(
                     limit=self._connector_limit,
                     limit_per_host=self._connector_limit_per_host,
+                    resolver=self._resolver,
+                    use_dns_cache=False,
                 ),
                 timeout=aiohttp.ClientTimeout(
                     total=self._timeouts.total_seconds,
@@ -111,6 +127,30 @@ class AiohttpTransport:
                 trust_env=False,
             )
         return self._session
+
+    def _verify_peer(self, response: aiohttp.ClientResponse, destination: PinnedDestination) -> None:
+        """Confirm the socket really went to an address the policy approved.
+
+        The resolver already restricts what can be connected to; this reads the
+        address of the established connection back, so the claim is checked at
+        the socket instead of being inferred from the configuration.
+        """
+        connection = getattr(response, "connection", None)
+        transport = getattr(connection, "transport", None)
+        if transport is None:
+            return
+        try:
+            peername = transport.get_extra_info("peername")
+        except (AttributeError, OSError):
+            return
+        if not isinstance(peername, tuple) or not peername:
+            return
+        address = str(peername[0]).split("%", 1)[0]
+        self._peer_checks += 1
+        if address not in destination.addresses:
+            raise BlockedDestination(
+                f"connection to {destination.host} used {address}, which the policy did not approve"
+            )
 
     async def fetch(
         self,
@@ -126,8 +166,11 @@ class AiohttpTransport:
         started = time.perf_counter()
         redirects: list[str] = []
         while True:
-            # Every hop, including the first, is checked before it is requested.
-            await self._policy.check_destination(current)
+            # Every hop is resolved, validated and then pinned. The connector can
+            # only open a socket to an address in this set, so the address that
+            # was checked is the address that is connected to.
+            destination = await self._policy.pin_destination(current)
+            token = self._resolver.pin(destination.host, destination.addresses)
             try:
                 async with session.get(
                     current,
@@ -137,6 +180,7 @@ class AiohttpTransport:
                         total=timeouts.total_seconds, connect=timeouts.connect_seconds
                     ),
                 ) as response:
+                    self._verify_peer(response, destination)
                     if response.status in REDIRECT_STATUSES:
                         location = response.headers.get("Location")
                         if not location:
@@ -174,6 +218,8 @@ class AiohttpTransport:
                 raise TransportFailure(f"incomplete response from {current}: {exc}") from exc
             except aiohttp.ClientError as exc:
                 raise TransportFailure(f"request to {current} failed: {exc}") from exc
+            finally:
+                self._resolver.release(token)
 
     async def aclose(self) -> None:
         """Close the session and its pool."""
@@ -222,6 +268,11 @@ class HttpRequestManager:
     def policy(self) -> NetworkPolicy:
         """The network policy in use."""
         return self._policy
+
+    @property
+    def transport(self) -> Transport:
+        """The transport in use."""
+        return self._transport
 
     async def fetch(self, url: str, *, label: str = "") -> FetchResult:
         """Fetch one approved URL, retrying temporary failures.
@@ -291,7 +342,9 @@ class HttpRequestManager:
                         attempts=attempts,
                         elapsed_seconds=time.perf_counter() - started,
                     )
-                if response.status == 429 and retry_after is not None:
+                if retry_after is not None and self._retry.should_retry_status(response.status):
+                    # A Retry-After applies to the host, not to this one task: every
+                    # other request to the same host waits for the same deadline.
                     self._limiter.defer(host, retry_after)
                 last_error = TransportFailure(f"HTTP {response.status} from {url}")
                 if attempts >= self._retry.total_attempts:
@@ -366,6 +419,7 @@ def build_request_manager(
         max_connections=settings.max_concurrent_requests,
         max_connections_per_host=settings.per_host_max_concurrent,
         max_bytes=settings.max_response_bytes,
+        resolver=PinnedResolver(),
     )
     return HttpRequestManager(
         transport=resolved_transport,

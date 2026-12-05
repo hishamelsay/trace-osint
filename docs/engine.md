@@ -11,12 +11,13 @@ phase.
 | Module | Responsibility |
 | --- | --- |
 | `app/engine/manager.py` | The run registry: submit, cancel, progress, shutdown. One `asyncio.Task` per investigation. |
-| `app/engine/scheduler.py` | A fixed number of consumer coroutines pulling from an `asyncio.Queue`, so task count is bounded. |
+| `app/engine/scheduler.py` | One producer into a **bounded** queue plus a fixed number of consumer coroutines, so live coroutines and queued work are both bounded. |
 | `app/engine/worker.py` | One (target, source) task: request, classify, persist the task row and the finding. |
 | `app/engine/request_manager.py` | The only place an outbound request happens: policy, limits, retries, body cap. |
-| `app/engine/network.py` | URL and destination safety: scheme, credentials, approved hosts, address ranges, metadata endpoints, redirect hops. |
+| `app/engine/network.py` | URL and destination safety: scheme, credentials, approved hosts, address ranges, metadata endpoints, redirect hops, and the pinned address set for one hop. |
+| `app/engine/resolver.py` | An aiohttp resolver that only answers with the addresses the policy just validated, so the connection cannot resolve the name a second time. |
 | `app/engine/concurrency.py` | Global and per-host semaphores with counters, released on every exit path. |
-| `app/engine/rate_limiter.py` | Minimum spacing between requests to the same host. |
+| `app/engine/rate_limiter.py` | Minimum spacing between requests to the same host, plus `Retry-After` deferral enforced independently of that spacing. |
 | `app/engine/retry.py` | Which failures are retried, exponential backoff with full jitter, `Retry-After` parsing. |
 | `app/engine/timeout.py` | Connect and total timeouts as one typed deadline. |
 | `app/engine/progress.py` | Counters derived from real task outcomes. |
@@ -41,9 +42,9 @@ SourceWorker.execute
         v
 HttpRequestManager.fetch
         |  1. NetworkPolicy.check_url        (scheme, credentials, host registry, port)
-        |  2. HostRateLimiter.acquire        (minimum spacing per host)
+        |  2. HostRateLimiter.acquire        (spacing, and any Retry-After deadline)
         |  3. ConcurrencyController.permit   (global + per-host semaphores)
-        |  4. Transport.fetch                (aiohttp; each redirect hop re-checked)
+        |  4. Transport.fetch                (aiohttp; each hop resolved, validated, pinned)
         |  5. classify + retry               (transient statuses, backoff, Retry-After)
         v
 persist: engine_tasks row + findings row (two short transactions)
@@ -64,8 +65,9 @@ PENDING --submit--> RUNNING --+--> COMPLETED   (at least one task produced an an
 ```
 
 The persisted `engine_tasks` rows move `pending -> running -> completed | failed
-| cancelled`. A run cancelled before its tasks start still leaves its pending
-rows, which are then marked cancelled, so the record of intent survives.
+| cancelled`, and `-> interrupted` when startup recovery closes a row a previous
+process left behind. A run cancelled before its tasks start still leaves its
+pending rows, which are then marked cancelled, so the record of intent survives.
 
 Creating an investigation never starts it. `POST /run` is the only trigger.
 
@@ -77,15 +79,55 @@ their full share while the global cap holds. Permits are released in `finally`
 blocks, including on cancellation, and a waiter cancelled while holding the
 global permit releases it before the exception propagates.
 
-The scheduler never creates one task per unit of work: it creates
-`min(max_concurrent_requests, len(tasks))` consumers and feeds them from a
-queue. That bounds live coroutines and makes cancellation a small, known set of
-things to stop.
+The scheduler never creates one task per unit of work. One producer walks the
+task list and pushes into a queue bounded by `task_queue_size`, and a fixed set
+of `min(max_concurrent_requests, len(tasks))` consumers pulls from it. A large
+investigation therefore applies back-pressure to the producer instead of
+allocating one queue entry per target and source before anything runs.
+
+Measured at 5000 synthetic tasks with a queue of 16 and 8 consumers: 8 consumer
+coroutines, maximum queue depth 16 (the bound), 0.52 MiB peak traced memory. At
+200 real requests through a local server with a global limit of 8, the server saw
+at most 8 requests in flight and the queue never exceeded its bound. Both numbers
+are reproduced by `scripts/engine_stress.py`.
+
+## DNS pinning
+
+A policy check that only validates a *lookup* leaves a time-of-check gap: the
+HTTP client resolves the name again when it opens the socket, and a name that
+answers publicly for the check and privately for the connection defeats the
+policy. The transport closes that gap:
+
+1. the policy resolves the host and checks **every** address in the answer;
+2. the request path pins exactly that set on `PinnedResolver` for the duration
+   of the hop, in a `ContextVar` so concurrent requests cannot see each other's
+   answer;
+3. the connector is built with that resolver and `use_dns_cache=False`, so a new
+   connection can only be opened to a pinned address, and a host that was never
+   pinned is refused outright;
+4. the peer address of the established connection is read back and compared
+   with the pinned set before the response is used;
+5. every redirect hop repeats steps 1 to 4.
+
+The URL keeps the original host name, so the `Host` header, TLS SNI and
+certificate verification are unchanged; only the address lookup is replaced.
+Loopback remains refused unless the policy was built with `allow_loopback=True`,
+which only the injected test helper does.
+
+A pooled connection is not a bypass: it was opened to a pinned address, and the
+peer check runs on every response that uses it.
 
 ## Rate limiting and retries
 
 `per_host_min_interval_seconds` spaces requests to the same host; a slot is
 reserved under a lock and the wait happens outside it.
+
+A `Retry-After` is a deadline for the **host**, not a pause for the one task that
+received it. It is enforced independently of the configured spacing, including
+when that spacing is zero, and on a monotonic clock so a wall-clock change cannot
+shorten it. A task waiting for a deadline re-checks it after waking, so a newer
+deferral that arrives mid-wait is still honoured; a task cancelled while waiting
+has taken no reservation, so the deadline still applies to everyone else.
 
 Only temporary failures are retried: the statuses in `retry_statuses` (429, 500,
 502, 503, 504 by default) and network failures that produced no response. A
@@ -111,6 +153,32 @@ subscribers receive a final event and their stream closes.
 
 Engine shutdown does the same for every active run with
 `engine_shutdown_grace_seconds` to drain, then closes the HTTP session.
+
+## Startup recovery
+
+A process that stops mid-run leaves an investigation marked `running` and task
+rows marked `running` or `pending`, and nothing in the database will ever finish
+them. After the schema revision has been verified, `InvestigationEngine.start`
+closes them out:
+
+* each unfinished task row becomes `interrupted` with a reason that names the
+  recovery and the schema revision;
+* the investigation becomes `failed`, so it is no longer reported as running;
+* completed task rows and every finding are left exactly as they were;
+* nothing is re-run, so completed work is never repeated and no finding is
+  duplicated;
+* the pass is idempotent: it selects only rows that are still `running` or
+  `pending`, so a second startup changes nothing;
+* each action is logged as a structured warning, and the summary is logged as
+  `startup recovery finished` with the counts.
+
+Recovery is only attempted when the caller supplies the verified schema revision.
+The application passes `app.state.schema_revision`, which the lifespan sets after
+`verify_schema` succeeds; a caller that passes nothing gets a warning and no
+recovery, never an unguarded repair through an unexpected schema.
+
+`interrupted` rows are reported in progress as `interrupted_tasks`, and they
+count as completed (they are terminal) without being counted as successful.
 
 ## Live events
 
@@ -151,6 +219,10 @@ A transport failure is never reported as a negative finding about the target.
 * The engine has no built-in list of sources: a source becomes contactable only
   when an operator registers it with a base URL. That is deliberate - it is what
   keeps this phase free of external scanning.
-* Progress is per run in memory plus per task in the database. A crash mid-run
-  leaves `running` task rows; the next run reuses them, and the investigation
-  status must be reset by a later run.
+* Progress is per run in memory plus per task in the database. A crash mid-run is
+  closed out at the next startup as described above: unfinished rows become
+  `interrupted` and the investigation becomes `failed`. The run is not resumed,
+  and there is no partial re-plan: a later run starts from the stored plan.
+* Startup recovery repairs bookkeeping only. A crash between writing a finding
+  and writing its task row cannot be reconstructed from the engine's own record;
+  the finding that exists is kept as written.

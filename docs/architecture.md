@@ -98,6 +98,9 @@ and never writes it.
 the engine, calls `verify_schema()` from `app/db/schema_guard.py`, and either
 records the revision on `app.state.schema_revision` and starts, or raises
 `SchemaNotMigrated` and stops. A refused startup writes nothing to the database.
+When the check passes, the revision is handed to `engine.start(...)`, which is the
+only thing that lets startup recovery run: a repair is never attempted through a
+schema this code does not expect.
 
 **What the check reads.** `schema_guard` asks the database two questions: which
 tables exist, and what `alembic_version` holds. It compares that with
@@ -179,11 +182,24 @@ Three boundaries are worth remembering:
   at all: scheme, credentials, approved host, port, every resolved address, and
   every redirect hop. Loopback is refused unless a test injects a policy that
   allows it; the production factory never does.
-* **Limits around the request.** The rate limiter spaces requests per host, the
-  concurrency controller holds one global and one host permit for the duration,
-  and both release on success, failure, timeout and cancellation.
+* **The connection is pinned to the checked address.** The transport pins the
+  validated addresses on `PinnedResolver` for the duration of each hop and the
+  connector is built with it, so the name is never resolved a second time at
+  connection setup. The URL keeps the host name, so `Host` and TLS SNI are
+  unchanged, and the peer address of the established connection is read back and
+  compared with the pinned set.
+* **Limits around the request.** The rate limiter spaces requests per host and
+  enforces any `Retry-After` deadline, the concurrency controller holds one
+  global and one host permit for the duration, and both release on success,
+  failure, timeout and cancellation. Dispatch into that path is bounded: one
+  producer, a queue bounded by `task_queue_size`, and a fixed consumer set.
 * **Persistence outside the request.** Task rows and findings are written in
   short transactions before and after the request, never during it.
+
+Startup recovery lives in the same facade: after the schema revision is verified,
+`InvestigationEngine.start` closes investigations a previous process left running,
+marking their unfinished task rows `interrupted` and leaving completed rows and
+findings untouched.
 
 The engine adds one table, `engine_tasks` (migration `0003_engine_tasks`), one
 row per (target, source) pair. It is additive: no existing row is touched, and

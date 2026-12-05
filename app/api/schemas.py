@@ -188,6 +188,7 @@ class ProgressOut(BaseModel):
     successful_tasks: int
     failed_tasks: int
     cancelled_tasks: int
+    interrupted_tasks: int = 0
     current_source: str | None = None
     progress_percent: int
     started_at: datetime | None = None
@@ -210,6 +211,7 @@ class ProgressOut(BaseModel):
             successful_tasks=snapshot.successful_tasks,  # type: ignore[attr-defined]
             failed_tasks=snapshot.failed_tasks,  # type: ignore[attr-defined]
             cancelled_tasks=snapshot.cancelled_tasks,  # type: ignore[attr-defined]
+            interrupted_tasks=getattr(snapshot, "interrupted_tasks", 0),
             current_source=snapshot.current_source,  # type: ignore[attr-defined]
             progress_percent=snapshot.progress_percent,  # type: ignore[attr-defined]
             started_at=snapshot.started_at,  # type: ignore[attr-defined]

@@ -22,13 +22,21 @@ def utcnow() -> datetime:
 
 
 class TaskStatus(str, Enum):
-    """Lifecycle of one (target, source) unit of work."""
+    """Lifecycle of one (target, source) unit of work.
+
+    ``INTERRUPTED`` is a terminal state the engine never writes during a normal
+    run: it is set by startup recovery on a row that was left ``running`` or
+    ``pending`` by a process that stopped before the task finished. It is kept
+    separate from ``failed`` so a reader can tell "the source failed" apart from
+    "the engine never got an answer".
+    """
 
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
+    INTERRUPTED = "interrupted"
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +130,7 @@ class ProgressSnapshot:
     successful_tasks: int = 0
     failed_tasks: int = 0
     cancelled_tasks: int = 0
+    interrupted_tasks: int = 0
     current_source: str | None = None
     started_at: datetime | None = None
     last_update: datetime = field(default_factory=utcnow)
@@ -143,6 +152,7 @@ class ProgressSnapshot:
             "successful_tasks": self.successful_tasks,
             "failed_tasks": self.failed_tasks,
             "cancelled_tasks": self.cancelled_tasks,
+            "interrupted_tasks": self.interrupted_tasks,
             "current_source": self.current_source,
             "progress_percent": self.progress_percent,
             "last_update": self.last_update.isoformat(),

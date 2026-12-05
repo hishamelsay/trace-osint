@@ -110,3 +110,35 @@ class EngineTaskRepository:
             .order_by(EngineTask.id)
         )
         return result.all()
+
+    async def list_unfinished(self, investigation_id: str) -> Sequence[EngineTask]:
+        """Task rows that never reached a terminal state."""
+        result = await self._session.scalars(
+            select(EngineTask)
+            .where(
+                EngineTask.investigation_id == investigation_id,
+                EngineTask.status.in_([TaskStatus.PENDING.value, TaskStatus.RUNNING.value]),
+            )
+            .order_by(EngineTask.id)
+        )
+        return result.all()
+
+    async def mark_interrupted(self, row: EngineTask, *, reason: str) -> EngineTask:
+        """Close a row left unfinished by a process that stopped.
+
+        Only the status, the reason and the finish time change. The attempts and
+        the HTTP status recorded before the crash are kept, and no finding is
+        touched, so a recovery never invents or discards evidence.
+        """
+        row.status = TaskStatus.INTERRUPTED.value
+        row.error = reason
+        row.finished_at = utcnow()
+        await self._session.flush()
+        return row
+
+    async def interrupt_unfinished(self, investigation_id: str, *, reason: str) -> int:
+        """Mark every unfinished row of one investigation as interrupted."""
+        rows = await self.list_unfinished(investigation_id)
+        for row in rows:
+            await self.mark_interrupted(row, reason=reason)
+        return len(rows)

@@ -106,6 +106,10 @@ class LocalServer:
             return web.Response(status=400, text="bad request")
         if path.startswith("/rate"):
             return web.Response(status=429, headers={"Retry-After": self.retry_after}, text="slow down")
+        if path.startswith("/unavailable"):
+            return web.Response(
+                status=503, headers={"Retry-After": self.retry_after}, text="unavailable"
+            )
         if path.startswith("/flaky"):
             self._flaky_seen += 1
             if self._flaky_seen <= self.flaky_failures:
@@ -129,6 +133,10 @@ class LocalServer:
             raise web.HTTPFound("/ok")
         if path.startswith("/redirect-metadata"):
             raise web.HTTPFound("http://169.254.169.254/latest/meta-data/")
+        if path.startswith("/redirect-private"):
+            # A redirect to a name the test's scripted DNS maps to a private
+            # address: the hop must be refused before the socket opens.
+            raise web.HTTPFound(f"http://private.example:{request.url.port}/blocked")
         if path.startswith("/redirect-loop"):
             raise web.HTTPFound("/redirect-loop")
         return web.Response(text="default")

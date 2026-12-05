@@ -69,6 +69,7 @@ class ProgressTracker:
             successful_tasks=self._snapshot.successful_tasks,
             failed_tasks=self._snapshot.failed_tasks,
             cancelled_tasks=self._snapshot.cancelled_tasks,
+            interrupted_tasks=self._snapshot.interrupted_tasks,
             current_source=self._snapshot.current_source,
             started_at=self._snapshot.started_at,
             last_update=self._snapshot.last_update,

@@ -126,3 +126,66 @@ bus. The engine is therefore specified for a single worker, the limitation is
 stated in `docs/engine.md`, in the API documentation and in the Phase 2 report,
 and a shared broker is the documented upgrade path rather than an implied
 capability.
+
+## Decision N - the connection is pinned to the validated address
+
+Decision J checks the addresses a name resolves to. That check alone leaves a
+time-of-check gap, because the HTTP client resolves the name again when it opens
+the socket. Phase 2.1 closes the gap rather than describing it: the request path
+pins the validated addresses on a `PinnedResolver` for the duration of the hop,
+the connector uses that resolver with `use_dns_cache=False`, an unpinned host is
+refused outright, and the peer address of the established connection is compared
+with the pinned set before the response is used.
+
+The alternative considered was connecting to the IP literal and setting the
+`Host` header by hand. It was rejected because it also breaks TLS SNI and
+certificate verification, which have to keep naming the original host. Pinning
+inside the resolver keeps the URL, the `Host` header and SNI exactly as they were
+and changes only the address lookup.
+
+The claim this supports is deliberately narrow, and the code and the report use
+the same words: the socket is opened to an address the policy checked. It is not
+a claim that a name is safe to resolve.
+
+## Decision O - Retry-After is a host deadline, not a task pause
+
+A 429 with `Retry-After` used to defer the host's next rate-limit slot, which did
+nothing when `per_host_min_interval_seconds` was zero: `acquire` returned
+immediately and a concurrent task could send the next request while the host was
+asking for quiet. The deferral is now a separate per-host deadline, enforced
+whatever the configured spacing, on a monotonic clock, with the later of two
+deferrals winning.
+
+Waiting happens outside the lock and the deadline is re-read after every wake, so
+a task that is already waiting still honours a newer deferral. A slot is reserved
+only on the way out of `acquire`, so a cancelled waiter leaves no reservation and
+cannot shorten or extend the deadline for anyone else.
+
+## Decision P - dispatch is bounded at both ends
+
+The scheduler previously created an unbounded queue and filled it before starting
+any consumer, which is one queue entry per (target, source) pair before the first
+request. It now has one producer and a fixed consumer set feeding from a queue
+bounded by `task_queue_size` (default 64). The producer waits when the queue is
+full, so memory and queue depth do not grow with the size of the investigation,
+and the number of coroutines is fixed before the first request.
+
+The queue bounds what is *waiting*; the concurrency controller still bounds what
+is *running*. Keeping those two separate is why the queue depth and the request
+limits cannot contradict each other. Every task ends with exactly one outcome or
+is counted once as abandoned, and the two counts always sum to the task count;
+`SchedulerStats` records the numbers, which is what the stress evidence prints.
+
+## Decision Q - interrupted is its own terminal state
+
+A crash leaves rows marked `running` or `pending`. Startup recovery closes them as
+`interrupted` rather than `failed` or `cancelled`, because the three mean different
+things: `failed` says the source or the network failed, `cancelled` says someone
+asked to stop, and `interrupted` says the engine never got an answer because the
+process stopped. Collapsing them would misreport why a task has no result.
+
+Recovery runs only after the schema revision is verified, because repairing rows
+through a schema this code does not expect could write a state nobody can read
+back. It touches bookkeeping only: completed rows and findings are left alone, no
+task is re-run, and the pass is idempotent, so a second startup finds nothing to
+do. The run is not resumed; a later run starts from the stored plan.

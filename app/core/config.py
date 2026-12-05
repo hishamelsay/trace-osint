@@ -75,6 +75,9 @@ class Settings(BaseSettings):
     max_redirects: int = Field(default=3, ge=0, le=10)
     per_host_min_interval_seconds: float = Field(default=0.0, ge=0.0, le=60.0)
 
+    # --- bounded task dispatch (Phase 2.1)
+    task_queue_size: int = Field(default=64, ge=1, le=10_000)
+
     # --- live progress and events (Phase 2)
     sse_heartbeat_seconds: float = Field(default=15.0, gt=0, le=120)
     sse_queue_size: int = Field(default=64, ge=1, le=1024)

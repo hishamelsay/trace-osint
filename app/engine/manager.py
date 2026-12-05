@@ -24,9 +24,11 @@ from dataclasses import dataclass
 from typing import Any, Sequence
 from urllib.parse import urlsplit
 
+from sqlalchemy import func, select
+
 from app.core.logging import get_logger
 from app.core.states import InvestigationStatus
-from app.db.models import Investigation
+from app.db.models import Finding, Investigation
 from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.db.repositories.findings import SourceRepository
 from app.db.repositories.investigations import InvestigationRepository
@@ -56,6 +58,25 @@ TERMINAL_STATUSES = {
     InvestigationStatus.FAILED,
     InvestigationStatus.CANCELLED,
 }
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryReport:
+    """What one startup recovery pass found and changed."""
+
+    schema_revision: str
+    investigations_recovered: int = 0
+    tasks_interrupted: int = 0
+    findings_preserved: int = 0
+
+    def to_dict(self) -> dict[str, object]:
+        """JSON-ready view, used by the startup log line and the report."""
+        return {
+            "schema_revision": self.schema_revision,
+            "investigations_recovered": self.investigations_recovered,
+            "tasks_interrupted": self.tasks_interrupted,
+            "findings_preserved": self.findings_preserved,
+        }
 
 
 @dataclass
@@ -93,13 +114,97 @@ class InvestigationEngine:
         self._started = False
         self._shutting_down = False
         self._completed_runs = 0
+        self._recovery: RecoveryReport | None = None
+        self._last_scheduler_stats: dict[str, object] | None = None
 
     # ------------------------------------------------------------------ lifecycle
-    async def start(self) -> None:
-        """Mark the engine ready to accept work."""
+    async def start(self, *, schema_verified_revision: str | None = None) -> None:
+        """Mark the engine ready, then recover runs a previous process abandoned.
+
+        Recovery is only attempted once the database has been verified against
+        the head revision this code ships: repairing rows through a schema the
+        engine does not expect could write a state nobody can read back. The
+        application passes the verified revision from its lifespan. A caller that
+        passes nothing gets no recovery and a warning, never an unguarded repair.
+        """
         self._started = True
         self._shutting_down = False
-        logger.info("engine started", extra={"approved_hosts": len(await self._approved_hosts())})
+        if schema_verified_revision is None:
+            logger.warning(
+                "startup recovery skipped: the schema revision was not verified",
+                extra={"reason": "no verified revision supplied by the caller"},
+            )
+            self._recovery = None
+        else:
+            self._recovery = await self.recover_interrupted(revision=schema_verified_revision)
+        logger.info(
+            "engine started",
+            extra={
+                "approved_hosts": len(await self._approved_hosts()),
+                "recovery": self._recovery.to_dict() if self._recovery else None,
+            },
+        )
+
+    @property
+    def recovery(self) -> RecoveryReport | None:
+        """The report of the last startup recovery, if one ran."""
+        return self._recovery
+
+    async def recover_interrupted(self, *, revision: str) -> RecoveryReport:
+        """Close out investigations a previous process left marked as running.
+
+        Only the bookkeeping is repaired: an unfinished task row becomes
+        ``interrupted`` with an explicit reason, and its investigation becomes
+        ``failed``. Completed task rows and every finding are left exactly as
+        they were, and nothing is re-run, so a recovered investigation keeps the
+        evidence it had and never repeats work that already finished.
+
+        The pass is idempotent: it selects investigations that are still marked
+        running and task rows that are still pending or running, so a second run
+        against the same database finds nothing to do and changes nothing.
+        """
+        reason = (
+            "interrupted: the process stopped while this task was in flight "
+            f"(closed by startup recovery at schema revision {revision})"
+        )
+        recovered = 0
+        interrupted = 0
+        preserved = 0
+        async with self._database.transaction() as session:
+            investigations = InvestigationRepository(session)
+            tasks = EngineTaskRepository(session)
+            abandoned = await investigations.list_by_status(InvestigationStatus.RUNNING)
+            for investigation in abandoned:
+                unfinished = await tasks.list_unfinished(investigation.id)
+                for row in unfinished:
+                    await tasks.mark_interrupted(row, reason=reason)
+                preserved += int(
+                    await session.scalar(
+                        select(func.count())
+                        .select_from(Finding)
+                        .where(Finding.investigation_id == investigation.id)
+                    )
+                    or 0
+                )
+                await investigations.set_status(investigation.id, InvestigationStatus.FAILED)
+                recovered += 1
+                interrupted += len(unfinished)
+                logger.warning(
+                    "recovered an interrupted investigation",
+                    extra={
+                        "investigation_id": investigation.id,
+                        "tasks_interrupted": len(unfinished),
+                        "schema_revision": revision,
+                    },
+                )
+        report = RecoveryReport(
+            schema_revision=revision,
+            investigations_recovered=recovered,
+            tasks_interrupted=interrupted,
+            findings_preserved=preserved,
+        )
+        logger.info("startup recovery finished", extra=report.to_dict())
+        return report
 
     async def shutdown(self) -> None:
         """Cancel every active run and close the transport.
@@ -148,6 +253,11 @@ class InvestigationEngine:
     def completed_runs(self) -> int:
         """How many runs reached a terminal state since start."""
         return self._completed_runs
+
+    @property
+    def last_scheduler_stats(self) -> dict[str, object] | None:
+        """Queue and consumer numbers of the most recent run."""
+        return self._last_scheduler_stats
 
     def is_running(self, investigation_id: str) -> bool:
         """Whether this investigation has an active run."""
@@ -256,11 +366,14 @@ class InvestigationEngine:
             scheduler = TaskScheduler(
                 worker=worker,
                 concurrency=int(getattr(self._settings, "max_concurrent_requests", 1)),
+                queue_size=int(getattr(self._settings, "task_queue_size", 64)),
                 on_progress=lambda snapshot: self._publish(investigation_id, snapshot),
             )
             outcomes = await scheduler.run(
                 investigation_id=investigation_id, tasks=tasks, tracker=tracker
             )
+            if scheduler.stats is not None:
+                self._last_scheduler_stats = scheduler.stats.to_dict()
             if not outcomes or any(outcome.succeeded for outcome in outcomes):
                 final = "completed"
             await self._set_status(investigation_id, InvestigationStatus(final))
@@ -408,7 +521,10 @@ class InvestigationEngine:
                 raise InvestigationNotFound(f"no investigation {investigation_id}")
             counts = await EngineTaskRepository(session).count_by_status(investigation_id)
         total = sum(counts.values())
-        completed = sum(counts.get(status, 0) for status in ("completed", "failed", "cancelled"))
+        completed = sum(
+            counts.get(status, 0)
+            for status in ("completed", "failed", "cancelled", "interrupted")
+        )
         return ProgressSnapshot(
             investigation_id=investigation_id,
             status=investigation.status,
@@ -417,6 +533,7 @@ class InvestigationEngine:
             successful_tasks=counts.get("completed", 0),
             failed_tasks=counts.get("failed", 0),
             cancelled_tasks=counts.get("cancelled", 0),
+            interrupted_tasks=counts.get("interrupted", 0),
             current_source=None,
             started_at=investigation.started_at,
         )

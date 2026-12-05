@@ -92,10 +92,14 @@ Creating an investigation never starts one.
 
 ```json
 {"investigation_id": "...", "status": "pending", "total_tasks": 2, "completed_tasks": 0,
- "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": null,
- "progress_percent": 0, "started_at": "2026-12-05T03:00:00+00:00",
+ "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "interrupted_tasks": 0,
+ "current_source": null, "progress_percent": 0, "started_at": "2026-12-05T03:00:00+00:00",
  "last_update": "2026-12-05T03:00:00+00:00"}
 ```
+
+`interrupted_tasks` counts task rows that startup recovery closed because a
+previous process stopped mid-run. They are terminal, so they count as completed,
+but they are not counted as successful and they are not the same as cancelled.
 
 ### POST /api/investigations/{id}/cancel
 

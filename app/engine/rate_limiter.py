@@ -1,9 +1,20 @@
-"""Per-host rate limiting.
+"""Per-host rate limiting and ``Retry-After`` deferral.
 
-The limiter spaces requests to the same host by a configured minimum interval.
-A slot is reserved under a lock and the waiting happens outside it, so a burst
-of tasks queues in order instead of all waking at once. ``defer`` pushes a
-host's next slot forward when the host asks for it through ``Retry-After``.
+Two different waits are enforced here, and they are deliberately independent:
+
+* the configured minimum interval between requests to the same host
+  (``per_host_min_interval_seconds``), which is spacing the operator chose;
+* a deferral the *host* asked for through ``Retry-After``, which is a deadline
+  every later request to that host must respect.
+
+The deferral is enforced even when the configured interval is zero. That case
+used to return immediately, which meant a 429 could be answered by another
+request from a concurrent task while the host was still asking for quiet.
+
+All internal deadlines are monotonic, so a wall-clock adjustment cannot shorten
+or extend a wait. A slot is reserved only when ``acquire`` is about to return,
+so a task cancelled while waiting leaves no reservation behind and cannot
+corrupt the limiter's state for the requests that follow.
 """
 
 from __future__ import annotations
@@ -14,7 +25,7 @@ from typing import Callable
 
 
 class HostRateLimiter:
-    """Minimum spacing between requests to the same host."""
+    """Minimum spacing plus ``Retry-After`` deferral, per host."""
 
     def __init__(
         self,
@@ -27,43 +38,75 @@ class HostRateLimiter:
         self._clock = clock
         self._sleep = sleep
         self._next_slot: dict[str, float] = {}
+        self._deferred_until: dict[str, float] = {}
         self._lock = asyncio.Lock()
         self._waits = 0
         self._total_wait = 0.0
+        self._deferrals = 0
+        self._cancellations = 0
 
     @property
     def min_interval_seconds(self) -> float:
-        """Configured spacing."""
+        """Configured spacing between requests to one host."""
         return self._interval
 
+    def deferred_until(self, host: str) -> float | None:
+        """The monotonic deadline a ``Retry-After`` set for this host, if any."""
+        return self._deferred_until.get(host)
+
     async def acquire(self, host: str) -> float:
-        """Reserve a slot for ``host`` and wait for it. Returns seconds waited."""
-        if self._interval <= 0.0:
-            return 0.0
-        async with self._lock:
-            now = self._clock()
-            slot = max(now, self._next_slot.get(host, now))
-            self._next_slot[host] = slot + self._interval
-        delay = slot - self._clock()
-        if delay > 0.0:
+        """Wait until ``host`` may be contacted, then reserve the next slot.
+
+        Returns the seconds spent waiting. The wait happens outside the lock, so
+        concurrent tasks queue instead of blocking each other, and the loop
+        re-checks the deadline after every sleep so a deferral that arrives while
+        a task is already waiting is still honoured.
+        """
+        waited = 0.0
+        while True:
+            async with self._lock:
+                now = self._clock()
+                ready_at = max(
+                    self._next_slot.get(host, now),
+                    self._deferred_until.get(host, now),
+                )
+                if ready_at <= now:
+                    # Reserve before returning, so the next task measures from here.
+                    self._next_slot[host] = now + self._interval
+                    return waited
+                delay = ready_at - now
             self._waits += 1
             self._total_wait += delay
-            await self._sleep(delay)
-            return delay
-        return 0.0
+            try:
+                await self._sleep(delay)
+            except asyncio.CancelledError:
+                # No reservation was taken, so a cancelled waiter leaves the host
+                # exactly as it found it: the deadline still applies to everyone else.
+                self._cancellations += 1
+                raise
+            waited += delay
 
-    def defer(self, host: str, seconds: float) -> None:
-        """Push the host's next slot forward by ``seconds`` (``Retry-After``)."""
+    def defer(self, host: str, seconds: float) -> float | None:
+        """Hold every request to ``host`` for ``seconds`` (``Retry-After``).
+
+        The deadline is the later of the current one and the new one, so two
+        concurrent deferrals cannot shorten each other. Returns the deadline.
+        """
         if seconds <= 0.0:
-            return
-        target = self._clock() + seconds
-        self._next_slot[host] = max(self._next_slot.get(host, 0.0), target)
+            return None
+        target = self._clock() + float(seconds)
+        self._deferred_until[host] = max(self._deferred_until.get(host, 0.0), target)
+        self._deferrals += 1
+        return self._deferred_until[host]
 
     def snapshot(self) -> dict[str, object]:
         """Counters for the report."""
         return {
             "min_interval_seconds": self._interval,
             "hosts": len(self._next_slot),
+            "deferred_hosts": len(self._deferred_until),
             "waits": self._waits,
+            "deferrals": self._deferrals,
+            "cancellations": self._cancellations,
             "total_wait_seconds": round(self._total_wait, 3),
         }

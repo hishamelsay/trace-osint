@@ -56,6 +56,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         records and refuses to start unless that revision is the head this code
         ships. A refusal names the state, the current and expected revisions, and
         the command that fixes it.
+
+        Once the revision is verified, the engine closes out anything a previous
+        process left marked as running, so a crash cannot leave an investigation
+        stuck in ``running`` for ever.
         """
         database = Database(resolved.database_url, echo=resolved.database_echo)
         app.state.db = database
@@ -77,7 +81,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.schema_revision = revision
         engine = create_engine(settings=resolved, database=database)
         app.state.engine = engine
-        await engine.start()
+        # Recovery runs here and only here: after the revision check above, so a
+        # repair can never write through a schema this code does not expect.
+        await engine.start(schema_verified_revision=revision)
         app.state.started_at = time.monotonic()
         logger.info(
             "application started",

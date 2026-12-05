@@ -74,7 +74,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 129 tests
+./.venv/bin/python -m pytest -q            # 166 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -82,7 +82,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          129 tests across 14 modules
+tests/          166 tests across 18 modules
 migrations/     Alembic environment and versions
 docs/           architecture, API reference, decisions
 scripts/        dev server, evidence capture, schema head generator, dev schema utility
@@ -128,13 +128,38 @@ A source is contactable only after an operator registers it in the `sources`
 table with a base URL. The engine ships with no platform list, so nothing
 external is scanned in this phase.
 
+### Hardening (Phase 2.1)
+
+Four properties were tightened after review, each documented in
+[docs/engine.md](docs/engine.md):
+
+- **The connection is pinned to the checked address.** The network policy
+  resolves and validates a host, and the request path pins exactly those
+  addresses on a custom aiohttp resolver for the duration of that hop. The
+  connector cannot resolve the name a second time, so a DNS answer that changes
+  between the check and the connection cannot redirect the socket. The URL keeps
+  the host name, so `Host` and TLS SNI are unchanged, and the peer address of the
+  established connection is read back and compared with the pinned set.
+- **`Retry-After` is a deadline for the host.** It is enforced independently of
+  `per_host_min_interval_seconds` (including when that interval is zero), on a
+  monotonic clock, and a task cancelled while waiting leaves no reservation.
+- **Dispatch is bounded.** One producer feeds a bounded queue (`task_queue_size`)
+  and a fixed set of consumers; the number of live coroutines does not grow with
+  the size of the investigation.
+- **Interrupted runs are closed at startup.** After the schema revision is
+  verified, investigations left `running` by a previous process become `failed`,
+  their unfinished task rows become `interrupted` with a stated reason, and
+  completed rows and findings are left untouched. Recovery never re-runs a task
+  and a second pass changes nothing.
+
 Limits come from the existing settings, not from new duplicates:
 `max_concurrent_requests`, `per_host_max_concurrent`, `request_timeout_seconds`,
 `connect_timeout_seconds`, `max_response_bytes`, `retry_max_attempts`,
 `retry_base_backoff_seconds`, `retry_max_backoff_seconds`, `retry_statuses`.
 Phase 2 adds `max_redirects`, `per_host_min_interval_seconds`,
 `sse_heartbeat_seconds`, `sse_queue_size`, `sse_max_subscribers` and
-`engine_shutdown_grace_seconds`.
+`engine_shutdown_grace_seconds`. Phase 2.1 adds `task_queue_size`, the bound on
+how much work may wait in the dispatch queue.
 
 ## Database and migrations
 

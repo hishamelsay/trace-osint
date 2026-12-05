@@ -27,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import socket
+from dataclasses import dataclass
 from typing import Awaitable, Callable, Collection, Iterable
 from urllib.parse import SplitResult, urlsplit
 
@@ -79,6 +80,23 @@ METADATA_HOSTNAMES = frozenset(
 )
 
 Resolver = Callable[[str, int], Awaitable[Iterable[str]]]
+
+
+@dataclass(frozen=True, slots=True)
+class PinnedDestination:
+    """One URL and the addresses its host is allowed to be connected to.
+
+    The addresses are the ones the policy resolved and checked. The transport
+    pins exactly this set on the resolver before the request, so the socket is
+    opened to a validated address rather than to whatever the name answers with
+    at connection time.
+    """
+
+    url: str
+    host: str
+    port: int
+    scheme: str
+    addresses: tuple[str, ...]
 
 
 def is_ip_literal(host: str) -> bool:
@@ -189,6 +207,17 @@ class NetworkPolicy:
 
     async def check_destination(self, url: str) -> tuple[str, ...]:
         """Validate the URL and every address its host resolves to."""
+        destination = await self.pin_destination(url)
+        return destination.addresses
+
+    async def pin_destination(self, url: str) -> PinnedDestination:
+        """Validate a URL and return the exact addresses it may connect to.
+
+        Every address in the answer is checked, so one private address among
+        public ones blocks the whole request. The returned set is what the
+        transport pins, which is what makes the check apply to the connection
+        itself rather than only to the lookup.
+        """
         parts = self.check_url(url)
         host = (parts.hostname or "").lower().rstrip(".")
         port = parts.port or (443 if parts.scheme == "https" else 80)
@@ -200,4 +229,6 @@ class NetworkPolicy:
             raise DNSFailure(f"{host} resolved to no address")
         for address in addresses:
             self.check_address(address)
-        return addresses
+        return PinnedDestination(
+            url=url, host=host, port=port, scheme=parts.scheme, addresses=tuple(addresses)
+        )
