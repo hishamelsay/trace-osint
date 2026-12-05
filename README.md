@@ -4,10 +4,11 @@ An asynchronous, passive-OSINT investigation service for academic use. It
 accepts a username, email address or phone number, and (from Phase 3) checks
 public sources concurrently and reports what was observed.
 
-**Current status: Phase 1.2 complete - backend foundation only.** There is no
-platform scanner yet and the application never fabricates a finding. Alembic is
-the only authority over the database schema, and the application refuses to
-start a database that is not migrated.
+**Current status: Phase 2.1.1R complete, after final verification - the backend
+engine is implemented and Phase 3 has not started.** There is no platform scanner
+yet and the application never fabricates a finding. Alembic is the only authority
+over the database schema, and the application refuses to start a database that is
+not migrated.
 
 ## What exists today
 
@@ -74,7 +75,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 203 tests
+./.venv/bin/python -m pytest -q            # 216 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -82,7 +83,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          203 tests across 20 modules
+tests/          216 tests across 20 modules
 scripts/        evidence harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
                 process per case), capture_evidence_221.sh

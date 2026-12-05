@@ -17,36 +17,36 @@
         "every_task_terminal": true
       },
       "reported_total_tasks": 5000,
-      "plan_seconds": 0.328,
-      "total_seconds": 0.655,
+      "plan_seconds": 0.371,
+      "total_seconds": 0.704,
       "preparation": {
         "planned": 5000,
         "batches": 10,
         "batch_size": 500,
         "rows_inserted": 5000,
-        "seconds": 0.274
+        "seconds": 0.327
       },
       "scheduling": {},
       "plan_prepare_peak_mib": 1.92,
-      "peak_rss_mib": 102.18,
-      "peak_rss_delta_mib": 20.57,
+      "peak_rss_mib": 102.97,
+      "peak_rss_delta_mib": 21.24,
       "final_status": "cancelled",
       "progress": {
         "completed": 5000,
         "failed": 0,
-        "cancelled": 4945,
+        "cancelled": 4963,
         "total": 5000
       },
       "transport": {
-        "requests": 59,
+        "requests": 41,
         "max_in_flight": 1
       },
       "task_rows": 5000,
       "task_rows_by_status": {
-        "cancelled": 4945,
-        "completed": 55
+        "cancelled": 4963,
+        "completed": 37
       },
-      "finding_rows": 55
+      "finding_rows": 37
     },
     {
       "persistence": "real",
@@ -65,36 +65,36 @@
         "every_task_terminal": true
       },
       "reported_total_tasks": 20000,
-      "plan_seconds": 1.185,
-      "total_seconds": 2.056,
+      "plan_seconds": 1.323,
+      "total_seconds": 2.145,
       "preparation": {
         "planned": 20000,
         "batches": 40,
         "batch_size": 500,
         "rows_inserted": 20000,
-        "seconds": 1.158
+        "seconds": 1.295
       },
       "scheduling": {},
-      "plan_prepare_peak_mib": 2.39,
-      "peak_rss_mib": 157.4,
-      "peak_rss_delta_mib": 55.22,
+      "plan_prepare_peak_mib": 2.41,
+      "peak_rss_mib": 157.34,
+      "peak_rss_delta_mib": 54.37,
       "final_status": "cancelled",
       "progress": {
         "completed": 20000,
         "failed": 0,
-        "cancelled": 19942,
+        "cancelled": 19962,
         "total": 20000
       },
       "transport": {
-        "requests": 59,
+        "requests": 42,
         "max_in_flight": 1
       },
       "task_rows": 20000,
       "task_rows_by_status": {
-        "cancelled": 19942,
-        "completed": 58
+        "cancelled": 19962,
+        "completed": 38
       },
-      "finding_rows": 58
+      "finding_rows": 38
     },
     {
       "persistence": "real",
@@ -113,36 +113,36 @@
         "every_task_terminal": true
       },
       "reported_total_tasks": 50000,
-      "plan_seconds": 3.114,
-      "total_seconds": 4.915,
+      "plan_seconds": 3.296,
+      "total_seconds": 4.837,
       "preparation": {
         "planned": 50000,
         "batches": 100,
         "batch_size": 500,
         "rows_inserted": 50000,
-        "seconds": 3.066
+        "seconds": 3.241
       },
       "scheduling": {},
       "plan_prepare_peak_mib": 4.11,
-      "peak_rss_mib": 259.96,
-      "peak_rss_delta_mib": 102.56,
+      "peak_rss_mib": 258.07,
+      "peak_rss_delta_mib": 100.73,
       "final_status": "cancelled",
       "progress": {
         "completed": 50000,
         "failed": 0,
-        "cancelled": 49952,
+        "cancelled": 49965,
         "total": 50000
       },
       "transport": {
-        "requests": 54,
+        "requests": 42,
         "max_in_flight": 1
       },
       "task_rows": 50000,
       "task_rows_by_status": {
-        "cancelled": 49952,
-        "completed": 48
+        "cancelled": 49965,
+        "completed": 35
       },
-      "finding_rows": 48
+      "finding_rows": 35
     }
   ]
 }

@@ -17,14 +17,14 @@
         "every_task_terminal": false
       },
       "reported_total_tasks": 50000,
-      "plan_seconds": 2.777,
-      "total_seconds": 3.19,
+      "plan_seconds": 3.21,
+      "total_seconds": 3.744,
       "preparation": {
         "planned": 50000,
         "batches": 100,
         "batch_size": 500,
         "rows_inserted": 50000,
-        "seconds": 2.73
+        "seconds": 3.158
       },
       "scheduling": {
         "tasks_total": 50000,
@@ -40,7 +40,7 @@
       },
       "plan_prepare_peak_mib": 4.12,
       "peak_rss_mib": 94.6,
-      "peak_rss_delta_mib": 2.75,
+      "peak_rss_delta_mib": 2.62,
       "final_status": "completed",
       "progress": {
         "completed": 50000,

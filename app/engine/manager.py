@@ -89,6 +89,7 @@ class _Run:
     tracker: ProgressTracker
     task: asyncio.Task | None = None
     done_published: bool = False
+    settled: bool = False
 
 
 class InvestigationEngine:
@@ -114,6 +115,8 @@ class InvestigationEngine:
         )
         self._runs: dict[str, _Run] = {}
         self._lock = asyncio.Lock()
+        self._shutdown_guard = asyncio.Lock()
+        self._transport_close_task: asyncio.Task[None] | None = None
         self._started = False
         self._shutting_down = False
         self._shutdown_complete = False
@@ -233,11 +236,26 @@ class InvestigationEngine:
            rows stay unfinished, so the next startup recovery closes them as
            ``interrupted``;
         6. the HTTP manager is closed only when no run is left alive.
+
+        Two callers can arrive at once - the application lifespan and an operator -
+        so the policy runs under ``_shutdown_guard``: the second call waits for the
+        first and then finds the shutdown complete, which is what keeps the
+        transport from being closed twice. The flag and the registry snapshot are
+        taken under ``_lock``, the same lock a submit holds while it registers a
+        run, so a run cannot be registered between the two.
         """
         if self._shutdown_complete:
             return
-        self._shutting_down = True
-        runs = list(self._runs.values())
+        async with self._shutdown_guard:
+            if self._shutdown_complete:
+                return
+            await self._stop_all_runs()
+
+    async def _stop_all_runs(self) -> None:
+        """One pass of the shutdown policy, serialised by ``_shutdown_guard``."""
+        async with self._lock:
+            self._shutting_down = True
+            runs = list(self._runs.values())
         for run in runs:
             if run.task is not None and not run.task.done():
                 run.task.cancel()
@@ -269,8 +287,11 @@ class InvestigationEngine:
                     remaining.append(run)
             stuck = remaining
         for run in stopped:
-            await self._stop_persisted(run.investigation_id, run.tracker)
-            self._publish_done(run, run.tracker.finish("cancelled"))
+            if not run.settled:
+                # The run never recorded its own ending (it was cancelled before
+                # it started), so shutdown records it.
+                await self._stop_persisted(run.investigation_id, run.tracker)
+                self._publish_done(run, run.tracker.finish("cancelled"))
             self._forget(run.investigation_id, run)
         for run in stuck:
             logger.error(
@@ -282,11 +303,12 @@ class InvestigationEngine:
                 "the HTTP manager was left open because runs are still active",
                 extra={"active_runs": len(self._runs)},
             )
-        elif self._requests is not None and not self._transport_closed:
-            await self._requests.aclose()
-            self._transport_closed = True
+        else:
+            await self._release_transport_if_idle()
         self._started = False
-        self._shutdown_complete = True
+        # A shutdown that left a run alive is not final: another call retries the
+        # cleanup, and the run itself closes the lifecycle if it finishes first.
+        self._shutdown_complete = not self._runs
         logger.info(
             "engine stopped",
             extra={
@@ -318,6 +340,77 @@ class InvestigationEngine:
         """Drop a run from the registry, without evicting a newer one."""
         if self._runs.get(investigation_id) is run:
             self._runs.pop(investigation_id, None)
+
+    def _start_transport_release(self) -> asyncio.Task[None] | None:
+        """Start the shared close task if shutdown needs one; return it.
+
+        The close is single-entry. Both callers used to test ``_transport_closed``
+        and then await ``aclose()``, so both could pass the test before either set
+        the flag, and shutdown cancelling the run that was already closing could
+        abort the close half-way and leave it to be done again. The close is now
+        one shared task: the first caller creates it, every caller awaits it behind
+        ``asyncio.shield`` so a cancellation cannot abort the close or skip the
+        flags, and the flags are set by the task that actually closed. A close that
+        fails clears the task and leaves the flags unset, so the next
+        ``shutdown()`` retries it.
+
+        This half is synchronous on purpose. A run that is being cancelled has to
+        be able to start the close without awaiting it: awaiting it from a cancelled
+        task parks that task on work nobody else is cancelling, which is how a
+        failing test used to hang the runner. There is no ``await`` between the
+        ``None`` test and the assignment, so the single-threaded loop cannot
+        interleave two creators and no lock is needed.
+        """
+        if (
+            not self._shutting_down
+            or self._runs
+            or self._transport_closed
+            or self._requests is None
+        ):
+            return None
+        task = self._transport_close_task
+        if task is None:
+            task = asyncio.create_task(
+                self._close_transport(), name="trace-transport-close"
+            )
+            self._transport_close_task = task
+            # Nobody may be left to await a failed close (the run that started it
+            # can be cancelled), so its exception is retrieved here as well as by
+            # whoever awaits the shield.
+            task.add_done_callback(
+                lambda finished: finished.cancelled() or finished.exception()
+            )
+        return task
+
+    async def _release_transport_if_idle(self) -> None:
+        """Close the HTTP manager once shutdown has run and nothing uses it.
+
+        Two callers reach this: ``shutdown()`` after its wait, and the run that
+        was left alive and finishes later. The second one is why a partially shut
+        down engine is not a permanent leak: the last run to end closes the
+        transport, and a second ``shutdown()`` would do the same if nobody else
+        did.
+        """
+        task = self._start_transport_release()
+        if task is not None:
+            await asyncio.shield(task)
+
+    async def _close_transport(self) -> None:
+        """Close the HTTP manager, or leave the engine able to retry the close."""
+        assert self._requests is not None  # checked by the caller
+        try:
+            await self._requests.aclose()
+        except BaseException:
+            # A close that failed or was interrupted is not a closed transport:
+            # forget the shared task so a later caller starts a new one.
+            self._transport_close_task = None
+            raise
+        self._transport_closed = True
+        self._shutdown_complete = True
+        logger.info(
+            "engine transport closed",
+            extra={"reason": "no run is left alive after shutdown"},
+        )
 
     # ------------------------------------------------------------------ queries
     @property
@@ -402,6 +495,11 @@ class InvestigationEngine:
         if self._shutting_down:
             raise EngineShutdown("the engine is shutting down")
         async with self._lock:
+            # The fast check above is outside the lock, so a shutdown that started
+            # while this call was waiting is re-checked here: registering a run
+            # after shutdown took its snapshot would leave it active and uncancelled.
+            if self._shutting_down:
+                raise EngineShutdown("the engine is shutting down")
             if self.is_running(investigation_id):
                 raise InvestigationAlreadyRunning(
                     f"investigation {investigation_id} is already running"
@@ -421,9 +519,11 @@ class InvestigationEngine:
             tracker = ProgressTracker(investigation_id=investigation_id, total_tasks=len(plan))
             run = _Run(investigation_id=investigation_id, tracker=tracker)
             self._runs[investigation_id] = run
-        run.task = asyncio.create_task(
-            self._execute(run, plan), name=f"trace-run-{investigation_id}"
-        )
+            # The task is created under the lock as well: a shutdown that takes its
+            # snapshot after the registry write must not see a run it cannot cancel.
+            run.task = asyncio.create_task(
+                self._execute(run, plan), name=f"trace-run-{investigation_id}"
+            )
         logger.info(
             "investigation run submitted",
             extra={
@@ -492,10 +592,34 @@ class InvestigationEngine:
             with suppress(Exception):
                 await self._set_status(investigation_id, InvestigationStatus.FAILED)
         finally:
-            snapshot = tracker.finish(final)
-            self._publish_done(run, snapshot)
-            self._completed_runs += 1
-            self._forget(investigation_id, run)
+            try:
+                snapshot = tracker.finish(final)
+                self._publish_done(run, snapshot)
+            finally:
+                # The registry, the counter and the transport release are what make
+                # the engine consistent after a run; nothing above may skip them.
+                run.settled = True
+                self._completed_runs += 1
+                self._forget(investigation_id, run)
+                try:
+                    current = asyncio.current_task()
+                    if current is not None and current.cancelling():
+                        # This run is being cancelled, so shutdown (or whoever
+                        # cancelled it) is on the way to the same release. Start the
+                        # shared close and do not park here: a cancelled task that
+                        # awaits work nobody else is cancelling never finishes
+                        # cancelling, which is how a failing test hung the runner.
+                        # The engine holds the only strong reference to the close
+                        # task, so it still runs to completion and sets the flags.
+                        self._start_transport_release()
+                    else:
+                        await self._release_transport_if_idle()
+                except Exception:
+                    logger.exception(
+                        "the transport could not be closed after the last run stopped; "
+                        "a later shutdown retries it",
+                        extra={"investigation_id": investigation_id},
+                    )
             logger.info(
                 "investigation run finished",
                 extra={
@@ -585,12 +709,23 @@ class InvestigationEngine:
         A stop can be reached from two directions - the run's own ``finally`` and
         the caller that cancelled it - so the run remembers that its terminal
         event went out. One run publishes exactly one ``done``.
+
+        The event is best effort and the stream close is not: a subscriber that
+        cannot be handed the event is still owed an ending, and a failed fan-out
+        must not travel back into the bookkeeping that settles the run.
         """
         if run.done_published:
             return
         run.done_published = True
-        self._bus.publish(run.investigation_id, {"event": "done", "data": snapshot.to_dict()})
-        self._bus.close(run.investigation_id)
+        try:
+            self._bus.publish(run.investigation_id, {"event": "done", "data": snapshot.to_dict()})
+        except Exception:
+            logger.exception(
+                "could not publish the terminal event; the stream is closed anyway",
+                extra={"investigation_id": run.investigation_id},
+            )
+        finally:
+            self._bus.close(run.investigation_id)
 
     def _plan(self, investigation: Investigation, registry: SourceRegistry) -> TaskPlan:
         """Every (target, source) pair for one investigation, described lazily."""

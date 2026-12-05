@@ -65,20 +65,31 @@ class Subscription:
             self._queue.put_nowait(event)
 
     def close(self) -> None:
-        """Stop the stream and detach from the bus."""
+        """Stop the stream and detach from the bus.
+
+        The close sentinel is an optimisation, not the only ending: ``stream()``
+        also returns when the subscription is closed and its queue is empty. That is
+        what keeps a full queue from costing a subscriber the events already in it,
+        including the terminal one, while still guaranteeing the stream ends.
+        """
         if self._closed:
             return
         self._closed = True
         self._bus._detach(self)
         try:
             self._queue.put_nowait(_CLOSE)
-        except asyncio.QueueFull:  # pragma: no cover - defensive
+        except asyncio.QueueFull:
+            # The consumer ends on the closed-and-empty check instead. Nothing is
+            # evicted for the sentinel: a dropped terminal event is worse than a
+            # stream that ends one event later.
             pass
 
     async def stream(self) -> AsyncIterator[dict[str, Any]]:
         """Yield events, with a heartbeat whenever the run is quiet."""
         try:
             while True:
+                if self._closed and self._queue.empty():
+                    return
                 try:
                     event = await asyncio.wait_for(self._queue.get(), timeout=self._heartbeat)
                 except asyncio.TimeoutError:
@@ -109,6 +120,7 @@ class EventBus:
         self._subscribers: dict[str, set[Subscription]] = {}
         self._published = 0
         self._dropped = 0
+        self._unrouted = 0
 
     def subscribe(self, investigation_id: str, *, initial: dict[str, Any]) -> Subscription:
         """Attach a subscriber and deliver the current state as its first event."""
@@ -129,9 +141,18 @@ class EventBus:
         return subscription
 
     def publish(self, investigation_id: str, event: dict[str, Any]) -> None:
-        """Send an event to every subscriber of one investigation."""
+        """Send an event to every subscriber of one investigation.
+
+        An event published with no subscriber is counted as unrouted: the bus can
+        then account for every event it accepted, which is what lets a reader tell a
+        dropped event from one that had nowhere to go.
+        """
         self._published += 1
-        for subscription in list(self._subscribers.get(investigation_id, ())):
+        subscribers = self._subscribers.get(investigation_id, ())
+        if not subscribers:
+            self._unrouted += 1
+            return
+        for subscription in list(subscribers):
             subscription._push(event)
             self._dropped += subscription.dropped - getattr(subscription, "_counted", 0)
             subscription._counted = subscription.dropped  # type: ignore[attr-defined]
@@ -158,4 +179,5 @@ class EventBus:
             "queue_size": self._queue_size,
             "published": self._published,
             "dropped": self._dropped,
+            "unrouted": self._unrouted,
         }

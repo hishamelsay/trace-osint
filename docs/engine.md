@@ -286,6 +286,27 @@ survives both windows is not repaired behind its own back: its investigation sta
 as `interrupted`. That is a deliberate choice of an honest unfinished state over a
 fabricated consistent one.
 
+A shutdown that leaves a run alive is therefore **not final**. Two things follow
+from that, and both are tested:
+
+* the run that survives keeps its registry entry, so if it finishes later it
+  records its own ending, publishes its own terminal event, leaves the registry,
+  and closes the HTTP manager, because it is the last thing using it;
+* a second `shutdown()` call retries the cleanup instead of returning early. The
+  engine marks itself fully shut down only when nothing is left alive, so the
+  partially shut down state cannot become permanent.
+
+A run that had already finished before shutdown started is not touched: its own
+bookkeeping is the record of how it ended, and shutdown never relabels a
+completed investigation as cancelled.
+
+Shutdown is serialised: concurrent calls run the policy one after the other under
+one guard, so the transport is closed once. The flag and the registry snapshot are
+taken under the same lock a submit holds while it registers a run, so a submit
+that is still preparing its plan when shutdown starts either registers first and
+is cancelled by that shutdown, or raises `EngineShutdown`. It cannot register a
+run after shutdown has taken its snapshot.
+
 Tests: `tests/test_engine_shutdown.py` covers a run that stops inside the window,
 a run that ignores it, a task committed before the shutdown cancellation, a
 cancellation inside a transaction, a worker cancelled before its write, two active
@@ -334,6 +355,15 @@ Each subscriber has a bounded queue (`sse_queue_size`). A subscriber that cannot
 keep up loses its oldest events and the drop is counted; the queue never grows
 without limit and a slow client cannot slow the run. `sse_max_subscribers` caps
 concurrent streams per investigation.
+
+The ending does not depend on the `done` event reaching the queue. `close()` offers
+the sentinel when there is room and never evicts an event for it; the stream also
+returns when the subscription is closed and its queue is empty, so a full queue can
+never swallow the events already in it, including the terminal one. Publishing the
+terminal event is best effort - a fan-out that raises is logged and the stream is
+closed anyway - while the run's own bookkeeping is not. `EventBus.stats()` reports
+`published`, `dropped` (queue overflow, summed over subscribers) and `unrouted`
+(events published with no subscriber).
 
 ## Error handling
 

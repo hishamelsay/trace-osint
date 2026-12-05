@@ -297,3 +297,52 @@ for every run it stops, before closing that run's stream.
 **Consequences.** Exactly one `done` reaches subscribers per run, whether the run
 completed, failed, was cancelled or was stopped by shutdown. A test can assert
 the sequence `snapshot, progress..., done` and mean it.
+
+### Amendment - the stream always ends, and the terminal event is best effort (Phase 2.1.1R adversarial audit)
+
+Two gaps remained behind that guarantee. A fan-out that raised while publishing
+`done` skipped the rest of the run's `finally`: the run stayed registered, the
+counter did not move, and the transport was never released. And the close sentinel
+was enqueued by evicting whatever the queue held, so a subscriber with a one-slot
+queue whose last event was `done` lost the terminal event to make room for the
+sentinel - the stream ended, without saying how.
+
+The ending is now independent of the event: `_publish_done` publishes in a
+`try/except` and closes the bus in a `finally`, and the run's bookkeeping
+(settled, counter, registry, transport release) is in a nested `finally` that no
+publish can skip. `Subscription.close()` no longer evicts anything: the sentinel
+is offered when there is room, and `stream()` also returns when the subscription
+is closed and its queue is empty. A full queue can therefore never cost a
+subscriber the events already in it. An event published with no subscriber is
+counted as `unrouted` in `EventBus.stats()`, so the counters account for every
+event the bus accepted.
+
+### Amendment - a partial shutdown is not final (Phase 2.1.1R verification)
+
+The first version of this policy marked the engine fully shut down even when a run
+was still alive, and it skipped the transport close in that case. Two gaps
+followed: a run that finished later left the HTTP manager open for the life of the
+process, and a second `shutdown()` returned immediately, so the cleanup could
+never be retried.
+
+The rule now is that `_shutdown_complete` is set only when no run is left. The run
+that was left alive closes the transport itself when it ends (it is the last user
+of it), a second `shutdown()` retries the wait and the close, and a run that had
+already finished is never relabelled as cancelled by a shutdown that captured it.
+
+### Amendment - shutdown is serialised, and registration is atomic with it (Phase 2.1.1R adversarial audit)
+
+Two concurrent callers - the application lifespan and an operator, or two tests -
+could both pass the `_shutdown_complete` check before either set it, and both walk
+the registry and close the transport. The transport close is the visible symptom:
+the HTTP manager was closed twice. A submit could also pass its
+`_shutting_down` check just before shutdown set the flag, finish preparing its
+plan afterwards, and register a run on an engine that had already closed the
+transport and marked itself shut down; no later shutdown would ever cancel it.
+
+The policy now runs under `_shutdown_guard`, so a second call waits for the first
+and then finds the work done, and `_stop_all_runs` takes `_shutting_down` and its
+registry snapshot under `_lock` - the same lock a submit holds from its own
+re-check through registration and task creation. A submit therefore either
+registers before the snapshot (and is cancelled by that shutdown) or sees the flag
+under the lock and raises `EngineShutdown`. Nothing is registered afterwards.

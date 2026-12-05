@@ -16,6 +16,7 @@ in one test.
 from __future__ import annotations
 
 import asyncio
+from contextlib import suppress
 import time
 from types import SimpleNamespace
 from typing import AsyncIterator
@@ -32,7 +33,8 @@ from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.db.repositories.findings import SourceRepository
 from app.db.repositories.investigations import InvestigationRepository, TargetSpec
 from app.db.session import Database
-from app.engine.events import Subscription
+from app.engine.events import EventBus, Subscription
+from app.engine.exceptions import EngineShutdown
 from app.engine.manager import InvestigationEngine
 from app.engine.models import FetchResult, SourceSpec, TaskOutcome, TaskSpec
 from app.engine.worker import SourceWorker
@@ -77,6 +79,33 @@ class GatedWorker(SourceWorker):
         self.committed.set()
         await self.release.wait()
         return outcome
+
+
+class StubbornWorker(SourceWorker):
+    """The real worker, blocked past both shutdown windows, then allowed to finish.
+
+    It models a run whose work does not reach a cancellation point for a while: the
+    gate swallows the first cancellations, exactly as a blocking section would, and
+    the real task then runs to completion and persists its own result.
+    """
+
+    def __init__(self, *, request_manager, database: Database) -> None:
+        super().__init__(request_manager=request_manager, database=database)
+        self.entered = asyncio.Event()
+        self.release = asyncio.Event()
+        self.cancellations = 0
+
+    async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+        self.entered.set()
+        while not self.release.is_set():
+            try:
+                await asyncio.wait_for(self.release.wait(), timeout=0.02)
+            except asyncio.TimeoutError:
+                continue
+            except asyncio.CancelledError:
+                self.cancellations += 1
+                continue
+        return await super().execute(task, investigation_id=investigation_id)
 
 
 class GatedPersistWorker(SourceWorker):
@@ -170,10 +199,12 @@ async def test_shutdown_reports_a_run_that_ignores_the_grace_window(env: SimpleN
     env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 0.05})
     engine = await make_engine(env, [source(env, "/never")])
     release = asyncio.Event()
+    entered = asyncio.Event()
 
     async def stubborn(run, plan) -> None:  # type: ignore[no-untyped-def]
         try:
             await engine._set_status(run.investigation_id, InvestigationStatus.RUNNING)
+            entered.set()  # inside the loop, where cancellations are swallowed
             while not release.is_set():
                 try:
                     await asyncio.wait_for(release.wait(), timeout=0.01)
@@ -194,7 +225,8 @@ async def test_shutdown_reports_a_run_that_ignores_the_grace_window(env: SimpleN
     investigation_id = await make_investigation(env, ("alice",))
     try:
         await engine.submit(investigation_id)
-        await asyncio.sleep(0.02)  # let the run task enter its loop
+        run = engine._runs[investigation_id]
+        await wait_for(entered)  # the run is inside its loop, not merely scheduled
         assert engine.active_runs == 1
 
         started = time.perf_counter()
@@ -210,13 +242,12 @@ async def test_shutdown_reports_a_run_that_ignores_the_grace_window(env: SimpleN
         assert closed["count"] == 0
     finally:
         release.set()
-        for _ in range(100):
-            if engine.active_runs == 0:
-                break
-            await asyncio.sleep(0.01)
-        if engine._requests is not None and closed["count"] == 0:
-            await engine._requests.aclose()
-    assert engine.active_runs == 0
+        await asyncio.wait({run.task}, timeout=5)  # its own task, awaited, not polled
+        assert engine.active_runs == 0
+        # A shutdown that left a run alive is not final: a second call finishes the
+        # cleanup, and it does not close the transport twice.
+        await engine.shutdown()
+        assert closed["count"] == 1
 
 
 async def test_a_task_persisted_before_the_shutdown_cancellation_is_counted_once(
@@ -321,7 +352,14 @@ async def test_the_transport_is_closed_only_after_every_run_has_stopped(
 
     await engine.shutdown()
 
-    assert seen == [[]]  # nothing of the engine was alive when the transport closed
+    # The transport is closed once, and nothing unrelated is alive at that moment:
+    # the only engine tasks left are the close itself and the run whose final
+    # bookkeeping triggered it. Any other run task, producer, consumer or worker
+    # still alive here would break the subset check below.
+    assert len(seen) == 1
+    alive = set(seen[0])
+    assert "trace-transport-close" in alive, alive
+    assert alive <= {"trace-transport-close", f"trace-run-{investigation_id}"}, alive
 
 
 async def test_shutdown_stops_every_active_investigation(env: SimpleNamespace) -> None:
@@ -541,3 +579,441 @@ async def test_all_tasks_failed_leaves_error_findings_and_no_successful_result(
             .group_by(Finding.state)
         )
     assert dict(states.all()) == {"ERROR": 2}
+
+
+# ------------------------------------- the lifecycle after a partial shutdown
+async def test_a_run_that_finishes_after_shutdown_returns_closes_the_lifecycle(
+    env: SimpleNamespace,
+) -> None:
+    """A run left alive by shutdown finishes later and closes everything it owns."""
+    env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 0.05})
+    engine = await make_engine(env, [source(env, "/ok")], concurrency=1)
+    worker = StubbornWorker(request_manager=engine._requests, database=env.database)  # type: ignore[arg-type]
+    use_worker(engine, worker)
+    closed: list[list[str]] = []
+    original = engine._requests.aclose  # type: ignore[union-attr]
+
+    async def record_close() -> None:
+        closed.append([task.get_name() for task in trace_tasks()])
+        await original()
+
+    engine._requests.aclose = record_close  # type: ignore[union-attr,method-assign]
+    investigation_id = await make_investigation(env, ("alice",))
+    await engine.submit(investigation_id)
+    await wait_for(worker.entered)
+    await wait_until_running(engine, investigation_id)
+    subscription = await engine.subscribe(investigation_id)
+
+    await engine.shutdown()
+
+    # 3-4: shutdown returned, the run is still registered, nothing was reconciled
+    # for it and the transport is still open.
+    assert engine.active_runs == 1
+    assert closed == []
+    assert await read_status(env, investigation_id) == InvestigationStatus.RUNNING.value
+    assert worker.cancellations >= 2
+
+    # 5: the run is allowed to finish.
+    run = engine._runs[investigation_id]
+    worker.release.set()
+    await asyncio.wait({run.task}, timeout=10)  # its own task, awaited, not polled
+    # A cancelled run starts the shared close without parking on it, so the close
+    # is awaited here, by the only party that is still running.
+    close_task = engine._transport_close_task
+    if close_task is not None:
+        await asyncio.wait({close_task}, timeout=5)
+
+    # 6-10: a well-defined final state, with exactly one terminal event, the
+    # counters equal to the rows, the registry empty and the transport closed by
+    # the run that was its last user.
+    assert engine.active_runs == 0
+    # The task finished and persisted itself after shutdown returned; the run that
+    # carried it was still stopped, so the investigation is cancelled and the one
+    # row is completed. Both views agree, and neither is invented.
+    assert await counts_by_status(env, investigation_id) == {"completed": 1}
+    snapshot = await engine.progress(investigation_id)
+    assert snapshot.status == InvestigationStatus.CANCELLED.value
+    assert (snapshot.successful_tasks, snapshot.cancelled_tasks) == (1, 0)
+    assert snapshot.completed_tasks == snapshot.total_tasks == 1
+    events = await drain(subscription)
+    terminal = [event for event in events if event["event"] == "done"]
+    assert len(terminal) == 1
+    assert events[-1]["data"]["status"] == "cancelled"
+    assert len(closed) == 1
+    # The close runs in its own task, and the only other engine task alive is the
+    # run whose finalization asked for it: no producer, consumer or worker.
+    assert "trace-transport-close" in closed[0], closed[0]
+    assert set(closed[0]) <= {"trace-transport-close", f"trace-run-{investigation_id}"}, closed[0]
+
+    # A second shutdown finds nothing to do and does not close the transport again.
+    await engine.shutdown()
+    assert len(closed) == 1
+    assert trace_tasks() == []
+
+
+async def test_no_new_run_is_accepted_after_shutdown(env: SimpleNamespace) -> None:
+    engine = await make_engine(env, [source(env, "/ok")])
+    investigation_id = await make_investigation(env, ("alice",))
+    await engine.shutdown()
+
+    with pytest.raises(EngineShutdown):
+        await engine.submit(investigation_id)
+
+
+async def test_a_finished_investigation_keeps_its_status_across_shutdown(
+    env: SimpleNamespace,
+) -> None:
+    engine = await make_engine(env, [source(env, "/ok")])
+    investigation_id = await make_investigation(env, ("alice",))
+    await engine.submit(investigation_id)
+    final = await engine.wait(investigation_id, timeout=5)
+
+    await engine.shutdown()
+
+    assert final.status == "completed"
+    assert await read_status(env, investigation_id) == InvestigationStatus.COMPLETED.value
+    assert await counts_by_status(env, investigation_id) == {"completed": 1}
+
+
+async def test_a_settled_run_is_not_relabelled_by_shutdown(env: SimpleNamespace) -> None:
+    """A run that recorded its own ending is never re-persisted as cancelled.
+
+    The state pinned here is the one a narrow race produces: ``shutdown()`` takes
+    its snapshot of the registry, the run finishes on its own before the wait
+    returns, and shutdown then walks a list that still holds it. Rather than race
+    into it, the finished run is kept registered by replacing one attribute on one
+    engine instance (the seam this file documents), which is exactly the shape the
+    snapshot sees.
+    """
+    engine = await make_engine(env, [source(env, "/ok")])
+    investigation_id = await make_investigation(env, ("alice",))
+    forget = engine._forget
+    engine._forget = lambda *args, **kwargs: None  # keep the finished run registered
+    try:
+        await engine.submit(investigation_id)
+        final = await engine.wait(investigation_id, timeout=5)
+    finally:
+        engine._forget = forget
+
+    assert final.status == "completed"
+    assert investigation_id in engine._runs, "the settled run must still be registered"
+
+    await engine.shutdown()
+
+    assert await read_status(env, investigation_id) == InvestigationStatus.COMPLETED.value
+    assert await counts_by_status(env, investigation_id) == {"completed": 1}
+    assert investigation_id not in engine._runs
+
+
+async def test_a_closed_stream_ends_even_when_its_queue_is_full(env: SimpleNamespace) -> None:
+    """The close sentinel is not the item a full queue throws away."""
+    bus = EventBus(queue_size=2, heartbeat_seconds=0.05, max_subscribers=4)
+    subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+    bus.publish("investigation-1", {"event": "progress", "data": {"status": "running"}})
+    bus.publish("investigation-1", {"event": "done", "data": {"status": "cancelled"}})
+
+    bus.close("investigation-1")
+
+    events = await drain(subscription, timeout=2.0)
+    assert [event["event"] for event in events][-1] == "done"
+    assert subscription.dropped >= 1
+    assert bus.stats()["subscribers"] == 0
+
+
+# ------------------------------------- the adversarial audit's own edge cases
+async def settle(*, passes: int = 3) -> None:
+    """Let every ready task run one step. A scheduling yield, not a delay."""
+    for _ in range(passes):
+        await asyncio.sleep(0)
+
+
+async def spin_until(
+    predicate, *, attempts: int = 5000, label: str = "condition"
+) -> None:  # type: ignore[no-untyped-def]
+    """Yield until a predicate holds: bounded attempts, no wall-clock delay."""
+    for _ in range(attempts):
+        if predicate():
+            return
+        await asyncio.sleep(0)
+    raise AssertionError(f"the {label} never held")
+
+
+class FailingDoneBus(EventBus):
+    """A bus whose terminal fan-out raises, to pin the cleanup that must still run."""
+
+    def publish(self, investigation_id: str, event: dict) -> None:  # type: ignore[override]
+        if event.get("event") == "done":
+            raise RuntimeError("the terminal fan-out failed")
+        super().publish(investigation_id, event)
+
+
+async def test_a_run_settles_even_when_its_terminal_event_cannot_be_published(
+    env: SimpleNamespace,
+) -> None:
+    """A failed fan-out is not a run that never ends.
+
+    The terminal event is best effort; the registry, the counters and the task rows
+    are the record. A publish that raises must not skip the bookkeeping that leaves
+    the engine consistent, and it must not turn a finished run into a leaked one.
+    """
+    engine = await make_engine(env, [source(env, "/ok")])
+    engine._bus = FailingDoneBus(queue_size=8, heartbeat_seconds=0.05, max_subscribers=4)
+    investigation_id = await make_investigation(env, ("alice",))
+    await engine.submit(investigation_id)
+    run = engine._runs[investigation_id]
+
+    with suppress(Exception):
+        await asyncio.wait_for(asyncio.shield(run.task), timeout=5)
+
+    assert run.settled is True
+    assert engine.active_runs == 0
+    assert engine._completed_runs == 1
+    assert await counts_by_status(env, investigation_id) == {"completed": 1}
+
+
+async def test_a_failed_terminal_publish_still_ends_the_stream(env: SimpleNamespace) -> None:
+    """Every path that publishes the terminal event also closes the stream."""
+    engine = await make_engine(env, [source(env, "/ok")])
+    bus = FailingDoneBus(queue_size=8, heartbeat_seconds=0.05, max_subscribers=4)
+    engine._bus = bus
+    subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+    run = SimpleNamespace(investigation_id="investigation-1", done_published=False)
+    snapshot = SimpleNamespace(to_dict=lambda: {"status": "cancelled"})
+
+    with suppress(RuntimeError):
+        engine._publish_done(run, snapshot)
+
+    events = await drain(subscription, timeout=2.0)
+    assert [event["event"] for event in events] == ["snapshot"]
+    assert bus.stats()["subscribers"] == 0
+
+
+async def test_a_run_submitted_while_shutdown_starts_is_still_stopped(
+    env: SimpleNamespace,
+) -> None:
+    """Registration is atomic with respect to shutdown.
+
+    A submit that is already preparing its plan when shutdown begins must not be
+    able to register a run afterwards: that run would start on an engine whose
+    transport is closed, and no shutdown would ever cancel it.
+    """
+    env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 2.0})
+    engine = await make_engine(env, [source(env, "/never")])
+    entered = asyncio.Event()
+    release = asyncio.Event()
+    original = engine._prepare_plan
+
+    async def gated(investigation_id: str, plan):  # type: ignore[no-untyped-def]
+        entered.set()
+        await release.wait()
+        return await original(investigation_id, plan)
+
+    engine._prepare_plan = gated  # type: ignore[method-assign]
+    investigation_id = await make_investigation(env, ("alice",))
+    submit = asyncio.create_task(engine.submit(investigation_id))
+    await wait_for(entered)
+    shutdown = asyncio.create_task(engine.shutdown())
+    await settle()  # let shutdown reach its first suspension point
+    release.set()
+    await asyncio.gather(submit, shutdown)
+
+    assert engine.active_runs == 0
+    assert await read_status(env, investigation_id) == InvestigationStatus.CANCELLED.value
+    assert await counts_by_status(env, investigation_id) == {"cancelled": 1}
+
+
+async def test_a_cancelled_run_does_not_wait_for_the_transport_close(
+    env: SimpleNamespace,
+) -> None:
+    """A run stopped by shutdown starts the close and settles; it does not park on it.
+
+    The run is cancelled while the close is held open. A cancelled run that awaits
+    the close cannot finish cancelling until the close is released, so a close that
+    never completes turns a failed assertion into a hung session (NR-02). The run's
+    own task has to settle while the close is still pending, and shutdown alone then
+    waits for the single close.
+    """
+    engine = await make_engine(env, [source(env, "/never")])
+    gate = asyncio.Event()
+    entered = asyncio.Event()
+    closed: list[str] = []
+    original = engine._requests.aclose  # type: ignore[union-attr]
+
+    async def gated_close() -> None:
+        closed.append("close")
+        entered.set()
+        await gate.wait()
+        await original()
+
+    engine._requests.aclose = gated_close  # type: ignore[union-attr,method-assign]
+    investigation_id = await make_investigation(env, ("alice",))
+    await engine.submit(investigation_id)
+    await wait_until_running(engine, investigation_id)
+    run = engine._runs[investigation_id]
+
+    shutdown = asyncio.create_task(engine.shutdown())
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=5)
+        # The close is open and the run is cancelled: it must not wait for the close.
+        await asyncio.wait({run.task}, timeout=2)
+        assert run.task.done() is True, "the cancelled run is still waiting for the close"
+        assert run.settled is True
+        assert closed == ["close"], f"the transport was closed {len(closed)} times"
+
+        gate.set()
+        await asyncio.wait_for(shutdown, timeout=5)
+    finally:
+        gate.set()
+        close_task = getattr(engine, "_transport_close_task", None)
+        for pending in (shutdown, run.task, close_task):
+            if pending is not None and not pending.done():
+                pending.cancel()
+                with suppress(asyncio.CancelledError, Exception):
+                    await pending
+
+    assert closed == ["close"], f"the transport was closed {len(closed)} times"
+    assert engine._transport_closed is True
+    assert engine._shutdown_complete is True
+    assert engine.active_runs == 0
+
+
+async def test_concurrent_shutdown_calls_close_the_transport_once(env: SimpleNamespace) -> None:
+    """Two shutdowns at the same time are serialised, and the transport closes once."""
+    engine = await make_engine(env, [source(env, "/ok")])
+    gate = asyncio.Event()
+    closed: list[int] = []
+    original = engine._requests.aclose  # type: ignore[union-attr]
+
+    async def record() -> None:
+        closed.append(1)
+        await gate.wait()
+        await original()
+
+    engine._requests.aclose = record  # type: ignore[union-attr,method-assign]
+    first = asyncio.create_task(engine.shutdown())
+    await spin_until(lambda: len(closed) == 1, label="first transport close")
+    second = asyncio.create_task(engine.shutdown())
+    await settle()
+    gate.set()
+    await asyncio.gather(first, second)
+
+    assert len(closed) == 1
+
+
+async def test_a_terminal_event_survives_a_full_single_slot_queue(env: SimpleNamespace) -> None:
+    """The last event of a stream is never the item a full queue throws away."""
+    bus = EventBus(queue_size=1, heartbeat_seconds=0.05, max_subscribers=4)
+    subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+    bus.publish("investigation-1", {"event": "progress", "data": {"status": "running"}})
+    bus.publish("investigation-1", {"event": "done", "data": {"status": "cancelled"}})
+
+    bus.close("investigation-1")
+
+    events = await drain(subscription, timeout=2.0)
+    assert [event["event"] for event in events] == ["done"]
+    assert subscription.dropped == 2
+    assert bus.stats()["subscribers"] == 0
+
+
+async def test_a_publish_with_no_subscriber_is_counted_as_unrouted(env: SimpleNamespace) -> None:
+    """An event nobody receives is counted, not silently forgotten."""
+    bus = EventBus(queue_size=4, heartbeat_seconds=0.05, max_subscribers=4)
+    bus.publish("investigation-1", {"event": "progress", "data": {}})
+    subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+    subscription.close()
+    bus.publish("investigation-1", {"event": "progress", "data": {}})
+
+    stats = bus.stats()
+    assert stats["unrouted"] == 2
+    assert stats["published"] == 2
+    assert stats["dropped"] == 0
+
+
+async def test_a_failed_transport_close_is_retried_by_a_later_shutdown(env: SimpleNamespace) -> None:
+    """A close that raises leaves the engine retryable instead of half shut down."""
+    engine = await make_engine(env, [source(env, "/ok")])
+    attempts: list[int] = []
+    original = engine._requests.aclose  # type: ignore[union-attr]
+
+    async def flaky() -> None:
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise RuntimeError("the transport refused to close")
+        await original()
+
+    engine._requests.aclose = flaky  # type: ignore[union-attr,method-assign]
+    with pytest.raises(RuntimeError):
+        await engine.shutdown()
+
+    # The failure is not recorded as success: nothing claims the transport is gone.
+    assert engine._transport_closed is False
+    assert engine._shutdown_complete is False
+
+    await engine.shutdown()
+
+    assert len(attempts) == 2
+    assert engine._transport_closed is True
+    assert engine._shutdown_complete is True
+
+
+# ------------------------------------- the run-versus-shutdown release race (R-04)
+async def test_a_run_and_a_shutdown_race_release_the_transport_once(
+    env: SimpleNamespace,
+) -> None:
+    """One close when the run's finalization and shutdown both reach the release.
+
+    The run is stopped by shutdown, so its own ``finally`` reaches the transport
+    release while shutdown is still inside its grace windows. The close is held
+    open until shutdown has cancelled the run a second time, which is the window
+    in which the two callers used to close the transport twice: the second
+    cancellation aborted the run's ``aclose()``, the flag was never set, and
+    shutdown then closed the transport again.
+    """
+    env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 0.05})
+    engine = await make_engine(env, [source(env, "/never")])
+    gate = asyncio.Event()
+    entered = asyncio.Event()
+    closed: list[str] = []
+    original = engine._requests.aclose  # type: ignore[union-attr]
+
+    async def gated_close() -> None:
+        closed.append("close")
+        entered.set()
+        await gate.wait()
+        await original()
+
+    engine._requests.aclose = gated_close  # type: ignore[union-attr,method-assign]
+    investigation_id = await make_investigation(env, ("alice",))
+    await engine.submit(investigation_id)
+    await wait_until_running(engine, investigation_id)
+    run = engine._runs[investigation_id]
+
+    shutdown = asyncio.create_task(engine.shutdown())
+    try:
+        # The run's own finalization is inside the close, and shutdown is waiting.
+        # The wait is on the close itself, not on a budget of loop iterations: the
+        # path runs a real database write first, so only the event bounds it.
+        await asyncio.wait_for(entered.wait(), timeout=5)
+        await asyncio.sleep(0.12)  # both grace windows of 0.05 s elapse
+
+        gate.set()
+        await asyncio.wait_for(shutdown, timeout=5)
+        await asyncio.wait({run.task}, timeout=5)
+    finally:
+        # A failing assertion has to report, not park the runner: release the gate
+        # and settle every task this test started, whatever happened above.
+        gate.set()
+        close_task = getattr(engine, "_transport_close_task", None)
+        for pending in (shutdown, run.task, close_task):
+            if pending is not None and not pending.done():
+                pending.cancel()
+                with suppress(asyncio.CancelledError, Exception):
+                    await pending
+
+    assert closed == ["close"], f"the transport was closed {len(closed)} times"
+    assert engine._transport_closed is True
+    assert engine._shutdown_complete is True
+    assert engine.active_runs == 0
+    assert run.settled is True
+    assert await read_status(env, investigation_id) == InvestigationStatus.CANCELLED.value
+    assert await counts_by_status(env, investigation_id) == {"cancelled": 1}
