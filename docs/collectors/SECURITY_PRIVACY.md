@@ -37,6 +37,26 @@ request from becoming something else.
 The response body is parsed to classify and then discarded. A reviewer reading
 the findings table sees a sentence about an account's existence, not a profile.
 
+## The declared basis
+
+A run has a basis or it does not happen. `POST /api/scan` asks the operator to confirm
+the sentence the interface shows, word for word: "This is my own account, or the owner
+agreed to this check." A request without that confirmation is refused with `400` and
+the same sentence, and nothing is written; a `false` is not stored as a record of a
+declined check, because the run never existed.
+
+When the confirmation is given, the investigation stores `consent_declared` (boolean)
+and `consent_declared_at` (UTC), and the audit entry says the operator **declared**
+permission. The system cannot verify the declaration: it does not know whose account
+the target is, and no field, sentence or log entry claims otherwise. A row with a NULL
+basis is a row written before this gate existed, not a run that slipped through it.
+
+Three paths are not gated yet, and this is recorded rather than implied: the developer
+route `POST /api/investigations`, the local HTML create form, and `POST
+/api/investigations/{id}/run`. The first two store an investigation with no basis; the
+third starts a run for an investigation that may have none. The gate stands on
+`POST /api/scan` today, which is the screen the sentence belongs to.
+
 ## Network controls
 
 Every request goes through the engine's single HTTP path, which already

@@ -82,6 +82,7 @@ async def record_investigation_created(
     targets: list[tuple[str, str]],
     selected_sources: list[str] | None,
     operator: str = UNATTRIBUTED_OPERATOR,
+    consent_declared: bool | None = None,
 ) -> AuditEntry:
     """Log the creation of an investigation, and who asked for it."""
     asked = ", ".join(f"{kind} '{value}'" for kind, value in targets)
@@ -94,6 +95,13 @@ async def record_investigation_created(
         f"{opening} for {len(targets)} identifier(s): {asked}. "
         f"The run, when started, will check {scope}."
     )
+    if consent_declared:
+        # Declared, not verified: the system cannot check this, and the log must not
+        # read as if it had.
+        summary += (
+            " The operator declared that this is their own account or that the owner "
+            "agreed to the check. The system records the declaration and cannot verify it."
+        )
     return await audit.append(
         action="investigation.created",
         investigation_id=investigation_id,
@@ -104,6 +112,7 @@ async def record_investigation_created(
             "operator": operator,
             "targets": [{"kind": kind, "value": value} for kind, value in targets],
             "selected_sources": selected_sources,
+            "consent_declared": consent_declared,
         },
     )
 

@@ -11,14 +11,17 @@ email-group findings, breach data, subdomains and internetdb. Those are declined
 deferred in Decision AA, and they are absent from the response rather than null or
 zero, because a zero is an answer this system cannot give.
 
-Two open items, both recorded rather than guessed:
-* ``consent`` is accepted and not recorded. The gate needs the exact sentence the
-  interface shows when consent is refused, and the field needs defining before
-  anything is stored. Until then this adapter does not claim a consent it did not
-  check.
-* ``also_local`` and ``internetdb`` are refused explicitly when true. This build has
-  no local checks and no internetdb lookup, and silently ignoring a switch the user
-  turned on would be the worst of the three options.
+``consent`` is a gate, not a note. A scan starts only when the caller confirms
+:data:`CONSENT_SENTENCE`, which is the interface's own wording; a request without that
+confirmation is refused and nothing is stored, because a run with no declared basis
+should not exist to be reported on later. What is stored is the declaration, as a
+boolean and the UTC moment it was given, and the audit entry says the operator
+*declared* permission. The system cannot check the declaration and no sentence here
+or in the log claims it did.
+
+``also_local`` and ``internetdb`` are refused explicitly when true. This build has no
+local checks and no internetdb lookup, and silently ignoring a switch the user turned
+on would be the worst of the three options.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.api.deps import (
+    AuditRepoDep,
     EngineDep,
     EngineTaskRepoDep,
     InvestigationRepoDep,
@@ -37,12 +41,18 @@ from app.api.deps import (
     SourceRepoDep,
 )
 from app.api.schemas import TargetIn
+from app.audit import record_investigation_created
 from app.api.validation import normalise_targets
 from app.core.errors import AppError, NotFoundError
 from app.core.identifiers import describe_number
 from app.core.states import FindingState, InvestigationStatus
 
 router = APIRouter(prefix="/scan", tags=["scan"])
+
+#: The interface's own sentence, verbatim from the design (section 4.1). It is both
+#: the wording the operator confirms and the wording a request is refused with, so
+#: the screen and the refusal cannot drift apart.
+CONSENT_SENTENCE = "This is my own account, or the owner agreed to this check."
 
 #: Finding state -> the level the interface colours a row with. The state itself is
 #: still sent: the level only reinforces it, and a projector washes colour out.
@@ -75,8 +85,10 @@ class ScanStartIn(BaseModel):
     consent: bool | None = Field(
         default=None,
         description=(
-            "Accepted and not recorded yet: the consent gate needs the interface's own "
-            "refusal sentence and a defined field before anything is stored."
+            "The operator's confirmation that the target is their own account or that its "
+            "owner agreed to the check. Required and must be true: a scan without a declared "
+            "basis is refused and nothing is stored. The declaration is recorded with a UTC "
+            "timestamp and is not verified by the system."
         ),
     )
     also_local: bool = False
@@ -112,8 +124,13 @@ async def start_scan(
     repository: InvestigationRepoDep,
     sources: SourceRepoDep,
     settings: SettingsDep,
+    audit: AuditRepoDep,
 ) -> Any:
     """Start a scan of one identifier against every admitted platform."""
+    if body.consent is not True:
+        # Refused before anything is written: an unticked box is not stored as false, it
+        # is a request that never became a run.
+        return _refuse(CONSENT_SENTENCE)
     if body.also_local:
         return _refuse(
             "This build has no local checks, so also_local cannot be honoured. "
@@ -130,7 +147,14 @@ async def start_scan(
     except AppError as error:
         return _refuse(error.message)
 
-    investigation = await repository.create(targets)
+    investigation = await repository.create(targets, consent_declared=True)
+    await record_investigation_created(
+        audit,
+        investigation_id=investigation.id,
+        targets=[(target.kind.value, target.value) for target in targets],
+        selected_sources=None,
+        consent_declared=True,
+    )
     return JSONResponse(
         status_code=202, content={"id": investigation.id, "kind": targets[0].kind.value}
     )

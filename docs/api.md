@@ -293,7 +293,8 @@ map that contract onto this one. They own no rules: a scan is an investigation, 
 every number is read from the same rows the rest of the API reports.
 
 ```console
-$ curl -s -X POST http://127.0.0.1:8000/api/scan -H 'content-type: application/json' -d '{"target": "octocat"}'
+$ curl -s -X POST http://127.0.0.1:8000/api/scan -H 'content-type: application/json' \
+    -d '{"target": "octocat", "consent": true}'
 {"id": "inv_...", "kind": "username"}          # 202
 ```
 
@@ -306,8 +307,14 @@ $ curl -s -X POST http://127.0.0.1:8000/api/scan -H 'content-type: application/j
   metadata with its `disclaimer` (Decision B). It is reference data, not a live check.
 - `also_local` and `internetdb` are refused with a 400 sentence when true: this build
   has neither, and ignoring a switch the user turned on would be worse than refusing.
-- `consent` is accepted and not recorded. The gate needs the interface's own refusal
-  sentence and a defined field before anything is stored.
+- `consent` is required and must be `true`. It is the interface's own sentence, word
+  for word: "This is my own account, or the owner agreed to this check." A request
+  without it, or with it `false`, is refused with `400` and that same sentence in
+  `error`, and nothing is stored: an unticked box is not stored as `false`, it is a
+  request that never became a run. When it is given, the investigation keeps
+  `consent_declared` and `consent_declared_at` (UTC), and the audit entry says the
+  operator **declared** the basis. The system cannot check the declaration, and no
+  entry says it did.
 - Absent on purpose, not null and not zero: `score`, `identity`, `email`,
   `phone_external`, `derived_username`. See Decision AA.
 

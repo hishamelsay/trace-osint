@@ -62,6 +62,7 @@ class InvestigationRepository:
         label: str | None = None,
         selected_sources: Sequence[str] | None = None,
         operator: str | None = None,
+        consent_declared: bool | None = None,
     ) -> Investigation:
         """Persist a new investigation with its targets and return it fully loaded.
 
@@ -74,6 +75,8 @@ class InvestigationRepository:
             operator=operator or UNATTRIBUTED_OPERATOR,
             status=InvestigationStatus.PENDING.value,
             selected_sources=list(selected_sources) if selected_sources is not None else None,
+            consent_declared=consent_declared,
+            consent_declared_at=utcnow() if consent_declared else None,
             targets=[Target(kind=spec.kind.value, value=spec.value) for spec in targets],
         )
         self._session.add(investigation)

@@ -75,6 +75,14 @@ class Investigation(Base, TimestampMixin):
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    #: Whether the operator declared a basis for the check, and when. NULL means the
+    #: basis was not recorded, which is what every row from before the gate is; it
+    #: never means "declined". The declaration is not a verification: the system
+    #: cannot check it and no entry may say it did.
+    consent_declared: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
+    consent_declared_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     #: The sources this investigation asked for, by name. NULL means "every
     #: source the engine can contact", which is how a run behaved before the
     #: selection existed, so an old row keeps its original meaning.
