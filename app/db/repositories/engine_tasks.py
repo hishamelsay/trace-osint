@@ -12,11 +12,16 @@ from __future__ import annotations
 from typing import Sequence
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import utcnow
 from app.db.models import EngineTask
 from app.engine.models import TaskStatus
+
+#: The columns the unique constraint covers; a duplicate insert is ignored.
+UNIQUE_COLUMNS = ("investigation_id", "target_id", "source_id")
 
 
 class EngineTaskRepository:
@@ -110,6 +115,56 @@ class EngineTaskRepository:
             .order_by(EngineTask.id)
         )
         return result.all()
+
+    async def insert_pending(
+        self, investigation_id: str, rows: Sequence[dict[str, object]]
+    ) -> int:
+        """Insert pending task rows in one statement, ignoring duplicates.
+
+        This is the batched preparation path: one multi-row insert per batch, no
+        ORM object per row, and ``ON CONFLICT DO NOTHING`` against the unique
+        constraint on (investigation, target, source), so preparing a plan that
+        is already stored adds nothing and re-running is safe.
+
+        Returns the number of rows actually created, counted around the insert
+        rather than read from the driver's row count, which differs between
+        dialects for an ``executemany``.
+        """
+        if not rows:
+            return 0
+        bind = self._session.get_bind()
+        dialect = bind.dialect.name if bind is not None else "sqlite"
+        if dialect == "sqlite":
+            statement = sqlite_insert(EngineTask).on_conflict_do_nothing(
+                index_elements=list(UNIQUE_COLUMNS)
+            )
+        elif dialect == "postgresql":
+            statement = pg_insert(EngineTask).on_conflict_do_nothing(
+                index_elements=list(UNIQUE_COLUMNS)
+            )
+        else:  # pragma: no cover - Settings only allows sqlite and postgresql
+            for row in rows:
+                await self.get_or_create(
+                    investigation_id=investigation_id,
+                    target_id=int(row["target_id"]),  # type: ignore[arg-type]
+                    source_id=int(row["source_id"]),  # type: ignore[arg-type]
+                )
+            return len(rows)
+        before = await self._count(investigation_id)
+        await self._session.execute(statement, [dict(row) for row in rows])
+        after = await self._count(investigation_id)
+        return after - before
+
+    async def _count(self, investigation_id: str) -> int:
+        """How many task rows the investigation has right now."""
+        return int(
+            await self._session.scalar(
+                select(func.count())
+                .select_from(EngineTask)
+                .where(EngineTask.investigation_id == investigation_id)
+            )
+            or 0
+        )
 
     async def list_unfinished(self, investigation_id: str) -> Sequence[EngineTask]:
         """Task rows that never reached a terminal state."""

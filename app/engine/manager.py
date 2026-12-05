@@ -19,6 +19,7 @@ Rules the implementation follows:
 from __future__ import annotations
 
 import asyncio
+import time
 from contextlib import suppress
 from dataclasses import dataclass
 from typing import Any, Sequence
@@ -44,8 +45,9 @@ from app.engine.models import (
     SourceRegistry,
     SourceSpec,
     TargetView,
-    TaskSpec,
+    TaskStatus,
 )
+from app.engine.plan import TaskPlan
 from app.engine.progress import ProgressTracker
 from app.engine.request_manager import HttpRequestManager, build_request_manager
 from app.engine.scheduler import TaskScheduler
@@ -116,6 +118,7 @@ class InvestigationEngine:
         self._completed_runs = 0
         self._recovery: RecoveryReport | None = None
         self._last_scheduler_stats: dict[str, object] | None = None
+        self._last_prepare_stats: dict[str, object] | None = None
 
     # ------------------------------------------------------------------ lifecycle
     async def start(self, *, schema_verified_revision: str | None = None) -> None:
@@ -259,6 +262,11 @@ class InvestigationEngine:
         """Queue and consumer numbers of the most recent run."""
         return self._last_scheduler_stats
 
+    @property
+    def last_prepare_stats(self) -> dict[str, object] | None:
+        """Batching numbers of the most recent plan preparation."""
+        return self._last_prepare_stats
+
     def is_running(self, investigation_id: str) -> bool:
         """Whether this investigation has an active run."""
         run = self._runs.get(investigation_id)
@@ -316,19 +324,19 @@ class InvestigationEngine:
                 self._requests = build_request_manager(
                     settings=self._settings, registry_hosts=registry.hosts
                 )
-            tasks = self._plan(investigation, registry)
-            await self._prepare_plan(investigation_id, tasks)
-            tracker = ProgressTracker(investigation_id=investigation_id, total_tasks=len(tasks))
+            plan = self._plan(investigation, registry)
+            self._last_prepare_stats = await self._prepare_plan(investigation_id, plan)
+            tracker = ProgressTracker(investigation_id=investigation_id, total_tasks=len(plan))
             run = _Run(investigation_id=investigation_id, tracker=tracker)
             self._runs[investigation_id] = run
         run.task = asyncio.create_task(
-            self._execute(investigation_id, tasks, tracker), name=f"trace-run-{investigation_id}"
+            self._execute(investigation_id, plan, tracker), name=f"trace-run-{investigation_id}"
         )
         logger.info(
             "investigation run submitted",
             extra={
                 "investigation_id": investigation_id,
-                "tasks": len(tasks),
+                "tasks": len(plan),
                 "sources": len(registry),
             },
         )
@@ -355,13 +363,13 @@ class InvestigationEngine:
 
     # ------------------------------------------------------------------ internals
     async def _execute(
-        self, investigation_id: str, tasks: Sequence[TaskSpec], tracker: ProgressTracker
+        self, investigation_id: str, plan: TaskPlan, tracker: ProgressTracker
     ) -> None:
         """Run every task of one investigation and persist the final status."""
         final = "failed"
         try:
             await self._set_status(investigation_id, InvestigationStatus.RUNNING)
-            self._publish(investigation_id, tracker.started(tasks[0].source.name if tasks else "engine"))
+            self._publish(investigation_id, tracker.started(plan.first_source or "engine"))
             worker = self._worker()
             scheduler = TaskScheduler(
                 worker=worker,
@@ -369,12 +377,11 @@ class InvestigationEngine:
                 queue_size=int(getattr(self._settings, "task_queue_size", 64)),
                 on_progress=lambda snapshot: self._publish(investigation_id, snapshot),
             )
-            outcomes = await scheduler.run(
-                investigation_id=investigation_id, tasks=tasks, tracker=tracker
-            )
-            if scheduler.stats is not None:
-                self._last_scheduler_stats = scheduler.stats.to_dict()
-            if not outcomes or any(outcome.succeeded for outcome in outcomes):
+            await scheduler.run(investigation_id=investigation_id, tasks=plan, tracker=tracker)
+            stats = scheduler.stats
+            if stats is not None:
+                self._last_scheduler_stats = stats.to_dict()
+            if stats is None or stats.tasks_total == 0 or stats.successful > 0:
                 final = "completed"
             await self._set_status(investigation_id, InvestigationStatus(final))
         except asyncio.CancelledError:
@@ -402,34 +409,67 @@ class InvestigationEngine:
                 },
             )
 
-    async def _prepare_plan(self, investigation_id: str, tasks: Sequence[TaskSpec]) -> None:
-        """Create the source rows and the pending task rows before dispatch.
+    async def _prepare_plan(self, investigation_id: str, plan: TaskPlan) -> dict[str, object]:
+        """Persist the source rows and the pending task rows in bounded batches.
 
-        Doing this once, up front, means the plan is durable from the first
-        moment: a run cancelled before its tasks start still leaves a record of
-        what it intended to do, and the per-task path becomes a plain lookup with
-        no shared write to race on.
+        The plan is durable from the first moment - a run cancelled before its
+        tasks start still leaves a record of what it intended to do - but it is
+        written a batch at a time: one multi-row insert per short transaction,
+        with no ORM object per task and no single transaction covering the whole
+        plan. A batch that fails rolls back on its own; the batches already
+        committed are valid pending rows, and re-preparing the plan inserts
+        nothing because the unique constraint is honoured with ON CONFLICT DO
+        NOTHING.
         """
-        unique: dict[str, SourceSpec] = {task.source.name: task.source for task in tasks}
-        if not unique:
-            return
+        started = time.perf_counter()
+        source_ids = await self._ensure_sources(plan.sources)
+        batch_size = int(getattr(self._settings, "task_prepare_batch_size", 500))
+        batches = 0
+        inserted = 0
+        if source_ids:
+            for batch in plan.batches(batch_size):
+                rows = [
+                    {
+                        "investigation_id": investigation_id,
+                        "target_id": task.target.id,
+                        "source_id": source_ids[task.source.name],
+                        "status": TaskStatus.PENDING.value,
+                        "attempts": 0,
+                    }
+                    for task in batch
+                ]
+                async with self._database.transaction() as session:
+                    inserted += await EngineTaskRepository(session).insert_pending(
+                        investigation_id, rows
+                    )
+                batches += 1
+        return {
+            "planned": len(plan),
+            "batches": batches,
+            "batch_size": batch_size,
+            "rows_inserted": inserted,
+            "seconds": round(time.perf_counter() - started, 3),
+        }
+
+    async def _ensure_sources(self, sources: Sequence[SourceSpec]) -> dict[str, int]:
+        """Create the source rows once and return their identifiers.
+
+        Sources are few - one row per registered platform - so they stay in one
+        short transaction even when the plan has tens of thousands of tasks.
+        """
+        if not sources:
+            return {}
         async with self._database.transaction() as session:
-            sources = SourceRepository(session)
-            source_ids: dict[str, int] = {}
-            for spec in unique.values():
-                row = await sources.get_or_create(
+            repository = SourceRepository(session)
+            ids: dict[str, int] = {}
+            for spec in sources:
+                row = await repository.get_or_create(
                     spec.name,
                     category=spec.category,
                     base_url=spec.base_url or spec.url_template,
                 )
-                source_ids[spec.name] = row.id
-            engine_tasks = EngineTaskRepository(session)
-            for task in tasks:
-                await engine_tasks.get_or_create(
-                    investigation_id=investigation_id,
-                    target_id=task.target.id,
-                    source_id=source_ids[task.source.name],
-                )
+                ids[spec.name] = row.id
+            return ids
 
     def _worker(self) -> SourceWorker:
         """The worker in use, created from the request manager."""
@@ -446,19 +486,15 @@ class InvestigationEngine:
         self._bus.publish(investigation_id, {"event": "done", "data": snapshot.to_dict()})
         self._bus.close(investigation_id)
 
-    def _plan(self, investigation: Investigation, registry: SourceRegistry) -> list[TaskSpec]:
-        """Every (target, source) pair for one investigation."""
-        tasks: list[TaskSpec] = []
-        for target in investigation.targets:
-            for source in registry:
-                tasks.append(
-                    TaskSpec(
-                        index=len(tasks),
-                        target=TargetView(id=target.id, kind=target.kind, value=target.value),
-                        source=source,
-                    )
-                )
-        return tasks
+    def _plan(self, investigation: Investigation, registry: SourceRegistry) -> TaskPlan:
+        """Every (target, source) pair for one investigation, described lazily."""
+        return TaskPlan(
+            targets=tuple(
+                TargetView(id=target.id, kind=target.kind, value=target.value)
+                for target in investigation.targets
+            ),
+            sources=tuple(registry),
+        )
 
     async def _load(self, investigation_id: str) -> Investigation:
         """Load one investigation with its targets."""

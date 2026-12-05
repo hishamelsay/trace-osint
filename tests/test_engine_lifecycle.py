@@ -465,3 +465,69 @@ async def test_a_disconnected_subscriber_is_cleaned_up(env: SimpleNamespace) -> 
         replacement.close()
     finally:
         await engine.shutdown()
+
+
+# ------------------------------------------ lazy planning and batching (2.1.1)
+async def test_preparation_writes_the_plan_in_bounded_batches(env: SimpleNamespace) -> None:
+    """Nine tasks prepared two at a time: five short transactions, nine rows."""
+    env.settings = env.settings.model_copy(update={"task_prepare_batch_size": 2})
+    engine = await make_engine(env, [source(env, name=f"src{index}") for index in range(3)])
+    try:
+        investigation_id = await make_investigation(env, ("alice", "bob", "carol"))
+        await engine.submit(investigation_id)
+        await engine.wait(investigation_id, timeout=5)
+
+        stats = engine.last_prepare_stats
+        assert stats is not None
+        assert stats["planned"] == 9
+        assert stats["batches"] == 5
+        assert stats["batch_size"] == 2
+        assert stats["rows_inserted"] == 9
+
+        rows = await read_tasks(env, investigation_id)
+        assert len(rows) == 9
+
+        # Preparing the same plan again inserts nothing: the unique constraint holds.
+        async with env.database.transaction() as session:
+            investigation = await InvestigationRepository(session).get(investigation_id)
+        again = await engine._prepare_plan(
+            investigation_id, engine._plan(investigation, engine._registry)
+        )
+        assert again["rows_inserted"] == 0
+        assert again["batches"] == 5
+        assert len(await read_tasks(env, investigation_id)) == 9
+    finally:
+        await engine.shutdown()
+
+
+async def test_a_failed_preparation_batch_keeps_the_committed_batches(
+    env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A batch that fails rolls back alone; earlier batches stay durable."""
+    env.settings = env.settings.model_copy(update={"task_prepare_batch_size": 2})
+    engine = await make_engine(env, [source(env, name="local")])
+    try:
+        investigation_id = await make_investigation(env, ("alice", "bob", "carol", "dave", "erin"))
+        async with env.database.transaction() as session:
+            investigation = await InvestigationRepository(session).get(investigation_id)
+
+        original = EngineTaskRepository.insert_pending
+        calls = {"count": 0}
+
+        async def flaky(self, investigation_id: str, rows) -> int:
+            calls["count"] += 1
+            if calls["count"] == 2:
+                raise RuntimeError("scripted preparation failure")
+            return await original(self, investigation_id, rows)
+
+        monkeypatch.setattr(EngineTaskRepository, "insert_pending", flaky)
+        with pytest.raises(RuntimeError):
+            await engine._prepare_plan(
+                investigation_id, engine._plan(investigation, engine._registry)
+            )
+
+        assert calls["count"] == 2
+        rows = await read_tasks(env, investigation_id)
+        assert len(rows) == 2  # the first batch is durable; the failed one left nothing
+    finally:
+        await engine.shutdown()

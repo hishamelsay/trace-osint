@@ -76,8 +76,20 @@ class StubWorker:
             self.active -= 1
 
 
-def scheduler_for(worker: StubWorker, *, concurrency: int = 4, queue_size: int = 8) -> TaskScheduler:
-    return TaskScheduler(worker=worker, concurrency=concurrency, queue_size=queue_size)  # type: ignore[arg-type]
+def scheduler_for(
+    worker: StubWorker,
+    *,
+    concurrency: int = 4,
+    queue_size: int = 8,
+    collect_outcomes: bool = True,
+) -> TaskScheduler:
+    """A scheduler over a stub worker; outcomes are kept so tests can inspect them."""
+    return TaskScheduler(  # type: ignore[arg-type]
+        worker=worker,
+        concurrency=concurrency,
+        queue_size=queue_size,
+        collect_outcomes=collect_outcomes,
+    )
 
 
 async def test_a_large_task_collection_stays_bounded() -> None:
@@ -99,6 +111,28 @@ async def test_a_large_task_collection_stays_bounded() -> None:
     assert worker.peak <= 4  # the consumer count bounds concurrent work
     assert len({outcome.task.key for outcome in outcomes}) == 500  # exactly once each
     assert tracker.snapshot().completed_tasks == 500
+
+
+async def test_outcomes_are_counted_but_not_kept_by_default() -> None:
+    """Phase 2.1.1: the run path counts outcomes instead of holding them.
+
+    A 50,000-task investigation must not accumulate 50,000 outcome objects, so
+    collection is off unless a caller asks for it. The counts are unchanged.
+    """
+    worker = StubWorker(fail_on={3})
+    scheduler = scheduler_for(worker, concurrency=2, queue_size=4, collect_outcomes=False)
+
+    outcomes = await scheduler.run(
+        investigation_id="inv", tasks=make_tasks(10), tracker=ProgressTracker(investigation_id="inv", total_tasks=10)
+    )
+
+    assert outcomes == []
+    stats = scheduler.stats
+    assert stats is not None
+    assert stats.outcomes == 10
+    assert stats.successful == 9
+    assert stats.failed == 1
+    assert scheduler.collect_outcomes is False
 
 
 async def test_no_asyncio_task_is_created_per_unit_of_work() -> None:
@@ -208,7 +242,7 @@ async def test_real_requests_stay_bounded_under_a_large_task_list(env: SimpleNam
         settings=env.settings, hosts=("127.0.0.1",), max_concurrent=4, per_host=4, max_attempts=0
     )
     worker = SourceWorker(request_manager=manager, database=env.database)
-    scheduler = TaskScheduler(worker=worker, concurrency=4, queue_size=8)
+    scheduler = TaskScheduler(worker=worker, concurrency=4, queue_size=8, collect_outcomes=True)
     tracker = ProgressTracker(investigation_id=investigation_id, total_tasks=len(tasks))
     try:
         async with env.database.transaction() as session:

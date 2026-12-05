@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import suppress
 from dataclasses import dataclass
-from typing import Callable, Sequence
+from typing import Callable, Iterable
 
 from app.core.logging import get_logger
 from app.core.states import FindingState
@@ -49,6 +49,8 @@ class SchedulerStats:
     queue_size: int
     consumers: int
     cancelled: bool
+    successful: int = 0
+    failed: int = 0
 
     def to_dict(self) -> dict[str, object]:
         """JSON-ready view, used by the stress evidence and the report."""
@@ -61,6 +63,8 @@ class SchedulerStats:
             "queue_size": self.queue_size,
             "consumers": self.consumers,
             "cancelled": self.cancelled,
+            "successful": self.successful,
+            "failed": self.failed,
         }
 
 
@@ -74,6 +78,7 @@ class TaskScheduler:
         concurrency: int,
         queue_size: int = 64,
         on_progress: Callable[[ProgressSnapshot], None] | None = None,
+        collect_outcomes: bool = False,
     ) -> None:
         if concurrency < 1:
             raise ValueError("concurrency must be at least 1")
@@ -83,7 +88,13 @@ class TaskScheduler:
         self._concurrency = concurrency
         self._queue_size = queue_size
         self._on_progress = on_progress
+        self._collect_outcomes = collect_outcomes
         self._stats: SchedulerStats | None = None
+
+    @property
+    def collect_outcomes(self) -> bool:
+        """Whether finished outcomes are kept, or only counted."""
+        return self._collect_outcomes
 
     @property
     def queue_size(self) -> int:
@@ -103,11 +114,18 @@ class TaskScheduler:
         self,
         *,
         investigation_id: str,
-        tasks: Sequence[TaskSpec],
+        tasks: Iterable[TaskSpec],
         tracker: ProgressTracker,
     ) -> list[TaskOutcome]:
-        """Execute every task, isolating each failure from the others."""
-        total = len(tasks)
+        """Execute every task, isolating each failure from the others.
+
+        ``tasks`` must be re-iterable and must know its length: the plan is
+        walked lazily by the producer, and the length is what sizes the consumer
+        set and the denominator of progress. Outcomes are counted, not stored,
+        unless the caller asks for them - keeping one object per task would put
+        the whole run back in memory for a large investigation.
+        """
+        total = len(tasks)  # type: ignore[arg-type]
         if total == 0:
             self._stats = SchedulerStats(0, 0, 0, 0, 0, self._queue_size, 0, False)
             return []
@@ -116,7 +134,7 @@ class TaskScheduler:
         bound = max(1, min(self._queue_size, total))
         queue: asyncio.Queue[TaskSpec | None] = asyncio.Queue(maxsize=bound)
         outcomes: list[TaskOutcome] = []
-        state = {"dispatched": 0, "depth": 0, "cancelled": False}
+        state = {"dispatched": 0, "depth": 0, "cancelled": False, "successful": 0, "failed": 0}
 
         def sample_depth() -> None:
             state["depth"] = max(state["depth"], queue.qsize())
@@ -158,7 +176,12 @@ class TaskScheduler:
                             state=FindingState.ERROR,
                             error=repr(exc),
                         )
-                    outcomes.append(outcome)
+                    if self._collect_outcomes:
+                        outcomes.append(outcome)
+                    if outcome.succeeded:
+                        state["successful"] += 1
+                    else:
+                        state["failed"] += 1
                     self._emit(tracker.finished(outcome))
                 finally:
                     queue.task_done()
@@ -184,12 +207,14 @@ class TaskScheduler:
             self._stats = SchedulerStats(
                 tasks_total=total,
                 dispatched=state["dispatched"],
-                outcomes=len(outcomes),
-                abandoned=total - len(outcomes),
+                outcomes=state["successful"] + state["failed"],
+                abandoned=total - (state["successful"] + state["failed"]),
                 max_queue_depth=state["depth"],
                 queue_size=bound,
                 consumers=consumer_count,
                 cancelled=state["cancelled"],
+                successful=state["successful"],
+                failed=state["failed"],
             )
             logger.info("scheduler run finished", extra={"investigation_id": investigation_id, **self._stats.to_dict()})
         return outcomes

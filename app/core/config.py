@@ -78,6 +78,9 @@ class Settings(BaseSettings):
     # --- bounded task dispatch (Phase 2.1)
     task_queue_size: int = Field(default=64, ge=1, le=10_000)
 
+    # --- lazy planning and batched preparation (Phase 2.1.1)
+    task_prepare_batch_size: int = Field(default=500, ge=1, le=5_000)
+
     # --- live progress and events (Phase 2)
     sse_heartbeat_seconds: float = Field(default=15.0, gt=0, le=120)
     sse_queue_size: int = Field(default=64, ge=1, le=1024)
