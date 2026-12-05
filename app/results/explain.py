@@ -134,6 +134,44 @@ def _basis_for(
     )
 
 
+#: Words that say "there is no account" and words that say "there is one". Used to
+#: check the stored evidence against the recorded state before the two are presented
+#: as one sentence: a sentence that says the account exists next to a NOT_FOUND state
+#: is a contradiction, and it must be reported rather than smoothed over.
+_ABSENCE_MARKERS: tuple[str, ...] = (
+    "no account",
+    "does not exist",
+    "not found",
+    "404",
+    "absent",
+)
+_PRESENCE_MARKERS: tuple[str, ...] = (
+    "own account record",
+    "names the identifier",
+    "returned a record",
+    "account record",
+)
+
+
+def _evidence_conflicts(state: FindingState, evidence: str | None) -> bool:
+    """Whether the stored evidence says the opposite of the recorded state."""
+    if evidence is None:
+        return False
+    lowered = evidence.casefold()
+    has_absence = any(marker in lowered for marker in _ABSENCE_MARKERS)
+    has_presence = any(marker in lowered for marker in _PRESENCE_MARKERS)
+    if state is FindingState.FOUND:
+        return has_absence and not has_presence
+    if state is FindingState.NOT_FOUND:
+        return has_presence and not has_absence
+    return False
+
+
+def _quote(evidence: str) -> str:
+    """Quote the stored sentence without letting it close the quote early."""
+    return evidence.replace('"', "'")
+
+
 def _missing_for(state: FindingState, verification: VerificationStatus) -> tuple[str, ...]:
     """What the evidence does not cover, and what would make it stronger."""
     if state is FindingState.FOUND:
@@ -191,19 +229,28 @@ def explain(
     omit it and still receive a confident-sounding paragraph.
     """
     evidence = (evidence_summary or "").strip() or None
-    basis = _basis_for(state, verification, confidence, evidence)
+    if _evidence_conflicts(state, evidence):
+        basis = (
+            "the stored evidence sentence says the opposite of the recorded state, so the "
+            "score cannot be explained from it; the row and its evidence disagree"
+        )
+        evidence_line = (
+            f' The stored evidence says: "{_quote(evidence or "")}" - which does not match the '
+            f"recorded state {state.value}."
+        )
+    else:
+        basis = _basis_for(state, verification, confidence, evidence)
+        evidence_line = (
+            " The evidence sentence is missing from this result, so nothing stored says what "
+            "the score rests on."
+            if evidence is None
+            else f' The stored evidence says: "{_quote(evidence)}"'
+        )
     missing = _missing_for(state, verification)
     if confidence is None:
         opening = f"No confidence score was recorded, because {basis}."
     else:
         opening = f"The confidence is {confidence:.2f}, because {basis}."
-    if evidence is None:
-        evidence_line = (
-            " The evidence sentence is missing from this result, so nothing stored says "
-            "what the score rests on."
-        )
-    else:
-        evidence_line = f' The stored evidence says: "{evidence}"'
     platform_line = f" The platform was {platform}." if platform else ""
     summary = (
         f"{opening}{platform_line}{evidence_line} What this does not cover: "

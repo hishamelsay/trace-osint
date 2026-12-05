@@ -314,3 +314,90 @@ async def test_a_deleted_runs_own_change_rows_go_with_it(db) -> None:  # type: i
     finally:
         await session.rollback()
         await session.close()
+
+
+async def test_replace_into_cannot_rewrite_an_entry(db) -> None:  # type: ignore[no-untyped-def]
+    """REPLACE resolves a conflict by deleting the row, and must still be refused.
+
+    SQLite only fires the delete trigger for that implicit delete when
+    ``recursive_triggers`` is on, which is why the connection turns it on. Without
+    it this statement would silently rewrite a summary.
+    """
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        await session.flush()
+        row = (
+            await session.execute(
+                text(
+                    "SELECT id, action, actor, summary, investigation_id, created_at, updated_at "
+                    "FROM audit_log WHERE id = :id"
+                ),
+                {"id": entry.id},
+            )
+        ).one()
+
+        with pytest.raises(IntegrityError, match="cannot be deleted|append-only"):
+            await session.execute(
+                text(
+                    "REPLACE INTO audit_log (id, action, actor, summary, investigation_id, "
+                    "created_at, updated_at) VALUES (:id, :action, :actor, :summary, :inv, "
+                    ":created_at, :updated_at)"
+                ),
+                {
+                    "id": row.id,
+                    "action": row.action,
+                    "actor": row.actor,
+                    "summary": "rewritten through REPLACE",
+                    "inv": row.investigation_id,
+                    "created_at": row.created_at,
+                    "updated_at": row.updated_at,
+                },
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_the_guard_pins_identity_and_creation_time(db) -> None:  # type: ignore[no-untyped-def]
+    """A tombstone transition that also changes the id or the creation time fails."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        await session.flush()
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text(
+                    "UPDATE audit_log SET summary = :tombstone, subject = NULL, "
+                    "detail = NULL, redacted_at = :now, redacted_reason = "
+                    "'investigation_deleted', created_at = '2000-01-01 00:00:00' WHERE id = :id"
+                ),
+                {"tombstone": AUDIT_TOMBSTONE_SUMMARY, "now": utcnow(), "id": entry.id},
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_a_tombstone_is_refused_for_a_live_investigation(db) -> None:  # type: ignore[no-untyped-def]
+    """Even a well-formed tombstone cannot be written while the investigation exists."""
+    session = db.session()
+    try:
+        investigation = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        entry = await _one_entry(session, investigation_id=investigation.id)
+        await session.flush()
+
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text(
+                    "UPDATE audit_log SET summary = :tombstone, subject = NULL, detail = NULL, "
+                    "redacted_at = :now, redacted_reason = 'investigation_deleted' "
+                    "WHERE id = :id"
+                ),
+                {"tombstone": AUDIT_TOMBSTONE_SUMMARY, "now": utcnow(), "id": entry.id},
+            )
+        await session.rollback()
+    finally:
+        await session.close()

@@ -252,3 +252,44 @@ async def test_a_stored_result_carries_its_explanation(client, db) -> None:  # t
     assert "The platform returned its own record." in explanation["summary"]
     assert explanation["missing"]
     assert CONFIDENCE_SEMANTICS in explanation["summary"]
+
+
+def test_evidence_that_contradicts_the_state_is_reported_not_smoothed_over() -> None:
+    """A FOUND row whose evidence says the account does not exist."""
+    explanation = explain(
+        state=FindingState.FOUND,
+        verification=VerificationStatus.VERIFIED,
+        confidence=CONFIDENCE_CONFIRMED,
+        evidence_summary=ABSENT_EVIDENCE,
+        platform="github",
+    )
+
+    assert "opposite of the recorded state" in explanation.basis
+    assert "does not match the recorded state FOUND" in explanation.summary
+    assert "own account record" not in explanation.basis
+
+
+def test_evidence_that_claims_a_record_on_an_absence_is_reported() -> None:
+    """The same check in the other direction: NOT_FOUND with a record sentence."""
+    explanation = explain(
+        state=FindingState.NOT_FOUND,
+        verification=VerificationStatus.VERIFIED,
+        confidence=CONFIDENCE_ABSENT,
+        evidence_summary=FOUND_EVIDENCE,
+    )
+
+    assert "opposite of the recorded state" in explanation.basis
+    assert "documented absence signal" not in explanation.summary
+
+
+def test_a_quote_in_the_evidence_cannot_close_the_quote() -> None:
+    """The evidence is our own sentence, but it is quoted safely anyway."""
+    explanation = explain(
+        state=FindingState.FOUND,
+        verification=VerificationStatus.VERIFIED,
+        confidence=CONFIDENCE_CONFIRMED,
+        evidence_summary='the record says "alice" and names the identifier',
+    )
+
+    assert '"alice"' not in explanation.summary
+    assert "'alice'" in explanation.summary

@@ -84,7 +84,15 @@ async def test_a_changed_answer_says_so_and_keeps_both_sides(session) -> None:  
     )
 
     assert entry.action == "probe.changed"
-    assert "was NOT_FOUND and is now FOUND" in entry.summary
+    # Phase 3.4 follow-up: the log line says that the answer changed and deliberately
+    # does not repeat either answer, because an earlier answer can belong to an
+    # investigation that is later deleted and a line that never carried it cannot
+    # leak it. The change row keeps both sides.
+    assert "answered differently" in entry.summary
+    # The line states the answer this check recorded, and never the earlier one.
+    assert "recorded as FOUND" in entry.summary
+    assert "NOT_FOUND" not in entry.summary
+    assert entry.detail["changed"] is True
     assert "nothing was overwritten" in entry.summary
     assert entry.detail is not None and entry.detail["changed"] is True
 

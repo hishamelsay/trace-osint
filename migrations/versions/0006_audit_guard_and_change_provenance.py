@@ -68,8 +68,16 @@ def _create_triggers() -> None:
                     AND NEW.redacted_reason = 'investigation_deleted'
                     AND NEW.action = OLD.action
                     AND NEW.actor = OLD.actor
+                    AND NEW.id = OLD.id
                     AND NEW.investigation_id IS OLD.investigation_id
                     AND NEW.created_at = OLD.created_at
+                    AND NEW.updated_at IS NOT NULL
+                    AND (
+                        NEW.investigation_id IS NULL
+                        OR NOT EXISTS (
+                            SELECT 1 FROM investigations WHERE id = NEW.investigation_id
+                        )
+                    )
                 )
                 BEGIN
                     SELECT RAISE(ABORT, '{_APPEND_ONLY}');
@@ -106,8 +114,16 @@ def _create_triggers() -> None:
                        AND NEW.redacted_reason = 'investigation_deleted'
                        AND NEW.action = OLD.action
                        AND NEW.actor = OLD.actor
+                       AND NEW.id = OLD.id
                        AND NEW.investigation_id IS NOT DISTINCT FROM OLD.investigation_id
-                       AND NEW.created_at = OLD.created_at THEN
+                       AND NEW.created_at = OLD.created_at
+                       AND NEW.updated_at IS NOT NULL
+                       AND (
+                           NEW.investigation_id IS NULL
+                           OR NOT EXISTS (
+                               SELECT 1 FROM investigations WHERE id = NEW.investigation_id
+                           )
+                       ) THEN
                         RETURN NEW;
                     END IF;
                     RAISE EXCEPTION '{_APPEND_ONLY}';

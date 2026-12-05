@@ -156,10 +156,15 @@ async def record_probe(
         )
         action = "probe.recorded"
     else:
+        # The sentence deliberately does not name the earlier answer. That answer can
+        # belong to an investigation that is later deleted, and a log line that never
+        # carried it cannot leak it; the change row keeps both answers for as long as
+        # both investigations exist.
         stored = (
-            f"Stored as finding {finding_id} against observation {observation_id}. The stored "
-            f"answer for this pair was {change.previous_state} and is now {change.new_state}; both "
-            "answers were kept as change record, nothing was overwritten."
+            f"Stored as finding {finding_id} against observation {observation_id}. This check "
+            "answered differently from the answer stored for this pair, so a change record was "
+            "added: nothing was overwritten, and the earlier answer is kept there rather than "
+            "repeated here."
         )
         action = "probe.changed"
     summary = (

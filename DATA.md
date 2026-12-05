@@ -66,9 +66,11 @@ the point.
 ## Known items in the history
 
 - `reports/TRACE_OSINT_phase0_snapshot.tar.gz` was a source snapshot committed in the
-  Phase 1 history and removed from the tree later. It stays in the history on purpose:
-  rewriting that far back would change every commit hash for a dump that contains no
-  secret and no personal data. A clone still carries it.
+  Phase 1 history. It is **removed from the tip only**; it is still present in the
+  history, in every commit from Phase 1 until the commit that removed it. Leaving it
+  there is a deliberate decision: rewriting that far back would change every commit
+  hash for a dump that contains no secret and no personal data. A clone still carries
+  it.
 - `docs/audit/` was internal working material. It is out of the tree and out of every
   commit, and `.gitignore` keeps it from returning.
 - One operator phone number appeared in early commits and in the test suite as a worked

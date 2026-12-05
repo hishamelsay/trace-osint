@@ -35,6 +35,10 @@ class Database:
             def _enable_foreign_keys(dbapi_connection, _record) -> None:  # type: ignore[no-untyped-def]
                 cursor = dbapi_connection.cursor()
                 cursor.execute("PRAGMA foreign_keys=ON")
+                # Without this, ``REPLACE INTO`` resolves its conflict by deleting the
+                # row without firing the delete trigger, which would let a statement
+                # rewrite an audit entry. The append-only guard depends on it.
+                cursor.execute("PRAGMA recursive_triggers=ON")
                 cursor.close()
 
         self._session_factory = async_sessionmaker(
