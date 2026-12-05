@@ -13,3 +13,6 @@ __pycache__/
 reports/*.zip
 docs/_build/
 .DS_Store
+# Internal working material: never published
+docs/audit/
+reports/*.tar.gz

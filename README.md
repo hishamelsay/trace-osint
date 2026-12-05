@@ -4,14 +4,35 @@ An asynchronous, passive-OSINT investigation service for academic use. It
 accepts a username, email address or phone number, and (from Phase 3) checks
 public sources concurrently and reports what was observed.
 
-**Current status: Phase 3.1 - the collector layer is implemented and hardened.**
-Five public platforms are checked through the existing investigation workflow
-(GitHub, GitLab, Codeberg, Hacker News, Keybase), a run can be limited to chosen
-sources, and every finding carries the sentence it was derived from. Reddit is in
-the catalog but disabled: its endpoint answers 403 for an existing and for an
-unknown handle alike, so it cannot produce a trustworthy finding. The application
-never fabricates a finding. Alembic is the only authority over the database
-schema, and the application refuses to start a database that is not migrated.
+**Current status: Phase 3.4 - the collector layer, the audit log and the results
+surface are implemented and hardened.** Twelve public platforms are checked through
+the investigation workflow, a run can be limited to chosen sources, and every finding
+carries the sentence it was derived from plus an explanation of its confidence that is
+composed from that sentence. Every investigative action is written to an append-only
+audit log that the database itself refuses to rewrite or delete, deleting an
+investigation removes what it recorded and leaves a tombstone, and the same handle
+checked by two investigations is stored once with a change history. A platform enters
+the catalog only with a captured existing/absent pair and a comparison against a bogus
+route under the same API prefix; where the two are the same shape, the absence is
+recorded as an indicator rather than a verified fact. The application never fabricates
+a finding. Alembic is the only authority over the database schema, and the application
+refuses to start a database that is not migrated.
+
+## What this does not do yet
+
+- **Email and phone analysis.** The target kinds exist and are planned against sources
+  that can answer for them, but no approved source is wired for either yet, so a run
+  whose targets are only an email or a phone number finishes with no findings and no
+  message to the user. The kind is named in the response rather than silently dropped.
+- **No authentication.** The API has no user accounts, tokens or access control. It is
+  a single-operator tool and must not be exposed to a network until that changes.
+- **No dashboard or reports.** Results are read through the JSON API; the dashboard,
+  report export and scheduled re-checks are later phases.
+- **No cross-investigation aggregation.** Duplicate results are collapsed and their
+  history kept, but there is no view that aggregates several investigations.
+- **No scheduled monitoring.** A check runs when a run is started; nothing re-checks a
+  handle on a timer yet, and the shape-drift canary that would catch a platform
+  changing its absence response is specified but not built.
 
 ## What exists today
 
