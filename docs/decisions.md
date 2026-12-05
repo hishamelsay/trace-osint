@@ -407,3 +407,11 @@ the host from that template, so the request and the host agree. A source whose n
 the catalog does not know keeps its configured base URL. The row still supplies the
 base URL a finding points at. The rule behind it: a stored row records where a
 platform lives, and only the catalog knows how to ask it a question.
+
+Nothing else in the application substitutes one for the other. `_load_registry` is
+the only place a stored source row becomes a request-capable object, the API layer
+reads rows through the repositories, and the scripts either write rows or read the
+catalog directly. The application factory passes no registry, which is why the row
+path is the one production takes; a test now pins that, because the original defect
+survived precisely because every test injected its own registry and never read a
+row.

@@ -100,3 +100,18 @@ async def test_a_source_outside_the_catalog_keeps_its_configured_url(
 
     spec = next(source for source in registry.sources if source.name == "example-org")
     assert spec.url_for("octocat") == "https://api.example.org?q=octocat"
+
+
+def test_the_application_builds_its_engine_without_an_injected_registry(
+    registry_env: SimpleNamespace,
+) -> None:
+    """Production must read the rows; a registry built from catalog objects here
+    would put the tests' shortcut into the product and hide the row again."""
+    from app.engine.init import create_engine
+
+    engine = create_engine(settings=registry_env.settings, database=registry_env.database)
+
+    assert engine._registry is None, (
+        "the application factory injected a registry, so the stored source rows would "
+        "never be read and the URL template would come from wherever that registry got it"
+    )
