@@ -28,6 +28,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import func, select
 
 from app.audit import record_run_cancelled, record_run_started
+from app.collectors.platforms import platform_by_name
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import InvestigationStatus, TargetKind
@@ -822,6 +823,16 @@ class InvestigationEngine:
         A source becomes contactable only once an operator registers it with a
         base URL; the engine has no built-in list of platforms, which is what
         keeps this phase free of external scanning.
+
+        The URL the engine requests is the platform's API template, not the base
+        URL on the row. The row says where the platform lives; the catalog says
+        how to ask it about a handle. Using the base URL as the template sent
+        every check to the API root with ``?q=<handle>``, a URL no platform
+        answers with an account record, so every collector correctly refused to
+        read it and the product returned nothing but UNKNOWN outside the test
+        suite. The catalog is the only place that knows the template, so it is
+        read here by name. A source whose name is not in the catalog keeps its
+        base URL and is checked exactly as the operator configured it.
         """
         async with self._database.transaction() as session:
             rows = await SourceRepository(session).list()
@@ -829,14 +840,16 @@ class InvestigationEngine:
         for row in rows:
             if not row.enabled or not row.base_url:
                 continue
-            host = (urlsplit(row.base_url).hostname or "").lower()
+            platform = platform_by_name(row.name)
+            template = platform.api_template if platform is not None else row.base_url
+            host = (urlsplit(template).hostname or "").lower()
             if not host:
                 continue
             specs.append(
                 SourceSpec(
                     name=row.name,
                     host=host,
-                    url_template=row.base_url,
+                    url_template=template,
                     category=row.category,
                     base_url=row.base_url,
                 )
