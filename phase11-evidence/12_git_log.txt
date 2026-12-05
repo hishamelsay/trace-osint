@@ -1,3 +1,31 @@
+14e23e5 Phase 1.1: evidence captures, report and snapshot
+ phase11-evidence/01_pytest_full.txt             |   2 +-
+ phase11-evidence/03_migration_tests.txt         |   2 +-
+ phase11-evidence/04_transaction_tests.txt       |   2 +-
+ phase11-evidence/05_alembic_lifecycle.txt       |  10 +-
+ phase11-evidence/07_stamp_adoption.txt          |   6 +-
+ phase11-evidence/08_settings_isolation_demo.txt |   6 +-
+ phase11-evidence/10_http_smoke.txt              |  36 +-
+ phase11-evidence/12_git_log.txt                 |  43 +++
+ phase11-evidence/13_tracked_files.txt           |  28 ++
+ phase11-evidence/14_project_tree.txt            |  12 +
+ phase11-evidence/15_dependencies.txt            |   2 +-
+ phase11-evidence/16_baseline_counterfactual.txt |  46 +++
+ phase11-evidence/17_import_graph.txt            |  81 +++++
+ phase11-evidence/18_repository_hygiene.txt      |  14 +
+ phase11-evidence/build_p11_report.py            |  58 +++
+ phase11-evidence/p11_helpers.py                 | 110 ++++++
+ phase11-evidence/p11_part1.py                   | 309 ++++++++++++++++
+ phase11-evidence/p11_part2.py                   | 273 +++++++++++++++
+ phase11-evidence/p11_part3.py                   | 200 +++++++++++
+ phase11-evidence/p11_part4.py                   | 160 +++++++++
+ phase11-evidence/rpt_common.py                  | 226 ++++++++++++
+ phase11-evidence/server.log                     |  20 +-
+ reports/TRACE_OSINT_Phase1.1_Report.pdf         | 446 ++++++++++++++++++++++++
+ scripts/capture_evidence_11.sh                  |  12 +-
+ scripts/dump_schema.py                          |   2 +-
+ scripts/import_graph.py                         |  91 +++++
+ 26 files changed, 2146 insertions(+), 51 deletions(-)
 74ce2ac Phase 1.1: settings isolation, Alembic migrations, transaction scope
  .gitignore                                         |   2 +
  README.md                                          |  84 +++++++-
