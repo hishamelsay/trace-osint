@@ -206,6 +206,8 @@ STRINGS = {
     "live_stats": "Checks so far",
     "live_answered": "Answered", "live_interrupted": "Interrupted", "live_cancelled": "Cancelled",
     "live_note_html": "Answered means the platform returned a usable response. It is not the same as Found. Left out of the plan: {skipped} pairs. Identifiers asked nowhere: {notasked}. Latest platform to report: {current}; with checks in parallel this is not everything running now.",
+    # the same note for a run that has ended: nothing is running now, so it must not say so
+    "live_note_done_html": "Answered means the platform returned a usable response. It is not the same as Found. Left out of the plan: {skipped} pairs. Identifiers asked nowhere: {notasked}.",
     "live_none_yet": "none yet",
     "live_waiting": "Waiting for the first answers...",
     "live_checks_h": "Checks", "live_waiting_row": "waiting",

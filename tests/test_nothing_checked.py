@@ -111,6 +111,8 @@ async def test_the_live_page_of_a_run_that_asked_nothing_states_the_fact(
     assert "Run in progress" not in band
     assert "Results are partial" not in band
     assert "Finished: 0 of 0" not in text
+    # The not-asked note is for a run that is still going; this one has ended.
+    assert "not everything running now" not in text
 
 
 async def test_the_live_page_of_a_running_run_still_says_it_is_running(

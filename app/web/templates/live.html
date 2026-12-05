@@ -64,7 +64,7 @@
       arguments, which would print the span tags instead of using them. -#}
   {% set cur_value = '%s' % ((progress.current_source or S['live_none_yet'])|e) %}
   {% set cur_span = '<span id="n-current" class="mono">' ~ cur_value ~ '</span>' %}
-  <p class="hint">{{ S['live_note_html'].format(skipped=progress.skipped_pairs, notasked=progress.not_asked_targets, current=cur_span)|safe }}</p>
+  <p class="hint">{% if ended %}{{ S['live_note_done_html'].format(skipped=progress.skipped_pairs, notasked=progress.not_asked_targets) }}{% else %}{{ S['live_note_html'].format(skipped=progress.skipped_pairs, notasked=progress.not_asked_targets, current=cur_span)|safe }}{% endif %}</p>
 
   {#- A finished run gets no further event, so the first paint must already say so:
       seeding "waiting" here would leave that line waiting for something that never comes. -#}
