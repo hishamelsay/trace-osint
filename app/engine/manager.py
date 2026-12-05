@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy import func, select
 
+from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import InvestigationStatus
 from app.db.models import Finding, Investigation
@@ -117,6 +118,8 @@ class InvestigationEngine:
         self._lock = asyncio.Lock()
         self._shutdown_guard = asyncio.Lock()
         self._transport_close_task: asyncio.Task[None] | None = None
+        # The platform catalog is static, so one registry serves every run.
+        self._collectors = CollectorRegistry.default()
         self._started = False
         self._shutting_down = False
         self._shutdown_complete = False
@@ -697,7 +700,11 @@ class InvestigationEngine:
         """The worker in use, created from the request manager."""
         if self._requests is None:
             raise EngineShutdown("no request manager is configured")
-        return SourceWorker(request_manager=self._requests, database=self._database)
+        return SourceWorker(
+            request_manager=self._requests,
+            database=self._database,
+            collectors=self._collectors,
+        )
 
     def _publish(self, investigation_id: str, snapshot: ProgressSnapshot) -> None:
         """Push a progress snapshot to every subscriber."""

@@ -1,0 +1,82 @@
+"""Value objects for the collector layer.
+
+A :class:`Platform` is the whole description of a public source: where its API
+lives, which JSON shape it returns, which field carries the account identifier,
+and where its policy is published. A :class:`Detection` is the answer to one
+check - what was observed, how strong the evidence is, and what a reader is
+allowed to conclude from it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Mapping
+
+from app.core.states import FindingState, VerificationStatus
+
+#: Default handle shape: letters, digits, dot, dash and underscore, 1-39 chars.
+DEFAULT_HANDLE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$"
+
+
+@dataclass(frozen=True, slots=True)
+class Platform:
+    """One public platform a username can be checked against.
+
+    ``detection`` names the response shape the interpreter should expect:
+
+    * ``json_object`` - a JSON object for the account, or 404 when there is none
+    * ``json_array`` - a JSON list that is empty when there is no such account
+    * ``json_null_field`` - a JSON object whose identifier field is null, or
+      absent altogether, when there is no such account
+    * ``page`` - an HTML profile page, used only where no public API exists
+
+    ``identifier_field`` is the field the platform itself uses to name the
+    account. A match is only reported when that field equals the requested
+    handle, so a redirect, a rename or an error page cannot be read as a hit.
+    """
+
+    name: str
+    category: str
+    api_template: str
+    profile_template: str
+    detection: str
+    identifier_field: str | None
+    policy_url: str
+    policy_note: str
+    rate_limit_note: str
+    base_url: str
+    handle_pattern: str = DEFAULT_HANDLE_PATTERN
+    identifier_path: tuple[str, ...] = ()
+    requires_auth: bool = False
+    notes: str = ""
+    #: Whether a new installation should check this platform without an explicit
+    #: decision. A platform that has not been verified against a live endpoint
+    #: stays in the catalog (so its rules are reviewable and it can be enabled
+    #: deliberately) but is not registered by default.
+    enabled_by_default: bool = True
+    #: Why the platform is not enabled by default. Required when
+    #: ``enabled_by_default`` is False.
+    disabled_reason: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Detection:
+    """The result of checking one handle against one platform.
+
+    ``state`` is what the project's existing schema stores. ``verification``
+    and ``confidence`` describe the *evidence*, never the probability that two
+    accounts belong to the same person: that claim is out of scope.
+    """
+
+    state: FindingState
+    verification: VerificationStatus
+    confidence: float | None
+    evidence: str
+    public_url: str | None = None
+    http_status: int | None = None
+    detail: Mapping[str, Any] = field(default_factory=dict)
+
+    @property
+    def is_definitive(self) -> bool:
+        """Whether the detection says something about the target itself."""
+        return self.state in (FindingState.FOUND, FindingState.NOT_FOUND)

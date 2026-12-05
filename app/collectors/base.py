@@ -1,0 +1,96 @@
+"""One collector per platform, and the shared code they all use.
+
+A collector owns exactly three things: the platform it speaks for, the handle
+validation that platform requires, and the call to the shared interpreter. It
+does not perform HTTP itself when it runs inside the engine - the engine's
+request manager already enforces the network policy, retries, timeouts and
+per-host limits, and a second client would bypass all of that.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Protocol
+from urllib.parse import quote
+
+from app.collectors.detection import interpret, profile_url
+from app.collectors.models import Detection, Platform
+from app.core.states import FindingState, VerificationStatus
+from app.engine.models import FetchResult
+
+
+class Fetcher(Protocol):
+    """The one method a collector needs from the HTTP layer."""
+
+    async def fetch(self, url: str, *, label: str = "") -> FetchResult: ...
+
+
+class UsernameCollector:
+    """Check one username against one platform."""
+
+    def __init__(self, platform: Platform) -> None:
+        self._platform = platform
+        self._pattern = re.compile(platform.handle_pattern)
+
+    @property
+    def platform(self) -> Platform:
+        """The platform this collector speaks for."""
+        return self._platform
+
+    @property
+    def name(self) -> str:
+        """The platform name, as stored on a source row."""
+        return self._platform.name
+
+    def normalise(self, handle: str) -> str:
+        """Trim a leading @ and surrounding space from a handle."""
+        return handle.strip().lstrip("@").strip()
+
+    def invalid_reason(self, handle: str) -> str | None:
+        """Why this handle cannot be checked here, or None when it can."""
+        if not handle:
+            return "the handle is empty"
+        if not self._pattern.match(handle):
+            return (
+                f"'{handle}' is not a valid {self._platform.name} handle "
+                f"(the platform accepts {self._platform.handle_pattern})"
+            )
+        return None
+
+    def url_for(self, handle: str) -> str:
+        """The API URL for one handle."""
+        return self._platform.api_template.replace("{value}", quote(handle, safe=""))
+
+    def profile_url(self, handle: str) -> str:
+        """The public profile URL for one handle."""
+        return profile_url(self._platform, handle)
+
+    def interpret(self, handle: str, result: FetchResult) -> Detection:
+        """Classify a response that was fetched by someone else."""
+        return interpret(self._platform, handle, result)
+
+    def rejected(self, handle: str, reason: str) -> Detection:
+        """A detection for a handle that never reached the network."""
+        return Detection(
+            state=FindingState.UNKNOWN,
+            verification=VerificationStatus.INCONCLUSIVE,
+            confidence=None,
+            evidence=(
+                f"The handle was not checked against {self._platform.name}: {reason}. "
+                "Nothing was sent to the platform."
+            ),
+            public_url=None,
+        )
+
+    async def check(self, handle: str, *, fetcher: Fetcher, label: str = "") -> Detection:
+        """Fetch and classify one handle.
+
+        Used by the standalone runner; the engine calls :meth:`interpret` with a
+        response it fetched itself.
+        """
+        normalised = self.normalise(handle)
+        reason = self.invalid_reason(normalised)
+        if reason is not None:
+            return self.rejected(normalised, reason)
+        result = await fetcher.fetch(self.url_for(normalised), label=label or self.name)
+        return self.interpret(normalised, result)

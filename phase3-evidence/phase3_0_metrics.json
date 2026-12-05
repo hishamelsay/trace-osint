@@ -1,0 +1,117 @@
+{
+  "baseline_commit": "697eddeca6a89a458c9023c226d88d763f0912b0",
+  "baseline_subject": "Phase 2.1.1R: single-entry transport release and deterministic shutdown tests",
+  "branch": "main",
+  "new_files": {
+    "app/collectors/__init__.py": {
+      "lines": 26,
+      "sha256": "0c6e4690e4bee40befcc2aef7c84ffc433eae4bc58443319867d852b1efe65e8"
+    },
+    "app/collectors/models.py": {
+      "lines": 82,
+      "sha256": "e6623cd58bd4c301cb6b6fc7e168f9bb2e071c6b5a295317dccbc2e0bdae667e"
+    },
+    "app/collectors/platforms.py": {
+      "lines": 207,
+      "sha256": "fa853de09f72a59feafeb3cc01d7b3894632ed2889d4b7ef61f964e9548cc10a"
+    },
+    "app/collectors/detection.py": {
+      "lines": 354,
+      "sha256": "77382f15090c29f975f16becb3f1d819e9c9b23ca01f1ac3fdb5a7747f074ad9"
+    },
+    "app/collectors/base.py": {
+      "lines": 96,
+      "sha256": "33ab05d7d90c3d2a2a903cbdbe5aa090aa838cba197a19719998ce5ee9838e58"
+    },
+    "app/collectors/registry.py": {
+      "lines": 57,
+      "sha256": "40b6cd85ec57abe146e831961c4fbd797804ac268b2cc052566ecee620da53c7"
+    },
+    "app/collectors/runner.py": {
+      "lines": 81,
+      "sha256": "9a14f3cb284dc11515b134183da62030c8cfa4ef749ae37efb7bcb6c50b7536e"
+    },
+    "tests/test_collectors.py": {
+      "lines": 581,
+      "sha256": "094e54dcc7c2cd81dc28aa76391c84db7920c21bb4022cd9d996c6424713d3f3"
+    },
+    "tests/test_collectors_integration.py": {
+      "lines": 201,
+      "sha256": "f448724ffbb338a513e8d5031f836d1c2e328e679c3e0a069e1ea8930c46530a"
+    },
+    "scripts/register_platforms.py": {
+      "lines": 150,
+      "sha256": "42fae88e90faf13788d86c999bf3a3eada597c078d81b1f3f48ea0cba1b974c2"
+    },
+    "scripts/capture_platform_evidence.py": {
+      "lines": 155,
+      "sha256": "d7855f704bae409c9494934df5aa5586a6bc501fd0a6f0aa529de5eaf17ed14f"
+    },
+    "docs/collectors/README.md": {
+      "lines": 19,
+      "sha256": "3c585cfe509d60cf58b4cedd5c0596d7b2c2ba53868ec9bcf2a214889891edb5"
+    },
+    "docs/collectors/PLATFORM_MATRIX.md": {
+      "lines": 109,
+      "sha256": "a11a523d595c61d1282ac0abf90a8eda82e41a9f0621313b811c0396c9bd7d4d"
+    },
+    "docs/collectors/ARCHITECTURE.md": {
+      "lines": 129,
+      "sha256": "3ff30c2d3eca0309e6df7112d786e55b53b3aa7bd3568506601843614e7dee97"
+    },
+    "docs/collectors/DETECTION_RELIABILITY.md": {
+      "lines": 139,
+      "sha256": "9637412dea9bd23bd1f34bd4283b391be738ce7e0bef3224c44c557ec184edbf"
+    },
+    "docs/collectors/RESULT_SCHEMA.md": {
+      "lines": 131,
+      "sha256": "28743a6fabd9ea3d84220e75f1e4e318041f4f1fc3801097f30d143c366fe845"
+    },
+    "docs/collectors/SECURITY_PRIVACY.md": {
+      "lines": 111,
+      "sha256": "bbd9c176f7687b3524df449830d1c82c5317f1f07ab2362d01c0ad33385a2571"
+    },
+    "docs/collectors/TESTING.md": {
+      "lines": 113,
+      "sha256": "40b2914a15cfd9298eb276e2b59aa2595360b371cbb69fca0b35eb599484ef0e"
+    },
+    "docs/collectors/PHASE_3_1_PLAN.md": {
+      "lines": 167,
+      "sha256": "b60e66f39bd063ad1669d3e7eeb51ab3fe17ce35f57aac8c15db1ce951c2c746"
+    }
+  },
+  "modified_files": {
+    "app/engine/models.py": {
+      "lines": 212,
+      "sha256": "b59f62ab83e2e3972af1c5489e060cdc22c490af4cd0fb2561641f4cbbb4d2cb"
+    },
+    "app/engine/worker.py": {
+      "lines": 205,
+      "sha256": "1f9bd68b3fdbab0c4e50b036becf7cd7e50dbbdb270125ccd017f0031b091d01"
+    },
+    "app/engine/manager.py": {
+      "lines": 865,
+      "sha256": "c09d6372e9a0385773d26807eb0c796fc576265b02df1c18daffd1a751613316"
+    }
+  },
+  "collector_package_lines": 903,
+  "collector_test_lines": 581,
+  "integration_test_lines": 201,
+  "docs_lines": 918,
+  "probes": {
+    "captured_at": "2026-12-05T14:34:19+00:00",
+    "total": 32,
+    "by_kind": {
+      "existing": 12,
+      "absent": 6,
+      "policy": 6,
+      "excluded": 8
+    }
+  },
+  "evidence_sha256": "be74611ab7f892d73aa1e20efbde3872418a7c63e184ed37fa2e7cb5d1b4a0d9",
+  "staged_stat": "app/collectors/__init__.py                   |  26 ++\n app/collectors/base.py                       |  96 +++++\n app/collectors/detection.py                  | 354 ++++++++++++++++\n app/collectors/models.py                     |  82 ++++\n app/collectors/platforms.py                  | 207 ++++++++++\n app/collectors/registry.py                   |  57 +++\n app/collectors/runner.py                     |  81 ++++\n app/engine/manager.py                        |   9 +-\n app/engine/models.py                         |   9 +-\n app/engine/worker.py                         |  47 ++-\n docs/collectors/ARCHITECTURE.md              | 129 ++++++\n docs/collectors/DETECTION_RELIABILITY.md     | 139 +++++++\n docs/collectors/PHASE_3_1_PLAN.md            | 167 ++++++++\n docs/collectors/PLATFORM_MATRIX.md           | 109 +++++\n docs/collectors/README.md                    |  19 +\n docs/collectors/RESULT_SCHEMA.md             | 131 ++++++\n docs/collectors/SECURITY_PRIVACY.md          | 111 +++++\n docs/collectors/TESTING.md                   | 113 ++++++\n phase3-evidence/01_full_regression_suite.txt |  11 +\n phase3-evidence/02_collector_tests.txt       |   8 +\n phase3-evidence/03_import_graph.txt          | 195 +++++++++\n phase3-evidence/04_compileall.txt            |   0\n phase3-evidence/05_alembic_heads.txt         |   1 +\n phase3-evidence/06_git_status.txt            |  87 ++++\n phase3-evidence/07_modified_files_diff.txt   |  37 ++\n phase3-evidence/08_baseline_commit.txt       |   1 +\n phase3-evidence/09_register_platforms.txt    |  51 +++\n phase3-evidence/README.md                    |  26 ++\n phase3-evidence/phase3_0_metrics.json        | 116 ++++++\n phase3-evidence/platform-probes.json         | 433 ++++++++++++++++++++\n phase3-evidence/platform-probes.log          |  32 ++\n reports/PHASE_3_0_EXECUTION_REPORT.md        | 306 ++++++++++++++\n reports/PHASE_3_0_EXECUTION_REPORT.pdf       | Bin 0 -> 73345 bytes\n scripts/capture_platform_evidence.py         | 155 +++++++\n scripts/register_platforms.py                | 150 +++++++\n tests/test_collectors.py                     | 581 +++++++++++++++++++++++++++\n tests/test_collectors_integration.py         | 201 +++++++++\n 37 files changed, 4271 insertions(+), 6 deletions(-)",
+  "staged_files": 37,
+  "suite": "286 passed, 1 warning in 19.41s",
+  "collector_tests": "69 passed, 1 warning in 0.62s",
+  "untracked_files": 50
+}

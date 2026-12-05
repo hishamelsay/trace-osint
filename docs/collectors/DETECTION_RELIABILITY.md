@@ -1,0 +1,139 @@
+# Detection reliability assessment (Phase 3.0)
+
+What the collector is allowed to conclude from a response, how strong that
+conclusion is, and where it can still be wrong.
+
+The governing rule: **a response that does not answer the question is never
+recorded as an answer.** A block, a challenge page, a rate limit, a server error
+and a transport failure all mean "no information about the account", and they are
+stored that way.
+
+## The three fields
+
+| Field | Question it answers | Values |
+| --- | --- | --- |
+| `state` | What did the platform say about this handle? | `FOUND`, `NOT_FOUND`, `UNKNOWN`, `RATE_LIMITED`, `ERROR` |
+| `verification_status` | How well is that supported? | `VERIFIED` (the platform itself answered), `INDICATOR` (a page suggests it), `INCONCLUSIVE` (nothing usable) |
+| `confidence` | How strong is the evidence for existence at that moment? | `0.95` confirmed record, `0.9` clean absence, `0.6`/`0.5` page indicators, `null` otherwise |
+
+`confidence` is about the evidence for **existence**. It is not the probability
+that the account belongs to a particular person, and no field in the schema
+carries that claim.
+
+### The confidence model (signed off 2026-12-05)
+
+`0.95` and `0.9` are **evidence-strength scores on a fixed, documented scale,
+not calibrated probabilities.**
+
+| Score | What it encodes |
+| --- | --- |
+| `0.95` | the platform's own API record named this handle |
+| `0.9` | the platform's own clean absence answer: 404, empty array, null record |
+| `0.6` | a page-level not-found marker (reserved; no catalog platform uses it) |
+| `0.5` | a page that mentions the handle (reserved; no catalog platform uses it) |
+| `null` | no evidence either way |
+
+What these numbers do not mean:
+
+- They are not "95% likely this account is real", and they are certainly not
+  "95% likely this is the person".
+- They are not calibrated against any dataset. No labelled ground truth exists
+  for these platforms, so a calibration claim would be invented.
+- They are not comparable across platforms in a statistical sense. They record
+  which class of evidence produced the finding.
+- **No measured precision or recall is claimed anywhere in this project.** The
+  capture verifies response shapes and the two end states per platform; it is
+  not an evaluation against ground truth.
+
+## The decision table
+
+This is the complete policy, as implemented in `app/collectors/detection.py` and
+pinned by `tests/test_collectors.py`.
+
+| Response | `state` | `verification_status` | `confidence` |
+| --- | --- | --- | --- |
+| no response (transport failure) | `ERROR` | `INCONCLUSIVE` | – |
+| no response, retries exhausted on a rate-limit status | `RATE_LIMITED` | `INCONCLUSIVE` | – |
+| `429` | `RATE_LIMITED` | `INCONCLUSIVE` | – |
+| `403` with `x-ratelimit-remaining: 0` or `retry-after` | `RATE_LIMITED` | `INCONCLUSIVE` | – |
+| `401`, or `403` without rate-limit headers | `ERROR` | `INCONCLUSIVE` | – |
+| `500` and above | `ERROR` | `INCONCLUSIVE` | – |
+| `404` | `NOT_FOUND` | `VERIFIED` | `0.9` |
+| any other status (3xx, other 2xx) | `UNKNOWN` | `INCONCLUSIVE` | – |
+| `200`, body is not JSON | `UNKNOWN` | `INCONCLUSIVE` | – |
+| `200`, JSON array, empty | `NOT_FOUND` | `VERIFIED` | `0.9` |
+| `200`, JSON null body, or null/absent identifier field | `NOT_FOUND` | `VERIFIED` | `0.9` |
+| `200`, record names this handle | `FOUND` | `VERIFIED` | `0.95` |
+| `200`, record names a different handle | `UNKNOWN` | `INCONCLUSIVE` | – (`detail.returned_identifier`) |
+| `200`, record has no usable identifier field | `UNKNOWN` | `INCONCLUSIVE` | – |
+| `200`, JSON of the wrong shape | `UNKNOWN` | `INCONCLUSIVE` | – |
+| `200`, page with a not-found marker | `NOT_FOUND` | `INDICATOR` | `0.6` |
+| `200`, page mentioning the handle | `FOUND` | `INDICATOR` | `0.5` |
+| handle fails the platform's own pattern | `UNKNOWN` | `INCONCLUSIVE` | – (no request is made) |
+
+No catalog platform uses the `page` shape. It exists for a future platform whose
+only signal is HTML, and it is capped at `INDICATOR` precisely because a page
+cannot prove existence the way an API record can.
+
+## Measured reliability
+
+Observed on 2026-12-05 (`phase3-evidence/platform-probes.json`), one existing and
+one impossible handle per platform, plain HTTP client, no authentication.
+
+| Platform | Existing handle | Absent handle | What the collector records | Verdict |
+| --- | --- | --- | --- | --- |
+| github | `200` + `login` | `404` | `FOUND 0.95` / `NOT_FOUND 0.9` | verified against live responses |
+| gitlab | `200` + `username` in an array | `200` + `[]` | `FOUND 0.95` / `NOT_FOUND 0.9` | verified against live responses |
+| codeberg | `200` + `login` | `404` | `FOUND 0.95` / `NOT_FOUND 0.9` | verified against live responses |
+| hackernews | `200` + `id` | `200` + `null` | `FOUND 0.95` / `NOT_FOUND 0.9` | verified against live responses |
+| keybase | `200` + `them.basics.username` | `200` + `status.code 205`, no `them` | `FOUND 0.95` / `NOT_FOUND 0.9` | verified against live responses |
+| reddit | `403` + HTML | `403` + HTML | `ERROR`, inconclusive, for both | **no usable signal** from this network; disabled by default and not operational |
+
+Five of the six platforms answered exactly the way the catalog says, including
+the two shapes that are easy to get wrong: Hacker News answers `null` as the
+whole body, and Keybase answers a not-found code with the record key missing
+entirely. Both are now covered by fixtures taken from the observed bodies.
+
+Reddit's result is the reason the assessment matters: a collector that treated a
+`403` as "not found" would have produced two confident false negatives per check
+against a live platform. It records `ERROR` instead.
+
+## False positives
+
+A false positive is a `FOUND` for an account that does not exist, or that is not
+the one asked about.
+
+| Mechanism | Mitigation | Residual risk |
+| --- | --- | --- |
+| A `200` challenge or error page read as a profile | Body must parse as JSON of the documented shape, and the identifier field must name the handle | Low |
+| A redirect to a login or a different profile | The identifier must equal the requested handle; a different one is `UNKNOWN` with the returned identifier recorded | Low |
+| A platform answering `200` for any handle | Excluded from the catalog: telegram, tiktok, discord, facebook, instagram were observed doing exactly this | Low, because those platforms are out |
+| Case differences (`Alice` vs `alice`) | Compared case-insensitively, because platforms treat handles as case-insensitive | Negligible |
+| A handle that was renamed and now belongs to someone else | Cannot be detected from a single check; the platform returns the new owner's record | **Real**, unfixable at this layer |
+| Two different people using the same handle on different platforms | Not a collector question: the output is six existence facts, never a claim that they are one person | **Real**, and the schema has no field that could merge them |
+
+## False negatives
+
+A false negative is `NOT_FOUND` for an account that exists, or `UNKNOWN` where a
+definite answer was possible.
+
+| Mechanism | Mitigation | Residual risk |
+| --- | --- | --- |
+| Account deleted, suspended or made private | Nothing to mitigate: `404` means "not there at the time of the check", and the evidence says so | **Real**, and correctly reported |
+| Rate limit or block | Recorded as `RATE_LIMITED`/`ERROR`, never as absence | Low |
+| Wrong spelling, or a platform-specific alias | Validation runs first and refuses a handle the platform cannot have | Low |
+| A platform that requires authentication for the check | Excluded by the selection criteria | Low |
+| Platform-side inconsistency (cached `404` right after signup) | Re-checking later is the only remedy | Low |
+| Reddit from a blocked network | The result is `ERROR`, so the operator sees "unknown", not "absent" | **Real**, documented |
+
+## What the reliability assessment does not claim
+
+- No precision or recall figure is claimed for the six platforms. The capture
+  verifies the response shapes and the two end states per platform; it is not a
+  statistical evaluation against a ground-truth dataset, and presenting one
+  number as if it were would be fabricated precision.
+- No claim is made about behaviour from a different network, at a different rate,
+  or with a different client. Reddit already shows that the network changes the
+  answer.
+- No claim is made that a `FOUND` identifies a person. It identifies an account
+  that exists at the time of the check.

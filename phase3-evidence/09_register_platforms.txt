@@ -1,0 +1,51 @@
+\$ python -m scripts.register_platforms   # first run on a fresh database
+create  github      code_hosting   https://api.github.com/users/{value}
+create  gitlab      code_hosting   https://gitlab.com/api/v4/users?username={value}
+create  codeberg    code_hosting   https://codeberg.org/api/v1/users/{value}
+skip    reddit      disabled by default: Detection is not operational: on 2026-12-05 the endpoint answered 403 for two existing accounts and for a handle that cannot exist. Enable it only after a capture from the deployment network shows a clean existing/absent pair.
+create  hackernews  community      https://hacker-news.firebaseio.com/v0/user/{value}.json
+create  keybase     identity       https://keybase.io/_/api/1.0/user/lookup.json?username={value}
+
+created 5, updated 0, unchanged 0, skipped 1
+Skipped platforms are in the catalog but not enabled; pass --include-disabled to register one deliberately.
+
+\$ python -m scripts.register_platforms   # second run (idempotent)
+keep    github      already registered
+keep    gitlab      already registered
+keep    codeberg    already registered
+skip    reddit      disabled by default: Detection is not operational: on 2026-12-05 the endpoint answered 403 for two existing accounts and for a handle that cannot exist. Enable it only after a capture from the deployment network shows a clean existing/absent pair.
+keep    hackernews  already registered
+keep    keybase     already registered
+
+created 0, updated 0, unchanged 5, skipped 1
+Skipped platforms are in the catalog but not enabled; pass --include-disabled to register one deliberately.
+
+\$ python -m scripts.register_platforms --dry-run
+keep    github      already registered
+keep    gitlab      already registered
+keep    codeberg    already registered
+skip    reddit      disabled by default: Detection is not operational: on 2026-12-05 the endpoint answered 403 for two existing accounts and for a handle that cannot exist. Enable it only after a capture from the deployment network shows a clean existing/absent pair.
+keep    hackernews  already registered
+keep    keybase     already registered
+
+would create 0, updated 0, unchanged 5, skipped 1
+Skipped platforms are in the catalog but not enabled; pass --include-disabled to register one deliberately.
+Dry run: nothing was written.
+
+\$ python -m scripts.register_platforms --include-disabled   # deliberate opt-in
+keep    github      already registered
+keep    gitlab      already registered
+keep    codeberg    already registered
+create  reddit      social         https://www.reddit.com/user/{value}/about.json
+keep    hackernews  already registered
+keep    keybase     already registered
+
+created 1, updated 0, unchanged 5, skipped 0
+
+\$ sources in the database
+codeberg
+github
+gitlab
+hackernews
+keybase
+reddit

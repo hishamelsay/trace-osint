@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Mapping, Sequence
 
-from app.core.states import FindingState
+from app.core.states import FindingState, VerificationStatus
 
 
 def utcnow() -> datetime:
@@ -100,6 +100,13 @@ class TaskOutcome:
     error: str | None = None
     duration_seconds: float = 0.0
     bytes_received: int = 0
+    # What a platform collector concluded, when one interpreted this response.
+    # Left unset by the transport-only path, which records that a check ran
+    # without claiming anything about the account.
+    verification: VerificationStatus | None = None
+    confidence: float | None = None
+    evidence: str | None = None
+    public_url: str | None = None
 
     @property
     def succeeded(self) -> bool:

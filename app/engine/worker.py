@@ -13,6 +13,7 @@ import asyncio
 import time
 from typing import Callable
 
+from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import FindingState, VerificationStatus, classify_transport_status
 from app.db.repositories.engine_tasks import EngineTaskRepository
@@ -34,10 +35,15 @@ class SourceWorker:
         request_manager: HttpRequestManager,
         database: Database,
         clock: Callable[[], float] = time.perf_counter,
+        collectors: CollectorRegistry | None = None,
     ) -> None:
         self._requests = request_manager
         self._database = database
         self._clock = clock
+        # A source only gets platform-aware detection when a collector exists for
+        # its name and the target is a username. Everything else keeps the
+        # transport-only classification, which is what every earlier phase used.
+        self._collectors = collectors
 
     async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
         """Run one task and persist its task row and finding."""
@@ -67,8 +73,39 @@ class SourceWorker:
         await self._persist(task, investigation_id, outcome, result)
         return outcome
 
+    def _collector_for(self, task: TaskSpec):
+        """The platform collector for this task, when there is one."""
+        if self._collectors is None or task.target.kind != "username":
+            return None
+        return self._collectors.get(task.source.name)
+
     def _classify(self, task: TaskSpec, result: FetchResult, duration: float) -> TaskOutcome:
-        """Map a fetch result to a task status and a finding state."""
+        """Map a fetch result to a task status and a finding state.
+
+        When a platform collector exists for this source, the collector reads the
+        response and decides the state, verification, confidence and evidence.
+        Otherwise the transport status is all this phase can honestly record.
+        """
+        collector = self._collector_for(task)
+        if collector is not None:
+            detection = collector.interpret(collector.normalise(task.target.value), result)
+            status = TaskStatus.COMPLETED
+            if detection.state in (FindingState.ERROR, FindingState.RATE_LIMITED):
+                status = TaskStatus.FAILED
+            return TaskOutcome(
+                task=task,
+                status=status,
+                state=detection.state,
+                attempts=result.attempts,
+                http_status=result.status,
+                error=result.error,
+                duration_seconds=duration,
+                bytes_received=len(result.body),
+                verification=detection.verification,
+                confidence=detection.confidence,
+                evidence=detection.evidence,
+                public_url=detection.public_url,
+            )
         if result.status is None:
             state = FindingState.RATE_LIMITED if result.error_type == "status" else FindingState.ERROR
             return TaskOutcome(
@@ -144,9 +181,11 @@ class SourceWorker:
                 target_id=task.target.id,
                 source=source,
                 state=outcome.state,
-                verification_status=VerificationStatus.INCONCLUSIVE,
-                evidence_summary=evidence,
-                public_url=result.url if result and result.status is not None else None,
+                verification_status=outcome.verification or VerificationStatus.INCONCLUSIVE,
+                evidence_summary=outcome.evidence or evidence,
+                confidence=outcome.confidence,
+                public_url=outcome.public_url
+                or (result.url if result and result.status is not None else None),
             )
 
     @staticmethod
