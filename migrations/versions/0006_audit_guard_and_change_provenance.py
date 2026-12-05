@@ -16,6 +16,12 @@ Phase 3.4. Three gaps this revision closes:
 The tombstone sentence is written out here as a literal because a migration is a
 frozen record: ``tests/test_audit_log.py`` fails if it drifts from
 ``app.db.models.AUDIT_TOMBSTONE_SUMMARY``.
+
+**Only SQLite has been exercised.** The trigger bodies are written per dialect and the
+PostgreSQL branch is reviewed, but no PostgreSQL server has been run against it: the
+tests and every deployment so far are SQLite. Before this migration is used on
+PostgreSQL, run it there and prove three things on a real database - the tombstone
+transition succeeds, an ordinary ``UPDATE`` is refused, and a ``DELETE`` is refused.
 """
 
 from __future__ import annotations

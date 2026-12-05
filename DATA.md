@@ -62,3 +62,15 @@ If a platform's capture ever has to come out - a takedown request, a change of t
 delete the file, update the test that reads it, and record the reason in the phase's
 report. The tests fail loudly rather than silently falling back to a guess, which is
 the point.
+
+## Known items in the history
+
+- `reports/TRACE_OSINT_phase0_snapshot.tar.gz` was a source snapshot committed in the
+  Phase 1 history and removed from the tree later. It stays in the history on purpose:
+  rewriting that far back would change every commit hash for a dump that contains no
+  secret and no personal data. A clone still carries it.
+- `docs/audit/` was internal working material. It is out of the tree and out of every
+  commit, and `.gitignore` keeps it from returning.
+- One operator phone number appeared in early commits and in the test suite as a worked
+  example. It was replaced with a synthetic number and the history was rewritten so it
+  appears in no commit.
