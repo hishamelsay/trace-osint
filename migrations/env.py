@@ -61,7 +61,30 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def _widen_version_table(connection: Connection) -> None:
+    """Give ``alembic_version.version_num`` room for long revision identifiers.
+
+    Alembic creates that column as ``VARCHAR(32)``. SQLite ignores the length, so
+    a long revision id only fails on PostgreSQL, where writing one raises
+    "value too long for type character varying(32)" and the chain stops partway.
+    Revision ids in this project are longer than 32 characters, so the column is
+    widened before Alembic touches it, on PostgreSQL only.
+    """
+    if connection.dialect.name != "postgresql":
+        return
+    connection.exec_driver_sql(
+        "CREATE TABLE IF NOT EXISTS alembic_version ("
+        "version_num VARCHAR(255) NOT NULL, "
+        "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"
+    )
+    connection.exec_driver_sql(
+        "ALTER TABLE alembic_version ALTER COLUMN version_num TYPE VARCHAR(255)"
+    )
+    connection.commit()
+
+
 def _run_migrations(connection: Connection) -> None:
+    _widen_version_table(connection)
     context.configure(
         connection=connection,
         target_metadata=target_metadata,

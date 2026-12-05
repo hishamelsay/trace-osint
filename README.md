@@ -322,3 +322,23 @@ same person, and the API says so where confidence is exposed. See
 - `docs/architecture.md` - layers, packages, configuration and data flow
 - `docs/api.md` - endpoints, payloads and error codes
 - `docs/decisions.md` - decisions carried forward to later phases
+
+## Deployment
+
+This repository is deployed on Render's free tier, from the `main` branch: a
+push to `main` rebuilds and redeploys the service automatically, and nothing
+has to be triggered by hand.
+
+Two things about the free tier are worth knowing before you open the link:
+
+- A free service sleeps after fifteen minutes without traffic. The first click
+  after that waits up to about a minute while it starts, and Render shows its
+  own loading page in the meantime. It is not broken; it is waking up.
+- The service's local filesystem is discarded on every deploy, restart and
+  sleep. The database therefore lives outside the service, in a managed
+  PostgreSQL instance; `TRACE_DATABASE_URL` is set in the host's environment and
+  never in this repository.
+
+The start command applies the migration chain (`alembic upgrade head`) before
+starting uvicorn, because the application refuses to serve a database that is
+not at the schema head it ships.
