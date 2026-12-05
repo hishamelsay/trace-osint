@@ -1,1 +1,7 @@
-?? phase211r-evidence/
+ M phase211r-evidence/01_pytest_full.txt
+ M phase211r-evidence/02_cancellation_tests.txt
+ M phase211r-evidence/03_cancellation_consistency.txt
+ M phase211r-evidence/04_planning_benchmark.txt
+ M phase211r-evidence/05_batch_rss.txt
+ M phase211r-evidence/08_git_log.txt
+ M phase211r-evidence/08_repo_hygiene.txt

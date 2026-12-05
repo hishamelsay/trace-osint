@@ -1,7 +1,9 @@
- combinations        run  progress cancelled  rows cancelled  progress completed  rows completed  agree
-----------------------------------------------------------------------------------------------------------
-        5,000    0.782 s               4,948           4,948               5,000              52  False
-       20,000    2.234 s              19,949          19,949              20,000              51  False
-       50,000    5.208 s              49,949          49,949              50,000              51  False
+ combinations       run  rows total  rows cancelled  prog cancelled  rows completed  prog successful  agree
+----------------------------------------------------------------------------------------------------------------
+        5,000   0.782 s       5,000           4,948           4,948              52               52   True
+       20,000   2.234 s      20,000          19,949          19,949              51               51   True
+       50,000   5.208 s      50,000          49,949          49,949              51               51   True
 
-progress completed = terminal total; rows completed + failed = the same set.
+progress completed is the terminal total; the successful count is derived from it the
+same way the snapshot derives it, so the two views are compared on one definition.
+every row agrees: True

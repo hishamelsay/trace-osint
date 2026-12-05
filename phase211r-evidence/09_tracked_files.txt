@@ -1,5 +1,5 @@
 $ git ls-files | wc -l
-259
+275
 
 .env.example
 .gitignore
@@ -204,6 +204,21 @@ phase211-evidence/12_test_counts.txt
 phase211-evidence/build_p211_markdown.py
 phase211-evidence/build_p211_report.py
 phase211-evidence/rpt211_common.py
+phase211r-evidence/01_pytest_full.txt
+phase211r-evidence/02_cancellation_tests.txt
+phase211r-evidence/03_cancellation_consistency.txt
+phase211r-evidence/03_cancellation_stress.json
+phase211r-evidence/04_planning_benchmark.txt
+phase211r-evidence/05_batch_rss.txt
+phase211r-evidence/06_plan_tests.txt
+phase211r-evidence/07_settings_migration.txt
+phase211r-evidence/08_git_log.txt
+phase211r-evidence/08_repo_hygiene.txt
+phase211r-evidence/09_project_tree.txt
+phase211r-evidence/09_tracked_files.txt
+phase211r-evidence/10_import_graph.txt
+phase211r-evidence/10_test_counts.txt
+phase211r-evidence/MANIFEST.md
 pyproject.toml
 reports/TRACE_OSINT_Phase0_Report.pdf
 reports/TRACE_OSINT_Phase1.1_Report.pdf
@@ -219,6 +234,7 @@ requirements-dev.txt
 requirements.txt
 scripts/benchmark_batch_rss.py
 scripts/benchmark_planning.py
+scripts/cancellation_consistency_table.py
 scripts/capture_evidence.sh
 scripts/capture_evidence_11.sh
 scripts/capture_evidence_12.sh

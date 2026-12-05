@@ -1,3 +1,4 @@
+2ae9a85 Evidence: compare the two cancellation views on one definition
 8d2fec6 Phase 2.1.1 remediation: benchmarks, docs, evidence harness
 5d102f2 Benchmark: isolated lazy versus materialised planning, one process per mode
 2fc0a3d Phase 2.1.1 remediation: cancellation accounting from the persisted rows
@@ -11,4 +12,3 @@ e2ccc73 Phase 2.1: pinned destinations, Retry-After deferral, bounded dispatch a
 bb10a03 Phase 2: evidence captures, report and snapshot
 e187ec9 Phase 2: asynchronous investigation engine with bounded concurrency, SSRF-safe requests, retries and SSE progress
 054cf97 Phase 1.2: repository evidence refreshed at delivery
-ef01a63 Phase 1.2: evidence captures, report and snapshot

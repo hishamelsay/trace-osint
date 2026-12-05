@@ -28,4 +28,4 @@ tests/test_engine_lifecycle.py::test_status_is_cancelled_and_partial_results_sta
     from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================= 14 passed, 16 deselected, 1 warning in 3.29s =================
+================= 14 passed, 16 deselected, 1 warning in 2.32s =================

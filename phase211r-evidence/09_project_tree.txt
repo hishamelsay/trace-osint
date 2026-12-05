@@ -49,6 +49,7 @@ docs/decisions.md
 docs/engine.md
 scripts/benchmark_batch_rss.py
 scripts/benchmark_planning.py
+scripts/cancellation_consistency_table.py
 scripts/capture_evidence.sh
 scripts/capture_evidence_11.sh
 scripts/capture_evidence_12.sh

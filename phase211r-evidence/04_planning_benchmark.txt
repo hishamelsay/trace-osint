@@ -1,7 +1,7 @@
 mode           targets  sources   tasks   seconds   alloc peak  bytes/task
 --------------------------------------------------------------------------
-materialized      2000       25   50000    0.0662    4.422 MiB       92.75
-lazy              2000       25   50000    0.0674    0.123 MiB        2.58
+materialized      2000       25   50000    0.0623    4.422 MiB       92.75
+lazy              2000       25   50000    0.0645    0.123 MiB        2.58
 
 identical task sequence in both modes: True
 python 3.12.16 on Linux 7.3.4 (x86_64)
@@ -14,12 +14,12 @@ RSS peak is ru_maxrss for that process and is reported per process, not as a del
     "targets": 2000,
     "sources": 25,
     "total_tasks": 50000,
-    "seconds": 0.0662,
+    "seconds": 0.0623,
     "allocation_peak_bytes": 4637260,
     "allocation_peak_mib": 4.422,
     "bytes_per_task": 92.75,
-    "rss_peak_mib": 34.17,
-    "rss_baseline_mib": 18.74,
+    "rss_peak_mib": 34.21,
+    "rss_baseline_mib": 18.76,
     "sequence_digest": "f62ef31e95ea196c6c4696b10eb2b06b99ad7c22de7ad2f38c2703cd99a3045b",
     "python": "3.12.16",
     "platform": "Linux 7.3.4 (x86_64)",
@@ -30,12 +30,12 @@ RSS peak is ru_maxrss for that process and is reported per process, not as a del
     "targets": 2000,
     "sources": 25,
     "total_tasks": 50000,
-    "seconds": 0.0674,
+    "seconds": 0.0645,
     "allocation_peak_bytes": 129240,
     "allocation_peak_mib": 0.123,
     "bytes_per_task": 2.58,
-    "rss_peak_mib": 19.8,
-    "rss_baseline_mib": 18.76,
+    "rss_peak_mib": 19.83,
+    "rss_baseline_mib": 18.79,
     "sequence_digest": "f62ef31e95ea196c6c4696b10eb2b06b99ad7c22de7ad2f38c2703cd99a3045b",
     "python": "3.12.16",
     "platform": "Linux 7.3.4 (x86_64)",
