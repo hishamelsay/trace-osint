@@ -43,6 +43,12 @@ def new_investigation_id() -> str:
     return uuid.uuid4().hex
 
 
+#: The actor recorded when a request names nobody. It is a fact about the record,
+#: not a stand-in name: an audit row that says "unattributed" is telling the truth
+#: about what the system knows, which is better than inventing a person.
+UNATTRIBUTED_OPERATOR: Final[str] = "unattributed"
+
+
 class Investigation(Base, TimestampMixin):
     """One investigation run over one or more targets."""
 
@@ -50,6 +56,19 @@ class Investigation(Base, TimestampMixin):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_investigation_id)
     label: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    #: Who asked for this investigation. Self-declared, because there is no
+    #: authentication yet: it records the name the caller gave, and
+    #: ``UNATTRIBUTED_OPERATOR`` when they gave none. Every audit entry written for
+    #: the investigation carries it as its actor, so the log answers who as well as
+    #: what and when. The width matches ``audit_log.actor``: a name this column
+    #: accepts must be a name the log can hold, or an accepted request could not be
+    #: recorded.
+    operator: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=UNATTRIBUTED_OPERATOR,
+        server_default=UNATTRIBUTED_OPERATOR,
+    )
     status: Mapped[str] = mapped_column(
         String(16), default=InvestigationStatus.PENDING.value, nullable=False, index=True
     )
@@ -413,7 +432,11 @@ class AuditEntry(Base, TimestampMixin):
     #: Deliberately not a foreign key: the log outlives the row it describes.
     investigation_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)
     action: Mapped[str] = mapped_column(String(48), nullable=False, index=True)
-    actor: Mapped[str] = mapped_column(String(32), nullable=False, default="system")
+    #: Who acted. No default: an entry that does not say who acted must not be
+    #: writable, because a default would answer the question with an invention.
+    #: ``AuditRepository.append`` requires it, and since revision 0008 the column
+    #: has no server default either.
+    actor: Mapped[str] = mapped_column(String(32), nullable=False)
     #: What was asked, in the same plain words the summary uses.
     subject: Mapped[Optional[str]] = mapped_column(String(254), nullable=True)
     #: The sentence a reviewer reads. Redacted on deletion.

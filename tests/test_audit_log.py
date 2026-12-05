@@ -102,6 +102,7 @@ async def test_an_entry_cannot_be_rewritten(db) -> None:  # type: ignore[no-unty
     session = db.session()
     try:
         entry = await AuditRepository(session).append(
+            actor="tester",
             action="investigation.created", summary="Created investigation x for 1 identifier."
         )
         entry.summary = "Something else entirely."
@@ -118,6 +119,7 @@ async def test_an_entry_cannot_be_deleted(db) -> None:  # type: ignore[no-untype
     session = db.session()
     try:
         entry = await AuditRepository(session).append(
+            actor="tester",
             action="investigation.created", summary="Created investigation x for 1 identifier."
         )
 
@@ -183,6 +185,7 @@ async def test_a_redaction_cannot_change_what_happened(db) -> None:  # type: ign
     session = db.session()
     try:
         entry = await AuditRepository(session).append(
+            actor="tester",
             action="investigation.created", summary="Created investigation x for 1 identifier."
         )
         entry._redaction_authorised = True  # type: ignore[attr-defined]
@@ -204,6 +207,7 @@ async def test_redacting_twice_changes_nothing_more(session) -> None:  # type: i
         [TargetSpec(TargetKind.USERNAME, "alice")]
     )
     await audit.append(
+        actor="tester",
         action="investigation.created",
         investigation_id=investigation.id,
         summary="Created x.",
@@ -225,7 +229,9 @@ async def test_redacting_twice_changes_nothing_more(session) -> None:  # type: i
 async def test_an_entry_requires_a_sentence(session) -> None:  # type: ignore[no-untyped-def]
     """An entry without a readable summary would be unreadable in the log."""
     with pytest.raises(ValueError, match="plain-language summary"):
-        await AuditRepository(session).append(action="investigation.created", summary="   ")
+        await AuditRepository(session).append(
+            action="investigation.created", summary="   ", actor="tester"
+        )
 
 
 async def test_the_api_exposes_the_log_of_one_investigation(client) -> None:  # type: ignore[no-untyped-def]

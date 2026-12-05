@@ -195,6 +195,31 @@ into every result (`workload.real_worker_execute`,
 `workload.every_task_terminal`), and it refuses `--no-persist` for any size other
 than the 50,000 dispatch-only case.
 
+## Operator identity and the not-asked record (Phase 4)
+
+Two things a run has to be able to answer about itself.
+
+**Who ran it.** An investigation records the operator who asked for it, and the
+engine copies that name onto every audit entry it writes for the run: the start,
+each check, the cancellation. The audit table has had an actor column since Phase
+3, but nothing wrote a person into it until now - every entry said `system`, which
+is a claim about the software rather than about who asked. The name is
+self-declared, because there is no authentication yet, and it is normalised and
+restricted so it cannot imitate the rest of a sentence. When nobody was named the
+entry says `unattributed` in the actor column and in its own words; a log that
+said `system` would be inventing an actor, and a NULL would invite a later guess.
+
+**What it did not ask.** A source that cannot answer for a target kind never
+receives the value (see the plan's kind support). That leaves a reader with an
+empty result and no way to tell "not asked" from "asked and found nothing". The
+run's start entry therefore names the targets no approved source can check and
+counts the pairs the plan left out, and the progress snapshot carries the same two
+numbers. A target that was never sent is not a failed check: it never enters the
+failed or cancelled counters, and no probe entry is written for it.
+
+The durable record is the audit entry. Progress reads it back for a finished run,
+so the numbers survive the process that produced them.
+
 ## Concurrency
 
 `max_concurrent_requests` caps all in-flight requests in the process.

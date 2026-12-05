@@ -61,7 +61,9 @@ class StubWorker:
         self.peak = 0
         self.peak_tasks = 0
 
-    async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+    async def execute(
+        self, task: TaskSpec, *, investigation_id: str, operator: str = "unattributed"
+    ) -> TaskOutcome:
         self.started.append(task.key)
         self.active += 1
         self.peak = max(self.peak, self.active)

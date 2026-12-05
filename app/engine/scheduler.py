@@ -29,6 +29,7 @@ from typing import Callable, Iterable
 
 from app.core.logging import get_logger
 from app.core.states import FindingState
+from app.db.models import UNATTRIBUTED_OPERATOR
 from app.engine.exceptions import EngineError
 from app.engine.models import ProgressSnapshot, TaskOutcome, TaskSpec, TaskStatus
 from app.engine.progress import ProgressTracker
@@ -116,6 +117,7 @@ class TaskScheduler:
         investigation_id: str,
         tasks: Iterable[TaskSpec],
         tracker: ProgressTracker,
+        operator: str = UNATTRIBUTED_OPERATOR,
     ) -> list[TaskOutcome]:
         """Execute every task, isolating each failure from the others.
 
@@ -155,7 +157,9 @@ class TaskScheduler:
                         return
                     self._emit(tracker.started(task.source.name))
                     try:
-                        outcome = await self._worker.execute(task, investigation_id=investigation_id)
+                        outcome = await self._worker.execute(
+                            task, investigation_id=investigation_id, operator=operator
+                        )
                     except asyncio.CancelledError:
                         raise
                     except EngineError as exc:  # pragma: no cover - the worker classifies these

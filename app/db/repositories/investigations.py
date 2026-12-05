@@ -18,6 +18,7 @@ from sqlalchemy.orm import selectinload
 from app.core.states import FindingState, InvestigationStatus, TargetKind, VerificationStatus
 from app.db.base import utcnow
 from app.db.models import (
+    UNATTRIBUTED_OPERATOR,
     EngineTask,
     Finding,
     FindingChange,
@@ -60,6 +61,7 @@ class InvestigationRepository:
         targets: Sequence[TargetSpec],
         label: str | None = None,
         selected_sources: Sequence[str] | None = None,
+        operator: str | None = None,
     ) -> Investigation:
         """Persist a new investigation with its targets and return it fully loaded.
 
@@ -69,6 +71,7 @@ class InvestigationRepository:
         """
         investigation = Investigation(
             label=label,
+            operator=operator or UNATTRIBUTED_OPERATOR,
             status=InvestigationStatus.PENDING.value,
             selected_sources=list(selected_sources) if selected_sources is not None else None,
             targets=[Target(kind=spec.kind.value, value=spec.value) for spec in targets],

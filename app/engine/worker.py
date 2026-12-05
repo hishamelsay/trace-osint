@@ -21,6 +21,7 @@ from app.core.states import (
     VerificationStatus,
     classify_transport_status,
 )
+from app.db.models import UNATTRIBUTED_OPERATOR
 from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.audit import record_probe
 from app.db.repositories.audit import AuditRepository
@@ -52,8 +53,19 @@ class SourceWorker:
         # transport-only classification, which is what every earlier phase used.
         self._collectors = collectors
 
-    async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
-        """Run one task and persist its task row and finding."""
+    async def execute(
+        self,
+        task: TaskSpec,
+        *,
+        investigation_id: str,
+        operator: str = UNATTRIBUTED_OPERATOR,
+    ) -> TaskOutcome:
+        """Run one task and persist its task row and finding.
+
+        ``operator`` is the name recorded on the investigation that owns this task.
+        Every audit entry the task writes carries it as the actor, so the log
+        answers who asked for the check as well as what it returned.
+        """
         if not self._can_answer(task):
             # The plan leaves these pairs out, so reaching this means a durable row
             # that predates the rule. The request is not sent: it would disclose the
@@ -74,7 +86,7 @@ class SourceWorker:
                     "Nothing is claimed about the target."
                 ),
             )
-            await self._persist(task, investigation_id, outcome, None)
+            await self._persist(task, investigation_id, outcome, None, operator)
             return outcome
         url = task.source.url_for(task.target.value)
         started = self._clock()
@@ -95,7 +107,7 @@ class SourceWorker:
                 error=str(exc),
                 duration_seconds=self._clock() - started,
             )
-            await self._persist(task, investigation_id, outcome, None)
+            await self._persist(task, investigation_id, outcome, None, operator)
             return outcome
         duration = self._clock() - started
         try:
@@ -124,7 +136,7 @@ class SourceWorker:
                     "check produced no usable answer. Nothing is claimed about the target."
                 ),
             )
-        await self._persist(task, investigation_id, outcome, result)
+        await self._persist(task, investigation_id, outcome, result, operator)
         return outcome
 
     def _collector_for(self, task: TaskSpec):
@@ -212,6 +224,7 @@ class SourceWorker:
         investigation_id: str,
         outcome: TaskOutcome,
         result: FetchResult | None,
+        operator: str = UNATTRIBUTED_OPERATOR,
     ) -> None:
         """Store the task result and the finding in one short transaction."""
         evidence = self._evidence_text(task, outcome, result)
@@ -267,6 +280,7 @@ class SourceWorker:
                     observation_id=observation.id,
                     change=change,
                     observation_count=observation.observation_count,
+                    operator=operator,
                 )
 
     @staticmethod

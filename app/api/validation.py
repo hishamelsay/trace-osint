@@ -12,13 +12,14 @@ argument, which is what makes two applications in one process independent.
 
 from __future__ import annotations
 
+import re
 from typing import Sequence
 
 from app.api.schemas import TargetIn
 from app.core.config import Settings
 from app.core.errors import ValidationFailedError
 from app.core.identifiers import normalise_for_kind
-from app.db.models import Source
+from app.db.models import UNATTRIBUTED_OPERATOR, Source
 from app.db.repositories import TargetSpec
 
 
@@ -66,6 +67,41 @@ def normalise_targets(targets: Sequence[TargetIn], settings: Settings) -> list[T
     if problems:
         raise ValidationFailedError(problems)
     return specs
+
+
+#: What an operator name may contain. Deliberately narrow: it goes into audit
+#: sentences and log lines, so it may not carry punctuation that would let a name
+#: imitate the rest of a sentence.
+OPERATOR_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._@+-]{0,31}$")
+
+
+def normalise_operator(value: str | None) -> str:
+    """Return the operator to record, or raise a field-level 422.
+
+    ``None`` and a blank string mean nobody was named, and the investigation is
+    recorded as unattributed. That is a fact about the record rather than a
+    placeholder: the audit log then says it does not know who asked, instead of
+    naming a person it was never told about.
+    """
+    if value is None:
+        return UNATTRIBUTED_OPERATOR
+    candidate = " ".join(value.split())
+    if not candidate:
+        return UNATTRIBUTED_OPERATOR
+    if not OPERATOR_PATTERN.match(candidate):
+        raise ValidationFailedError(
+            [
+                {
+                    "field": "operator",
+                    "message": (
+                        "Value error, an operator name is 1-32 characters of letters, digits, "
+                        "space and . _ @ + -, and starts with a letter or digit"
+                    ),
+                    "type": "value_error",
+                }
+            ],
+        )
+    return candidate
 
 
 def normalise_source_selection(

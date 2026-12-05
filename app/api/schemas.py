@@ -73,6 +73,16 @@ class InvestigationCreate(BaseModel):
 
     targets: list[TargetIn] = Field(min_length=1, max_length=20)
     label: str | None = Field(default=None, max_length=120)
+    operator: str | None = Field(
+        default=None,
+        max_length=32,
+        description=(
+            "Who is asking for this investigation. Recorded on the investigation and on "
+            "every audit entry written for it. There is no authentication yet, so this is "
+            "a self-declared name; when it is omitted the investigation is recorded as "
+            "'unattributed'."
+        ),
+    )
     sources: list[str] | None = Field(
         default=None,
         min_length=1,
@@ -228,6 +238,9 @@ class InvestigationOut(BaseModel):
     id: str
     status: InvestigationStatus
     label: str | None
+    operator: str = Field(
+        description="Who asked for this investigation, or 'unattributed' when nobody was named."
+    )
     created_at: datetime
     updated_at: datetime
     targets: list[TargetOut] = Field(default_factory=list)
@@ -249,6 +262,7 @@ class InvestigationOut(BaseModel):
             id=investigation.id,
             status=InvestigationStatus(investigation.status),
             label=investigation.label,
+            operator=investigation.operator,
             created_at=investigation.created_at,
             updated_at=investigation.updated_at,
             targets=[TargetOut.model_validate(target) for target in investigation.targets],
@@ -295,6 +309,17 @@ class ProgressOut(BaseModel):
     failed_tasks: int
     cancelled_tasks: int
     interrupted_tasks: int = 0
+    skipped_pairs: int = Field(
+        default=0,
+        description=(
+            "Target-and-source pairs the plan left out because the source cannot answer for "
+            "that target kind. These were never sent, so they are not failures."
+        ),
+    )
+    not_asked_targets: int = Field(
+        default=0,
+        description="Targets no approved source can check, so they were not asked anywhere.",
+    )
     current_source: str | None = None
     progress_percent: int
     started_at: datetime | None = None
@@ -318,6 +343,8 @@ class ProgressOut(BaseModel):
             failed_tasks=snapshot.failed_tasks,  # type: ignore[attr-defined]
             cancelled_tasks=snapshot.cancelled_tasks,  # type: ignore[attr-defined]
             interrupted_tasks=getattr(snapshot, "interrupted_tasks", 0),
+            skipped_pairs=getattr(snapshot, "skipped_pairs", 0),
+            not_asked_targets=getattr(snapshot, "not_asked_targets", 0),
             current_source=snapshot.current_source,  # type: ignore[attr-defined]
             progress_percent=snapshot.progress_percent,  # type: ignore[attr-defined]
             started_at=snapshot.started_at,  # type: ignore[attr-defined]

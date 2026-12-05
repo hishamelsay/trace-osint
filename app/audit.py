@@ -17,10 +17,10 @@ a name here, in one reviewable place.
 
 from __future__ import annotations
 
-from typing import Any, Final
+from typing import Any, Final, Sequence
 
 from app.core.states import FindingState, VerificationStatus
-from app.db.models import AuditEntry, FindingChange
+from app.db.models import UNATTRIBUTED_OPERATOR, AuditEntry, FindingChange
 from app.db.repositories.audit import AuditRepository
 
 #: Every action the log can record.
@@ -56,29 +56,46 @@ def _sentence_for_state(state: FindingState) -> str:
     }[state]
 
 
+def who(operator: str, verb: str, subject: str) -> str:
+    """The opening of a sentence that names who acted, or says nobody was named.
+
+    A log that said "the system" when nobody was named would be inventing an
+    actor. It says so instead, and the entry's actor column carries the same word.
+    """
+    if operator == UNATTRIBUTED_OPERATOR:
+        sentence = f"{subject} was {verb} with no operator named"
+    else:
+        sentence = f"Operator '{operator}' {verb} {subject}"
+    return sentence[0].upper() + sentence[1:]
+
+
 async def record_investigation_created(
     audit: AuditRepository,
     *,
     investigation_id: str,
     targets: list[tuple[str, str]],
     selected_sources: list[str] | None,
+    operator: str = UNATTRIBUTED_OPERATOR,
 ) -> AuditEntry:
-    """Log the creation of an investigation."""
+    """Log the creation of an investigation, and who asked for it."""
     asked = ", ".join(f"{kind} '{value}'" for kind, value in targets)
     if selected_sources is None:
         scope = "every registered source"
     else:
         scope = "only " + ", ".join(selected_sources)
+    opening = who(operator, "created", f"investigation {investigation_id}")
     summary = (
-        f"Created investigation {investigation_id} for {len(targets)} identifier(s): {asked}. "
+        f"{opening} for {len(targets)} identifier(s): {asked}. "
         f"The run, when started, will check {scope}."
     )
     return await audit.append(
         action="investigation.created",
         investigation_id=investigation_id,
+        actor=operator,
         subject=asked[:254],
         summary=summary,
         detail={
+            "operator": operator,
             "targets": [{"kind": kind, "value": value} for kind, value in targets],
             "selected_sources": selected_sources,
         },
@@ -86,19 +103,48 @@ async def record_investigation_created(
 
 
 async def record_run_started(
-    audit: AuditRepository, *, investigation_id: str, total_tasks: int
+    audit: AuditRepository,
+    *,
+    investigation_id: str,
+    total_tasks: int,
+    operator: str = UNATTRIBUTED_OPERATOR,
+    skipped_pairs: int = 0,
+    not_asked: Sequence[tuple[str, str]] = (),
 ) -> AuditEntry:
-    """Log the start of a run."""
+    """Log the start of a run, what it will check, and what it will not.
+
+    ``not_asked`` is the part that matters when a plan is empty or short: a target
+    no approved source can check is not a failed check, it is a target that was
+    never sent anywhere. The entry says so, so a reader of the log does not have to
+    read an empty result as a run that found nothing.
+    """
+    opening = who(operator, "started", f"the run of investigation {investigation_id}")
     summary = (
-        f"Started the run of investigation {investigation_id}: {total_tasks} check(s) were queued, "
-        "one per target and source. Nothing was written to the platforms; each check is a single "
-        "public read."
+        f"{opening}: {total_tasks} check(s) were queued, one per target and source. Nothing was "
+        "written to the platforms; each check is a single public read."
     )
+    if not_asked:
+        listed = ", ".join(f"{kind} '{value}'" for kind, value in not_asked)
+        summary += (
+            f" {len(not_asked)} target(s) were not asked at all, because no approved source can "
+            f"check that kind: {listed}. Nothing was sent for them, so they are not failures."
+        )
+    if skipped_pairs:
+        summary += (
+            f" {skipped_pairs} target-and-source pair(s) were left out of the plan for the same "
+            "reason."
+        )
     return await audit.append(
         action="investigation.run_started",
         investigation_id=investigation_id,
+        actor=operator,
         summary=summary,
-        detail={"total_tasks": total_tasks},
+        detail={
+            "operator": operator,
+            "total_tasks": total_tasks,
+            "skipped_pairs": skipped_pairs,
+            "not_asked": [{"kind": kind, "value": value} for kind, value in not_asked],
+        },
     )
 
 
@@ -109,18 +155,22 @@ async def record_run_cancelled(
     completed_tasks: int,
     failed_tasks: int,
     total_tasks: int,
+    operator: str = UNATTRIBUTED_OPERATOR,
 ) -> AuditEntry:
     """Log the cancellation of a run."""
+    opening = who(operator, "cancelled", f"the run of investigation {investigation_id}")
     summary = (
-        f"Cancelled the run of investigation {investigation_id} after {completed_tasks} completed "
+        f"{opening} after {completed_tasks} completed "
         f"and {failed_tasks} failed check(s) out of {total_tasks}. Checks that never ran are "
         "recorded as cancelled, not as negative findings."
     )
     return await audit.append(
         action="investigation.cancelled",
         investigation_id=investigation_id,
+        actor=operator,
         summary=summary,
         detail={
+            "operator": operator,
             "completed_tasks": completed_tasks,
             "failed_tasks": failed_tasks,
             "total_tasks": total_tasks,
@@ -143,6 +193,7 @@ async def record_probe(
     observation_id: int,
     change: FindingChange | None,
     observation_count: int,
+    operator: str = UNATTRIBUTED_OPERATOR,
 ) -> AuditEntry:
     """Log one check and what was stored for it."""
     confidence_text = "no confidence score" if confidence is None else f"confidence {confidence:.2f}"
@@ -175,9 +226,11 @@ async def record_probe(
     return await audit.append(
         action=action,
         investigation_id=investigation_id,
+        actor=operator,
         subject=f"{target_kind} '{target_value}' on {platform}"[:254],
         summary=summary,
         detail={
+            "operator": operator,
             "platform": platform,
             "target_kind": target_kind,
             "target_value": target_value,
@@ -201,10 +254,12 @@ async def record_deletion(
     observations_kept: int,
     audit_entries_redacted: int,
     detail_extra: dict[str, Any] | None = None,
+    operator: str = UNATTRIBUTED_OPERATOR,
 ) -> AuditEntry:
     """Log the deletion of an investigation, after its entries were redacted."""
+    opening = who(operator, "deleted", f"investigation {investigation_id}")
     summary = (
-        f"Deleted investigation {investigation_id} and everything derived from it: "
+        f"{opening} and everything derived from it: "
         f"{findings_deleted} finding(s) removed, {observations_removed} observation(s) and their "
         f"history removed, {observations_kept} observation(s) kept because another investigation "
         f"still reports them, and {audit_entries_redacted} earlier audit entr(ies) redacted to a "
@@ -213,8 +268,10 @@ async def record_deletion(
     return await audit.append(
         action="investigation.deleted",
         investigation_id=investigation_id,
+        actor=operator,
         summary=summary,
         detail={
+            "operator": operator,
             "findings_deleted": findings_deleted,
             "observations_removed": observations_removed,
             "observations_kept": observations_kept,

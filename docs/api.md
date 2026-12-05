@@ -23,6 +23,7 @@ returns `503` with `code: "database_unavailable"`.
 ```json
 {
   "label": "optional short label",
+  "operator": "optional name of the person asking",
   "targets": [
     {"kind": "username", "value": "torvalds"},
     {"kind": "email", "value": "person@example.com"},
@@ -48,6 +49,18 @@ of the request is checked by Pydantic, and meaning - whether the identifier is
 valid, whether two of them are the same after normalisation, which region a
 national phone number belongs to - is checked against the application's own
 settings.
+
+`operator` records who asked for the investigation. It is normalised (runs of
+whitespace become one space) and limited to 1-32 characters of letters, digits,
+space and `. _ @ + -`, starting with a letter or digit; anything else is a 422
+with `details[0].field == "operator"`. The limit is not cosmetic: the name is
+written into audit sentences, and a name that could carry punctuation or a line
+break could imitate the rest of a sentence. The width is the audit log's actor
+width, so a name the API accepts is always a name the log can record. When `operator` is omitted or blank
+the investigation is recorded as `unattributed`, which is what the audit log then
+says - it does not name a person it was never told about. Every audit entry
+written for the investigation carries the same value as its actor, so the log
+answers who as well as what and when.
 
 `201 Created` returns the stored investigation, its targets and an empty
 findings list. A new investigation is `pending`; nothing is scanned in Phase 1.
@@ -93,9 +106,15 @@ Creating an investigation never starts one.
 ```json
 {"investigation_id": "...", "status": "pending", "total_tasks": 2, "completed_tasks": 0,
  "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "interrupted_tasks": 0,
- "current_source": null, "progress_percent": 0, "started_at": "2026-12-05T03:00:00+00:00",
- "last_update": "2026-12-05T03:00:00+00:00"}
+ "skipped_pairs": 0, "not_asked_targets": 0, "current_source": null, "progress_percent": 0,
+ "started_at": "2026-12-05T03:00:00+00:00", "last_update": "2026-12-05T03:00:00+00:00"}
 ```
+
+`skipped_pairs` and `not_asked_targets` are the plan saying what it did not do. A
+pair is skipped when the source cannot answer for that target kind, and a target
+is not asked when no approved source can check its kind at all; neither was sent
+anywhere, so neither is counted as failed or cancelled. They come from the run's
+own start entry, so a finished investigation still reports them.
 
 `interrupted_tasks` counts task rows that startup recovery closed because a
 previous process stopped mid-run. They are terminal, so they count as completed,

@@ -42,6 +42,7 @@ GITHUB_RECORD = "github answered with its own account record and it names 'alice
 async def _one_entry(session, *, investigation_id: str = "inv-1") -> AuditEntry:  # type: ignore[no-untyped-def]
     """Append one ordinary entry."""
     return await AuditRepository(session).append(
+        actor="tester",
         action="probe.recorded",
         investigation_id=investigation_id,
         subject="username 'alice' on github",
@@ -143,6 +144,7 @@ async def test_redaction_refuses_an_investigation_that_still_exists(session) -> 
         [TargetSpec(TargetKind.USERNAME, "alice")]
     )
     await AuditRepository(session).append(
+        actor="tester",
         action="investigation.created",
         investigation_id=investigation.id,
         summary="Created investigation for 1 identifier.",

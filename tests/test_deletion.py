@@ -40,6 +40,7 @@ async def _prepare(session, handle: str):  # type: ignore[no-untyped-def]
     )
     assert observation is not None
     await AuditRepository(session).append(
+        actor="tester",
         action="investigation.created",
         investigation_id=investigation.id,
         subject=f"username '{handle}'",

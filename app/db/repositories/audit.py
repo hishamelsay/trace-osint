@@ -50,7 +50,7 @@ class AuditRepository:
         investigation_id: str | None = None,
         subject: str | None = None,
         detail: dict[str, Any] | None = None,
-        actor: str = "system",
+        actor: str,
     ) -> AuditEntry:
         """Append one entry. The only way a row enters this table."""
         if not summary.strip():
@@ -79,6 +79,24 @@ class AuditRepository:
             .offset(offset)
         )
         return result.all()
+
+    async def latest_for_action(self, investigation_id: str, action: str) -> AuditEntry | None:
+        """The newest entry of one action for one investigation, or None.
+
+        Used to read back what a run recorded about itself - the plan it started
+        with - without making that entry a second source of truth: the entry is
+        the record, this only finds it again.
+        """
+        result = await self._session.scalars(
+            select(AuditEntry)
+            .where(
+                AuditEntry.investigation_id == investigation_id,
+                AuditEntry.action == action,
+            )
+            .order_by(AuditEntry.id.desc())
+            .limit(1)
+        )
+        return result.first()
 
     async def list_recent(self, *, limit: int = 100, offset: int = 0) -> Sequence[AuditEntry]:
         """The newest entries across every investigation, newest first."""

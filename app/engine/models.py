@@ -138,6 +138,11 @@ class ProgressSnapshot:
     failed_tasks: int = 0
     cancelled_tasks: int = 0
     interrupted_tasks: int = 0
+    #: Pairs the plan left out because the source cannot answer for that target kind.
+    #: They were never sent, so they are not failures and never enter the totals above.
+    skipped_pairs: int = 0
+    #: Targets no approved source can check at all, so nothing was asked about them.
+    not_asked_targets: int = 0
     current_source: str | None = None
     started_at: datetime | None = None
     last_update: datetime = field(default_factory=utcnow)
@@ -160,6 +165,8 @@ class ProgressSnapshot:
             "failed_tasks": self.failed_tasks,
             "cancelled_tasks": self.cancelled_tasks,
             "interrupted_tasks": self.interrupted_tasks,
+            "skipped_pairs": self.skipped_pairs,
+            "not_asked_targets": self.not_asked_targets,
             "current_source": self.current_source,
             "progress_percent": self.progress_percent,
             "last_update": self.last_update.isoformat(),

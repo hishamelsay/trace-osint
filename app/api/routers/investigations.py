@@ -30,13 +30,8 @@ from app.api.schemas import (
     InvestigationOut,
     ProgressOut,
 )
-from app.api.validation import normalise_source_selection, normalise_targets
-from app.audit import (
-    record_deletion,
-    record_investigation_created,
-    record_run_cancelled,
-    record_run_started,
-)
+from app.api.validation import normalise_operator, normalise_source_selection, normalise_targets
+from app.audit import record_deletion, record_investigation_created
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateLimitedError
 from app.core.states import InvestigationStatus
 from app.core.logging import get_logger
@@ -79,14 +74,16 @@ async def create_investigation(
         )
     specs = normalise_targets(payload.targets, settings)
     selected = normalise_source_selection(payload.sources, await sources.list())
+    operator = normalise_operator(payload.operator)
     investigation = await repository.create(
-        specs, label=payload.label, selected_sources=selected
+        specs, label=payload.label, selected_sources=selected, operator=operator
     )
     await record_investigation_created(
         audit,
         investigation_id=investigation.id,
         targets=[(spec.kind.value, spec.value) for spec in specs],
         selected_sources=selected,
+        operator=operator,
     )
     logger.info(
         "investigation created",
@@ -163,9 +160,9 @@ async def run_investigation(
         raise ConflictError("this investigation is already running") from None
     except EngineShutdown:
         raise ConflictError("the engine is shutting down and accepts no new runs") from None
-    await record_run_started(
-        audit, investigation_id=investigation_id, total_tasks=snapshot.total_tasks
-    )
+    # The run's own start entry is written by the engine, in the same transaction as
+    # the status change and with the investigation's operator as its actor. A second
+    # copy here would be a second entry for one run, and it would carry no actor.
     logger.info(
         "investigation run accepted",
         extra={"investigation_id": investigation_id, "tasks": snapshot.total_tasks},
@@ -192,14 +189,8 @@ async def cancel_investigation(
         snapshot = await engine.cancel(investigation_id)
     except InvestigationNotFound:
         raise NotFoundError("investigation", investigation_id) from None
-    if snapshot.status == InvestigationStatus.CANCELLED.value:
-        await record_run_cancelled(
-            audit,
-            investigation_id=investigation_id,
-            completed_tasks=snapshot.completed_tasks,
-            failed_tasks=snapshot.failed_tasks,
-            total_tasks=snapshot.total_tasks,
-        )
+    # As with the start entry: the engine records the cancellation itself, once, with
+    # the operator. Nothing is written here.
     return ProgressOut.from_snapshot(snapshot)
 
 
@@ -275,6 +266,12 @@ async def delete_investigation(
     audit: AuditRepoDep,
 ) -> DeletionResultOut:
     """Delete one investigation, its derived rows and the content of its audit entries."""
+    existing = await repository.get(investigation_id)
+    if existing is None:
+        raise NotFoundError("investigation", investigation_id)
+    # Read before the delete: the deletion entry names who asked for it, and the row
+    # that carries the name is gone by the time the entry is written.
+    operator = existing.operator
     try:
         summary = await repository.delete(investigation_id)
     except LookupError:
@@ -286,6 +283,7 @@ async def delete_investigation(
     await record_deletion(
         audit,
         investigation_id=investigation_id,
+        operator=operator,
         findings_deleted=summary.findings_deleted,
         observations_removed=summary.observations_removed,
         observations_kept=summary.observations_kept,

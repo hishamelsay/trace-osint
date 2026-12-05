@@ -346,3 +346,24 @@ registry snapshot under `_lock` - the same lock a submit holds from its own
 re-check through registration and task creation. A submit therefore either
 registers before the snapshot (and is cancelled by that shutdown) or sees the flag
 under the lock and raises `EngineShutdown`. Nothing is registered afterwards.
+
+## Decision W - who a run belongs to, and what it must admit it did not do (Phase 4)
+
+An audit row that cannot name an actor answers half a question. The log had an
+actor column and no way to fill it, so every entry said `system`. The
+investigation now carries an operator, self-declared, and every entry written for
+it carries the same name.
+
+Two rules follow from taking that seriously. The name is normalised and limited
+to letters, digits, space and `. _ @ + -`, because it appears inside audit
+sentences and a name that could carry a line break or a semicolon could write the
+rest of the sentence itself. And when nobody was named, the record says
+`unattributed` rather than `system` or NULL: the first is a false claim about who
+acted, the second is missing data that invites a later guess. "Unattributed" is
+the true statement.
+
+The same standard applies to the plan. A target kind no approved source can check
+is never sent anywhere, which is right, but it left a finished investigation
+looking like a run that found nothing. The run entry now lists those targets and
+the count of pairs the plan left out, and says in words that they were not asked.
+They are not failures and are never counted as such.

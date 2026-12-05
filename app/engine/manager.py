@@ -31,7 +31,7 @@ from app.audit import record_run_cancelled, record_run_started
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import InvestigationStatus, TargetKind
-from app.db.models import Finding, Investigation
+from app.db.models import UNATTRIBUTED_OPERATOR, Finding, Investigation
 from app.db.repositories.audit import AuditRepository
 from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.db.repositories.findings import SourceRepository
@@ -90,6 +90,9 @@ class _Run:
 
     investigation_id: str
     tracker: ProgressTracker
+    #: Who asked for the run. Copied from the investigation, and written onto every
+    #: audit entry the run produces.
+    operator: str = UNATTRIBUTED_OPERATOR
     task: asyncio.Task | None = None
     done_published: bool = False
     settled: bool = False
@@ -521,8 +524,17 @@ class InvestigationEngine:
                 )
             plan = self._plan(investigation, registry)
             self._last_prepare_stats = await self._prepare_plan(investigation_id, plan)
-            tracker = ProgressTracker(investigation_id=investigation_id, total_tasks=len(plan))
-            run = _Run(investigation_id=investigation_id, tracker=tracker)
+            tracker = ProgressTracker(
+                investigation_id=investigation_id,
+                total_tasks=len(plan),
+                skipped_pairs=plan.skipped_pairs,
+                not_asked_targets=len(plan.unplannable_targets),
+            )
+            run = _Run(
+                investigation_id=investigation_id,
+                tracker=tracker,
+                operator=investigation.operator,
+            )
             self._runs[investigation_id] = run
             # The task is created under the lock as well: a shutdown that takes its
             # snapshot after the registry write must not see a run it cannot cancel.
@@ -574,7 +586,14 @@ class InvestigationEngine:
                 investigation_id,
                 InvestigationStatus.RUNNING,
                 audit=lambda audit: record_run_started(
-                    audit, investigation_id=investigation_id, total_tasks=len(plan)
+                    audit,
+                    investigation_id=investigation_id,
+                    total_tasks=len(plan),
+                    operator=run.operator,
+                    skipped_pairs=plan.skipped_pairs,
+                    not_asked=[
+                        (target.kind, target.value) for target in plan.unplannable_targets
+                    ],
                 ),
             )
             self._publish(investigation_id, tracker.started(plan.first_source or "engine"))
@@ -585,7 +604,12 @@ class InvestigationEngine:
                 queue_size=int(getattr(self._settings, "task_queue_size", 64)),
                 on_progress=lambda snapshot: self._publish(investigation_id, snapshot),
             )
-            await scheduler.run(investigation_id=investigation_id, tasks=plan, tracker=tracker)
+            await scheduler.run(
+                investigation_id=investigation_id,
+                tasks=plan,
+                tracker=tracker,
+                operator=run.operator,
+            )
             stats = scheduler.stats
             if stats is not None:
                 self._last_scheduler_stats = stats.to_dict()
@@ -598,7 +622,7 @@ class InvestigationEngine:
             # from memory: a task can be persisted just before the coroutine is
             # cancelled, and it must not then be counted as cancelled as well.
             await self._stop_persisted(investigation_id, tracker)
-            await self._audit_cancellation(investigation_id, tracker.snapshot())
+            await self._audit_cancellation(investigation_id, tracker.snapshot(), run.operator)
             raise
         except Exception:
             final = "failed"
@@ -843,7 +867,10 @@ class InvestigationEngine:
                 await audit(AuditRepository(session))
 
     async def _audit_cancellation(
-        self, investigation_id: str, snapshot: ProgressSnapshot
+        self,
+        investigation_id: str,
+        snapshot: ProgressSnapshot,
+        operator: str = UNATTRIBUTED_OPERATOR,
     ) -> None:
         """Record the stop, with the counters the rows were just reconciled to.
 
@@ -862,6 +889,7 @@ class InvestigationEngine:
                     completed_tasks=snapshot.completed_tasks,
                     failed_tasks=snapshot.failed_tasks,
                     total_tasks=snapshot.total_tasks,
+                    operator=operator,
                 )
         except Exception:
             logger.exception(
@@ -926,6 +954,10 @@ class InvestigationEngine:
             if investigation is None:
                 raise InvestigationNotFound(f"no investigation {investigation_id}")
             counts = await EngineTaskRepository(session).count_by_status(investigation_id)
+            started = await AuditRepository(session).latest_for_action(
+                investigation_id, "investigation.run_started"
+            )
+            plan_note = dict(started.detail or {}) if started is not None else {}
         total = sum(counts.values())
         completed = sum(
             counts.get(status, 0)
@@ -940,6 +972,8 @@ class InvestigationEngine:
             failed_tasks=counts.get("failed", 0),
             cancelled_tasks=counts.get("cancelled", 0),
             interrupted_tasks=counts.get("interrupted", 0),
+            skipped_pairs=int(plan_note.get("skipped_pairs") or 0),
+            not_asked_targets=len(plan_note.get("not_asked") or []),
             current_source=None,
             started_at=investigation.started_at,
         )

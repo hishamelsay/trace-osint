@@ -17,11 +17,20 @@ from app.engine.models import ProgressSnapshot, TaskOutcome, utcnow
 class ProgressTracker:
     """Mutable counters behind one :class:`ProgressSnapshot`."""
 
-    def __init__(self, *, investigation_id: str, total_tasks: int) -> None:
+    def __init__(
+        self,
+        *,
+        investigation_id: str,
+        total_tasks: int,
+        skipped_pairs: int = 0,
+        not_asked_targets: int = 0,
+    ) -> None:
         self._snapshot = ProgressSnapshot(
             investigation_id=investigation_id,
             status="pending",
             total_tasks=total_tasks,
+            skipped_pairs=skipped_pairs,
+            not_asked_targets=not_asked_targets,
             started_at=utcnow(),
         )
         self._reconciled = True
@@ -126,6 +135,8 @@ class ProgressTracker:
             failed_tasks=self._snapshot.failed_tasks,
             cancelled_tasks=self._snapshot.cancelled_tasks,
             interrupted_tasks=self._snapshot.interrupted_tasks,
+            skipped_pairs=self._snapshot.skipped_pairs,
+            not_asked_targets=self._snapshot.not_asked_targets,
             current_source=self._snapshot.current_source,
             started_at=self._snapshot.started_at,
             last_update=self._snapshot.last_update,

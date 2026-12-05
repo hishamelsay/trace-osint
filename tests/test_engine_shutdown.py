@@ -74,7 +74,9 @@ class GatedWorker(SourceWorker):
         self.committed = asyncio.Event()
         self.release = asyncio.Event()
 
-    async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+    async def execute(
+        self, task: TaskSpec, *, investigation_id: str, operator: str = "unattributed"
+    ) -> TaskOutcome:
         outcome = await super().execute(task, investigation_id=investigation_id)
         self.committed.set()
         await self.release.wait()
@@ -95,7 +97,9 @@ class StubbornWorker(SourceWorker):
         self.release = asyncio.Event()
         self.cancellations = 0
 
-    async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+    async def execute(
+        self, task: TaskSpec, *, investigation_id: str, operator: str = "unattributed"
+    ) -> TaskOutcome:
         self.entered.set()
         while not self.release.is_set():
             try:
@@ -122,10 +126,11 @@ class GatedPersistWorker(SourceWorker):
         investigation_id: str,
         outcome: TaskOutcome,
         result: FetchResult | None,
+        operator: str = "unattributed",
     ) -> None:
         self.entered.set()
         await self.release.wait()
-        await super()._persist(task, investigation_id, outcome, result)
+        await super()._persist(task, investigation_id, outcome, result, operator)
 
 
 def use_worker(engine: InvestigationEngine, worker: SourceWorker) -> None:
