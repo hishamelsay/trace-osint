@@ -494,7 +494,7 @@ def _interpret_page(
         )
     return Detection(
         state=FindingState.FOUND,
-        verification=VerificationStatus.UNVERIFIED,
+        verification=VerificationStatus.INDICATOR,
         confidence=CONFIDENCE_INDICATOR,
         evidence=(
             f"The {platform.name} profile page for '{handle}' was returned and names the handle. "

@@ -265,7 +265,8 @@ def test_evidence_that_contradicts_the_state_is_reported_not_smoothed_over() -> 
     )
 
     assert "opposite of the recorded state" in explanation.basis
-    assert "does not match the recorded state FOUND" in explanation.summary
+    assert "appears to contradict the recorded state FOUND" in explanation.summary
+    assert "keyword check" in explanation.summary
     assert "own account record" not in explanation.basis
 
 
@@ -293,3 +294,74 @@ def test_a_quote_in_the_evidence_cannot_close_the_quote() -> None:
 
     assert '"alice"' not in explanation.summary
     assert "'alice'" in explanation.summary
+
+
+# ------------------------------------------------- the four contradictions it misses
+#
+# The check between the stored evidence and the recorded state is a keyword list,
+# not a reading of the sentence. These four sentences say the opposite of the state
+# and carry none of the listed words, so the check does not flag them. Each test
+# pins the miss, and pins the mitigation: the sentence is still quoted verbatim in
+# the explanation, so a reader sees the contradiction the check could not.
+
+MISSED_BY_THE_KEYWORD_CHECK: tuple[tuple[FindingState, VerificationStatus, float, str], ...] = (
+    (
+        FindingState.FOUND,
+        VerificationStatus.VERIFIED,
+        CONFIDENCE_CONFIRMED,
+        "The profile was empty and the page showed nothing for 'alice'.",
+    ),
+    (
+        FindingState.FOUND,
+        VerificationStatus.INDICATOR,
+        CONFIDENCE_INDICATOR,
+        "The platform redirected to its sign-up form, which is what it does for a handle "
+        "nobody holds.",
+    ),
+    (
+        FindingState.NOT_FOUND,
+        VerificationStatus.VERIFIED,
+        CONFIDENCE_ABSENT,
+        "The page listed alice, with a follower count and a join date.",
+    ),
+    (
+        FindingState.NOT_FOUND,
+        VerificationStatus.INDICATOR,
+        CONFIDENCE_INDICATOR,
+        "The account page rendered with a bio and a profile picture.",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("state", "verification", "confidence", "evidence"),
+    MISSED_BY_THE_KEYWORD_CHECK,
+)
+def test_a_contradiction_the_keyword_check_cannot_see_is_still_quoted(
+    state: FindingState, verification: VerificationStatus, confidence: float, evidence: str
+) -> None:
+    """The check misses wording it does not know, so the sentence is shown as it is."""
+    explanation = explain(
+        state=state,
+        verification=verification,
+        confidence=confidence,
+        evidence_summary=evidence,
+    )
+
+    assert "opposite of the recorded state" not in explanation.basis
+    assert explanation.evidence == evidence
+    assert evidence in explanation.summary
+    assert explanation.score == confidence
+
+
+def test_the_contradiction_check_says_it_is_a_heuristic() -> None:
+    """The name and the docstring must not claim a check the code does not do."""
+    import importlib
+    import inspect
+
+    explain_module = importlib.import_module("app.results.explain")
+
+    doc = inspect.getdoc(explain_module._evidence_may_contradict) or ""
+    assert "keyword heuristic, not verification" in doc
+    assert "misses" in doc
+    assert not hasattr(explain_module, "_evidence_conflicts")

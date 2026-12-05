@@ -22,6 +22,11 @@ from app.db.models import (
     Investigation,
 )
 
+#: The action recorded for the entry that documents a deletion. That entry is
+#: never redacted: it is what the database guard looks for before it permits a
+#: tombstone, and its counts are the last record of what the deletion removed.
+DELETION_ACTION = "investigation.deleted"
+
 #: The sentence a redacted entry keeps. Defined beside the model, because the
 #: database trigger compares against the same string.
 TOMBSTONE_SUMMARY = AUDIT_TOMBSTONE_SUMMARY
@@ -89,6 +94,19 @@ class AuditRepository:
             statement = statement.where(AuditEntry.investigation_id == investigation_id)
         return int(await self._session.scalar(statement) or 0)
 
+    async def count_redactable(self, investigation_id: str) -> int:
+        """Entries of one investigation that still carry content."""
+        statement = (
+            select(func.count())
+            .select_from(AuditEntry)
+            .where(
+                AuditEntry.investigation_id == investigation_id,
+                AuditEntry.redacted_at.is_(None),
+                AuditEntry.action != DELETION_ACTION,
+            )
+        )
+        return int(await self._session.scalar(statement) or 0)
+
     async def redact_for_investigation(
         self, investigation_id: str, *, reason: str = "investigation_deleted"
     ) -> int:
@@ -110,11 +128,33 @@ class AuditRepository:
                 f"investigation {investigation_id} has not been deleted; its audit entries "
                 "cannot be redacted while it exists"
             )
+        # The database guard refuses a tombstone for an investigation the log does
+        # not record as deleted, which is what stops a raw UPDATE from tombstoning a
+        # row that never belonged to one. Check it here too, so the caller gets a
+        # sentence instead of an IntegrityError.
+        recorded = await self._session.scalar(
+            select(func.count())
+            .select_from(AuditEntry)
+            .where(
+                AuditEntry.investigation_id == investigation_id,
+                AuditEntry.action == DELETION_ACTION,
+            )
+        )
+        if not int(recorded or 0):
+            raise ValueError(
+                f"the log does not record investigation {investigation_id} as deleted; "
+                "record the deletion first, then redact its entries"
+            )
         entries = await self.list_for_investigation(investigation_id, limit=10_000)
         redacted = 0
         now = utcnow()
         for entry in entries:
             if entry.redacted_at is not None:
+                continue
+            if entry.action == DELETION_ACTION:
+                # The deletion entry is the record the guard needs, and its counts
+                # are the only remaining account of what was deleted. It is the one
+                # entry of the investigation that stays readable.
                 continue
             entry._redaction_authorised = True  # type: ignore[attr-defined]
             entry.subject = None

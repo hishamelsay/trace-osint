@@ -9,7 +9,7 @@ from typing import AsyncIterator
 import pytest
 import pytest_asyncio
 
-from app.audit import AUDIT_ACTIONS, ACTION_DESCRIPTIONS, record_probe
+from app.audit import AUDIT_ACTIONS, ACTION_DESCRIPTIONS, record_deletion, record_probe
 from app.core.states import FindingState, TargetKind, VerificationStatus
 from app.db.migrations import upgrade_to_head
 from app.db.repositories import AuditRepository, InvestigationRepository, TargetSpec
@@ -149,6 +149,14 @@ async def test_a_redaction_clears_content_and_keeps_the_record(session) -> None:
     )
     original_action = entry.action
     original_created = entry.created_at
+    await record_deletion(
+        audit,
+        investigation_id="abc123",
+        findings_deleted=0,
+        observations_removed=0,
+        observations_kept=0,
+        audit_entries_redacted=1,
+    )
 
     redacted = await audit.redact_for_investigation("abc123")
 
@@ -189,6 +197,14 @@ async def test_redacting_twice_changes_nothing_more(session) -> None:  # type: i
         action="investigation.created", investigation_id="abc123", summary="Created x."
     )
 
+    await record_deletion(
+        audit,
+        investigation_id="abc123",
+        findings_deleted=0,
+        observations_removed=0,
+        observations_kept=0,
+        audit_entries_redacted=1,
+    )
     assert await audit.redact_for_investigation("abc123") == 1
     assert await audit.redact_for_investigation("abc123") == 0
 

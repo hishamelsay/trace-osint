@@ -279,14 +279,17 @@ async def delete_investigation(
         summary = await repository.delete(investigation_id)
     except LookupError:
         raise NotFoundError("investigation", investigation_id) from None
-    redacted = await audit.redact_for_investigation(investigation_id)
+    # The deletion entry goes in first: the database guard only permits a tombstone
+    # when the log already carries the record that this investigation was deleted, so
+    # a row whose investigation never existed cannot be turned into one.
+    pending = await audit.count_redactable(investigation_id)
     await record_deletion(
         audit,
         investigation_id=investigation_id,
         findings_deleted=summary.findings_deleted,
         observations_removed=summary.observations_removed,
         observations_kept=summary.observations_kept,
-        audit_entries_redacted=redacted,
+        audit_entries_redacted=pending,
         detail_extra={
             "targets_deleted": summary.targets_deleted,
             "engine_tasks_deleted": summary.engine_tasks_deleted,
@@ -294,6 +297,7 @@ async def delete_investigation(
             "change_rows_deleted": summary.change_rows_deleted,
         },
     )
+    redacted = await audit.redact_for_investigation(investigation_id)
     logger.info(
         "investigation deleted",
         extra={

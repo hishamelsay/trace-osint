@@ -5,8 +5,9 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select
 
+from app.audit import record_deletion
 from app.core.states import FindingState, TargetKind, VerificationStatus
-from app.db.models import Finding
+from app.db.models import Finding, FindingObservation
 from app.db.repositories import (
     AuditRepository,
     FindingRepository,
@@ -70,17 +71,33 @@ async def test_deleting_redacts_the_audit_entries_and_appends_a_tombstone(sessio
     audit = AuditRepository(session)
 
     await InvestigationRepository(session).delete(investigation.id)
+    await record_deletion(
+        audit,
+        investigation_id=investigation.id,
+        findings_deleted=1,
+        observations_removed=1,
+        observations_kept=0,
+        audit_entries_redacted=1,
+    )
     redacted = await audit.redact_for_investigation(investigation.id)
     entries = await audit.list_for_investigation(investigation.id)
 
     assert redacted == 1
-    assert len(entries) == 1
-    entry = entries[0]
+    # Two rows now: the tombstone, and the record that the investigation was deleted.
+    # The deletion record is the one row of the investigation that keeps its counts,
+    # because it is the last account of what the deletion removed.
+    assert len(entries) == 2
+    by_action = {stored.action: stored for stored in entries}
+    entry = by_action["investigation.created"]
     assert entry.is_tombstone
     assert entry.subject is None
     assert entry.detail is None
     assert "alice" not in entry.summary
     assert entry.action == "investigation.created"
+    deletion = by_action["investigation.deleted"]
+    assert deletion.redacted_at is None
+    assert deletion.detail is not None
+    assert deletion.detail["findings_deleted"] == 1
 
 
 async def test_a_shared_observation_survives_a_deletion(session) -> None:  # type: ignore[no-untyped-def]
@@ -161,3 +178,57 @@ async def test_the_api_returns_404_for_an_unknown_deletion(client) -> None:  # t
     response = await client.delete("/api/investigations/" + "0" * 32)
 
     assert response.status_code == 404
+
+
+async def test_a_kept_observation_describes_only_the_runs_that_remain(session) -> None:  # type: ignore[no-untyped-def]
+    """The reviewer's hole from round 4: a shared observation kept the dead run's count.
+
+    Two investigations report the same handle, so they share one observation row with
+    a count of two and the first run's first-seen time. Delete the first run: the row
+    survives for the second, so its count and its first-seen time must be the second
+    run's, not a total that includes a run that no longer exists.
+    """
+    source = await SourceRepository(session).get_or_create("github", category="code_hosting")
+    findings = FindingRepository(session)
+
+    first = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
+    )
+    _f1, observation, _c1, _created = await findings.upsert_with_observation(
+        investigation_id=first.id,
+        target_id=first.targets[0].id,
+        source=source,
+        state=FindingState.FOUND,
+        verification_status=VerificationStatus.VERIFIED,
+        evidence_summary="The platform's own record named alice.",
+        confidence=0.95,
+    )
+    second = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
+    )
+    second_finding, shared, _c2, _created2 = await findings.upsert_with_observation(
+        investigation_id=second.id,
+        target_id=second.targets[0].id,
+        source=source,
+        state=FindingState.FOUND,
+        verification_status=VerificationStatus.VERIFIED,
+        evidence_summary="The platform's own record named alice.",
+        confidence=0.95,
+    )
+    assert shared.id == observation.id
+    assert shared.observation_count == 2
+
+    summary = await InvestigationRepository(session).delete(first.id)
+    assert summary.observations_kept == 1
+
+    kept = (
+        await session.execute(
+            select(FindingObservation)
+            .where(FindingObservation.id == observation.id)
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one()
+    assert kept.observation_count == 1
+    assert kept.first_observed_at.replace(tzinfo=None) == second_finding.collected_at.replace(
+        tzinfo=None
+    )

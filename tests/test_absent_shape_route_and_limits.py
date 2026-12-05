@@ -20,7 +20,7 @@ import pytest
 from sqlalchemy import select
 
 from app.collectors import PLATFORMS
-from app.collectors.detection import _json_leaves
+from app.collectors.detection import CONFIDENCE_INDICATOR, _json_leaves, interpret
 from app.collectors.registry import CollectorRegistry
 from app.core.states import FindingState, TargetKind, VerificationStatus
 from app.db.models import EngineTask
@@ -301,3 +301,31 @@ def test_the_default_absence_status_is_still_404() -> None:
     from app.collectors import PLATFORMS
 
     assert all(platform.absent_http_statuses == (404,) for platform in PLATFORMS)
+
+
+def test_the_page_branch_names_a_verification_status_that_exists() -> None:
+    """``interpret`` used to name a status the enum does not have.
+
+    Nothing exercised the page branch, so the typo sat there as an ``AttributeError``
+    waiting for the first platform that answers a 200 with a body naming the handle.
+    This runs every platform through that branch.
+    """
+    import dataclasses
+
+    # No platform in the catalog uses the page shape today, which is exactly why the
+    # branch went untested. One is built here so the branch is covered whether or not
+    # the catalog happens to contain one.
+    page_platforms = [dataclasses.replace(p, detection="page") for p in PLATFORMS[:1]]
+    page_platforms += [p for p in PLATFORMS if p.detection == "page"]
+    assert page_platforms, "the catalog has no platform to build the page case from"
+
+    for platform in page_platforms:
+        detection = interpret(
+            platform, "alice", response(body=b"<html><body>alice profile</body></html>")
+        )
+        assert isinstance(detection.verification, VerificationStatus)
+        assert detection.detail["shape"] == "page"
+        assert detection.state is FindingState.FOUND
+        assert detection.verification is VerificationStatus.INDICATOR
+        assert detection.confidence == CONFIDENCE_INDICATOR
+        assert detection.public_url

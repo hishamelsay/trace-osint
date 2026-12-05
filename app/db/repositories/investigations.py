@@ -234,6 +234,25 @@ class InvestigationRepository:
                 or 0
             )
             if still_reported:
+                # The observation stays, so it must describe what the runs that are
+                # left actually saw: its count and its first-seen time were the
+                # deleted run's as much as theirs.
+                surviving = (
+                    await self._session.execute(
+                        select(func.count(), func.min(Finding.collected_at)).where(
+                            Finding.observation_id == observation_id
+                        )
+                    )
+                ).one()
+                count, earliest = int(surviving[0] or 0), surviving[1]
+                await self._session.execute(
+                    update(FindingObservation)
+                    .where(FindingObservation.id == observation_id)
+                    .values(
+                        observation_count=max(count, 1),
+                        first_observed_at=earliest or utcnow(),
+                    )
+                )
                 kept += 1
                 continue
             await self._session.execute(

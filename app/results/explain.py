@@ -23,6 +23,13 @@ Two rules carry over from the collector layer:
 * the explanation names the *class* of evidence ("the platform's own record"),
   never text a platform returned. The evidence sentence it quotes is the
   system's own, written by the collector.
+
+The check between the stored sentence and the recorded state is a keyword list,
+not verification: it flags the wording it knows ("no account", "does not exist")
+and cannot read a sentence phrased any other way. When it does flag one, the
+explanation says the row and its evidence disagree and shows both; when it does
+not, the sentence is still quoted in full, so a reader sees what the check could
+not.
 """
 
 from __future__ import annotations
@@ -153,8 +160,18 @@ _PRESENCE_MARKERS: tuple[str, ...] = (
 )
 
 
-def _evidence_conflicts(state: FindingState, evidence: str | None) -> bool:
-    """Whether the stored evidence says the opposite of the recorded state."""
+def _evidence_may_contradict(state: FindingState, evidence: str | None) -> bool:
+    """Whether the stored sentence looks like it says the opposite of the state.
+
+    This is a keyword heuristic, not verification: it matches a fixed list of
+    phrases and cannot understand a sentence it has not seen. It catches the
+    contradictions that matter most (a FOUND row whose sentence says the account
+    does not exist, and the reverse) and it misses anything phrased differently -
+    "the page said the account exists" is not flagged, and neither is any wording
+    the lists below do not contain. It is named `may_contradict` for that reason.
+    The API exposes the evidence sentence as its own field, so a reader can judge
+    for themselves rather than trusting this check.
+    """
     if evidence is None:
         return False
     lowered = evidence.casefold()
@@ -229,14 +246,15 @@ def explain(
     omit it and still receive a confident-sounding paragraph.
     """
     evidence = (evidence_summary or "").strip() or None
-    if _evidence_conflicts(state, evidence):
+    if _evidence_may_contradict(state, evidence):
         basis = (
             "the stored evidence sentence says the opposite of the recorded state, so the "
             "score cannot be explained from it; the row and its evidence disagree"
         )
         evidence_line = (
-            f' The stored evidence says: "{_quote(evidence or "")}" - which does not match the '
-            f"recorded state {state.value}."
+            f' The stored evidence sentence reads: "{_quote(evidence or "")}" - wording that '
+            f"appears to contradict the recorded state {state.value}. This is a keyword check, "
+            "not a reading of the sentence, so judge it against the sentence itself."
         )
     else:
         basis = _basis_for(state, verification, confidence, evidence)

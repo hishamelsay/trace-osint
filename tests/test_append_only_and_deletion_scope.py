@@ -16,7 +16,9 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import create_async_engine
 
+from app.audit import record_deletion
 from app.core.states import FindingState, TargetKind, VerificationStatus
 from app.db.base import utcnow
 from app.db.models import AUDIT_TOMBSTONE_SUMMARY, AuditEntry, FindingChange
@@ -163,6 +165,14 @@ async def test_a_deleted_investigation_leaves_the_one_tombstone(db) -> None:  # 
         await session.flush()
 
         await InvestigationRepository(session).delete(investigation.id)
+        await record_deletion(
+            audit,
+            investigation_id=investigation.id,
+            findings_deleted=1,
+            observations_removed=1,
+            observations_kept=0,
+            audit_entries_redacted=1,
+        )
         assert await audit.redact_for_investigation(investigation.id) == 1
 
         await session.flush()
@@ -400,4 +410,268 @@ async def test_a_tombstone_is_refused_for_a_live_investigation(db) -> None:  # t
             )
         await session.rollback()
     finally:
+        await session.close()
+
+
+# ------------------------------------------------- the six holes round 6 named
+#
+# Every test below runs the statement as raw SQL on a connection that has
+# ``recursive_triggers`` off, which is what any other tool talking to the same file
+# looks like. The guards must hold there, not only on the application's connection.
+
+_TOMBSTONE_SQL = (
+    "UPDATE audit_log SET summary = :tombstone, subject = NULL, detail = NULL, "
+    "redacted_at = :redacted, redacted_reason = 'investigation_deleted', "
+    "updated_at = :updated WHERE id = :id"
+)
+
+
+async def _row(session, entry_id: int):  # type: ignore[no-untyped-def]
+    """The stored columns of one entry, as SQLite holds them."""
+    return (
+        await session.execute(
+            text(
+                "SELECT id, action, actor, summary, investigation_id, created_at, updated_at "
+                "FROM audit_log WHERE id = :id"
+            ),
+            {"id": entry_id},
+        )
+    ).one()
+
+
+async def test_an_insert_cannot_reuse_an_entry_id_with_the_pragma_off(db, settings) -> None:  # type: ignore[no-untyped-def]
+    """The reviewer's hole: ``REPLACE`` is only closed while recursive_triggers is on.
+
+    On a connection that leaves the pragma off, the implicit delete never fires the
+    delete trigger, so the insert itself has to be refused.
+    """
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        await session.flush()
+        row = await _row(session, entry.id)
+        await session.commit()
+    finally:
+        await session.close()
+
+    engine = create_async_engine(settings.database_url)
+    try:
+        async with engine.connect() as raw:
+            pragma = (await raw.execute(text("PRAGMA recursive_triggers"))).scalar()
+            assert not pragma, "this test only means something with the pragma off"
+            with pytest.raises(IntegrityError, match="cannot be replaced"):
+                await raw.execute(
+                    text(
+                        "INSERT INTO audit_log (id, action, actor, summary, investigation_id, "
+                        "created_at, updated_at) VALUES (:id, :action, :actor, :summary, :inv, "
+                        ":created_at, :updated_at)"
+                    ),
+                    {
+                        "id": row.id,
+                        "action": row.action,
+                        "actor": row.actor,
+                        "summary": "rewritten through a plain INSERT",
+                        "inv": row.investigation_id,
+                        "created_at": row.created_at,
+                        "updated_at": row.updated_at,
+                    },
+                )
+            await raw.rollback()
+    finally:
+        await engine.dispose()
+
+    session = db.session()
+    try:
+        stored = await _row(session, row.id)
+        assert stored.summary == row.summary
+    finally:
+        await session.close()
+
+
+async def test_replace_into_is_refused_with_the_pragma_off(db, settings) -> None:  # type: ignore[no-untyped-def]
+    """The same statement the earlier test covered, on a connection that is not ours."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        await session.flush()
+        row = await _row(session, entry.id)
+        await session.commit()
+    finally:
+        await session.close()
+
+    engine = create_async_engine(settings.database_url)
+    try:
+        async with engine.connect() as raw:
+            assert not (await raw.execute(text("PRAGMA recursive_triggers"))).scalar()
+            with pytest.raises(IntegrityError, match="cannot be replaced|append-only"):
+                await raw.execute(
+                    text(
+                        "REPLACE INTO audit_log (id, action, actor, summary, investigation_id, "
+                        "created_at, updated_at) VALUES (:id, :action, :actor, :summary, :inv, "
+                        ":created_at, :updated_at)"
+                    ),
+                    {
+                        "id": row.id,
+                        "action": row.action,
+                        "actor": row.actor,
+                        "summary": "rewritten through REPLACE",
+                        "inv": row.investigation_id,
+                        "created_at": row.created_at,
+                        "updated_at": row.updated_at,
+                    },
+                )
+            await raw.rollback()
+    finally:
+        await engine.dispose()
+
+
+async def test_a_tombstone_is_refused_for_an_entry_with_no_investigation(db) -> None:  # type: ignore[no-untyped-def]
+    """A row that belongs to no investigation has nothing that could be deleted."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session, investigation_id=None)
+        await session.flush()
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text(_TOMBSTONE_SQL),
+                {
+                    "tombstone": AUDIT_TOMBSTONE_SUMMARY,
+                    "redacted": utcnow(),
+                    "updated": utcnow(),
+                    "id": entry.id,
+                },
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_a_tombstone_is_refused_for_an_investigation_that_never_existed(db) -> None:  # type: ignore[no-untyped-def]
+    """No investigation row, and no record in the log that one was ever deleted."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session, investigation_id="never-existed")
+        await session.flush()
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text(_TOMBSTONE_SQL),
+                {
+                    "tombstone": AUDIT_TOMBSTONE_SUMMARY,
+                    "redacted": utcnow(),
+                    "updated": utcnow(),
+                    "id": entry.id,
+                },
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def _deleted_investigation_with_one_entry(session):  # type: ignore[no-untyped-def]
+    """An entry of an investigation that was deleted, with the deletion recorded."""
+    investigation = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
+    )
+    entry = await _one_entry(session, investigation_id=investigation.id)
+    await session.flush()
+    await InvestigationRepository(session).delete(investigation.id)
+    await record_deletion(
+        AuditRepository(session),
+        investigation_id=investigation.id,
+        findings_deleted=0,
+        observations_removed=0,
+        observations_kept=0,
+        audit_entries_redacted=1,
+    )
+    await session.flush()
+    return entry
+
+
+async def test_a_tombstone_cannot_be_backdated(db) -> None:  # type: ignore[no-untyped-def]
+    """``redacted_at`` is the transaction's clock, not a value the caller picks."""
+    session = db.session()
+    try:
+        entry = await _deleted_investigation_with_one_entry(session)
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text(_TOMBSTONE_SQL),
+                {
+                    "tombstone": AUDIT_TOMBSTONE_SUMMARY,
+                    "redacted": "2000-01-01 00:00:00",
+                    "updated": utcnow(),
+                    "id": entry.id,
+                },
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_a_tombstone_cannot_be_dated_into_the_future(db) -> None:  # type: ignore[no-untyped-def]
+    """Nor can it claim a time that has not happened yet."""
+    session = db.session()
+    try:
+        entry = await _deleted_investigation_with_one_entry(session)
+        future = utcnow().replace(year=utcnow().year + 1)
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text(_TOMBSTONE_SQL),
+                {
+                    "tombstone": AUDIT_TOMBSTONE_SUMMARY,
+                    "redacted": future,
+                    "updated": utcnow(),
+                    "id": entry.id,
+                },
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_the_deletion_entry_is_the_one_record_that_stays_readable(db) -> None:  # type: ignore[no-untyped-def]
+    """The record of a deletion keeps its counts; only the content around it goes."""
+    session = db.session()
+    try:
+        investigation = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        entry = await _one_entry(session, investigation_id=investigation.id)
+        await session.flush()
+        audit = AuditRepository(session)
+        await InvestigationRepository(session).delete(investigation.id)
+        deletion = await record_deletion(
+            audit,
+            investigation_id=investigation.id,
+            findings_deleted=1,
+            observations_removed=1,
+            observations_kept=0,
+            audit_entries_redacted=1,
+        )
+        await session.flush()
+        assert await audit.count_redactable(investigation.id) == 1
+
+        assert await audit.redact_for_investigation(investigation.id) == 1
+        await session.flush()
+
+        kept = (
+            await session.execute(
+                select(AuditEntry)
+                .where(AuditEntry.id == deletion.id)
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one()
+        assert kept.redacted_at is None
+        assert kept.detail is not None
+        assert kept.detail["findings_deleted"] == 1
+
+        redacted = (
+            await session.execute(
+                select(AuditEntry)
+                .where(AuditEntry.id == entry.id)
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one()
+        assert redacted.is_tombstone
+    finally:
+        await session.rollback()
         await session.close()

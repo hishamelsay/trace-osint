@@ -76,3 +76,43 @@ the point.
 - One operator phone number appeared in early commits and in the test suite as a worked
   example. It was replaced with a synthetic number and the history was rewritten so it
   appears in no commit.
+- Migration `0006_audit_guard_and_change_provenance` was edited in place after it had
+  been committed (`a02405a`), to add the insert guard and the tombstone conditions
+  below. Alembic records only the revision name, so a database built by the earlier
+  version of that file would claim 0006 and lack the guards. Before the edit was kept,
+  every SQLite file on the machine that holds a revision table was read: none is at
+  0006 from the earlier build. The only files that claim 0006 without the
+  `audit_log_no_replace` trigger are adoption fixtures that a test *stamps* rather
+  than migrates, inside pytest's temporary directories. No deployment database exists,
+  so no 0007 was added. If a database from the earlier 0006 ever turns up, it needs
+  that trigger added by hand, not a revision bump.
+
+## The audit-log guard, and what it does not cover
+
+The database refuses these, on any connection, with or without the
+`recursive_triggers` pragma:
+
+- an `INSERT` that reuses an existing entry id, which is how `REPLACE INTO` would
+  otherwise get around the update guard;
+- every `DELETE`;
+- every `UPDATE` except the one redaction that turns an entry into a tombstone, and
+  that redaction only when the investigation row is gone *and* the log already records
+  that investigation as deleted, and only with both timestamps inside the window
+  between the row's own last update and the transaction clock.
+
+What it cannot do:
+
+- SQLite triggers cannot assign to `NEW`, so the timestamps are range-checked rather
+  than written by the database. A raw connection can still choose any moment between
+  the entry's last update and now; it cannot backdate an entry or date it forward.
+  PostgreSQL writes both from `now()`, and that branch has still never been run
+  against a PostgreSQL server.
+- A connection that appends its own `investigation.deleted` entry and then redacts is
+  not distinguishable from the application doing it: the log is append-only, and an
+  append is what the application does too. The guard raises the cost of a mistake or a
+  single forged statement; it does not defend the file from someone who can write to
+  it directly.
+- A `FindingObservation` kept because another investigation still reports it is
+  rewritten at deletion time: its `observation_count` and `first_observed_at` describe
+  only the runs that remain, because the deleted run's contribution is no longer
+  there. `last_observed_at` keeps the last time any run checked it.
