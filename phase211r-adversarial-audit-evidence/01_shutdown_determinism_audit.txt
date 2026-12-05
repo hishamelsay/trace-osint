@@ -1,0 +1,190 @@
+Audit A, questions 1-5: shutdown-test determinism
+Repository: 9352bd70137dbb1ce3b0778c7e0d7b0f8653c990 on main; tree state in 00_repository_state.txt
+
+$ grep -n 'sleep\|wait_for\|Event()\|timeout=' tests/test_engine_shutdown.py
+3:The tests in this file do not rely on sleeps to hit a race. Two seams are used
+74:        self.committed = asyncio.Event()
+75:        self.release = asyncio.Event()
+94:        self.entered = asyncio.Event()
+95:        self.release = asyncio.Event()
+102:                await asyncio.wait_for(self.release.wait(), timeout=0.02)
+116:        self.entered = asyncio.Event()
+117:        self.release = asyncio.Event()
+137:    """Wait for the run to have started, without a fixed sleep."""
+141:        await asyncio.sleep(0.005)
+145:async def wait_for(event: asyncio.Event, *, timeout: float = 5.0) -> None:
+147:    await asyncio.wait_for(event.wait(), timeout=timeout)
+158:    await asyncio.wait_for(collect(), timeout=timeout)
+201:    release = asyncio.Event()
+202:    entered = asyncio.Event()
+210:                    await asyncio.wait_for(release.wait(), timeout=0.01)
+229:        await wait_for(entered)  # the run is inside its loop, not merely scheduled
+245:        await asyncio.wait({run.task}, timeout=5)  # its own task, awaited, not polled
+262:    await wait_for(worker.committed)
+303:    await wait_for(worker.entered)
+324:    await wait_for(worker.committed)
+328:    await asyncio.sleep(0.05)
+442:    await wait_for(worker.committed)
+561:        final = await engine.wait(investigation_id, timeout=5)
+599:    await wait_for(worker.entered)
+615:    await asyncio.wait({run.task}, timeout=10)  # its own task, awaited, not polled
+657:    final = await engine.wait(investigation_id, timeout=5)
+682:        final = await engine.wait(investigation_id, timeout=5)
+705:    events = await drain(subscription, timeout=2.0)
+715:        await asyncio.sleep(0)
+725:        await asyncio.sleep(0)
+754:        await asyncio.wait_for(asyncio.shield(run.task), timeout=5)
+774:    events = await drain(subscription, timeout=2.0)
+790:    entered = asyncio.Event()
+791:    release = asyncio.Event()
+802:    await wait_for(entered)
+816:    gate = asyncio.Event()
+845:    events = await drain(subscription, timeout=2.0)
+
+== the two documented test seams (tests/test_engine_shutdown.py lines 1-14)
+    1| """Shutdown, cancellation windows and terminal accounting, deterministically.
+    2| 
+    3| The tests in this file do not rely on sleeps to hit a race. Two seams are used
+    4| instead, both of them test-only:
+    5| 
+    6| * a worker that pauses at a chosen point in its own execution - after the task
+    7|   row and the finding are committed, or before they are written at all;
+    8| * a run task replaced on the engine instance, for the case where a run refuses to
+    9|   stop inside the shutdown window.
+   10| 
+   11| Production code has no flag, hook or branch for either of them: the pause lives
+   12| in a subclass here, and the replacement is one attribute on one engine instance
+   13| in one test.
+   14| """
+
+== the gated workers that replace sleeps (lines 61-160)
+   61| 
+   62| # --------------------------------------------------------------- test seams
+   63| class GatedWorker(SourceWorker):
+   64|     """The real worker, paused after its write and before the scheduler sees it.
+   65| 
+   66|     ``super().execute()`` returns only once the task row and the finding are
+   67|     committed, so ``committed`` fires at exactly the boundary the cancellation
+   68|     window lives in: the database has the terminal row, the tracker does not have
+   69|     the outcome.
+   70|     """
+   71| 
+   72|     def __init__(self, *, request_manager, database: Database) -> None:
+   73|         super().__init__(request_manager=request_manager, database=database)
+   74|         self.committed = asyncio.Event()
+   75|         self.release = asyncio.Event()
+   76| 
+   77|     async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+   78|         outcome = await super().execute(task, investigation_id=investigation_id)
+   79|         self.committed.set()
+   80|         await self.release.wait()
+   81|         return outcome
+   82| 
+   83| 
+   84| class StubbornWorker(SourceWorker):
+   85|     """The real worker, blocked past both shutdown windows, then allowed to finish.
+   86| 
+   87|     It models a run whose work does not reach a cancellation point for a while: the
+   88|     gate swallows the first cancellations, exactly as a blocking section would, and
+   89|     the real task then runs to completion and persists its own result.
+   90|     """
+   91| 
+   92|     def __init__(self, *, request_manager, database: Database) -> None:
+   93|         super().__init__(request_manager=request_manager, database=database)
+   94|         self.entered = asyncio.Event()
+   95|         self.release = asyncio.Event()
+   96|         self.cancellations = 0
+   97| 
+   98|     async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+   99|         self.entered.set()
+  100|         while not self.release.is_set():
+  101|             try:
+  102|                 await asyncio.wait_for(self.release.wait(), timeout=0.02)
+  103|             except asyncio.TimeoutError:
+  104|                 continue
+  105|             except asyncio.CancelledError:
+  106|                 self.cancellations += 1
+  107|                 continue
+  108|         return await super().execute(task, investigation_id=investigation_id)
+  109| 
+  110| 
+  111| class GatedPersistWorker(SourceWorker):
+  112|     """The real worker, paused inside its persistence step before the write."""
+  113| 
+  114|     def __init__(self, *, request_manager, database: Database) -> None:
+  115|         super().__init__(request_manager=request_manager, database=database)
+  116|         self.entered = asyncio.Event()
+  117|         self.release = asyncio.Event()
+  118| 
+  119|     async def _persist(
+  120|         self,
+  121|         task: TaskSpec,
+  122|         investigation_id: str,
+  123|         outcome: TaskOutcome,
+  124|         result: FetchResult | None,
+  125|     ) -> None:
+  126|         self.entered.set()
+  127|         await self.release.wait()
+  128|         await super()._persist(task, investigation_id, outcome, result)
+  129| 
+  130| 
+  131| def use_worker(engine: InvestigationEngine, worker: SourceWorker) -> None:
+  132|     """Install a worker on one engine instance, the way the stress harness does."""
+  133|     engine._worker = lambda: worker  # type: ignore[method-assign]
+  134| 
+  135| 
+  136| async def wait_until_running(engine: InvestigationEngine, investigation_id: str) -> None:
+  137|     """Wait for the run to have started, without a fixed sleep."""
+  138|     for _ in range(500):
+  139|         if (await engine.progress(investigation_id)).status == "running":
+  140|             return
+  141|         await asyncio.sleep(0.005)
+  142|     raise AssertionError("the run never reached the running state")
+  143| 
+  144| 
+  145| async def wait_for(event: asyncio.Event, *, timeout: float = 5.0) -> None:
+  146|     """Wait for a test gate, failing loudly instead of hanging."""
+  147|     await asyncio.wait_for(event.wait(), timeout=timeout)
+  148| 
+  149| 
+  150| async def drain(subscription: Subscription, *, timeout: float = 5.0) -> list[dict]:
+  151|     """Collect every event a subscriber receives until its stream ends."""
+  152|     events: list[dict] = []
+  153| 
+  154|     async def collect() -> None:
+  155|         async for event in subscription.stream():
+  156|             events.append(event)
+  157| 
+  158|     await asyncio.wait_for(collect(), timeout=timeout)
+  159|     return events
+  160| 
+
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -v -p no:randomly
+tests/test_engine_shutdown.py::test_shutdown_stops_a_run_inside_the_grace_window PASSED [  3%]
+tests/test_engine_shutdown.py::test_shutdown_reports_a_run_that_ignores_the_grace_window PASSED [  7%]
+tests/test_engine_shutdown.py::test_a_task_persisted_before_the_shutdown_cancellation_is_counted_once PASSED [ 11%]
+tests/test_engine_shutdown.py::test_cancellation_inside_a_transaction_rolls_back PASSED [ 15%]
+tests/test_engine_shutdown.py::test_a_worker_cancelled_before_its_write_leaves_no_partial_state PASSED [ 19%]
+tests/test_engine_shutdown.py::test_no_task_row_changes_after_shutdown_returns PASSED [ 23%]
+tests/test_engine_shutdown.py::test_the_transport_is_closed_only_after_every_run_has_stopped PASSED [ 26%]
+tests/test_engine_shutdown.py::test_shutdown_stops_every_active_investigation PASSED [ 30%]
+tests/test_engine_shutdown.py::test_one_cancellation_publishes_one_terminal_event PASSED [ 34%]
+tests/test_engine_shutdown.py::test_a_failed_reconciliation_is_marked_and_the_api_serves_the_rows PASSED [ 38%]
+tests/test_engine_shutdown.py::test_the_race_window_is_reached_and_the_counters_follow_the_rows PASSED [ 42%]
+tests/test_engine_shutdown.py::test_startup_recovery_marks_unfinished_rows_interrupted PASSED [ 46%]
+tests/test_engine_shutdown.py::test_every_task_state_has_its_own_counter PASSED [ 50%]
+tests/test_engine_shutdown.py::test_all_tasks_failed_leaves_error_findings_and_no_successful_result PASSED [ 53%]
+tests/test_engine_shutdown.py::test_a_run_that_finishes_after_shutdown_returns_closes_the_lifecycle PASSED [ 57%]
+tests/test_engine_shutdown.py::test_no_new_run_is_accepted_after_shutdown PASSED [ 61%]
+tests/test_engine_shutdown.py::test_a_finished_investigation_keeps_its_status_across_shutdown PASSED [ 65%]
+tests/test_engine_shutdown.py::test_a_settled_run_is_not_relabelled_by_shutdown PASSED [ 69%]
+tests/test_engine_shutdown.py::test_a_closed_stream_ends_even_when_its_queue_is_full PASSED [ 73%]
+tests/test_engine_shutdown.py::test_a_run_settles_even_when_its_terminal_event_cannot_be_published PASSED [ 76%]
+tests/test_engine_shutdown.py::test_a_failed_terminal_publish_still_ends_the_stream PASSED [ 80%]
+tests/test_engine_shutdown.py::test_a_run_submitted_while_shutdown_starts_is_still_stopped PASSED [ 84%]
+tests/test_engine_shutdown.py::test_concurrent_shutdown_calls_close_the_transport_once PASSED [ 88%]
+tests/test_engine_shutdown.py::test_a_terminal_event_survives_a_full_single_slot_queue PASSED [ 92%]
+tests/test_engine_shutdown.py::test_a_publish_with_no_subscriber_is_counted_as_unrouted PASSED [ 96%]
+tests/test_engine_shutdown.py::test_a_failed_transport_close_is_retried_by_a_later_shutdown PASSED [100%]
+======================== 26 passed, 1 warning in 4.56s =========================
+exit=0

@@ -1,0 +1,24 @@
+== upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+INFO  [alembic.runtime.migration] Running upgrade 0003_engine_tasks -> 0004_investigation_selected_sources, Record which sources an investigation asked for.
+INFO  [alembic.runtime.migration] Running upgrade 0004_investigation_selected_sources -> 0005_audit_and_observations, Add the audit log, the canonical observation and the change history.
+== tables
+['alembic_version', 'audit_log', 'engine_tasks', 'finding_changes', 'finding_observations', 'findings', 'investigations', 'sources', 'targets']
+== downgrade 0004
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0005_audit_and_observations -> 0004_investigation_selected_sources, Add the audit log, the canonical observation and the change history.
+== tables after downgrade
+['alembic_version', 'engine_tasks', 'findings', 'investigations', 'sources', 'targets']
+== upgrade head again
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0004_investigation_selected_sources -> 0005_audit_and_observations, Add the audit log, the canonical observation and the change history.
+== current
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+0005_audit_and_observations (head)

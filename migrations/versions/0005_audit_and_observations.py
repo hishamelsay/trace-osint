@@ -21,9 +21,9 @@ meaning:
   canonical observation for an old row would claim a check that was never
   compared.
 
-The downgrade drops the column and the three tables. It is lossy by nature - the
-history a downgrade removes was never in the older schema - so it is written to
-be clean rather than reversible.
+The downgrade drops the column and the three tables, and refuses to run while
+``audit_log`` holds rows: the log is the record of what the system did, and losing
+it silently is worse than a failed rollback.
 """
 
 from __future__ import annotations
@@ -139,7 +139,24 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Drop the column and the three tables added by this revision."""
+    """Drop the column and the three tables added by this revision.
+
+    A downgrade is destructive by nature, but it must not quietly destroy the
+    audit log: the log is the record of what the system did, and the rows a
+    redaction left behind are the only evidence that a deleted investigation was
+    ever investigated. If the log has rows, this refuses and says why. Empty the
+    log deliberately - and on the record - before rolling back.
+    """
+    rows = int(
+        op.get_bind().execute(sa.text("SELECT COUNT(*) FROM audit_log")).scalar() or 0
+    )
+    if rows:
+        raise RuntimeError(
+            f"refusing to downgrade {revision!r}: audit_log holds {rows} row(s). "
+            "This downgrade drops the audit log, including the tombstones that record "
+            "deleted investigations. Export or accept the loss deliberately (DELETE FROM "
+            "audit_log) before rolling back."
+        )
     with op.batch_alter_table("findings") as batch:
         batch.drop_constraint("fk_findings_observation_id_finding_observations", type_="foreignkey")
         batch.drop_index("ix_findings_observation_id")

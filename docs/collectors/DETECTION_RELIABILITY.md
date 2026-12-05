@@ -240,6 +240,60 @@ same rule (no platform-written text in a finding, no guessed label):
 * **A spent retry budget with no parseable status** was labelled `RATE_LIMITED`.
   It is now `UNKNOWN`: a rate limit is recorded only when a 429 was observed.
 
+## Phase 3.4: the route probe, measured properly
+
+Phase 3.2.4 asked each platform for a missing account and for a missing route, but the
+route probe was the site root. That only proves "not shared with the root", and for a
+platform whose API lives under a prefix (`/api/users/...`, `/api/v1/...`) it says
+nothing about the prefix that matters. `scripts/capture_route_404_evidence.py` now
+probes a bogus segment under the same API prefix - the account URL's path plus one
+undefined segment, with any query dropped, because appending to `?acct={value}` only
+repeats the absence lookup with a different value - and captures the site root beside
+it for comparison. The new capture is `phase3-evidence/phase34/`; the 3.2.4 capture is
+left untouched as the record of what was measured then.
+
+| Platform | Absent account | Bogus route, same prefix | Verdict |
+| --- | --- | --- | --- |
+| github | `404` JSON, `message` | the same JSON object, whitespace only | **shared: indicator (0.5)** |
+| codeberg / gitea | `404` JSON | `404` `text/plain` `404 page not found` | distinct: verified |
+| devto | `404` `{"error":"not found","status":404}` | `404` `text/html` | distinct: verified |
+| dockerhub | `404` `User not found` | `404` `404: Page Not Found` | distinct: verified |
+| mastodon | `404` `Record not found` | `404` `text/html` | distinct: verified |
+| chesscom | `404` `code: 0` | `404` `code: 0`, different message | distinct: verified |
+| lichess | `404` JSON | `404` `text/html` | distinct: verified |
+| mixcloud | `404` `User does not exist.` | `404` `Upload does not exist.` | distinct: verified |
+
+Two corrections follow from the proper probe. **mixcloud is no longer an indicator**: the
+site root answers the identical body, but a bogus route under the API prefix answers
+`Upload does not exist.` against the account's `User does not exist.`, and the declared
+rule pins that message, so a wrong URL cannot satisfy it. **GitHub remains an indicator**
+- its route body is the same JSON object. The catalog flag and the capture are pinned to
+each other by `tests/test_absent_shape_route_and_limits.py`, which recomputes the verdict
+from the recorded bodies.
+
+### The three limits closed in the same phase
+
+* **The confidence explanation is composed from the row.** It used to name a class from
+  the score alone, so a GitHub absence at 0.50 was explained as "a page mentioned the
+  identifier" and a confirmed hit at 0.90 as "the documented absence signal". It now
+  takes the state, the verification, the stored evidence sentence and the platform, and
+  quotes the evidence sentence it used. A result with no evidence sentence says the
+  evidence is missing; a score that matches no documented class is reported as a
+  disagreement. Omitting the evidence is a `TypeError`, not a plausible paragraph.
+* **Append-only is enforced in the database.** Migration 0006 adds triggers that refuse
+  every update to `audit_log` except the one redaction that writes the fixed tombstone,
+  and refuse every delete. A bulk `UPDATE` through the session, which skipped the ORM
+  guard, now fails. The redaction may only write the fixed sentence and must clear the
+  subject and detail.
+* **Deletion reaches the change history.** A deleted run's earlier answer no longer
+  survives in another investigation's change row: `finding_changes.previous_investigation_id`
+  records which run wrote the earlier values, and a deletion clears that run's state,
+  score, evidence, URL and timestamp, marks the row `previous_redacted_at`, and removes
+  the change rows the deleted run recorded itself.
+
+A rollback must not destroy the log: the 0005 downgrade now refuses while `audit_log`
+holds rows and says how many.
+
 ## Phase 3.2.4: the route 404, and the limits of a shape
 
 The review's residual risk was that a framework-wide route 404 might carry the same

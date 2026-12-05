@@ -7,12 +7,22 @@ it stronger*. This module answers both from the stored fields alone, so the
 explanation can never drift from the row it describes: it is derived on read,
 never stored.
 
+The sentence is composed from what was actually stored, never from the number
+alone. A score is a number; two different kinds of evidence can carry the same
+one, and a score can be wrong while the state beside it is right. So the basis
+is chosen from the state, the verification status and the stored evidence
+sentence, the score is used only to tell apart two documented classes that share
+a state, and a score that matches no documented class is reported as a
+disagreement instead of being given a story. If there is no evidence sentence,
+the explanation says so rather than explaining the number.
+
 Two rules carry over from the collector layer:
 
 * confidence is evidence strength, not a probability that two accounts belong to
   the same person, and every explanation says so;
 * the explanation names the *class* of evidence ("the platform's own record"),
-  never text a platform returned.
+  never text a platform returned. The evidence sentence it quotes is the
+  system's own, written by the collector.
 """
 
 from __future__ import annotations
@@ -27,25 +37,49 @@ from app.collectors.detection import (
 )
 from app.core.states import CONFIDENCE_SEMANTICS, FindingState, VerificationStatus
 
-#: The documented evidence classes and what each score means. A score outside
-#: this table is reported as unrecognised rather than explained by guesswork.
-EVIDENCE_CLASSES: tuple[tuple[float, str], ...] = (
+#: The documented combinations of state, verification and score, with the
+#: evidence class each one names. A pair of states can share a score and a score
+#: can appear under two states, so the lookup is on all three.
+DOCUMENTED_EXPLANATIONS: tuple[tuple[FindingState, VerificationStatus, float, str], ...] = (
     (
+        FindingState.FOUND,
+        VerificationStatus.VERIFIED,
         CONFIDENCE_CONFIRMED,
         "the platform's own account record named the identifier that was asked for",
     ),
     (
-        CONFIDENCE_ABSENT,
-        "the platform answered with its documented absence signal",
-    ),
-    (
-        CONFIDENCE_SOFT_ABSENCE,
-        "the page looked like a not-found page, which can also be a soft 404",
-    ),
-    (
+        FindingState.FOUND,
+        VerificationStatus.INDICATOR,
         CONFIDENCE_INDICATOR,
-        "a page mentioned the identifier, which is an indicator and not the platform's record",
+        "a page mentioned the identifier, which is an indicator and not the "
+        "platform's own record",
     ),
+    (
+        FindingState.NOT_FOUND,
+        VerificationStatus.VERIFIED,
+        CONFIDENCE_ABSENT,
+        "the platform answered with its documented absence signal, and the same host "
+        "does not answer a missing route that way",
+    ),
+    (
+        FindingState.NOT_FOUND,
+        VerificationStatus.INDICATOR,
+        CONFIDENCE_INDICATOR,
+        "the same host answers a route that does not exist with that same shape, so "
+        "the absence is an indicator rather than the platform's own signal",
+    ),
+    (
+        FindingState.NOT_FOUND,
+        VerificationStatus.INDICATOR,
+        CONFIDENCE_SOFT_ABSENCE,
+        "the page showed a not-found marker that could also be a soft 404",
+    ),
+)
+
+#: The documented scores, for callers that check the table against the scores
+#: the interpreter emits.
+EVIDENCE_CLASSES: tuple[tuple[float, str], ...] = tuple(
+    (score, description) for _state, _verification, score, description in DOCUMENTED_EXPLANATIONS
 )
 
 
@@ -55,17 +89,45 @@ class ConfidenceExplanation:
 
     score: float | None
     basis: str
+    evidence: str | None
     missing: tuple[str, ...]
     summary: str
 
 
-def _basis_for(state: FindingState, verification: VerificationStatus, confidence: float | None) -> str:
-    """Name the evidence class that produced the score."""
+def _documented(state: FindingState, verification: VerificationStatus) -> list[float]:
+    """Every documented score for this state and verification status."""
+    return [
+        score
+        for row_state, row_verification, score, _description in DOCUMENTED_EXPLANATIONS
+        if row_state is state and row_verification is verification
+    ]
+
+
+def _basis_for(
+    state: FindingState,
+    verification: VerificationStatus,
+    confidence: float | None,
+    evidence: str | None,
+) -> str:
+    """Name the evidence class that produced the score, from what was stored."""
+    if evidence is None:
+        return (
+            "no evidence sentence was stored with this result, so the score cannot be "
+            "traced to anything the check observed"
+        )
     if confidence is None:
         return "the check produced no evidence about the account"
-    for score, description in EVIDENCE_CLASSES:
-        if abs(confidence - score) <= 1e-9:
+    for row_state, row_verification, score, description in DOCUMENTED_EXPLANATIONS:
+        if row_state is state and row_verification is verification and abs(confidence - score) <= 1e-9:
             return description
+    documented = _documented(state, verification)
+    if documented:
+        listed = ", ".join(f"{score:.2f}" for score in documented)
+        return (
+            f"an unrecognised score for {verification.value} evidence: the documented "
+            f"score for this state is {listed}, so the stored row and its evidence class "
+            "disagree and the score is reported rather than explained"
+        )
     return (
         f"an unrecognised score for {verification.value} evidence: it is not one of the "
         "documented evidence classes, so it is reported rather than explained"
@@ -94,6 +156,8 @@ def _missing_for(state: FindingState, verification: VerificationStatus) -> tuple
             )
         return (
             "the absence marker was not the platform's own documented signal",
+            "the same shape is what the host answers for a route that does not exist, "
+            "so a wrong URL looks the same as an absence",
             "a soft 404 and a real absence look the same at page level",
         )
     if state is FindingState.RATE_LIMITED:
@@ -117,17 +181,34 @@ def explain(
     state: FindingState,
     verification: VerificationStatus,
     confidence: float | None,
+    evidence_summary: str | None,
+    platform: str | None = None,
 ) -> ConfidenceExplanation:
-    """Explain the confidence behind one stored result."""
-    basis = _basis_for(state, verification, confidence)
+    """Explain the confidence behind one stored result.
+
+    ``evidence_summary`` is required - a result with no evidence sentence gets an
+    explanation that says the evidence is missing, and a caller cannot quietly
+    omit it and still receive a confident-sounding paragraph.
+    """
+    evidence = (evidence_summary or "").strip() or None
+    basis = _basis_for(state, verification, confidence, evidence)
     missing = _missing_for(state, verification)
     if confidence is None:
         opening = f"No confidence score was recorded, because {basis}."
     else:
         opening = f"The confidence is {confidence:.2f}, because {basis}."
+    if evidence is None:
+        evidence_line = (
+            " The evidence sentence is missing from this result, so nothing stored says "
+            "what the score rests on."
+        )
+    else:
+        evidence_line = f' The stored evidence says: "{evidence}"'
+    platform_line = f" The platform was {platform}." if platform else ""
     summary = (
-        f"{opening} What this does not cover: {'; '.join(missing)}. {CONFIDENCE_SEMANTICS}"
+        f"{opening}{platform_line}{evidence_line} What this does not cover: "
+        f"{'; '.join(missing)}. {CONFIDENCE_SEMANTICS}"
     )
     return ConfidenceExplanation(
-        score=confidence, basis=basis, missing=missing, summary=summary
+        score=confidence, basis=basis, evidence=evidence, missing=missing, summary=summary
     )

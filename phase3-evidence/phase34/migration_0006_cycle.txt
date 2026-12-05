@@ -1,0 +1,23 @@
+== upgrade head
+INFO  [alembic.runtime.migration] Running upgrade 0003_engine_tasks -> 0004_investigation_selected_sources, Record which sources an investigation asked for.
+INFO  [alembic.runtime.migration] Running upgrade 0004_investigation_selected_sources -> 0005_audit_and_observations, Add the audit log, the canonical observation and the change history.
+INFO  [alembic.runtime.migration] Running upgrade 0005_audit_and_observations -> 0006_audit_guard_and_change_provenance, Guard the audit log in the database, and record which run wrote each answer.
+== current
+0006_audit_guard_and_change_provenance (head)
+== triggers present
+['audit_log_no_delete', 'audit_log_no_update']
+== downgrade to 0005 (drops the triggers and the new columns)
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0006_audit_guard_and_change_provenance -> 0005_audit_and_observations, Guard the audit log in the database, and record which run wrote each answer.
+triggers: []
+change cols: ['id', 'observation_id', 'investigation_id', 'previous_state', 'previous_verification_status', 'previous_confidence', 'previous_evidence_summary', 'previous_public_url', 'previous_observed_at', 'new_state', 'new_verification_status', 'new_confidence', 'new_evidence_summary', 'new_public_url', 'detected_at', 'created_at', 'updated_at']
+== upgrade head again
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0005_audit_and_observations -> 0006_audit_guard_and_change_provenance, Guard the audit log in the database, and record which run wrote each answer.
+0006_audit_guard_and_change_provenance (head)
+== 0005 downgrade refuses while the log has rows
+rows: 1
+  File "/downloads/trace-osint/migrations/versions/0005_audit_and_observations.py", line 154, in downgrade
+    raise RuntimeError(
+RuntimeError: refusing to downgrade '0005_audit_and_observations': audit_log holds 1 row(s). This downgrade drops the audit log, including the tombstones that record deleted investigations. Export or accept the loss deliberately (DELETE FROM audit_log) before rolling back.
+(exit=0)

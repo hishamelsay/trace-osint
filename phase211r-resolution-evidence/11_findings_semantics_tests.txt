@@ -1,0 +1,22 @@
+$ ./.venv/bin/python -m pytest -v tests/test_engine_shutdown.py::test_all_tasks_failed_leaves_error_findings_and_no_successful_result tests/test_engine_lifecycle.py::test_a_run_completes_and_persists_progress_and_findings tests/test_engine_lifecycle.py::test_partial_findings_survive_a_failing_task tests/test_engine_shutdown.py::test_all_tasks_failed_leaves_error_findings_and_no_successful_result tests/test_engine_lifecycle.py::test_a_run_completes_and_persists_progress_and_findings tests/test_engine_lifecycle.py::test_partial_findings_survive_a_failing_task
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 3 items
+
+tests/test_engine_shutdown.py::test_all_tasks_failed_leaves_error_findings_and_no_successful_result PASSED [ 33%]
+tests/test_engine_lifecycle.py::test_a_run_completes_and_persists_progress_and_findings PASSED [ 66%]
+tests/test_engine_lifecycle.py::test_partial_findings_survive_a_failing_task PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 3 passed, 1 warning in 0.45s =========================
+exit=0

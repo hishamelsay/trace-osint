@@ -1,0 +1,89 @@
+== 1. the pre-audit tree reconstructs from HEAD plus the recorded diff
+   `git archive HEAD` + `patch -p1 < 16_final_diff.txt` (11 files) applied without fuzz
+PASS  the recorded diff applies to HEAD cleanly
+
+== 2. anchored source excerpts in the report match the pre-audit source
+   anchored lines in the report: 340
+   (each line is matched against the pre-audit tree and the 52f1220 tree)
+   matched at the stated line number: 340
+   not matched: 0
+PASS  every anchored excerpt matches the pre-audit source
+
+== 3. the tests the report cites exist and are collected
+   distinct test names cited: 26
+   defined in the pre-audit tests: 26
+PASS  every cited test is defined in the pre-audit tree
+
+== 4. the stated number of production defects against the root causes
+   report line 16 says: 'three defects in two files'
+   report section C has three fixes; Fix 1 is titled:
+     'a partial shutdown was final, and a settled run could be relabelled'
+   pre-audit shutdown tail (the state the fix replaced):
+     
+                 logger.error(
+                     "the HTTP manager was left open because runs are still active",
+                     extra={"active_runs": len(self._runs)},
+                 )
+             else:
+                 await self._release_transport_if_idle()
+             self._started = False
+             # A shutdown that left a run alive is not final: another call retries the
+             # cleanup, and the run itself closes the lifecycle if it finishes first.
+             self._shutdown_complete = not self._runs
+             logger.info(
+                 "engine stopped",
+                 extra={
+                     "runs_cancelled": len(stoppe
+   independent root causes found in the pre-audit diff: 4
+     - _shutdown_complete was set even when a run was still alive
+     - the transport was closed only in the else branch, so a stuck run never released it
+     - a settled run was persisted again as cancelled
+     - Subscription.close() evicted a queued event to enqueue the close sentinel
+FINDING  the report states 3 production defects; the pre-audit change set has 4 independent root causes (Fix 1 bundles two of them)
+
+== 5. the stated number of benchmark categories
+   report line 11 says five; section D headings:
+     Category A - full lifecycle
+     Category B - dispatch only
+     Category C - preparation only
+     Category D - cancellation
+     Category E - planning memory
+     Category F - batch RSS
+FINDING  the summary says five benchmark categories; section D has 6 and the directive names six
+
+== 6. Investigation C's PARTIALLY RESOLVED verdict
+   the earlier report contains the failed invocation: True
+PASS  the earlier report still carries the failed invocation
+
+== 7. the exact changed-file count
+   `git diff --stat`      (unstaged only):  11 files changed, 756 insertions(+), 112 deletions(-)
+   `git diff HEAD --stat` (staged + unstaged):  26 files changed, 756 insertions(+), 112 deletions(-)
+   `git status --porcelain` now: {"M": 11, "R": 15, "??": 23}
+   report line 165 quotes the unstaged figure as the change set:
+FINDING  the report states 11 changed files (the unstaged diff); the working tree differs from HEAD in 26 files (11 modified + 15 staged renames), before the untracked files are counted
+
+== 8. does 16_final_diff.txt include every change?
+   'rename from' hunks in 16_final_diff.txt: 0
+   untracked paths listed in it: 19
+   its own header command: $ git diff --stat; git diff
+   report line 5 says it 'reproduces them in full'; line 30 says 'the complete diff'
+FINDING  16_final_diff.txt has no rename hunks, so it does not contain the 15 staged renames; it lists them in `git status --porcelain` but the report calls it 'the complete diff' and says it 'reproduces them in full'
+
+== 9. manifest digests against the files
+   rows verified: 39, mismatched: 0
+PASS  every manifest digest matches its file
+
+== 10. the claimed baseline commit and ancestry
+   HEAD: 9352bd70137dbb1ce3b0778c7e0d7b0f8653c990
+   52f1220 Phase 2.1.1R findings: safe shutdown policy, one terminal event, deterministic race test -> ancestor of HEAD: True
+PASS  baseline 52f1220 is an ancestor of HEAD
+   54eadeb Phase 2.1.1 remediation report: PDF and Markdown from one source -> ancestor of HEAD: True
+PASS  baseline 54eadeb is an ancestor of HEAD
+
+== verdict
+evidence checks failed: 0
+report claims that do not hold: 4
+  - the report states 3 production defects; the pre-audit change set has 4 independent root causes (Fix 1 bundles two of them)
+  - the summary says five benchmark categories; section D has 6 and the directive names six
+  - the report states 11 changed files (the unstaged diff); the working tree differs from HEAD in 26 files (11 modified + 15 staged renames), before the untracked files are counted
+  - 16_final_diff.txt has no rename hunks, so it does not contain the 15 staged renames; it lists them in `git status --porcelain` but the report calls it 'the complete diff' and says it 'reproduces them in full'

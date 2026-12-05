@@ -1,0 +1,46 @@
+$ ./.venv/bin/python scripts/benchmark_planning.py --all
+mode           targets  sources   tasks   seconds   alloc peak  bytes/task
+--------------------------------------------------------------------------
+materialized      2000       25   50000    0.0769    4.422 MiB       92.75
+lazy              2000       25   50000    0.0756    0.123 MiB        2.58
+
+identical task sequence in both modes: True
+python 3.12.16 on Linux 7.3.4 (x86_64)
+each mode ran in its own process; allocation peak is tracemalloc's peak,
+RSS peak is ru_maxrss for that process and is reported per process, not as a delta.
+
+[
+  {
+    "mode": "materialized",
+    "targets": 2000,
+    "sources": 25,
+    "total_tasks": 50000,
+    "seconds": 0.0769,
+    "allocation_peak_bytes": 4637260,
+    "allocation_peak_mib": 4.422,
+    "bytes_per_task": 92.75,
+    "rss_peak_mib": 34.12,
+    "rss_baseline_mib": 18.7,
+    "sequence_digest": "f62ef31e95ea196c6c4696b10eb2b06b99ad7c22de7ad2f38c2703cd99a3045b",
+    "python": "3.12.16",
+    "platform": "Linux 7.3.4 (x86_64)",
+    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_planning.py --mode materialized --targets 2000 --sources 25"
+  },
+  {
+    "mode": "lazy",
+    "targets": 2000,
+    "sources": 25,
+    "total_tasks": 50000,
+    "seconds": 0.0756,
+    "allocation_peak_bytes": 129240,
+    "allocation_peak_mib": 0.123,
+    "bytes_per_task": 2.58,
+    "rss_peak_mib": 19.85,
+    "rss_baseline_mib": 18.81,
+    "sequence_digest": "f62ef31e95ea196c6c4696b10eb2b06b99ad7c22de7ad2f38c2703cd99a3045b",
+    "python": "3.12.16",
+    "platform": "Linux 7.3.4 (x86_64)",
+    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_planning.py --mode lazy --targets 2000 --sources 25"
+  }
+]
+exit=0

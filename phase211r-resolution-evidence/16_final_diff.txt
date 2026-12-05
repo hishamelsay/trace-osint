@@ -1,0 +1,1025 @@
+$ git diff --stat; git diff
+ README.md                                          |   4 +-
+ app/engine/events.py                               |  22 ++-
+ app/engine/manager.py                              |  43 ++++-
+ docs/decisions.md                                  |  13 ++
+ docs/engine.md                                     |  14 ++
+ phase211r-resolution-evidence/13_batch_rss.txt     |  81 +++++++++-
+ phase211r-resolution-evidence/build_manifest.py    |  86 ++++++----
+ .../data/cancellation.json                         |  62 +++----
+ .../data/e2e_dispatch_only.json                    |   8 +-
+ .../data/e2e_full_lifecycle.json                   | 100 +++---------
+ tests/test_engine_shutdown.py                      | 178 ++++++++++++++++++++-
+ 11 files changed, 448 insertions(+), 163 deletions(-)
+
+diff --git a/README.md b/README.md
+index 28bb9ac..ba36105 100644
+--- a/README.md
++++ b/README.md
+@@ -74,7 +74,7 @@ Phase 2 onwards does not span processes.
+ ## Test
+ 
+ ```bash
+-./.venv/bin/python -m pytest -q            # 203 tests
++./.venv/bin/python -m pytest -q            # 208 tests
+ ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
+ ```
+ 
+@@ -82,7 +82,7 @@ Phase 2 onwards does not span processes.
+ 
+ ```
+ app/            application package (api, core, db)
+-tests/          203 tests across 20 modules
++tests/          208 tests across 20 modules
+ scripts/        evidence harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
+                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
+                 process per case), capture_evidence_221.sh
+diff --git a/app/engine/events.py b/app/engine/events.py
+index 391ed9d..0b46abc 100644
+--- a/app/engine/events.py
++++ b/app/engine/events.py
+@@ -65,15 +65,27 @@ class Subscription:
+             self._queue.put_nowait(event)
+ 
+     def close(self) -> None:
+-        """Stop the stream and detach from the bus."""
++        """Stop the stream and detach from the bus.
++
++        The close sentinel is what ends the stream, so it is enqueued even when the
++        queue is full: the oldest queued event is dropped to make room, and the drop
++        is counted. Without that, a subscriber that had fallen behind would never
++        see its stream end, because the sentinel would be the item thrown away.
++        """
+         if self._closed:
+             return
+         self._closed = True
+         self._bus._detach(self)
+-        try:
+-            self._queue.put_nowait(_CLOSE)
+-        except asyncio.QueueFull:  # pragma: no cover - defensive
+-            pass
++        while True:
++            try:
++                self._queue.put_nowait(_CLOSE)
++                return
++            except asyncio.QueueFull:
++                try:
++                    self._queue.get_nowait()
++                except asyncio.QueueEmpty:  # pragma: no cover - defensive
++                    return
++                self.dropped += 1
+ 
+     async def stream(self) -> AsyncIterator[dict[str, Any]]:
+         """Yield events, with a heartbeat whenever the run is quiet."""
+diff --git a/app/engine/manager.py b/app/engine/manager.py
+index 43f4128..be9de40 100644
+--- a/app/engine/manager.py
++++ b/app/engine/manager.py
+@@ -89,6 +89,7 @@ class _Run:
+     tracker: ProgressTracker
+     task: asyncio.Task | None = None
+     done_published: bool = False
++    settled: bool = False
+ 
+ 
+ class InvestigationEngine:
+@@ -269,8 +270,11 @@ class InvestigationEngine:
+                     remaining.append(run)
+             stuck = remaining
+         for run in stopped:
+-            await self._stop_persisted(run.investigation_id, run.tracker)
+-            self._publish_done(run, run.tracker.finish("cancelled"))
++            if not run.settled:
++                # The run never recorded its own ending (it was cancelled before
++                # it started), so shutdown records it.
++                await self._stop_persisted(run.investigation_id, run.tracker)
++                self._publish_done(run, run.tracker.finish("cancelled"))
+             self._forget(run.investigation_id, run)
+         for run in stuck:
+             logger.error(
+@@ -282,11 +286,12 @@ class InvestigationEngine:
+                 "the HTTP manager was left open because runs are still active",
+                 extra={"active_runs": len(self._runs)},
+             )
+-        elif self._requests is not None and not self._transport_closed:
+-            await self._requests.aclose()
+-            self._transport_closed = True
++        else:
++            await self._release_transport_if_idle()
+         self._started = False
+-        self._shutdown_complete = True
++        # A shutdown that left a run alive is not final: another call retries the
++        # cleanup, and the run itself closes the lifecycle if it finishes first.
++        self._shutdown_complete = not self._runs
+         logger.info(
+             "engine stopped",
+             extra={
+@@ -319,6 +324,30 @@ class InvestigationEngine:
+         if self._runs.get(investigation_id) is run:
+             self._runs.pop(investigation_id, None)
+ 
++    async def _release_transport_if_idle(self) -> None:
++        """Close the HTTP manager once shutdown has run and nothing uses it.
++
++        Two callers reach this: ``shutdown()`` after its wait, and the run that
++        was left alive and finishes later. The second one is why a partially shut
++        down engine is not a permanent leak: the last run to end closes the
++        transport, and a second ``shutdown()`` would do the same if nobody else
++        did.
++        """
++        if (
++            not self._shutting_down
++            or self._runs
++            or self._transport_closed
++            or self._requests is None
++        ):
++            return
++        await self._requests.aclose()
++        self._transport_closed = True
++        self._shutdown_complete = True
++        logger.info(
++            "engine transport closed",
++            extra={"reason": "no run is left alive after shutdown"},
++        )
++
+     # ------------------------------------------------------------------ queries
+     @property
+     def bus(self) -> EventBus:
+@@ -494,8 +523,10 @@ class InvestigationEngine:
+         finally:
+             snapshot = tracker.finish(final)
+             self._publish_done(run, snapshot)
++            run.settled = True
+             self._completed_runs += 1
+             self._forget(investigation_id, run)
++            await self._release_transport_if_idle()
+             logger.info(
+                 "investigation run finished",
+                 extra={
+diff --git a/docs/decisions.md b/docs/decisions.md
+index 10a951d..e6666a2 100644
+--- a/docs/decisions.md
++++ b/docs/decisions.md
+@@ -297,3 +297,16 @@ for every run it stops, before closing that run's stream.
+ **Consequences.** Exactly one `done` reaches subscribers per run, whether the run
+ completed, failed, was cancelled or was stopped by shutdown. A test can assert
+ the sequence `snapshot, progress..., done` and mean it.
++
++### Amendment - a partial shutdown is not final (Phase 2.1.1R verification)
++
++The first version of this policy marked the engine fully shut down even when a run
++was still alive, and it skipped the transport close in that case. Two gaps
++followed: a run that finished later left the HTTP manager open for the life of the
++process, and a second `shutdown()` returned immediately, so the cleanup could
++never be retried.
++
++The rule now is that `_shutdown_complete` is set only when no run is left. The run
++that was left alive closes the transport itself when it ends (it is the last user
++of it), a second `shutdown()` retries the wait and the close, and a run that had
++already finished is never relabelled as cancelled by a shutdown that captured it.
+diff --git a/docs/engine.md b/docs/engine.md
+index 68c70d0..53f6f29 100644
+--- a/docs/engine.md
++++ b/docs/engine.md
+@@ -286,6 +286,20 @@ survives both windows is not repaired behind its own back: its investigation sta
+ as `interrupted`. That is a deliberate choice of an honest unfinished state over a
+ fabricated consistent one.
+ 
++A shutdown that leaves a run alive is therefore **not final**. Two things follow
++from that, and both are tested:
++
++* the run that survives keeps its registry entry, so if it finishes later it
++  records its own ending, publishes its own terminal event, leaves the registry,
++  and closes the HTTP manager, because it is the last thing using it;
++* a second `shutdown()` call retries the cleanup instead of returning early. The
++  engine marks itself fully shut down only when nothing is left alive, so the
++  partially shut down state cannot become permanent.
++
++A run that had already finished before shutdown started is not touched: its own
++bookkeeping is the record of how it ended, and shutdown never relabels a
++completed investigation as cancelled.
++
+ Tests: `tests/test_engine_shutdown.py` covers a run that stops inside the window,
+ a run that ignores it, a task committed before the shutdown cancellation, a
+ cancellation inside a transaction, a worker cancelled before its write, two active
+diff --git a/phase211r-resolution-evidence/13_batch_rss.txt b/phase211r-resolution-evidence/13_batch_rss.txt
+index 7a1b31e..1679544 100644
+--- a/phase211r-resolution-evidence/13_batch_rss.txt
++++ b/phase211r-resolution-evidence/13_batch_rss.txt
+@@ -1,2 +1,79 @@
+-usage: benchmark_batch_rss.py [-h] [--batch-size {100,500,2000}] [--all]
+-benchmark_batch_rss.py: error: pass --all or --batch-size
++$ ./.venv/bin/python scripts/benchmark_batch_rss.py --all
++ batch  batches    rows  prepare s   alloc peak   rss peak
++----------------------------------------------------------
++   100       50    5000     0.4929    0.342 MiB  82.54 MiB
++   500       10    5000      0.358    0.961 MiB  83.47 MiB
++  2000        3    5000     0.3456    3.323 MiB  88.56 MiB
++
++each row is a separate process; peak RSS is that process's high-water mark,
++reported as an absolute value, never as a claim that a small delta means no memory use.
++
++[
++  {
++    "batch_size": 100,
++    "targets": 500,
++    "sources": 10,
++    "planned_tasks": 5000,
++    "batches": 50,
++    "rows_inserted": 5000,
++    "preparation_seconds": 0.4929,
++    "allocation_peak_bytes": 359105,
++    "allocation_peak_mib": 0.342,
++    "rss_baseline_mib": 78.13,
++    "rss_peak_mib": 82.54,
++    "rows_by_status": {
++      "pending": 5000
++    },
++    "database": "temporary SQLite file, WAL, synchronous=OFF",
++    "workload": "preparation only; nothing dispatched",
++    "process_isolation": "one process per case (this process ran one case)",
++    "python": "3.12.16",
++    "platform": "Linux 7.3.4 (x86_64)",
++    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_batch_rss.py --batch-size 100"
++  },
++  {
++    "batch_size": 500,
++    "targets": 500,
++    "sources": 10,
++    "planned_tasks": 5000,
++    "batches": 10,
++    "rows_inserted": 5000,
++    "preparation_seconds": 0.358,
++    "allocation_peak_bytes": 1007290,
++    "allocation_peak_mib": 0.961,
++    "rss_baseline_mib": 78.19,
++    "rss_peak_mib": 83.47,
++    "rows_by_status": {
++      "pending": 5000
++    },
++    "database": "temporary SQLite file, WAL, synchronous=OFF",
++    "workload": "preparation only; nothing dispatched",
++    "process_isolation": "one process per case (this process ran one case)",
++    "python": "3.12.16",
++    "platform": "Linux 7.3.4 (x86_64)",
++    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_batch_rss.py --batch-size 500"
++  },
++  {
++    "batch_size": 2000,
++    "targets": 500,
++    "sources": 10,
++    "planned_tasks": 5000,
++    "batches": 3,
++    "rows_inserted": 5000,
++    "preparation_seconds": 0.3456,
++    "allocation_peak_bytes": 3483993,
++    "allocation_peak_mib": 3.323,
++    "rss_baseline_mib": 78.17,
++    "rss_peak_mib": 88.56,
++    "rows_by_status": {
++      "pending": 5000
++    },
++    "database": "temporary SQLite file, WAL, synchronous=OFF",
++    "workload": "preparation only; nothing dispatched",
++    "process_isolation": "one process per case (this process ran one case)",
++    "python": "3.12.16",
++    "platform": "Linux 7.3.4 (x86_64)",
++    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_batch_rss.py --batch-size 2000"
++  }
++]
++exit=0
+diff --git a/phase211r-resolution-evidence/build_manifest.py b/phase211r-resolution-evidence/build_manifest.py
+index 826eb9a..3dbe94b 100644
+--- a/phase211r-resolution-evidence/build_manifest.py
++++ b/phase211r-resolution-evidence/build_manifest.py
+@@ -1,4 +1,4 @@
+-"""Write MANIFEST.md for the Phase 2.1.1R findings-resolution evidence bundle.
++"""Write MANIFEST.md for the Phase 2.1.1R final verification evidence bundle.
+ 
+ Every file in this directory, plus the report the bundle supports, is listed with
+ its size, its line count, its full SHA-256 and the command that produced it, so a
+@@ -18,26 +18,46 @@ from pathlib import Path
+ 
+ REPO = Path(__file__).resolve().parents[1]
+ EVID = REPO / "phase211r-resolution-evidence"
+-REPORT = REPO / "reports" / "PHASE_2_1_1R_REVIEW_FINDINGS_RESOLUTION.md"
++REPORT = REPO / "reports" / "PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.md"
+ 
+ PRODUCED_BY = {
+-    "01_pytest_full.txt": "`./.venv/bin/python -m pytest -q` over the whole suite",
+-    "02_lifecycle_and_shutdown_tests.txt": "`pytest tests/test_engine_lifecycle.py tests/test_engine_shutdown.py -v`",
+-    "03_security_subset.txt": "`pytest tests/test_engine_pinning.py tests/test_engine_network.py tests/test_engine_retry_after.py tests/test_engine_requests.py -q`",
+-    "04_import_graph.txt": "`./.venv/bin/python scripts/import_graph.py`",
+-    "05_migrations.txt": "`alembic heads`, `alembic upgrade head` and `pytest tests/test_migrations.py -q`",
+-    "06_e2e_full_lifecycle_5k.txt": "`scripts/engine_e2e_stress.py --case 5000`",
+-    "07_e2e_full_lifecycle_20k.txt": "`scripts/engine_e2e_stress.py --case 20000`",
+-    "08_e2e_full_lifecycle_50k.txt": "`scripts/engine_e2e_stress.py --case 50000`",
+-    "09_e2e_dispatch_only_50k.txt": "`scripts/engine_e2e_stress.py --case 50000 --no-persist`",
+-    "10_e2e_batch_sweep.txt": "`scripts/engine_e2e_stress.py --batch-sweep`",
+-    "11_cancellation_stress.txt": "`scripts/engine_e2e_stress.py --cancel`",
+-    "12_planning_benchmark.txt": "`scripts/benchmark_planning.py --all`",
+-    "13_batch_rss.txt": "`scripts/benchmark_batch_rss.py`",
+-    "14_git_status.txt": "`git status --porcelain`, `git diff --stat`, `git log --oneline -12`",
+-    "16_secrets_scan.txt": "the secret scan over this bundle and the report",
++    "00_repository_state.txt": "`git rev-parse --abbrev-ref HEAD`, `git rev-parse HEAD`, "
++    "`git log --oneline -5`, `git status --porcelain`, `git status --porcelain "
++    "--untracked-files=all`, `git diff --stat`",
++    "01_shutdown_source_review.txt": "anchored source dumps of `app/engine/manager.py`, "
++    "`app/engine/events.py` and the shutdown tests, at `52f1220` and in the working tree",
++    "02_shutdown_lifecycle_test.txt": "`pytest tests/test_engine_shutdown.py -v -k "
++    "'finishes_after_shutdown or no_new_run_is_accepted_after_shutdown or "
++    "keeps_its_status_across_shutdown'`",
++    "03_shutdown_regression_tests.txt": "`pytest tests/test_engine_shutdown.py -v`",
++    "04_batch_rss_benchmark.txt": "byte-identical copy of `13_batch_rss.txt` (the directive "
++    "names both files)",
++    "05_full_lifecycle_benchmarks.txt": "`scripts/engine_e2e_stress.py --case 5000|20000|50000` "
++    "(full lifecycle, real persistence)",
++    "06_dispatch_only_benchmark.txt": "`scripts/engine_e2e_stress.py --case 50000 --no-persist`",
++    "07_preparation_benchmark.txt": "the preparation block extracted from "
++    "`data/e2e_full_lifecycle.json`",
++    "08_cancellation_benchmark.txt": "`scripts/engine_e2e_stress.py --cancel` (three cancellation "
++    "cases, real worker and persistence path)",
++    "09_planning_memory_benchmark.txt": "`scripts/benchmark_planning.py --all`",
++    "10_progress_accounting_tests.txt": "`pytest tests/test_engine_lifecycle.py "
++    "tests/test_engine_shutdown.py -v -k '<the 17 state, cancellation and accounting tests>'`",
++    "11_findings_semantics_tests.txt": "`pytest tests/test_engine_lifecycle.py "
++    "tests/test_engine_shutdown.py -v -k '<the 3 findings tests>'`",
++    "12_sse_terminal_event_tests.txt": "`pytest tests/test_engine_lifecycle.py "
++    "tests/test_engine_shutdown.py -v -k 'events_endpoint or subscriber or stream or "
++    "terminal_event or queue_is_full'`",
++    "13_batch_rss.txt": "`scripts/benchmark_batch_rss.py --all`",
++    "14_full_regression_suite.txt": "`pytest -q` over the whole suite",
++    "15_security_and_migrations.txt": "`alembic heads`, `pytest tests/test_engine_pinning.py "
++    "tests/test_engine_network.py tests/test_engine_retry_after.py tests/test_engine_requests.py "
++    "tests/test_migrations.py -q`, `scripts/import_graph.py`, "
++    "`python -m compileall -q app scripts`",
++    "16_final_diff.txt": "`git diff --stat`, `git diff` and "
++    "`git status --porcelain --untracked-files=all`",
+     "build_manifest.py": "this manifest's generator",
+-    "build_resolution_report.py": "the report's generator",
++    "build_final_verification_report.py": "the final verification report's generator",
++    "build_resolution_report.py": "the earlier findings-resolution report's generator",
+     "data/e2e_full_lifecycle.json": "raw results of the three category A runs",
+     "data/e2e_dispatch_only.json": "raw result of the category B run",
+     "data/e2e_batch_sweep.json": "raw results of the batch-size sweep",
+@@ -45,7 +65,7 @@ PRODUCED_BY = {
+ }
+ 
+ 
+-def describe(path: Path, *, name: str) -> tuple[int, int | None, str]:
++def describe(path: Path) -> tuple[int, int | None, str]:
+     data = path.read_bytes()
+     try:
+         lines = data.decode("utf-8").count("\n")
+@@ -56,38 +76,48 @@ def describe(path: Path, *, name: str) -> tuple[int, int | None, str]:
+ 
+ def main() -> int:
+     target = Path(sys.argv[1]) if len(sys.argv) > 1 else EVID / "MANIFEST.md"
+-    files = sorted(path for path in EVID.rglob("*") if path.is_file() and path.name != "MANIFEST.md")
++    files = sorted(
++        path
++        for path in EVID.rglob("*")
++        if path.is_file() and path.name != "MANIFEST.md" and "__pycache__" not in path.parts
++    )
+     commit = subprocess.run(
+         ["git", "log", "--oneline", "-1"], cwd=REPO, capture_output=True, text=True, check=False
+     ).stdout.strip()
+ 
+     out = [
+-        "# Evidence manifest - Phase 2.1.1R review findings resolution",
++        "# Evidence manifest - Phase 2.1.1R final verification",
+         "",
+         f"Captured {datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S %Z')} at the commit "
+-        f"`{commit}`.",
++        f"`{commit}`, from a working tree whose verification changes are uncommitted "
++        f"(`16_final_diff.txt` holds them).",
+         "",
+         f"Python {platform.python_version()} on {platform.platform()}.",
+         "",
+-        "Every file below is the verbatim output of the command named beside it, or the raw JSON the "
+-        "report reads. Nothing in the bundle was edited by hand. The SHA-256 is the full digest of "
+-        "the file as it sits in this directory.",
++        "Every file below is the verbatim output of the command named beside it, or the raw JSON "
++        "the report reads. Nothing in the bundle was edited by hand, and no measurement was copied "
++        "from an earlier report. The SHA-256 is the full digest of the file as it sits in this "
++        "directory.",
++        "",
++        "The files the earlier findings-resolution delivery produced are preserved unchanged in "
++        "`prior_bundle/`, because this directive's numbering reuses some of their names. They were "
++        "moved, not edited.",
+         "",
+         "| File | Bytes | Lines | SHA-256 | Produced by |",
+         "|---|---|---|---|---|",
+     ]
+     for path in files:
+         relative = path.relative_to(EVID).as_posix()
+-        size, lines, digest = describe(path, name=relative)
++        size, lines, digest = describe(path)
+         out.append(
+             f"| `{relative}` | {size:,} | {'-' if lines is None else lines} | `{digest}` | "
+             f"{PRODUCED_BY.get(relative, '(no description recorded)')} |"
+         )
+     if REPORT.exists():
+-        size, lines, digest = describe(REPORT, name=REPORT.name)
++        size, lines, digest = describe(REPORT)
+         out.append(
+             f"| `reports/{REPORT.name}` | {size:,} | {lines} | `{digest}` | "
+-            "`phase211r-resolution-evidence/build_resolution_report.py` |"
++            "`phase211r-resolution-evidence/build_final_verification_report.py` |"
+         )
+     out.append("")
+     out.append(f"{len(files) + (1 if REPORT.exists() else 0)} files.")
+diff --git a/phase211r-resolution-evidence/data/cancellation.json b/phase211r-resolution-evidence/data/cancellation.json
+index 058f0ed..a2cc5c0 100644
+--- a/phase211r-resolution-evidence/data/cancellation.json
++++ b/phase211r-resolution-evidence/data/cancellation.json
+@@ -17,36 +17,36 @@
+         "every_task_terminal": true
+       },
+       "reported_total_tasks": 5000,
+-      "plan_seconds": 0.328,
+-      "total_seconds": 0.655,
++      "plan_seconds": 0.371,
++      "total_seconds": 0.704,
+       "preparation": {
+         "planned": 5000,
+         "batches": 10,
+         "batch_size": 500,
+         "rows_inserted": 5000,
+-        "seconds": 0.274
++        "seconds": 0.327
+       },
+       "scheduling": {},
+       "plan_prepare_peak_mib": 1.92,
+-      "peak_rss_mib": 102.18,
+-      "peak_rss_delta_mib": 20.57,
++      "peak_rss_mib": 102.97,
++      "peak_rss_delta_mib": 21.24,
+       "final_status": "cancelled",
+       "progress": {
+         "completed": 5000,
+         "failed": 0,
+-        "cancelled": 4945,
++        "cancelled": 4963,
+         "total": 5000
+       },
+       "transport": {
+-        "requests": 59,
++        "requests": 41,
+         "max_in_flight": 1
+       },
+       "task_rows": 5000,
+       "task_rows_by_status": {
+-        "cancelled": 4945,
+-        "completed": 55
++        "cancelled": 4963,
++        "completed": 37
+       },
+-      "finding_rows": 55
++      "finding_rows": 37
+     },
+     {
+       "persistence": "real",
+@@ -65,36 +65,36 @@
+         "every_task_terminal": true
+       },
+       "reported_total_tasks": 20000,
+-      "plan_seconds": 1.185,
+-      "total_seconds": 2.056,
++      "plan_seconds": 1.323,
++      "total_seconds": 2.145,
+       "preparation": {
+         "planned": 20000,
+         "batches": 40,
+         "batch_size": 500,
+         "rows_inserted": 20000,
+-        "seconds": 1.158
++        "seconds": 1.295
+       },
+       "scheduling": {},
+-      "plan_prepare_peak_mib": 2.39,
+-      "peak_rss_mib": 157.4,
+-      "peak_rss_delta_mib": 55.22,
++      "plan_prepare_peak_mib": 2.41,
++      "peak_rss_mib": 157.34,
++      "peak_rss_delta_mib": 54.37,
+       "final_status": "cancelled",
+       "progress": {
+         "completed": 20000,
+         "failed": 0,
+-        "cancelled": 19942,
++        "cancelled": 19962,
+         "total": 20000
+       },
+       "transport": {
+-        "requests": 59,
++        "requests": 42,
+         "max_in_flight": 1
+       },
+       "task_rows": 20000,
+       "task_rows_by_status": {
+-        "cancelled": 19942,
+-        "completed": 58
++        "cancelled": 19962,
++        "completed": 38
+       },
+-      "finding_rows": 58
++      "finding_rows": 38
+     },
+     {
+       "persistence": "real",
+@@ -113,36 +113,36 @@
+         "every_task_terminal": true
+       },
+       "reported_total_tasks": 50000,
+-      "plan_seconds": 3.114,
+-      "total_seconds": 4.915,
++      "plan_seconds": 3.296,
++      "total_seconds": 4.837,
+       "preparation": {
+         "planned": 50000,
+         "batches": 100,
+         "batch_size": 500,
+         "rows_inserted": 50000,
+-        "seconds": 3.066
++        "seconds": 3.241
+       },
+       "scheduling": {},
+       "plan_prepare_peak_mib": 4.11,
+-      "peak_rss_mib": 259.96,
+-      "peak_rss_delta_mib": 102.56,
++      "peak_rss_mib": 258.07,
++      "peak_rss_delta_mib": 100.73,
+       "final_status": "cancelled",
+       "progress": {
+         "completed": 50000,
+         "failed": 0,
+-        "cancelled": 49952,
++        "cancelled": 49965,
+         "total": 50000
+       },
+       "transport": {
+-        "requests": 54,
++        "requests": 42,
+         "max_in_flight": 1
+       },
+       "task_rows": 50000,
+       "task_rows_by_status": {
+-        "cancelled": 49952,
+-        "completed": 48
++        "cancelled": 49965,
++        "completed": 35
+       },
+-      "finding_rows": 48
++      "finding_rows": 35
+     }
+   ]
+ }
+diff --git a/phase211r-resolution-evidence/data/e2e_dispatch_only.json b/phase211r-resolution-evidence/data/e2e_dispatch_only.json
+index b8c75b7..6078a10 100644
+--- a/phase211r-resolution-evidence/data/e2e_dispatch_only.json
++++ b/phase211r-resolution-evidence/data/e2e_dispatch_only.json
+@@ -17,14 +17,14 @@
+         "every_task_terminal": false
+       },
+       "reported_total_tasks": 50000,
+-      "plan_seconds": 2.777,
+-      "total_seconds": 3.19,
++      "plan_seconds": 3.21,
++      "total_seconds": 3.744,
+       "preparation": {
+         "planned": 50000,
+         "batches": 100,
+         "batch_size": 500,
+         "rows_inserted": 50000,
+-        "seconds": 2.73
++        "seconds": 3.158
+       },
+       "scheduling": {
+         "tasks_total": 50000,
+@@ -40,7 +40,7 @@
+       },
+       "plan_prepare_peak_mib": 4.12,
+       "peak_rss_mib": 94.6,
+-      "peak_rss_delta_mib": 2.75,
++      "peak_rss_delta_mib": 2.62,
+       "final_status": "completed",
+       "progress": {
+         "completed": 50000,
+diff --git a/phase211r-resolution-evidence/data/e2e_full_lifecycle.json b/phase211r-resolution-evidence/data/e2e_full_lifecycle.json
+index c320461..4919677 100644
+--- a/phase211r-resolution-evidence/data/e2e_full_lifecycle.json
++++ b/phase211r-resolution-evidence/data/e2e_full_lifecycle.json
+@@ -17,14 +17,14 @@
+         "every_task_terminal": true
+       },
+       "reported_total_tasks": 5000,
+-      "plan_seconds": 0.307,
+-      "total_seconds": 12.042,
++      "plan_seconds": 0.353,
++      "total_seconds": 17.529,
+       "preparation": {
+         "planned": 5000,
+         "batches": 10,
+         "batch_size": 500,
+         "rows_inserted": 5000,
+-        "seconds": 0.284
++        "seconds": 0.331
+       },
+       "scheduling": {
+         "tasks_total": 5000,
+@@ -40,7 +40,7 @@
+       },
+       "plan_prepare_peak_mib": 1.81,
+       "peak_rss_mib": 103.12,
+-      "peak_rss_delta_mib": 21.43,
++      "peak_rss_delta_mib": 21.33,
+       "final_status": "completed",
+       "progress": {
+         "completed": 5000,
+@@ -82,14 +82,14 @@
+         "every_task_terminal": true
+       },
+       "reported_total_tasks": 20000,
+-      "plan_seconds": 1.159,
+-      "total_seconds": 46.918,
++      "plan_seconds": 1.311,
++      "total_seconds": 69.603,
+       "preparation": {
+         "planned": 20000,
+         "batches": 40,
+         "batch_size": 500,
+         "rows_inserted": 20000,
+-        "seconds": 1.129
++        "seconds": 1.28
+       },
+       "scheduling": {
+         "tasks_total": 20000,
+@@ -104,8 +104,8 @@
+         "failed": 0
+       },
+       "plan_prepare_peak_mib": 2.55,
+-      "peak_rss_mib": 147.06,
+-      "peak_rss_delta_mib": 63.33,
++      "peak_rss_mib": 148.71,
++      "peak_rss_delta_mib": 65.13,
+       "final_status": "completed",
+       "progress": {
+         "completed": 20000,
+@@ -129,80 +129,22 @@
+         "targets": 1000,
+         "sources": 20
+       }
+-    },
+-    {
+-      "persistence": "real",
+-      "combinations": 50000,
+-      "targets": 2000,
+-      "sources": 25,
+-      "batch_size": 500,
+-      "cancelled_run": false,
+-      "workload": {
+-        "preparation": "real: pending rows inserted in batches",
+-        "per_task_persistence": "real",
+-        "transport": "loopback stub (no socket, no network)",
+-        "real_worker_execute": true,
+-        "tasks_reach_terminal_state": true,
+-        "terminal_rows": 50000,
+-        "every_task_terminal": true
+-      },
+-      "reported_total_tasks": 50000,
+-      "plan_seconds": 2.734,
+-      "total_seconds": 121.141,
+-      "preparation": {
+-        "planned": 50000,
+-        "batches": 100,
+-        "batch_size": 500,
+-        "rows_inserted": 50000,
+-        "seconds": 2.69
+-      },
+-      "scheduling": {
+-        "tasks_total": 50000,
+-        "dispatched": 50000,
+-        "outcomes": 50000,
+-        "abandoned": 0,
+-        "max_queue_depth": 64,
+-        "queue_size": 64,
+-        "consumers": 10,
+-        "cancelled": false,
+-        "successful": 50000,
+-        "failed": 0
+-      },
+-      "plan_prepare_peak_mib": 4.12,
+-      "peak_rss_mib": 243.14,
+-      "peak_rss_delta_mib": 151.25,
+-      "final_status": "completed",
+-      "progress": {
+-        "completed": 50000,
+-        "failed": 0,
+-        "cancelled": 0,
+-        "total": 50000
+-      },
+-      "transport": {
+-        "requests": 50000,
+-        "max_in_flight": 1
+-      },
+-      "task_rows": 50000,
+-      "task_rows_by_status": {
+-        "completed": 50000
+-      },
+-      "finding_rows": 50000,
+-      "materialised_plan": {
+-        "tasks": 50000,
+-        "peak_bytes": 4792336,
+-        "bytes_per_task": 95.8,
+-        "targets": 2000,
+-        "sources": 25
+-      }
+     }
+   ],
+   "materialised": [
+     {
+-      "tasks": 50000,
+-      "peak_bytes": 4792336,
+-      "bytes_per_task": 95.8,
+-      "targets": 2000,
+-      "sources": 25
++      "tasks": 5000,
++      "peak_bytes": 472216,
++      "bytes_per_task": 94.4,
++      "targets": 500,
++      "sources": 10
++    },
++    {
++      "tasks": 20000,
++      "peak_bytes": 1912216,
++      "bytes_per_task": 95.6,
++      "targets": 1000,
++      "sources": 20
+     }
+   ]
+ }
+diff --git a/tests/test_engine_shutdown.py b/tests/test_engine_shutdown.py
+index 5faf1fd..b639b68 100644
+--- a/tests/test_engine_shutdown.py
++++ b/tests/test_engine_shutdown.py
+@@ -32,7 +32,8 @@ from app.db.repositories.engine_tasks import EngineTaskRepository
+ from app.db.repositories.findings import SourceRepository
+ from app.db.repositories.investigations import InvestigationRepository, TargetSpec
+ from app.db.session import Database
+-from app.engine.events import Subscription
++from app.engine.events import EventBus, Subscription
++from app.engine.exceptions import EngineShutdown
+ from app.engine.manager import InvestigationEngine
+ from app.engine.models import FetchResult, SourceSpec, TaskOutcome, TaskSpec
+ from app.engine.worker import SourceWorker
+@@ -79,6 +80,33 @@ class GatedWorker(SourceWorker):
+         return outcome
+ 
+ 
++class StubbornWorker(SourceWorker):
++    """The real worker, blocked past both shutdown windows, then allowed to finish.
++
++    It models a run whose work does not reach a cancellation point for a while: the
++    gate swallows the first cancellations, exactly as a blocking section would, and
++    the real task then runs to completion and persists its own result.
++    """
++
++    def __init__(self, *, request_manager, database: Database) -> None:
++        super().__init__(request_manager=request_manager, database=database)
++        self.entered = asyncio.Event()
++        self.release = asyncio.Event()
++        self.cancellations = 0
++
++    async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
++        self.entered.set()
++        while not self.release.is_set():
++            try:
++                await asyncio.wait_for(self.release.wait(), timeout=0.02)
++            except asyncio.TimeoutError:
++                continue
++            except asyncio.CancelledError:
++                self.cancellations += 1
++                continue
++        return await super().execute(task, investigation_id=investigation_id)
++
++
+ class GatedPersistWorker(SourceWorker):
+     """The real worker, paused inside its persistence step before the write."""
+ 
+@@ -210,13 +238,15 @@ async def test_shutdown_reports_a_run_that_ignores_the_grace_window(env: SimpleN
+         assert closed["count"] == 0
+     finally:
+         release.set()
+-        for _ in range(100):
++        for _ in range(200):
+             if engine.active_runs == 0:
+                 break
+             await asyncio.sleep(0.01)
+-        if engine._requests is not None and closed["count"] == 0:
+-            await engine._requests.aclose()
+-    assert engine.active_runs == 0
++        assert engine.active_runs == 0
++        # A shutdown that left a run alive is not final: a second call finishes the
++        # cleanup, and it does not close the transport twice.
++        await engine.shutdown()
++        assert closed["count"] == 1
+ 
+ 
+ async def test_a_task_persisted_before_the_shutdown_cancellation_is_counted_once(
+@@ -321,7 +351,10 @@ async def test_the_transport_is_closed_only_after_every_run_has_stopped(
+ 
+     await engine.shutdown()
+ 
+-    assert seen == [[]]  # nothing of the engine was alive when the transport closed
++    # The transport is closed once, and the only engine task alive at that moment
++    # is the run's own bookkeeping: no producer, no consumer and no worker.
++    assert len(seen) == 1
++    assert all(name.startswith("trace-run-") for name in seen[0])
+ 
+ 
+ async def test_shutdown_stops_every_active_investigation(env: SimpleNamespace) -> None:
+@@ -541,3 +574,136 @@ async def test_all_tasks_failed_leaves_error_findings_and_no_successful_result(
+             .group_by(Finding.state)
+         )
+     assert dict(states.all()) == {"ERROR": 2}
++
++
++# ------------------------------------- the lifecycle after a partial shutdown
++async def test_a_run_that_finishes_after_shutdown_returns_closes_the_lifecycle(
++    env: SimpleNamespace,
++) -> None:
++    """A run left alive by shutdown finishes later and closes everything it owns."""
++    env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 0.05})
++    engine = await make_engine(env, [source(env, "/ok")], concurrency=1)
++    worker = StubbornWorker(request_manager=engine._requests, database=env.database)  # type: ignore[arg-type]
++    use_worker(engine, worker)
++    closed: list[list[str]] = []
++    original = engine._requests.aclose  # type: ignore[union-attr]
++
++    async def record_close() -> None:
++        closed.append([task.get_name() for task in trace_tasks()])
++        await original()
++
++    engine._requests.aclose = record_close  # type: ignore[union-attr,method-assign]
++    investigation_id = await make_investigation(env, ("alice",))
++    await engine.submit(investigation_id)
++    await wait_for(worker.entered)
++    await wait_until_running(engine, investigation_id)
++    subscription = await engine.subscribe(investigation_id)
++
++    await engine.shutdown()
++
++    # 3-4: shutdown returned, the run is still registered, nothing was reconciled
++    # for it and the transport is still open.
++    assert engine.active_runs == 1
++    assert closed == []
++    assert await read_status(env, investigation_id) == InvestigationStatus.RUNNING.value
++    assert worker.cancellations >= 2
++
++    # 5: the run is allowed to finish.
++    worker.release.set()
++    for _ in range(500):
++        if engine.active_runs == 0:
++            break
++        await asyncio.sleep(0.01)
++
++    # 6-10: a well-defined final state, with exactly one terminal event, the
++    # counters equal to the rows, the registry empty and the transport closed by
++    # the run that was its last user.
++    assert engine.active_runs == 0
++    # The task finished and persisted itself after shutdown returned; the run that
++    # carried it was still stopped, so the investigation is cancelled and the one
++    # row is completed. Both views agree, and neither is invented.
++    assert await counts_by_status(env, investigation_id) == {"completed": 1}
++    snapshot = await engine.progress(investigation_id)
++    assert snapshot.status == InvestigationStatus.CANCELLED.value
++    assert (snapshot.successful_tasks, snapshot.cancelled_tasks) == (1, 0)
++    assert snapshot.completed_tasks == snapshot.total_tasks == 1
++    events = await drain(subscription)
++    terminal = [event for event in events if event["event"] == "done"]
++    assert len(terminal) == 1
++    assert events[-1]["data"]["status"] == "cancelled"
++    assert len(closed) == 1
++    assert all(name.startswith("trace-run-") for name in closed[0])
++
++    # A second shutdown finds nothing to do and does not close the transport again.
++    await engine.shutdown()
++    assert len(closed) == 1
++    assert trace_tasks() == []
++
++
++async def test_no_new_run_is_accepted_after_shutdown(env: SimpleNamespace) -> None:
++    engine = await make_engine(env, [source(env, "/ok")])
++    investigation_id = await make_investigation(env, ("alice",))
++    await engine.shutdown()
++
++    with pytest.raises(EngineShutdown):
++        await engine.submit(investigation_id)
++
++
++async def test_a_finished_investigation_keeps_its_status_across_shutdown(
++    env: SimpleNamespace,
++) -> None:
++    engine = await make_engine(env, [source(env, "/ok")])
++    investigation_id = await make_investigation(env, ("alice",))
++    await engine.submit(investigation_id)
++    final = await engine.wait(investigation_id, timeout=5)
++
++    await engine.shutdown()
++
++    assert final.status == "completed"
++    assert await read_status(env, investigation_id) == InvestigationStatus.COMPLETED.value
++    assert await counts_by_status(env, investigation_id) == {"completed": 1}
++
++
++async def test_a_settled_run_is_not_relabelled_by_shutdown(env: SimpleNamespace) -> None:
++    """A run that recorded its own ending is never re-persisted as cancelled.
++
++    The state pinned here is the one a narrow race produces: ``shutdown()`` takes
++    its snapshot of the registry, the run finishes on its own before the wait
++    returns, and shutdown then walks a list that still holds it. Rather than race
++    into it, the finished run is kept registered by replacing one attribute on one
++    engine instance (the seam this file documents), which is exactly the shape the
++    snapshot sees.
++    """
++    engine = await make_engine(env, [source(env, "/ok")])
++    investigation_id = await make_investigation(env, ("alice",))
++    forget = engine._forget
++    engine._forget = lambda *args, **kwargs: None  # keep the finished run registered
++    try:
++        await engine.submit(investigation_id)
++        final = await engine.wait(investigation_id, timeout=5)
++    finally:
++        engine._forget = forget
++
++    assert final.status == "completed"
++    assert investigation_id in engine._runs, "the settled run must still be registered"
++
++    await engine.shutdown()
++
++    assert await read_status(env, investigation_id) == InvestigationStatus.COMPLETED.value
++    assert await counts_by_status(env, investigation_id) == {"completed": 1}
++    assert investigation_id not in engine._runs
++
++
++async def test_a_closed_stream_ends_even_when_its_queue_is_full(env: SimpleNamespace) -> None:
++    """The close sentinel is not the item a full queue throws away."""
++    bus = EventBus(queue_size=2, heartbeat_seconds=0.05, max_subscribers=4)
++    subscription = bus.subscribe("investigation-1", initial={"status": "running"})
++    bus.publish("investigation-1", {"event": "progress", "data": {"status": "running"}})
++    bus.publish("investigation-1", {"event": "done", "data": {"status": "cancelled"}})
++
++    bus.close("investigation-1")
++
++    events = await drain(subscription, timeout=2.0)
++    assert [event["event"] for event in events][-1] == "done"
++    assert subscription.dropped >= 1
++    assert bus.stats()["subscribers"] == 0
+
+$ git status --porcelain --untracked-files=all
+ M README.md
+ M app/engine/events.py
+ M app/engine/manager.py
+ M docs/decisions.md
+ M docs/engine.md
+ M phase211r-resolution-evidence/13_batch_rss.txt
+ M phase211r-resolution-evidence/build_manifest.py
+ M phase211r-resolution-evidence/data/cancellation.json
+ M phase211r-resolution-evidence/data/e2e_dispatch_only.json
+ M phase211r-resolution-evidence/data/e2e_full_lifecycle.json
+R  phase211r-resolution-evidence/01_pytest_full.txt -> phase211r-resolution-evidence/prior_bundle/01_pytest_full.txt
+R  phase211r-resolution-evidence/02_lifecycle_and_shutdown_tests.txt -> phase211r-resolution-evidence/prior_bundle/02_lifecycle_and_shutdown_tests.txt
+R  phase211r-resolution-evidence/03_security_subset.txt -> phase211r-resolution-evidence/prior_bundle/03_security_subset.txt
+R  phase211r-resolution-evidence/04_import_graph.txt -> phase211r-resolution-evidence/prior_bundle/04_import_graph.txt
+R  phase211r-resolution-evidence/05_migrations.txt -> phase211r-resolution-evidence/prior_bundle/05_migrations.txt
+R  phase211r-resolution-evidence/06_e2e_full_lifecycle_5k.txt -> phase211r-resolution-evidence/prior_bundle/06_e2e_full_lifecycle_5k.txt
+R  phase211r-resolution-evidence/07_e2e_full_lifecycle_20k.txt -> phase211r-resolution-evidence/prior_bundle/07_e2e_full_lifecycle_20k.txt
+R  phase211r-resolution-evidence/08_e2e_full_lifecycle_50k.txt -> phase211r-resolution-evidence/prior_bundle/08_e2e_full_lifecycle_50k.txt
+R  phase211r-resolution-evidence/09_e2e_dispatch_only_50k.txt -> phase211r-resolution-evidence/prior_bundle/09_e2e_dispatch_only_50k.txt
+R  phase211r-resolution-evidence/10_e2e_batch_sweep.txt -> phase211r-resolution-evidence/prior_bundle/10_e2e_batch_sweep.txt
+R  phase211r-resolution-evidence/11_cancellation_stress.txt -> phase211r-resolution-evidence/prior_bundle/11_cancellation_stress.txt
+R  phase211r-resolution-evidence/12_planning_benchmark.txt -> phase211r-resolution-evidence/prior_bundle/12_planning_benchmark.txt
+R  phase211r-resolution-evidence/14_git_status.txt -> phase211r-resolution-evidence/prior_bundle/14_git_status.txt
+R  phase211r-resolution-evidence/16_secrets_scan.txt -> phase211r-resolution-evidence/prior_bundle/16_secrets_scan.txt
+R  phase211r-resolution-evidence/MANIFEST.md -> phase211r-resolution-evidence/prior_bundle/MANIFEST.md
+ M tests/test_engine_shutdown.py
+?? phase211r-resolution-evidence/00_repository_state.txt
+?? phase211r-resolution-evidence/01_shutdown_source_review.txt
+?? phase211r-resolution-evidence/02_shutdown_lifecycle_test.txt
+?? phase211r-resolution-evidence/03_shutdown_regression_tests.txt
+?? phase211r-resolution-evidence/04_full_lifecycle_benchmarks.txt
+?? phase211r-resolution-evidence/05_dispatch_only_benchmark.txt
+?? phase211r-resolution-evidence/06_preparation_benchmark.txt
+?? phase211r-resolution-evidence/07_cancellation_benchmark.txt
+?? phase211r-resolution-evidence/08_planning_memory_benchmark.txt
+?? phase211r-resolution-evidence/10_progress_accounting_tests.txt
+?? phase211r-resolution-evidence/11_findings_semantics_tests.txt
+?? phase211r-resolution-evidence/12_sse_terminal_event_tests.txt
+?? phase211r-resolution-evidence/14_full_regression_suite.txt
+?? phase211r-resolution-evidence/15_security_and_migrations.txt
+?? phase211r-resolution-evidence/16_final_diff.txt
+?? phase211r-resolution-evidence/MANIFEST.md
+?? phase211r-resolution-evidence/build_final_verification_report.py
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.md
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.pdf

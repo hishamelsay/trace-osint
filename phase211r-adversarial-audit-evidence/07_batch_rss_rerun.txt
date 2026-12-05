@@ -1,0 +1,79 @@
+$ ./.venv/bin/python scripts/benchmark_batch_rss.py --all
+ batch  batches    rows  prepare s   alloc peak   rss peak
+----------------------------------------------------------
+   100       50    5000     0.4667    0.343 MiB  82.56 MiB
+   500       10    5000     0.3537     0.96 MiB  83.42 MiB
+  2000        3    5000     0.3421    3.322 MiB  88.62 MiB
+
+each row is a separate process; peak RSS is that process's high-water mark,
+reported as an absolute value, never as a claim that a small delta means no memory use.
+
+[
+  {
+    "batch_size": 100,
+    "targets": 500,
+    "sources": 10,
+    "planned_tasks": 5000,
+    "batches": 50,
+    "rows_inserted": 5000,
+    "preparation_seconds": 0.4667,
+    "allocation_peak_bytes": 359943,
+    "allocation_peak_mib": 0.343,
+    "rss_baseline_mib": 78.14,
+    "rss_peak_mib": 82.56,
+    "rows_by_status": {
+      "pending": 5000
+    },
+    "database": "temporary SQLite file, WAL, synchronous=OFF",
+    "workload": "preparation only; nothing dispatched",
+    "process_isolation": "one process per case (this process ran one case)",
+    "python": "3.12.16",
+    "platform": "Linux 7.3.4 (x86_64)",
+    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_batch_rss.py --batch-size 100"
+  },
+  {
+    "batch_size": 500,
+    "targets": 500,
+    "sources": 10,
+    "planned_tasks": 5000,
+    "batches": 10,
+    "rows_inserted": 5000,
+    "preparation_seconds": 0.3537,
+    "allocation_peak_bytes": 1007007,
+    "allocation_peak_mib": 0.96,
+    "rss_baseline_mib": 78.13,
+    "rss_peak_mib": 83.42,
+    "rows_by_status": {
+      "pending": 5000
+    },
+    "database": "temporary SQLite file, WAL, synchronous=OFF",
+    "workload": "preparation only; nothing dispatched",
+    "process_isolation": "one process per case (this process ran one case)",
+    "python": "3.12.16",
+    "platform": "Linux 7.3.4 (x86_64)",
+    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_batch_rss.py --batch-size 500"
+  },
+  {
+    "batch_size": 2000,
+    "targets": 500,
+    "sources": 10,
+    "planned_tasks": 5000,
+    "batches": 3,
+    "rows_inserted": 5000,
+    "preparation_seconds": 0.3421,
+    "allocation_peak_bytes": 3483538,
+    "allocation_peak_mib": 3.322,
+    "rss_baseline_mib": 78.17,
+    "rss_peak_mib": 88.62,
+    "rows_by_status": {
+      "pending": 5000
+    },
+    "database": "temporary SQLite file, WAL, synchronous=OFF",
+    "workload": "preparation only; nothing dispatched",
+    "process_isolation": "one process per case (this process ran one case)",
+    "python": "3.12.16",
+    "platform": "Linux 7.3.4 (x86_64)",
+    "command": "/downloads/trace-osint/.venv/bin/python /downloads/trace-osint/scripts/benchmark_batch_rss.py --batch-size 2000"
+  }
+]
+exit=0

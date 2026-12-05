@@ -1,0 +1,41 @@
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -v -k 'finishes_after_shutdown or no_new_run_is_accepted_after_shutdown or keeps_its_status_across_shutdown or settled_run_is_not_relabelled'
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 19 items / 15 deselected / 4 selected
+
+tests/test_engine_shutdown.py::test_a_run_that_finishes_after_shutdown_returns_closes_the_lifecycle PASSED [ 25%]
+tests/test_engine_shutdown.py::test_no_new_run_is_accepted_after_shutdown PASSED [ 50%]
+tests/test_engine_shutdown.py::test_a_finished_investigation_keeps_its_status_across_shutdown PASSED [ 75%]
+tests/test_engine_shutdown.py::test_a_settled_run_is_not_relabelled_by_shutdown PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 4 passed, 15 deselected, 1 warning in 0.53s ==================
+exit=0
+
+== the same tests against the code at 52f1220, before either fix ==
+$ git show 52f1220:app/engine/manager.py > app/engine/manager.py
+$ git show 52f1220:app/engine/events.py > app/engine/events.py
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -q -k 'settled_run_is_not_relabelled or finishes_after_shutdown or ignores_the_grace_window or queue_is_full'
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_engine_shutdown.py::test_shutdown_reports_a_run_that_ignores_the_grace_window
+FAILED tests/test_engine_shutdown.py::test_a_run_that_finishes_after_shutdown_returns_closes_the_lifecycle
+FAILED tests/test_engine_shutdown.py::test_a_settled_run_is_not_relabelled_by_shutdown
+FAILED tests/test_engine_shutdown.py::test_a_closed_stream_ends_even_when_its_queue_is_full
+4 failed, 15 deselected, 1 warning in 2.73s
+exit=1
+
+(the working tree was restored from the saved copies immediately after this run)

@@ -138,6 +138,10 @@ class ConfidenceExplanationOut(BaseModel):
 
     score: float | None = Field(default=None, description="The stored evidence-strength score")
     basis: str = Field(description="The class of evidence that produced the score")
+    evidence: str | None = Field(
+        default=None,
+        description="The evidence sentence the explanation was composed from, verbatim",
+    )
     missing: list[str] = Field(default_factory=list, description="What the evidence does not cover")
     summary: str = Field(description="One plain-language paragraph combining the two")
 
@@ -147,6 +151,7 @@ class ConfidenceExplanationOut(BaseModel):
         return cls(
             score=explanation.score,
             basis=explanation.basis,
+            evidence=explanation.evidence,
             missing=list(explanation.missing),
             summary=explanation.summary,
         )
@@ -198,6 +203,8 @@ class FindingOut(BaseModel):
             state=finding.finding_state,
             verification=VerificationStatus(finding.verification_status),
             confidence=finding.confidence,
+            evidence_summary=finding.evidence_summary,
+            platform=finding.source.name if finding.source is not None else None,
         )
         return cls(
             id=finding.id,
@@ -429,6 +436,17 @@ class DeletionResultOut(BaseModel):
     audit_entries_redacted: int = Field(
         description="Audit entries reduced to a tombstone instead of being deleted"
     )
+    change_rows_scrubbed: int = Field(
+        default=0,
+        description=(
+            "Change rows whose earlier answer, URL and timestamp came from the deleted "
+            "investigation and were cleared"
+        ),
+    )
+    change_rows_deleted: int = Field(
+        default=0,
+        description="Change rows that belonged to the deleted investigation and were removed",
+    )
 
 
 class ObservationChangeOut(BaseModel):
@@ -439,7 +457,14 @@ class ObservationChangeOut(BaseModel):
     previous_state: FindingState
     previous_verification_status: VerificationStatus
     previous_confidence: float | None
-    previous_observed_at: datetime
+    previous_observed_at: datetime | None = Field(
+        default=None,
+        description="None when the earlier answer belonged to a deleted investigation",
+    )
+    previous_redacted_at: datetime | None = Field(
+        default=None,
+        description="When the earlier answer was removed with its investigation",
+    )
     new_state: FindingState
     new_verification_status: VerificationStatus
     new_confidence: float | None
@@ -461,6 +486,7 @@ class ObservationChangeOut(BaseModel):
             previous_verification_status=VerificationStatus(change.previous_verification_status),
             previous_confidence=change.previous_confidence,
             previous_observed_at=change.previous_observed_at,
+            previous_redacted_at=change.previous_redacted_at,
             new_state=FindingState(change.new_state),
             new_verification_status=VerificationStatus(change.new_verification_status),
             new_confidence=change.new_confidence,
@@ -504,6 +530,8 @@ class ObservationOut(BaseModel):
             state=FindingState(observation.state),
             verification=VerificationStatus(observation.verification_status),
             confidence=observation.confidence,
+            evidence_summary=observation.evidence_summary,
+            platform=source.name if source is not None else None,
         )
         return cls(
             id=observation.id,

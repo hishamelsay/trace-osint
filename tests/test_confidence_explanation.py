@@ -1,4 +1,12 @@
-"""The confidence explanation: which evidence, and what it does not cover."""
+"""The confidence explanation: which evidence, and what it does not cover.
+
+The reviewer's finding behind Phase 3.4: an explanation was produced from the
+score alone, so a GitHub absence at 0.50 was explained as "a page mentioned the
+identifier" and a confirmed hit at 0.90 as "the platform answered with its
+documented absence signal". A confident sentence that contradicts the row is
+worse than no explanation, so these tests pin the sentence to the stored fields
+and refuse to explain a result that has no evidence sentence at all.
+"""
 
 from __future__ import annotations
 
@@ -15,26 +23,136 @@ from app.results.explain import EVIDENCE_CLASSES, explain
 
 pytestmark = pytest.mark.integration
 
+#: An evidence sentence in the collector's own voice, as it is stored on a row.
+ABSENT_EVIDENCE = (
+    "github answered HTTP 404 for 'alice' with the same body it returns for a route that "
+    "does not exist, so the platform has no account under that handle at the time of the "
+    "check, but that body is also what a wrong URL produces."
+)
+FOUND_EVIDENCE = (
+    "github answered with the platform's own account record and it names the identifier "
+    "that was asked for; that is not evidence that it belongs to any particular person."
+)
+
 
 @pytest.mark.parametrize(
-    ("state", "verification", "confidence", "expected_basis_fragment"),
+    ("state", "verification", "confidence", "evidence", "expected_basis_fragment"),
     [
-        (FindingState.FOUND, VerificationStatus.VERIFIED, CONFIDENCE_CONFIRMED, "own account record"),
-        (FindingState.NOT_FOUND, VerificationStatus.VERIFIED, CONFIDENCE_ABSENT, "absence signal"),
-        (FindingState.FOUND, VerificationStatus.INDICATOR, CONFIDENCE_INDICATOR, "indicator"),
-        (FindingState.NOT_FOUND, VerificationStatus.INDICATOR, CONFIDENCE_SOFT_ABSENCE, "soft 404"),
+        (
+            FindingState.FOUND,
+            VerificationStatus.VERIFIED,
+            CONFIDENCE_CONFIRMED,
+            FOUND_EVIDENCE,
+            "own account record",
+        ),
+        (
+            FindingState.NOT_FOUND,
+            VerificationStatus.VERIFIED,
+            CONFIDENCE_ABSENT,
+            "github answered HTTP 404 for 'alice' with the platform's own absent-account response.",
+            "documented absence signal",
+        ),
+        (
+            FindingState.FOUND,
+            VerificationStatus.INDICATOR,
+            CONFIDENCE_INDICATOR,
+            "a page mentioned the identifier and no record named it.",
+            "indicator",
+        ),
+        (
+            FindingState.NOT_FOUND,
+            VerificationStatus.INDICATOR,
+            CONFIDENCE_INDICATOR,
+            ABSENT_EVIDENCE,
+            "route that does not exist",
+        ),
+        (
+            FindingState.NOT_FOUND,
+            VerificationStatus.INDICATOR,
+            CONFIDENCE_SOFT_ABSENCE,
+            "the page showed a not-found marker.",
+            "soft 404",
+        ),
     ],
 )
-def test_each_documented_score_names_the_evidence_behind_it(  # type: ignore[no-untyped-def]
-    state, verification, confidence, expected_basis_fragment
+def test_each_documented_combination_names_the_evidence_behind_it(  # type: ignore[no-untyped-def]
+    state, verification, confidence, evidence, expected_basis_fragment
 ) -> None:
     """A reader can tell a platform's own record from a page-level hint."""
-    explanation = explain(state=state, verification=verification, confidence=confidence)
+    explanation = explain(
+        state=state,
+        verification=verification,
+        confidence=confidence,
+        evidence_summary=evidence,
+    )
 
     assert explanation.score == confidence
     assert expected_basis_fragment in explanation.basis
     assert explanation.missing
     assert str(confidence)[:4] in explanation.summary
+    assert explanation.evidence == evidence
+    assert evidence in explanation.summary
+
+
+def test_a_shared_shape_absence_is_not_explained_as_a_page_mention() -> None:
+    """The reviewer's first reproduction: GitHub's 0.50 absence.
+
+    The old code explained every 0.50 as "a page mentioned the identifier", which
+    is the opposite of what a shared-shape absence means.
+    """
+    explanation = explain(
+        state=FindingState.NOT_FOUND,
+        verification=VerificationStatus.INDICATOR,
+        confidence=CONFIDENCE_INDICATOR,
+        evidence_summary=ABSENT_EVIDENCE,
+        platform="github",
+    )
+
+    assert "mentioned the identifier" not in explanation.basis
+    assert "route that does not exist" in explanation.basis
+    assert "github" in explanation.summary
+    assert ABSENT_EVIDENCE in explanation.summary
+
+
+def test_a_confirmed_hit_is_not_explained_as_an_absence() -> None:
+    """The reviewer's second reproduction: a FOUND result at 0.90."""
+    explanation = explain(
+        state=FindingState.FOUND,
+        verification=VerificationStatus.VERIFIED,
+        confidence=CONFIDENCE_ABSENT,
+        evidence_summary=FOUND_EVIDENCE,
+        platform="github",
+    )
+
+    assert "absence" not in explanation.basis
+    assert "unrecognised score" in explanation.basis
+    assert "0.95" in explanation.basis
+
+
+def test_a_missing_evidence_sentence_is_reported_as_missing() -> None:
+    """A row with no evidence sentence gets no confident explanation."""
+    for missing_evidence in (None, "", "   "):
+        explanation = explain(
+            state=FindingState.NOT_FOUND,
+            verification=VerificationStatus.INDICATOR,
+            confidence=CONFIDENCE_INDICATOR,
+            evidence_summary=missing_evidence,
+        )
+
+        assert explanation.evidence is None
+        assert "no evidence sentence was stored" in explanation.basis
+        assert "evidence sentence is missing" in explanation.summary
+        assert "documented absence signal" not in explanation.summary
+
+
+def test_the_explanation_cannot_be_produced_without_an_evidence_summary() -> None:
+    """Omitting the evidence is a TypeError, not a plausible paragraph."""
+    with pytest.raises(TypeError):
+        explain(  # type: ignore[call-arg]
+            state=FindingState.FOUND,
+            verification=VerificationStatus.VERIFIED,
+            confidence=CONFIDENCE_CONFIRMED,
+        )
 
 
 @pytest.mark.parametrize(
@@ -49,7 +167,12 @@ def test_an_inconclusive_result_says_what_was_missing(  # type: ignore[no-untype
     state, verification
 ) -> None:
     """No score is explained too: the check produced no evidence, and why."""
-    explanation = explain(state=state, verification=verification, confidence=None)
+    explanation = explain(
+        state=state,
+        verification=verification,
+        confidence=None,
+        evidence_summary="the answer was inconclusive and proves nothing either way",
+    )
 
     assert explanation.score is None
     assert "no evidence about the account" in explanation.basis
@@ -63,6 +186,7 @@ def test_the_explanation_never_claims_identity() -> None:
         state=FindingState.FOUND,
         verification=VerificationStatus.VERIFIED,
         confidence=CONFIDENCE_CONFIRMED,
+        evidence_summary=FOUND_EVIDENCE,
     )
 
     assert CONFIDENCE_SEMANTICS in explanation.summary
@@ -75,6 +199,7 @@ def test_an_undocumented_score_is_reported_not_explained() -> None:
         state=FindingState.FOUND,
         verification=VerificationStatus.VERIFIED,
         confidence=0.73,
+        evidence_summary=FOUND_EVIDENCE,
     )
 
     assert "unrecognised score" in explanation.basis
@@ -123,5 +248,7 @@ async def test_a_stored_result_carries_its_explanation(client, db) -> None:  # t
 
     assert explanation["score"] == CONFIDENCE_CONFIRMED
     assert "own account record" in explanation["basis"]
+    assert explanation["evidence"] == "The platform returned its own record."
+    assert "The platform returned its own record." in explanation["summary"]
     assert explanation["missing"]
     assert CONFIDENCE_SEMANTICS in explanation["summary"]

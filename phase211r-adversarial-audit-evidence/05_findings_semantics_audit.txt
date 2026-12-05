@@ -1,0 +1,178 @@
+Audit D: findings semantics
+
+== app/core/states.py: the state set and the transport mapping (lines 1-100)
+    1| """Investigation result states and their meaning.
+    2| 
+    3| The five states exist because a public source can fail in ways that say
+    4| nothing about whether an account exists. Phase 0 measured this directly:
+    5| several platforms answer ``HTTP 200`` for a username that cannot exist, and
+    6| several refuse the request outright. Treating either as "not found" would
+    7| fabricate a result, so the states below keep a negative finding separate from
+    8| an absence of evidence and from an infrastructure failure.
+    9| 
+   10| Confidence, wherever it is recorded, describes the *quality of the evidence*
+   11| for one finding. It is never the probability that two accounts belong to the
+   12| same person; that claim is out of scope for this project.
+   13| """
+   14| 
+   15| from __future__ import annotations
+   16| 
+   17| from enum import Enum
+   18| 
+   19| 
+   20| class FindingState(str, Enum):
+   21|     """Outcome of checking one target against one source."""
+   22| 
+   23|     FOUND = "FOUND"
+   24|     NOT_FOUND = "NOT_FOUND"
+   25|     UNKNOWN = "UNKNOWN"
+   26|     RATE_LIMITED = "RATE_LIMITED"
+   27|     ERROR = "ERROR"
+   28| 
+   29| 
+   30| class VerificationStatus(str, Enum):
+   31|     """How strongly the evidence supports the recorded state."""
+   32| 
+   33|     VERIFIED = "verified"
+   34|     INDICATOR = "indicator"
+   35|     INCONCLUSIVE = "inconclusive"
+   36| 
+   37| 
+   38| class TargetKind(str, Enum):
+   39|     """Identifier types the platform accepts."""
+   40| 
+   41|     USERNAME = "username"
+   42|     EMAIL = "email"
+   43|     PHONE = "phone"
+   44| 
+   45| 
+   46| class InvestigationStatus(str, Enum):
+   47|     """Lifecycle of an investigation record."""
+   48| 
+   49|     PENDING = "pending"
+   50|     RUNNING = "running"
+   51|     COMPLETED = "completed"
+   52|     FAILED = "failed"
+   53|     CANCELLED = "cancelled"
+   54| 
+   55| 
+   56| def is_definitive_finding(state: FindingState) -> bool:
+   57|     """Whether the state is a real finding about the target.
+   58| 
+   59|     Only ``FOUND`` and ``NOT_FOUND`` are findings. ``UNKNOWN``,
+   60|     ``RATE_LIMITED`` and ``ERROR`` describe the check, not the target.
+   61|     """
+   62|     return state in (FindingState.FOUND, FindingState.NOT_FOUND)
+   63| 
+   64| 
+   65| def is_infrastructure_failure(state: FindingState) -> bool:
+   66|     """Whether the state is caused by the source or the network, not the target."""
+   67|     return state in (FindingState.RATE_LIMITED, FindingState.ERROR)
+   68| 
+   69| 
+   70| def classify_transport_status(status_code: int) -> FindingState:
+   71|     """Map a bare HTTP status to a state *without* platform-specific rules.
+   72| 
+   73|     This deliberately never returns ``NOT_FOUND``: Phase 0 evidence showed that
+   74|     a 404 or a 200 means different things on different platforms, so only a
+   75|     platform definition (Phase 3) may decide that an account is absent.
+   76|     """
+   77|     if status_code == 429:
+   78|         return FindingState.RATE_LIMITED
+   79|     if 500 <= status_code <= 599:
+   80|         return FindingState.ERROR
+   81|     if status_code in (401, 403):
+   82|         return FindingState.UNKNOWN  # authentication wall or blocked request
+   83|     if status_code == 404:
+   84|         return FindingState.UNKNOWN  # ambiguous without a platform rule
+   85|     if 200 <= status_code <= 299:
+   86|         return FindingState.UNKNOWN  # page loaded; existence still unproven
+   87|     return FindingState.UNKNOWN
+   88| 
+   89| 
+   90| CONFIDENCE_SEMANTICS = (
+   91|     "Confidence expresses the quality and completeness of the evidence behind a "
+   92|     "single finding. It is not a probability that two accounts belong to the "
+   93|     "same individual, and matching identifiers never establish identity."
+   94| )
+
+== app/engine/worker.py: _classify (lines 42-95)
+   42|     async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+   43|         """Run one task and persist its task row and finding."""
+   44|         url = task.source.url_for(task.target.value)
+   45|         started = self._clock()
+   46|         await self._mark_running(task, investigation_id)
+   47|         try:
+   48|             result = await self._requests.fetch(url, label=task.key)
+   49|         except asyncio.CancelledError:
+   50|             raise
+   51|         except EngineError as exc:
+   52|             logger.warning(
+   53|                 "task failed before a response",
+   54|                 extra={"investigation_id": investigation_id, "task": task.key, "reason": str(exc)},
+   55|             )
+   56|             outcome = TaskOutcome(
+   57|                 task=task,
+   58|                 status=TaskStatus.FAILED,
+   59|                 state=FindingState.ERROR,
+   60|                 error=str(exc),
+   61|                 duration_seconds=self._clock() - started,
+   62|             )
+   63|             await self._persist(task, investigation_id, outcome, None)
+   64|             return outcome
+   65|         duration = self._clock() - started
+   66|         outcome = self._classify(task, result, duration)
+   67|         await self._persist(task, investigation_id, outcome, result)
+   68|         return outcome
+   69| 
+   70|     def _classify(self, task: TaskSpec, result: FetchResult, duration: float) -> TaskOutcome:
+   71|         """Map a fetch result to a task status and a finding state."""
+   72|         if result.status is None:
+   73|             state = FindingState.RATE_LIMITED if result.error_type == "status" else FindingState.ERROR
+   74|             return TaskOutcome(
+   75|                 task=task,
+   76|                 status=TaskStatus.FAILED,
+   77|                 state=state,
+   78|                 attempts=result.attempts,
+   79|                 error=result.error or "no response",
+   80|                 duration_seconds=duration,
+   81|             )
+   82|         state = classify_transport_status(result.status)
+   83|         status = TaskStatus.COMPLETED
+   84|         if state in (FindingState.ERROR, FindingState.RATE_LIMITED):
+   85|             status = TaskStatus.FAILED
+   86|         return TaskOutcome(
+   87|             task=task,
+   88|             status=status,
+   89|             state=state,
+   90|             attempts=result.attempts,
+   91|             http_status=result.status,
+   92|             duration_seconds=duration,
+   93|             bytes_received=len(result.body),
+   94|         )
+   95| 
+
+== every use of NOT_FOUND in app/ (source only)
+app/core/errors.py:64:    status_code = status.HTTP_404_NOT_FOUND
+app/core/states.py:24:    NOT_FOUND = "NOT_FOUND"
+app/core/states.py:59:    Only ``FOUND`` and ``NOT_FOUND`` are findings. ``UNKNOWN``,
+app/core/states.py:62:    return state in (FindingState.FOUND, FindingState.NOT_FOUND)
+app/core/states.py:73:    This deliberately never returns ``NOT_FOUND``: Phase 0 evidence showed that
+app/api/schemas.py:96:    state: FindingState = Field(description="FOUND, NOT_FOUND, UNKNOWN, RATE_LIMITED or ERROR")
+app/db/repositories/findings.py:5:* a definitive finding (``FOUND`` / ``NOT_FOUND``) must carry evidence text,
+
+$ ./.venv/bin/python -m pytest tests/test_states.py -v -p no:randomly
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[200-UNKNOWN] PASSED [  8%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[204-UNKNOWN] PASSED [ 16%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[301-UNKNOWN] PASSED [ 25%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[401-UNKNOWN] PASSED [ 33%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[403-UNKNOWN] PASSED [ 41%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[404-UNKNOWN] PASSED [ 50%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[429-RATE_LIMITED] PASSED [ 58%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[500-ERROR] PASSED [ 66%]
+tests/test_states.py::test_transport_status_never_asserts_a_negative_finding[503-ERROR] PASSED [ 75%]
+tests/test_states.py::test_only_found_and_not_found_are_findings PASSED  [ 83%]
+tests/test_states.py::test_infrastructure_failures_are_separated PASSED  [ 91%]
+tests/test_states.py::test_confidence_semantics_rule_out_the_identity_claim PASSED [100%]
+======================== 12 passed, 1 warning in 0.01s =========================
+exit=0

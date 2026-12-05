@@ -1,0 +1,283 @@
+$ git rev-parse --show-toplevel; git rev-parse --abbrev-ref HEAD; git rev-parse HEAD
+/downloads/trace-osint
+main
+9352bd70137dbb1ce3b0778c7e0d7b0f8653c990
+
+$ git log --oneline -5
+9352bd7 Phase 2.1.1R: keep the independent review package in the repository
+4728d00 Phase 2.1.1R findings resolution: evidence bundle, manifest and report
+52f1220 Phase 2.1.1R findings: safe shutdown policy, one terminal event, deterministic race test
+54eadeb Phase 2.1.1 remediation report: PDF and Markdown from one source
+2ae9a85 Evidence: compare the two cancellation views on one definition
+
+$ git merge-base --is-ancestor 52f1220 HEAD && echo "52f1220 is an ancestor of HEAD"
+52f1220 is an ancestor of HEAD
+
+$ git status --porcelain
+ M README.md
+ M app/engine/events.py
+ M app/engine/manager.py
+ M docs/decisions.md
+ M docs/engine.md
+ M phase211r-resolution-evidence/13_batch_rss.txt
+ M phase211r-resolution-evidence/build_manifest.py
+ M phase211r-resolution-evidence/data/cancellation.json
+ M phase211r-resolution-evidence/data/e2e_dispatch_only.json
+ M phase211r-resolution-evidence/data/e2e_full_lifecycle.json
+R  phase211r-resolution-evidence/01_pytest_full.txt -> phase211r-resolution-evidence/prior_bundle/01_pytest_full.txt
+R  phase211r-resolution-evidence/02_lifecycle_and_shutdown_tests.txt -> phase211r-resolution-evidence/prior_bundle/02_lifecycle_and_shutdown_tests.txt
+R  phase211r-resolution-evidence/03_security_subset.txt -> phase211r-resolution-evidence/prior_bundle/03_security_subset.txt
+R  phase211r-resolution-evidence/04_import_graph.txt -> phase211r-resolution-evidence/prior_bundle/04_import_graph.txt
+R  phase211r-resolution-evidence/05_migrations.txt -> phase211r-resolution-evidence/prior_bundle/05_migrations.txt
+R  phase211r-resolution-evidence/06_e2e_full_lifecycle_5k.txt -> phase211r-resolution-evidence/prior_bundle/06_e2e_full_lifecycle_5k.txt
+R  phase211r-resolution-evidence/07_e2e_full_lifecycle_20k.txt -> phase211r-resolution-evidence/prior_bundle/07_e2e_full_lifecycle_20k.txt
+R  phase211r-resolution-evidence/08_e2e_full_lifecycle_50k.txt -> phase211r-resolution-evidence/prior_bundle/08_e2e_full_lifecycle_50k.txt
+R  phase211r-resolution-evidence/09_e2e_dispatch_only_50k.txt -> phase211r-resolution-evidence/prior_bundle/09_e2e_dispatch_only_50k.txt
+R  phase211r-resolution-evidence/10_e2e_batch_sweep.txt -> phase211r-resolution-evidence/prior_bundle/10_e2e_batch_sweep.txt
+R  phase211r-resolution-evidence/11_cancellation_stress.txt -> phase211r-resolution-evidence/prior_bundle/11_cancellation_stress.txt
+R  phase211r-resolution-evidence/12_planning_benchmark.txt -> phase211r-resolution-evidence/prior_bundle/12_planning_benchmark.txt
+R  phase211r-resolution-evidence/14_git_status.txt -> phase211r-resolution-evidence/prior_bundle/14_git_status.txt
+R  phase211r-resolution-evidence/16_secrets_scan.txt -> phase211r-resolution-evidence/prior_bundle/16_secrets_scan.txt
+R  phase211r-resolution-evidence/MANIFEST.md -> phase211r-resolution-evidence/prior_bundle/MANIFEST.md
+ M tests/test_engine_shutdown.py
+?? phase211r-resolution-evidence/00_repository_state.txt
+?? phase211r-resolution-evidence/01_shutdown_source_review.txt
+?? phase211r-resolution-evidence/02_shutdown_lifecycle_test.txt
+?? phase211r-resolution-evidence/03_shutdown_regression_tests.txt
+?? phase211r-resolution-evidence/04_full_lifecycle_benchmarks.txt
+?? phase211r-resolution-evidence/05_dispatch_only_benchmark.txt
+?? phase211r-resolution-evidence/06_preparation_benchmark.txt
+?? phase211r-resolution-evidence/07_cancellation_benchmark.txt
+?? phase211r-resolution-evidence/08_planning_memory_benchmark.txt
+?? phase211r-resolution-evidence/10_progress_accounting_tests.txt
+?? phase211r-resolution-evidence/11_findings_semantics_tests.txt
+?? phase211r-resolution-evidence/12_sse_terminal_event_tests.txt
+?? phase211r-resolution-evidence/14_full_regression_suite.txt
+?? phase211r-resolution-evidence/15_security_and_migrations.txt
+?? phase211r-resolution-evidence/16_final_diff.txt
+?? phase211r-resolution-evidence/MANIFEST.md
+?? phase211r-resolution-evidence/build_final_verification_report.py
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.md
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.pdf
+
+$ git status --porcelain --untracked-files=all
+ M README.md
+ M app/engine/events.py
+ M app/engine/manager.py
+ M docs/decisions.md
+ M docs/engine.md
+ M phase211r-resolution-evidence/13_batch_rss.txt
+ M phase211r-resolution-evidence/build_manifest.py
+ M phase211r-resolution-evidence/data/cancellation.json
+ M phase211r-resolution-evidence/data/e2e_dispatch_only.json
+ M phase211r-resolution-evidence/data/e2e_full_lifecycle.json
+R  phase211r-resolution-evidence/01_pytest_full.txt -> phase211r-resolution-evidence/prior_bundle/01_pytest_full.txt
+R  phase211r-resolution-evidence/02_lifecycle_and_shutdown_tests.txt -> phase211r-resolution-evidence/prior_bundle/02_lifecycle_and_shutdown_tests.txt
+R  phase211r-resolution-evidence/03_security_subset.txt -> phase211r-resolution-evidence/prior_bundle/03_security_subset.txt
+R  phase211r-resolution-evidence/04_import_graph.txt -> phase211r-resolution-evidence/prior_bundle/04_import_graph.txt
+R  phase211r-resolution-evidence/05_migrations.txt -> phase211r-resolution-evidence/prior_bundle/05_migrations.txt
+R  phase211r-resolution-evidence/06_e2e_full_lifecycle_5k.txt -> phase211r-resolution-evidence/prior_bundle/06_e2e_full_lifecycle_5k.txt
+R  phase211r-resolution-evidence/07_e2e_full_lifecycle_20k.txt -> phase211r-resolution-evidence/prior_bundle/07_e2e_full_lifecycle_20k.txt
+R  phase211r-resolution-evidence/08_e2e_full_lifecycle_50k.txt -> phase211r-resolution-evidence/prior_bundle/08_e2e_full_lifecycle_50k.txt
+R  phase211r-resolution-evidence/09_e2e_dispatch_only_50k.txt -> phase211r-resolution-evidence/prior_bundle/09_e2e_dispatch_only_50k.txt
+R  phase211r-resolution-evidence/10_e2e_batch_sweep.txt -> phase211r-resolution-evidence/prior_bundle/10_e2e_batch_sweep.txt
+R  phase211r-resolution-evidence/11_cancellation_stress.txt -> phase211r-resolution-evidence/prior_bundle/11_cancellation_stress.txt
+R  phase211r-resolution-evidence/12_planning_benchmark.txt -> phase211r-resolution-evidence/prior_bundle/12_planning_benchmark.txt
+R  phase211r-resolution-evidence/14_git_status.txt -> phase211r-resolution-evidence/prior_bundle/14_git_status.txt
+R  phase211r-resolution-evidence/16_secrets_scan.txt -> phase211r-resolution-evidence/prior_bundle/16_secrets_scan.txt
+R  phase211r-resolution-evidence/MANIFEST.md -> phase211r-resolution-evidence/prior_bundle/MANIFEST.md
+ M tests/test_engine_shutdown.py
+?? phase211r-resolution-evidence/00_repository_state.txt
+?? phase211r-resolution-evidence/01_shutdown_source_review.txt
+?? phase211r-resolution-evidence/02_shutdown_lifecycle_test.txt
+?? phase211r-resolution-evidence/03_shutdown_regression_tests.txt
+?? phase211r-resolution-evidence/04_full_lifecycle_benchmarks.txt
+?? phase211r-resolution-evidence/05_dispatch_only_benchmark.txt
+?? phase211r-resolution-evidence/06_preparation_benchmark.txt
+?? phase211r-resolution-evidence/07_cancellation_benchmark.txt
+?? phase211r-resolution-evidence/08_planning_memory_benchmark.txt
+?? phase211r-resolution-evidence/10_progress_accounting_tests.txt
+?? phase211r-resolution-evidence/11_findings_semantics_tests.txt
+?? phase211r-resolution-evidence/12_sse_terminal_event_tests.txt
+?? phase211r-resolution-evidence/14_full_regression_suite.txt
+?? phase211r-resolution-evidence/15_security_and_migrations.txt
+?? phase211r-resolution-evidence/16_final_diff.txt
+?? phase211r-resolution-evidence/MANIFEST.md
+?? phase211r-resolution-evidence/build_final_verification_report.py
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.md
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.pdf
+
+$ git diff --stat
+ README.md                                          |   4 +-
+ app/engine/events.py                               |  22 ++-
+ app/engine/manager.py                              |  43 ++++-
+ docs/decisions.md                                  |  13 ++
+ docs/engine.md                                     |  14 ++
+ phase211r-resolution-evidence/13_batch_rss.txt     |  81 +++++++++-
+ phase211r-resolution-evidence/build_manifest.py    |  86 ++++++----
+ .../data/cancellation.json                         |  62 +++----
+ .../data/e2e_dispatch_only.json                    |   8 +-
+ .../data/e2e_full_lifecycle.json                   | 100 +++---------
+ tests/test_engine_shutdown.py                      | 178 ++++++++++++++++++++-
+ 11 files changed, 448 insertions(+), 163 deletions(-)
+
+$ git ls-files | wc -l
+303
+
+$ ls -1 app app/engine app/api app/core app/db scripts tests docs
+app:
+__init__.py
+__pycache__
+api
+core
+db
+engine
+main.py
+
+app/api:
+__init__.py
+__pycache__
+deps.py
+middleware.py
+routers
+schemas.py
+validation.py
+
+app/core:
+__init__.py
+__pycache__
+config.py
+errors.py
+identifiers.py
+logging.py
+states.py
+
+app/db:
+__init__.py
+__pycache__
+base.py
+migrations.py
+models.py
+repositories
+schema_guard.py
+schema_head.py
+session.py
+
+app/engine:
+__init__.py
+__pycache__
+concurrency.py
+events.py
+exceptions.py
+init.py
+manager.py
+models.py
+network.py
+plan.py
+progress.py
+rate_limiter.py
+request_manager.py
+resolver.py
+retry.py
+scheduler.py
+timeout.py
+worker.py
+
+docs:
+api.md
+architecture.md
+decisions.md
+engine.md
+
+scripts:
+__pycache__
+benchmark_batch_rss.py
+benchmark_planning.py
+cancellation_consistency_table.py
+capture_evidence.sh
+capture_evidence_11.sh
+capture_evidence_12.sh
+capture_evidence_13.sh
+capture_evidence_21.sh
+capture_evidence_221.sh
+capture_evidence_221r.sh
+check_foreign_keys.py
+demo_settings_isolation.py
+dev.sh
+dev_create_schema.py
+dns_pinning_demo.py
+dump_schema.py
+engine_benchmark.py
+engine_e2e_stress.py
+engine_stress.py
+import_graph.py
+write_evidence_manifest.py
+write_schema_head.py
+
+tests:
+__init__.py
+__pycache__
+conftest.py
+engine_support.py
+test_engine_concurrency.py
+test_engine_lifecycle.py
+test_engine_network.py
+test_engine_pinning.py
+test_engine_plan.py
+test_engine_queue.py
+test_engine_recovery.py
+test_engine_requests.py
+test_engine_retry_after.py
+test_engine_shutdown.py
+test_errors.py
+test_health.py
+test_investigations.py
+test_migrations.py
+test_repositories.py
+test_schema_lifecycle.py
+test_settings_isolation.py
+test_states.py
+test_target_validation.py
+test_transactions.py
+
+$ ls -1 phase211r-resolution-evidence
+00_repository_state.txt
+01_shutdown_source_review.txt
+02_shutdown_lifecycle_test.txt
+03_shutdown_regression_tests.txt
+04_full_lifecycle_benchmarks.txt
+05_dispatch_only_benchmark.txt
+06_preparation_benchmark.txt
+07_cancellation_benchmark.txt
+08_planning_memory_benchmark.txt
+10_progress_accounting_tests.txt
+11_findings_semantics_tests.txt
+12_sse_terminal_event_tests.txt
+13_batch_rss.txt
+14_full_regression_suite.txt
+15_security_and_migrations.txt
+16_final_diff.txt
+MANIFEST.md
+build_final_verification_report.py
+build_manifest.py
+build_resolution_report.py
+data
+prior_bundle
+
+$ cat pyproject.toml
+[project]
+name = "trace-osint"
+version = "0.1.0"
+description = "TRACE OSINT - Digital Footprint Intelligence Platform (academic project)"
+requires-python = ">=3.11"
+license = { text = "Academic project" }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["integration: exercises the HTTP layer end to end"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

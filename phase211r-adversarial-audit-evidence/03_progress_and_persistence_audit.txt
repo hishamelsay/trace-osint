@@ -1,0 +1,293 @@
+Audit B: terminal state, persistence and progress invariants
+
+== app/engine/worker.py: one transaction per task result (lines 96-175)
+   96|     async def _mark_running(self, task: TaskSpec, investigation_id: str) -> None:
+   97|         """Record that this task started, in its own short transaction."""
+   98|         async with self._database.transaction() as session:
+   99|             source = await SourceRepository(session).get_or_create(
+  100|                 task.source.name,
+  101|                 category=task.source.category,
+  102|                 base_url=task.source.base_url or task.source.url_template,
+  103|             )
+  104|             repository = EngineTaskRepository(session)
+  105|             row = await repository.get_or_create(
+  106|                 investigation_id=investigation_id,
+  107|                 target_id=task.target.id,
+  108|                 source_id=source.id,
+  109|             )
+  110|             await repository.mark_running(row)
+  111| 
+  112|     async def _persist(
+  113|         self,
+  114|         task: TaskSpec,
+  115|         investigation_id: str,
+  116|         outcome: TaskOutcome,
+  117|         result: FetchResult | None,
+  118|     ) -> None:
+  119|         """Store the task result and the finding in one short transaction."""
+  120|         evidence = self._evidence_text(task, outcome, result)
+  121|         async with self._database.transaction() as session:
+  122|             sources = SourceRepository(session)
+  123|             source = await sources.get_or_create(
+  124|                 task.source.name,
+  125|                 category=task.source.category,
+  126|                 base_url=task.source.base_url or task.source.url_template,
+  127|             )
+  128|             tasks = EngineTaskRepository(session)
+  129|             row = await tasks.get_or_create(
+  130|                 investigation_id=investigation_id,
+  131|                 target_id=task.target.id,
+  132|                 source_id=source.id,
+  133|             )
+  134|             await tasks.mark_finished(
+  135|                 row,
+  136|                 status=outcome.status,
+  137|                 finding_state=outcome.state,
+  138|                 attempts=outcome.attempts,
+  139|                 http_status=outcome.http_status,
+  140|                 error=outcome.error,
+  141|             )
+  142|             await FindingRepository(session).upsert(
+  143|                 investigation_id=investigation_id,
+  144|                 target_id=task.target.id,
+  145|                 source=source,
+  146|                 state=outcome.state,
+  147|                 verification_status=VerificationStatus.INCONCLUSIVE,
+  148|                 evidence_summary=evidence,
+  149|                 public_url=result.url if result and result.status is not None else None,
+  150|             )
+  151| 
+  152|     @staticmethod
+  153|     def _evidence_text(task: TaskSpec, outcome: TaskOutcome, result: FetchResult | None) -> str:
+  154|         """Describe the check that produced the row, without guessing an identity."""
+  155|         if outcome.http_status is None:
+  156|             return (
+  157|                 f"No response from {task.source.name}: {outcome.error}. "
+  158|                 f"This is a transport outcome after {outcome.attempts} attempt(s), not a statement "
+  159|                 f"about whether the target exists there."
+  160|             )
+  161|         return (
+  162|             f"HTTP {outcome.http_status} from {task.source.name} in "
+  163|             f"{outcome.duration_seconds:.3f}s, {outcome.bytes_received} bytes, "
+  164|             f"{outcome.attempts} attempt(s). The transport reached the source; this phase records "
+  165|             f"the check, not an account verdict."
+  166|         )
+
+== app/engine/manager.py: lifecycle transitions and the cancelled write (lines 676-760)
+  676|                 TargetView(id=target.id, kind=target.kind, value=target.value)
+  677|                 for target in investigation.targets
+  678|             ),
+  679|             sources=tuple(registry),
+  680|         )
+  681| 
+  682|     async def _load(self, investigation_id: str) -> Investigation:
+  683|         """Load one investigation with its targets."""
+  684|         async with self._database.transaction() as session:
+  685|             investigation = await InvestigationRepository(session).get(investigation_id)
+  686|         if investigation is None:
+  687|             raise InvestigationNotFound(f"no investigation {investigation_id}")
+  688|         return investigation
+  689| 
+  690|     async def _load_registry(self) -> SourceRegistry:
+  691|         """Build the approved-source registry from the stored sources.
+  692| 
+  693|         A source becomes contactable only once an operator registers it with a
+  694|         base URL; the engine has no built-in list of platforms, which is what
+  695|         keeps this phase free of external scanning.
+  696|         """
+  697|         async with self._database.transaction() as session:
+  698|             rows = await SourceRepository(session).list()
+  699|         specs: list[SourceSpec] = []
+  700|         for row in rows:
+  701|             if not row.enabled or not row.base_url:
+  702|                 continue
+  703|             host = (urlsplit(row.base_url).hostname or "").lower()
+  704|             if not host:
+  705|                 continue
+  706|             specs.append(
+  707|                 SourceSpec(
+  708|                     name=row.name,
+  709|                     host=host,
+  710|                     url_template=row.base_url,
+  711|                     category=row.category,
+  712|                     base_url=row.base_url,
+  713|                 )
+  714|             )
+  715|         return SourceRegistry(sources=tuple(specs))
+  716| 
+  717|     async def _approved_hosts(self) -> frozenset[str]:
+  718|         """Hosts the engine may contact, for the startup log line."""
+  719|         registry = self._registry or await self._load_registry()
+  720|         return registry.hosts
+  721| 
+  722|     async def _set_status(self, investigation_id: str, status: InvestigationStatus) -> None:
+  723|         """Persist a lifecycle transition in its own short transaction."""
+  724|         async with self._database.transaction() as session:
+  725|             await InvestigationRepository(session).set_status(investigation_id, status)
+  726| 
+  727|     async def _stop_persisted(self, investigation_id: str, tracker: ProgressTracker) -> None:
+  728|         """Record a stop, then take the counters from the persisted rows."""
+  729|         await self._persist_cancellation(investigation_id)
+  730|         await self._reconcile_tracker(investigation_id, tracker)
+  731| 
+  732|     async def _reconcile_tracker(
+  733|         self, investigation_id: str, tracker: ProgressTracker
+  734|     ) -> bool:
+  735|         """Bring the live counters onto the persisted task rows.
+  736| 
+  737|         A failed read is logged with the investigation it belongs to and marks
+  738|         the tracker unreconciled, so no caller is told that memory and the rows
+  739|         agree when the read that would prove it failed.
+  740|         """
+  741|         try:
+  742|             async with self._database.transaction() as session:
+  743|                 counts = await EngineTaskRepository(session).count_by_status(investigation_id)
+  744|         except Exception as exc:
+  745|             tracker.mark_unreconciled(reason=repr(exc))
+  746|             logger.exception(
+  747|                 "progress reconciliation failed; the counters were not verified against the rows",
+  748|                 extra={"investigation_id": investigation_id},
+  749|             )
+  750|             return False
+  751|         tracker.reconcile(counts)
+  752|         return True
+  753| 
+  754|     async def _persist_cancellation(self, investigation_id: str) -> None:
+  755|         """Persist the cancelled investigation and its unfinished tasks.
+  756| 
+  757|         Each write is attempted on its own and a failure is logged rather than
+  758|         swallowed: the caller carries on to the reconciliation, and the log says
+  759|         which half of the stop did not land.
+  760|         """
+
+== app/engine/manager.py: startup recovery (lines 161-216)
+  161| 
+  162|     async def recover_interrupted(self, *, revision: str) -> RecoveryReport:
+  163|         """Close out investigations a previous process left marked as running.
+  164| 
+  165|         Only the bookkeeping is repaired: an unfinished task row becomes
+  166|         ``interrupted`` with an explicit reason, and its investigation becomes
+  167|         ``failed``. Completed task rows and every finding are left exactly as
+  168|         they were, and nothing is re-run, so a recovered investigation keeps the
+  169|         evidence it had and never repeats work that already finished.
+  170| 
+  171|         The pass is idempotent: it selects investigations that are still marked
+  172|         running and task rows that are still pending or running, so a second run
+  173|         against the same database finds nothing to do and changes nothing.
+  174|         """
+  175|         reason = (
+  176|             "interrupted: the process stopped while this task was in flight "
+  177|             f"(closed by startup recovery at schema revision {revision})"
+  178|         )
+  179|         recovered = 0
+  180|         interrupted = 0
+  181|         preserved = 0
+  182|         async with self._database.transaction() as session:
+  183|             investigations = InvestigationRepository(session)
+  184|             tasks = EngineTaskRepository(session)
+  185|             abandoned = await investigations.list_by_status(InvestigationStatus.RUNNING)
+  186|             for investigation in abandoned:
+  187|                 unfinished = await tasks.list_unfinished(investigation.id)
+  188|                 for row in unfinished:
+  189|                     await tasks.mark_interrupted(row, reason=reason)
+  190|                 preserved += int(
+  191|                     await session.scalar(
+  192|                         select(func.count())
+  193|                         .select_from(Finding)
+  194|                         .where(Finding.investigation_id == investigation.id)
+  195|                     )
+  196|                     or 0
+  197|                 )
+  198|                 await investigations.set_status(investigation.id, InvestigationStatus.FAILED)
+  199|                 recovered += 1
+  200|                 interrupted += len(unfinished)
+  201|                 logger.warning(
+  202|                     "recovered an interrupted investigation",
+  203|                     extra={
+  204|                         "investigation_id": investigation.id,
+  205|                         "tasks_interrupted": len(unfinished),
+  206|                         "schema_revision": revision,
+  207|                     },
+  208|                 )
+  209|         report = RecoveryReport(
+  210|             schema_revision=revision,
+  211|             investigations_recovered=recovered,
+  212|             tasks_interrupted=interrupted,
+  213|             findings_preserved=preserved,
+  214|         )
+  215|         logger.info("startup recovery finished", extra=report.to_dict())
+  216|         return report
+
+== app/engine/progress.py: the six states onto the counters
+38:    def reconciled(self) -> bool:
+39-        """Whether the counters are known to match the persisted task rows.
+40-
+41-        True while every counter came from a real outcome in this process. It
+42-        turns False when a reconciliation read fails, because at that moment
+43-        nobody has proved that memory and the rows agree, and it turns True again
+44-        on the next successful :meth:`reconcile`.
+45-        """
+46-        return self._reconciled
+47-
+48-    @property
+49-    def unreconciled_reason(self) -> str | None:
+50-        """Why the counters stopped being trustworthy, when they did."""
+51-        return self._unreconciled_reason
+52-
+53-    def mark_unreconciled(self, *, reason: str) -> None:
+54-        """Record that a reconciliation attempt failed."""
+55-        self._reconciled = False
+56-        self._unreconciled_reason = reason
+57-
+58-    def finished(self, outcome: TaskOutcome) -> ProgressSnapshot:
+59-        """Record one finished task and return the updated snapshot."""
+60-        self._snapshot.completed_tasks += 1
+61-        if outcome.status.value == "cancelled":
+62-            self._snapshot.cancelled_tasks += 1
+63-        elif outcome.succeeded:
+64-            self._snapshot.successful_tasks += 1
+65-        else:
+66-            self._snapshot.failed_tasks += 1
+67-        self._snapshot.current_source = outcome.task.source.name
+68-        self._snapshot.last_update = utcnow()
+69-        return self.snapshot()
+70-
+71:    def reconcile(self, counts: Mapping[str, int]) -> ProgressSnapshot:
+72-        """Set every counter from the persisted task rows.
+73-
+74-        A run that is stopped can be interrupted between persisting a task row
+75-        and recording its outcome here, so at that moment the in-memory counters
+76-        are not authoritative. The persisted rows are: this copies them in, so
+77-        each task contributes to exactly one terminal state and the progress
+78-        numbers equal the database. ``completed_tasks`` stays the terminal total
+79-        (successful + failed + cancelled + interrupted), which is not the same
+80-        thing as the database's ``completed`` status.
+81-        """
+82-        successful = int(counts.get("completed", 0))
+83-        failed = int(counts.get("failed", 0))
+84-        cancelled = int(counts.get("cancelled", 0))
+85-        interrupted = int(counts.get("interrupted", 0))
+86-        self._snapshot.successful_tasks = successful
+87-        self._snapshot.failed_tasks = failed
+88-        self._snapshot.cancelled_tasks = cancelled
+89-        self._snapshot.interrupted_tasks = interrupted
+90-        self._snapshot.completed_tasks = successful + failed + cancelled + interrupted
+91-        self._snapshot.last_update = utcnow()
+92-        self._reconciled = True
+93-        self._unreconciled_reason = None
+94-        return self.snapshot()
+95-
+96-    def cancelled_remaining(self) -> ProgressSnapshot:
+97-        """Count every task this tracker has not seen finish, as cancelled.
+98-
+99-        Superseded by :meth:`reconcile` for the cancellation path: this can only
+100-        guess which tasks never ran, and a task that persisted its row just
+101-        before a stop would be counted here as cancelled while the database holds
+102-        it as completed. It is kept for callers that hold no database counts.
+103-        """
+
+$ ./.venv/bin/python -m pytest tests/test_engine_recovery.py tests/test_engine_shutdown.py tests/test_engine_lifecycle.py -q -p no:randomly
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+60 passed, 1 warning in 9.51s
+exit=0

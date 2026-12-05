@@ -1,0 +1,316 @@
+"""Append-only in the database, and what a deletion actually removes.
+
+Phase 3.4 closed three gaps the reviewer found in 3.3:
+
+* append-only held only for updates that went through the ORM, so a bulk update
+  could rewrite a summary, and the redaction path could be handed any sentence;
+* a deleted investigation's result, URL and timestamp survived in another
+  investigation's change row;
+* nothing stopped a redaction of a live investigation.
+
+The database triggers these tests exercise are created by migration 0006.
+"""
+
+from __future__ import annotations
+
+import pytest
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
+
+from app.core.states import FindingState, TargetKind, VerificationStatus
+from app.db.base import utcnow
+from app.db.models import AUDIT_TOMBSTONE_SUMMARY, AuditEntry, FindingChange
+from app.db.repositories import (
+    AuditRepository,
+    FindingRepository,
+    InvestigationRepository,
+    SourceRepository,
+    TargetSpec,
+)
+
+pytestmark = pytest.mark.integration
+
+GITHUB_ABSENCE = (
+    "github answered HTTP 404 for 'alice' with the same body it returns for a route that "
+    "does not exist, so the platform has no account under that handle at the time of the check."
+)
+GITHUB_RECORD = "github answered with its own account record and it names 'alice'."
+
+
+async def _one_entry(session, *, investigation_id: str = "inv-1") -> AuditEntry:  # type: ignore[no-untyped-def]
+    """Append one ordinary entry."""
+    return await AuditRepository(session).append(
+        action="probe.recorded",
+        investigation_id=investigation_id,
+        subject="username 'alice' on github",
+        summary="Checked username 'alice' on github: HTTP 200, recorded as found.",
+        detail={"platform": "github", "state": "FOUND"},
+    )
+
+
+async def test_a_bulk_update_cannot_rewrite_an_audit_summary(db) -> None:  # type: ignore[no-untyped-def]
+    """The reviewer's hole: ``UPDATE`` through the session skipped the ORM guard.
+
+    The trigger refuses it in the database, so no code path - ORM, bulk statement,
+    raw SQL - can rewrite an entry.
+    """
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        await session.flush()
+
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text("UPDATE audit_log SET summary = 'rewritten' WHERE id = :id"),
+                {"id": entry.id},
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_a_bulk_update_cannot_blank_the_detail_alone(db) -> None:  # type: ignore[no-untyped-def]
+    """A partial edit is refused too: only a complete tombstone may be written."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        await session.flush()
+
+        with pytest.raises(IntegrityError, match="append-only"):
+            await session.execute(
+                text("UPDATE audit_log SET detail = NULL WHERE id = :id"), {"id": entry.id}
+            )
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_a_bulk_delete_cannot_remove_an_entry(db) -> None:  # type: ignore[no-untyped-def]
+    """The log has no delete path, not even a statement that bypasses the ORM."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        await session.flush()
+
+        with pytest.raises(IntegrityError, match="cannot be deleted"):
+            await session.execute(text("DELETE FROM audit_log WHERE id = :id"), {"id": entry.id})
+        await session.rollback()
+    finally:
+        await session.close()
+
+
+async def test_a_redaction_can_only_write_the_fixed_tombstone(db) -> None:  # type: ignore[no-untyped-def]
+    """A tombstone says one fixed thing; it cannot be given a sentence to say."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        entry._redaction_authorised = True  # type: ignore[attr-defined]
+        entry.subject = None
+        entry.detail = None
+        entry.summary = "the account belonged to the person who was asked about"
+        entry.redacted_at = utcnow()
+        entry.redacted_reason = "investigation_deleted"
+
+        with pytest.raises(ValueError, match="fixed tombstone sentence"):
+            await session.flush()
+    finally:
+        await session.rollback()
+        await session.close()
+
+
+async def test_a_redaction_cannot_leave_content_behind(db) -> None:  # type: ignore[no-untyped-def]
+    """Writing the tombstone sentence while keeping the detail is refused."""
+    session = db.session()
+    try:
+        entry = await _one_entry(session)
+        entry._redaction_authorised = True  # type: ignore[attr-defined]
+        entry.summary = AUDIT_TOMBSTONE_SUMMARY
+        entry.redacted_at = utcnow()
+        entry.redacted_reason = "investigation_deleted"
+
+        with pytest.raises(ValueError, match="only clear content"):
+            await session.flush()
+    finally:
+        await session.rollback()
+        await session.close()
+
+
+async def test_redaction_refuses_an_investigation_that_still_exists(session) -> None:  # type: ignore[no-untyped-def]
+    """Redaction is the deletion path's step, not a general-purpose edit."""
+    investigation = await InvestigationRepository(session).create(
+        [TargetSpec(TargetKind.USERNAME, "alice")]
+    )
+    await AuditRepository(session).append(
+        action="investigation.created",
+        investigation_id=investigation.id,
+        summary="Created investigation for 1 identifier.",
+    )
+
+    with pytest.raises(ValueError, match="has not been deleted"):
+        await AuditRepository(session).redact_for_investigation(investigation.id)
+
+
+async def test_a_deleted_investigation_leaves_the_one_tombstone(db) -> None:  # type: ignore[no-untyped-def]
+    """After a real deletion the entry is the fixed tombstone and nothing else."""
+    session = db.session()
+    try:
+        source = await SourceRepository(session).get_or_create("github", category="code_hosting")
+        investigation = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        audit = AuditRepository(session)
+        entry = await _one_entry(session, investigation_id=investigation.id)
+        await session.flush()
+
+        await InvestigationRepository(session).delete(investigation.id)
+        assert await audit.redact_for_investigation(investigation.id) == 1
+
+        await session.flush()
+        stored = (
+            await session.execute(
+                select(AuditEntry)
+                .where(AuditEntry.id == entry.id)
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one()
+        assert stored.summary == AUDIT_TOMBSTONE_SUMMARY
+        assert stored.subject is None
+        assert stored.detail is None
+        assert stored.redacted_reason == "investigation_deleted"
+        assert stored.action == "probe.recorded"
+        assert stored.investigation_id == investigation.id
+        assert source.name == "github"
+    finally:
+        await session.rollback()
+        await session.close()
+
+
+async def test_deleting_a_run_removes_its_answer_from_a_surviving_change_row(db) -> None:  # type: ignore[no-untyped-def]
+    """The reviewer's finding: "it was FOUND before it was deleted" survived.
+
+    A second investigation re-checks the same handle, so the change row belongs to
+    that second run and the canonical observation stays. Everything the first run
+    contributed to that row - state, score, evidence, URL, timestamp - is gone.
+    """
+    session = db.session()
+    try:
+        source = await SourceRepository(session).get_or_create("github", category="code_hosting")
+        findings = FindingRepository(session)
+
+        first = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        await findings.upsert_with_observation(
+            investigation_id=first.id,
+            target_id=first.targets[0].id,
+            source=source,
+            state=FindingState.FOUND,
+            verification_status=VerificationStatus.VERIFIED,
+            evidence_summary=GITHUB_RECORD,
+            confidence=0.95,
+            public_url="https://github.com/alice",
+        )
+
+        second = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        _finding, observation, change, _created = await findings.upsert_with_observation(
+            investigation_id=second.id,
+            target_id=second.targets[0].id,
+            source=source,
+            state=FindingState.NOT_FOUND,
+            verification_status=VerificationStatus.INDICATOR,
+            evidence_summary=GITHUB_ABSENCE,
+            confidence=0.5,
+        )
+        assert change is not None
+        assert change.previous_investigation_id == first.id
+        assert change.previous_public_url == "https://github.com/alice"
+        change_id = change.id
+
+        summary = await InvestigationRepository(session).delete(first.id)
+        assert summary.change_rows_scrubbed == 1
+
+        stored = (
+            await session.execute(
+                select(FindingChange)
+                .where(FindingChange.id == change_id)
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one()
+        assert stored.previous_state == FindingState.UNKNOWN.value
+        assert stored.previous_verification_status == VerificationStatus.INCONCLUSIVE.value
+        assert stored.previous_confidence is None
+        assert stored.previous_evidence_summary is None
+        assert stored.previous_public_url is None
+        assert stored.previous_observed_at is None
+        assert stored.previous_redacted_at is not None
+        assert stored.previous_investigation_id is None
+        # The surviving run's own answer is untouched.
+        assert stored.new_state == FindingState.NOT_FOUND.value
+        assert stored.new_confidence == 0.5
+        assert stored.new_evidence_summary == GITHUB_ABSENCE
+        assert stored.investigation_id == second.id
+
+        assert observation.last_investigation_id == second.id
+    finally:
+        await session.rollback()
+        await session.close()
+
+
+async def test_a_deleted_runs_own_change_rows_go_with_it(db) -> None:  # type: ignore[no-untyped-def]
+    """A change row recorded by the deleted run is that run's record, so it goes."""
+    session = db.session()
+    try:
+        source = await SourceRepository(session).get_or_create("github", category="code_hosting")
+        findings = FindingRepository(session)
+
+        first = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        await findings.upsert_with_observation(
+            investigation_id=first.id,
+            target_id=first.targets[0].id,
+            source=source,
+            state=FindingState.FOUND,
+            verification_status=VerificationStatus.VERIFIED,
+            evidence_summary=GITHUB_RECORD,
+            confidence=0.95,
+        )
+        second = await InvestigationRepository(session).create(
+            [TargetSpec(TargetKind.USERNAME, "alice")]
+        )
+        await findings.upsert_with_observation(
+            investigation_id=second.id,
+            target_id=second.targets[0].id,
+            source=source,
+            state=FindingState.NOT_FOUND,
+            verification_status=VerificationStatus.INDICATOR,
+            evidence_summary=GITHUB_ABSENCE,
+            confidence=0.5,
+        )
+        _finding, observation, own_change, _created = await findings.upsert_with_observation(
+            investigation_id=first.id,
+            target_id=first.targets[0].id,
+            source=source,
+            state=FindingState.FOUND,
+            verification_status=VerificationStatus.VERIFIED,
+            evidence_summary=GITHUB_RECORD,
+            confidence=0.95,
+        )
+        assert own_change is not None
+        assert own_change.investigation_id == first.id
+
+        summary = await InvestigationRepository(session).delete(first.id)
+        assert summary.change_rows_deleted == 1
+
+        remaining = (
+            await session.execute(
+                select(FindingChange).where(FindingChange.investigation_id == first.id)
+            )
+        ).scalars().all()
+        assert remaining == []
+        assert observation.last_investigation_id is None
+    finally:
+        await session.rollback()
+        await session.close()

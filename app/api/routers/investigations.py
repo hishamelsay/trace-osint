@@ -290,6 +290,8 @@ async def delete_investigation(
         detail_extra={
             "targets_deleted": summary.targets_deleted,
             "engine_tasks_deleted": summary.engine_tasks_deleted,
+            "change_rows_scrubbed": summary.change_rows_scrubbed,
+            "change_rows_deleted": summary.change_rows_deleted,
         },
     )
     logger.info(
@@ -300,6 +302,8 @@ async def delete_investigation(
             "observations_removed": summary.observations_removed,
             "observations_kept": summary.observations_kept,
             "audit_entries_redacted": redacted,
+            "change_rows_scrubbed": summary.change_rows_scrubbed,
+            "change_rows_deleted": summary.change_rows_deleted,
         },
     )
     return DeletionResultOut(
@@ -310,6 +314,8 @@ async def delete_investigation(
         observations_removed=summary.observations_removed,
         observations_kept=summary.observations_kept,
         audit_entries_redacted=redacted,
+        change_rows_scrubbed=summary.change_rows_scrubbed,
+        change_rows_deleted=summary.change_rows_deleted,
     )
 
 

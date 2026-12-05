@@ -1,0 +1,329 @@
+The regression tests for the defects this audit reproduced, before and after the fix
+
+== BEFORE (pre-fix tree: app/engine/manager.py and app/engine/events.py as the previous pass left them)
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -v -p no:randomly -k 'terminal_event_cannot or failed_terminal_publish or submitted_while_shutdown or concurrent_shutdown_calls or single_slot or unrouted'
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 25 items / 19 deselected / 6 selected
+
+tests/test_engine_shutdown.py::test_a_run_settles_even_when_its_terminal_event_cannot_be_published FAILED [ 16%]
+tests/test_engine_shutdown.py::test_a_failed_terminal_publish_still_ends_the_stream FAILED [ 33%]
+tests/test_engine_shutdown.py::test_a_run_submitted_while_shutdown_starts_is_still_stopped FAILED [ 50%]
+tests/test_engine_shutdown.py::test_concurrent_shutdown_calls_close_the_transport_once FAILED [ 66%]
+tests/test_engine_shutdown.py::test_a_terminal_event_survives_a_full_single_slot_queue FAILED [ 83%]
+tests/test_engine_shutdown.py::test_a_publish_with_no_subscriber_is_counted_as_unrouted FAILED [100%]
+
+=================================== FAILURES ===================================
+_____ test_a_run_settles_even_when_its_terminal_event_cannot_be_published ______
+
+env = namespace(settings=Settings(app_name='TRACE OSINT', app_version='0.1.0', environment='test', debug=False, api_prefix='...<app.db.session.Database object at 0x7f184cb69b50>, server=<tests.engine_support.LocalServer object at 0x7f1854011cd0>)
+
+    async def test_a_run_settles_even_when_its_terminal_event_cannot_be_published(
+        env: SimpleNamespace,
+    ) -> None:
+        """A failed fan-out is not a run that never ends.
+    
+        The terminal event is best effort; the registry, the counters and the task rows
+        are the record. A publish that raises must not skip the bookkeeping that leaves
+        the engine consistent, and it must not turn a finished run into a leaked one.
+        """
+        engine = await make_engine(env, [source(env, "/ok")])
+        engine._bus = FailingDoneBus(queue_size=8, heartbeat_seconds=0.05, max_subscribers=4)
+        investigation_id = await make_investigation(env, ("alice",))
+        await engine.submit(investigation_id)
+        run = engine._runs[investigation_id]
+    
+        with suppress(Exception):
+            await asyncio.wait_for(asyncio.shield(run.task), timeout=5)
+    
+>       assert run.settled is True
+E       AssertionError: assert False is True
+E        +  where False = _Run(investigation_id='8487ed322ba8454e8aa39290bd3ac477', tracker=<app.engine.progress.ProgressTracker object at 0x7f184b497260>, task=<Task finished name='trace-run-8487ed322ba8454e8aa39290bd3ac477' coro=<InvestigationEngine._execute() done, defined at /downloads/trace-osint/app/engine/manager.py:489> exception=RuntimeError('the terminal fan-out failed')>, done_published=True, settled=False).settled
+
+tests/test_engine_shutdown.py:758: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+----------------------------- Captured stderr call -----------------------------
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+------------------------------ Captured log call -------------------------------
+WARNING  app.engine.manager:manager.py:141 startup recovery skipped: the schema revision was not verified
+_____________ test_a_failed_terminal_publish_still_ends_the_stream _____________
+
+    async def collect() -> None:
+>       async for event in subscription.stream():
+
+tests/test_engine_shutdown.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/engine/events.py:95: in stream
+    event = await asyncio.wait_for(self._queue.get(), timeout=self._heartbeat)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py:520: in wait_for
+    return await fut
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7f184b52fd70 maxsize=8 _queue=[<app.engine.events._Close object at 0x7f1853be5ee0>] tasks=2>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+        """
+        while self.empty():
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/queues.py:158: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+env = namespace(settings=Settings(app_name='TRACE OSINT', app_version='0.1.0', environment='test', debug=False, api_prefix='...<app.db.session.Database object at 0x7f184b502c90>, server=<tests.engine_support.LocalServer object at 0x7f184bd88e30>)
+
+    async def test_a_failed_terminal_publish_still_ends_the_stream(env: SimpleNamespace) -> None:
+        """Every path that publishes the terminal event also closes the stream."""
+        engine = await make_engine(env, [source(env, "/ok")])
+        bus = FailingDoneBus(queue_size=8, heartbeat_seconds=0.05, max_subscribers=4)
+        engine._bus = bus
+        subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+        run = SimpleNamespace(investigation_id="investigation-1", done_published=False)
+        snapshot = SimpleNamespace(to_dict=lambda: {"status": "cancelled"})
+    
+        with suppress(RuntimeError):
+            engine._publish_done(run, snapshot)
+    
+>       events = await drain(subscription, timeout=2.0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_engine_shutdown.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_engine_shutdown.py:158: in drain
+    await asyncio.wait_for(collect(), timeout=timeout)
+/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py:519: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7f184b50b900>
+
+    async def __aexit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc_val: Optional[BaseException],
+        exc_tb: Optional[TracebackType],
+    ) -> Optional[bool]:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:
+                # Since there are no new cancel requests, we're
+                # handling this.
+>               raise TimeoutError from exc_val
+E               TimeoutError
+
+/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/timeouts.py:115: TimeoutError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+----------------------------- Captured stderr call -----------------------------
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+------------------------------ Captured log call -------------------------------
+WARNING  app.engine.manager:manager.py:141 startup recovery skipped: the schema revision was not verified
+_________ test_a_run_submitted_while_shutdown_starts_is_still_stopped __________
+
+env = namespace(settings=Settings(app_name='TRACE OSINT', app_version='0.1.0', environment='test', debug=False, api_prefix='...<app.db.session.Database object at 0x7f184be6a840>, server=<tests.engine_support.LocalServer object at 0x7f184bdf2a80>)
+
+    async def test_a_run_submitted_while_shutdown_starts_is_still_stopped(
+        env: SimpleNamespace,
+    ) -> None:
+        """Registration is atomic with respect to shutdown.
+    
+        A submit that is already preparing its plan when shutdown begins must not be
+        able to register a run afterwards: that run would start on an engine whose
+        transport is closed, and no shutdown would ever cancel it.
+        """
+        env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 2.0})
+        engine = await make_engine(env, [source(env, "/never")])
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        original = engine._prepare_plan
+    
+        async def gated(investigation_id: str, plan):  # type: ignore[no-untyped-def]
+            entered.set()
+            await release.wait()
+            return await original(investigation_id, plan)
+    
+        engine._prepare_plan = gated  # type: ignore[method-assign]
+        investigation_id = await make_investigation(env, ("alice",))
+        submit = asyncio.create_task(engine.submit(investigation_id))
+        await wait_for(entered)
+        shutdown = asyncio.create_task(engine.shutdown())
+        await settle()  # let shutdown reach its first suspension point
+        release.set()
+        await asyncio.gather(submit, shutdown)
+    
+>       assert engine.active_runs == 0
+E       assert 1 == 0
+E        +  where 1 = <app.engine.manager.InvestigationEngine object at 0x7f184b3e16d0>.active_runs
+
+tests/test_engine_shutdown.py:810: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+----------------------------- Captured stderr call -----------------------------
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+------------------------------ Captured log call -------------------------------
+WARNING  app.engine.manager:manager.py:141 startup recovery skipped: the schema revision was not verified
+___________ test_concurrent_shutdown_calls_close_the_transport_once ____________
+
+env = namespace(settings=Settings(app_name='TRACE OSINT', app_version='0.1.0', environment='test', debug=False, api_prefix='...<app.db.session.Database object at 0x7f184b3b9b50>, server=<tests.engine_support.LocalServer object at 0x7f184b3b8050>)
+
+    async def test_concurrent_shutdown_calls_close_the_transport_once(env: SimpleNamespace) -> None:
+        """Two shutdowns at the same time are serialised, and the transport closes once."""
+        engine = await make_engine(env, [source(env, "/ok")])
+        gate = asyncio.Event()
+        closed: list[int] = []
+        original = engine._requests.aclose  # type: ignore[union-attr]
+    
+        async def record() -> None:
+            closed.append(1)
+            await gate.wait()
+            await original()
+    
+        engine._requests.aclose = record  # type: ignore[union-attr,method-assign]
+        first = asyncio.create_task(engine.shutdown())
+        await spin_until(lambda: len(closed) == 1, label="first transport close")
+        second = asyncio.create_task(engine.shutdown())
+        await settle()
+        gate.set()
+        await asyncio.gather(first, second)
+    
+>       assert len(closed) == 1
+E       assert 2 == 1
+E        +  where 2 = len([1, 1])
+
+tests/test_engine_shutdown.py:835: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+----------------------------- Captured stderr call -----------------------------
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+------------------------------ Captured log call -------------------------------
+WARNING  app.engine.manager:manager.py:141 startup recovery skipped: the schema revision was not verified
+___________ test_a_terminal_event_survives_a_full_single_slot_queue ____________
+
+env = namespace(settings=Settings(app_name='TRACE OSINT', app_version='0.1.0', environment='test', debug=False, api_prefix='...<app.db.session.Database object at 0x7f184b3ba540>, server=<tests.engine_support.LocalServer object at 0x7f184b43d0a0>)
+
+    async def test_a_terminal_event_survives_a_full_single_slot_queue(env: SimpleNamespace) -> None:
+        """The last event of a stream is never the item a full queue throws away."""
+        bus = EventBus(queue_size=1, heartbeat_seconds=0.05, max_subscribers=4)
+        subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+        bus.publish("investigation-1", {"event": "progress", "data": {"status": "running"}})
+        bus.publish("investigation-1", {"event": "done", "data": {"status": "cancelled"}})
+    
+        bus.close("investigation-1")
+    
+        events = await drain(subscription, timeout=2.0)
+>       assert [event["event"] for event in events] == ["done"]
+E       AssertionError: assert [] == ['done']
+E         
+E         Right contains one more item: 'done'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'done',
+E         - ]
+
+tests/test_engine_shutdown.py:848: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+___________ test_a_publish_with_no_subscriber_is_counted_as_unrouted ___________
+
+env = namespace(settings=Settings(app_name='TRACE OSINT', app_version='0.1.0', environment='test', debug=False, api_prefix='...<app.db.session.Database object at 0x7f184b435700>, server=<tests.engine_support.LocalServer object at 0x7f184b503b30>)
+
+    async def test_a_publish_with_no_subscriber_is_counted_as_unrouted(env: SimpleNamespace) -> None:
+        """An event nobody receives is counted, not silently forgotten."""
+        bus = EventBus(queue_size=4, heartbeat_seconds=0.05, max_subscribers=4)
+        bus.publish("investigation-1", {"event": "progress", "data": {}})
+        subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+        subscription.close()
+        bus.publish("investigation-1", {"event": "progress", "data": {}})
+    
+        stats = bus.stats()
+>       assert stats["unrouted"] == 2
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: 'unrouted'
+
+tests/test_engine_shutdown.py:862: KeyError
+---------------------------- Captured stderr setup -----------------------------
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.ERROR [asyncio] Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x7f184b4c7e90>
+ERROR [asyncio] Unclosed connector
+connections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x7f184b4f20d0>, 177.936758595)])']
+connector: <aiohttp.connector.TCPConnector object at 0x7f184b4c78c0>
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_engine_shutdown.py::test_a_run_settles_even_when_its_terminal_event_cannot_be_published
+FAILED tests/test_engine_shutdown.py::test_a_failed_terminal_publish_still_ends_the_stream
+FAILED tests/test_engine_shutdown.py::test_a_run_submitted_while_shutdown_starts_is_still_stopped
+FAILED tests/test_engine_shutdown.py::test_concurrent_shutdown_calls_close_the_transport_once
+FAILED tests/test_engine_shutdown.py::test_a_terminal_event_survives_a_full_single_slot_queue
+FAILED tests/test_engine_shutdown.py::test_a_publish_with_no_subscriber_is_counted_as_unrouted
+================= 6 failed, 19 deselected, 1 warning in 2.54s ==================
+
+== AFTER (this audit's fixes)
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -v -p no:randomly -k 'terminal_event_cannot or failed_terminal_publish or submitted_while_shutdown or concurrent_shutdown_calls or single_slot or unrouted or failed_transport_close'
+tests/test_engine_shutdown.py::test_a_run_settles_even_when_its_terminal_event_cannot_be_published PASSED [ 14%]
+tests/test_engine_shutdown.py::test_a_failed_terminal_publish_still_ends_the_stream PASSED [ 28%]
+tests/test_engine_shutdown.py::test_a_run_submitted_while_shutdown_starts_is_still_stopped PASSED [ 42%]
+tests/test_engine_shutdown.py::test_concurrent_shutdown_calls_close_the_transport_once PASSED [ 57%]
+tests/test_engine_shutdown.py::test_a_terminal_event_survives_a_full_single_slot_queue PASSED [ 71%]
+tests/test_engine_shutdown.py::test_a_publish_with_no_subscriber_is_counted_as_unrouted PASSED [ 85%]
+tests/test_engine_shutdown.py::test_a_failed_transport_close_is_retried_by_a_later_shutdown PASSED [100%]
+=============================== warnings summary ===============================
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 7 passed, 19 deselected, 1 warning in 0.52s ==================
+exit=0

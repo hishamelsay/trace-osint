@@ -8,7 +8,7 @@ development dependency.
 
 from __future__ import annotations
 
-SCHEMA_HEAD = "0005_audit_and_observations"
+SCHEMA_HEAD = "0006_audit_guard_and_change_provenance"
 
 #: Every revision in the chain, oldest first.
-KNOWN_REVISIONS: tuple[str, ...] = ("72b110d04877", "0002_findings_confidence_range", "0003_engine_tasks", "0004_investigation_selected_sources", "0005_audit_and_observations")
+KNOWN_REVISIONS: tuple[str, ...] = ("72b110d04877", "0002_findings_confidence_range", "0003_engine_tasks", "0004_investigation_selected_sources", "0005_audit_and_observations", "0006_audit_guard_and_change_provenance")

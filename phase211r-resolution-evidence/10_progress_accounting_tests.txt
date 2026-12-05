@@ -1,0 +1,36 @@
+$ ./.venv/bin/python -m pytest -v tests/test_engine_lifecycle.py::test_cancellation_stops_the_run_and_persists_it tests/test_engine_lifecycle.py::test_shutdown_cancels_active_runs_and_records_them tests/test_engine_lifecycle.py::test_cancel_before_task_generation_completes tests/test_engine_lifecycle.py::test_cancel_while_tasks_are_being_dispatched tests/test_engine_lifecycle.py::test_cancel_while_workers_are_executing tests/test_engine_lifecycle.py::test_cancel_with_a_partially_filled_queue tests/test_engine_lifecycle.py::test_cancel_after_some_tasks_have_completed tests/test_engine_lifecycle.py::test_cancel_with_multiple_consumers tests/test_engine_lifecycle.py::test_repeated_cancellation_returns_the_persisted_state tests/test_engine_lifecycle.py::test_status_is_cancelled_and_partial_results_stay_readable tests/test_engine_shutdown.py::test_a_task_persisted_before_the_shutdown_cancellation_is_counted_once tests/test_engine_shutdown.py::test_cancellation_inside_a_transaction_rolls_back tests/test_engine_shutdown.py::test_a_worker_cancelled_before_its_write_leaves_no_partial_state tests/test_engine_shutdown.py::test_one_cancellation_publishes_one_terminal_event tests/test_engine_shutdown.py::test_a_failed_reconciliation_is_marked_and_the_api_serves_the_rows tests/test_engine_shutdown.py::test_startup_recovery_marks_unfinished_rows_interrupted tests/test_engine_shutdown.py::test_every_task_state_has_its_own_counter tests/test_engine_lifecycle.py::test_cancellation_stops_the_run_and_persists_it tests/test_engine_lifecycle.py::test_shutdown_cancels_active_runs_and_records_them tests/test_engine_lifecycle.py::test_cancel_before_task_generation_completes tests/test_engine_lifecycle.py::test_cancel_while_tasks_are_being_dispatched tests/test_engine_lifecycle.py::test_cancel_while_workers_are_executing tests/test_engine_lifecycle.py::test_cancel_with_a_partially_filled_queue tests/test_engine_lifecycle.py::test_cancel_after_some_tasks_have_completed tests/test_engine_lifecycle.py::test_cancel_with_multiple_consumers tests/test_engine_lifecycle.py::test_repeated_cancellation_returns_the_persisted_state tests/test_engine_lifecycle.py::test_status_is_cancelled_and_partial_results_stay_readable tests/test_engine_shutdown.py::test_a_task_persisted_before_the_shutdown_cancellation_is_counted_once tests/test_engine_shutdown.py::test_cancellation_inside_a_transaction_rolls_back tests/test_engine_shutdown.py::test_a_worker_cancelled_before_its_write_leaves_no_partial_state tests/test_engine_shutdown.py::test_one_cancellation_publishes_one_terminal_event tests/test_engine_shutdown.py::test_a_failed_reconciliation_is_marked_and_the_api_serves_the_rows tests/test_engine_shutdown.py::test_startup_recovery_marks_unfinished_rows_interrupted tests/test_engine_shutdown.py::test_every_task_state_has_its_own_counter
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 17 items
+
+tests/test_engine_lifecycle.py::test_cancellation_stops_the_run_and_persists_it PASSED [  5%]
+tests/test_engine_lifecycle.py::test_shutdown_cancels_active_runs_and_records_them PASSED [ 11%]
+tests/test_engine_lifecycle.py::test_cancel_before_task_generation_completes PASSED [ 17%]
+tests/test_engine_lifecycle.py::test_cancel_while_tasks_are_being_dispatched PASSED [ 23%]
+tests/test_engine_lifecycle.py::test_cancel_while_workers_are_executing PASSED [ 29%]
+tests/test_engine_lifecycle.py::test_cancel_with_a_partially_filled_queue PASSED [ 35%]
+tests/test_engine_lifecycle.py::test_cancel_after_some_tasks_have_completed PASSED [ 41%]
+tests/test_engine_lifecycle.py::test_cancel_with_multiple_consumers PASSED [ 47%]
+tests/test_engine_lifecycle.py::test_repeated_cancellation_returns_the_persisted_state PASSED [ 52%]
+tests/test_engine_lifecycle.py::test_status_is_cancelled_and_partial_results_stay_readable PASSED [ 58%]
+tests/test_engine_shutdown.py::test_a_task_persisted_before_the_shutdown_cancellation_is_counted_once PASSED [ 64%]
+tests/test_engine_shutdown.py::test_cancellation_inside_a_transaction_rolls_back PASSED [ 70%]
+tests/test_engine_shutdown.py::test_a_worker_cancelled_before_its_write_leaves_no_partial_state PASSED [ 76%]
+tests/test_engine_shutdown.py::test_one_cancellation_publishes_one_terminal_event PASSED [ 82%]
+tests/test_engine_shutdown.py::test_a_failed_reconciliation_is_marked_and_the_api_serves_the_rows PASSED [ 88%]
+tests/test_engine_shutdown.py::test_startup_recovery_marks_unfinished_rows_interrupted PASSED [ 94%]
+tests/test_engine_shutdown.py::test_every_task_state_has_its_own_counter PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 17 passed, 1 warning in 1.91s =========================
+exit=0

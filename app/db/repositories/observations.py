@@ -86,6 +86,7 @@ class ObservationRepository:
                 first_observed_at=utcnow(),
                 last_observed_at=utcnow(),
                 observation_count=1,
+                last_investigation_id=investigation_id,
             )
             self._session.add(observation)
             await self._session.flush()
@@ -102,6 +103,7 @@ class ObservationRepository:
                 previous_evidence_summary=existing.evidence_summary,
                 previous_public_url=existing.public_url,
                 previous_observed_at=existing.last_observed_at,
+                previous_investigation_id=existing.last_investigation_id,
                 new_state=state.value,
                 new_verification_status=verification_status.value,
                 new_confidence=confidence,
@@ -118,6 +120,7 @@ class ObservationRepository:
         existing.public_url = public_url
         existing.last_observed_at = utcnow()
         existing.observation_count = (existing.observation_count or 1) + 1
+        existing.last_investigation_id = investigation_id
         await self._session.flush()
         return existing, change, False
 

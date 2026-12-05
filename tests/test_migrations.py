@@ -227,3 +227,61 @@ async def test_confidence_constraint_rejects_a_score_outside_the_range(tmp_path:
                 )
     finally:
         engine.dispose()
+
+
+async def test_the_downgrade_refuses_while_the_audit_log_has_rows(tmp_path: Path) -> None:
+    """A rollback must not quietly destroy the record of what the system did.
+
+    Phase 3.4: the downgrade that drops ``audit_log`` stops and says why while the
+    log holds rows, because the tombstones in it are the only evidence that a
+    deleted investigation was ever investigated.
+    """
+    database_path = tmp_path / "audit_guard.db"
+    await asyncio.to_thread(command.upgrade, alembic_config(database_path), "head")
+
+    engine = create_engine(f"sqlite:///{database_path}")
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO audit_log (action, actor, summary, created_at, updated_at) "
+                    "VALUES ('investigation.created', 'system', 'Created an investigation.', "
+                    "'2026-12-05 10:00:00', '2026-12-05 10:00:00')"
+                )
+            )
+
+        with pytest.raises(RuntimeError, match="audit_log holds 1 row"):
+            await asyncio.to_thread(
+                command.downgrade,
+                alembic_config(database_path),
+                "0004_investigation_selected_sources",
+            )
+
+        # With the log emptied deliberately, the same downgrade runs.
+        with engine.begin() as connection:
+            connection.execute(text("DELETE FROM audit_log"))
+        await asyncio.to_thread(
+            command.downgrade, alembic_config(database_path), "0004_investigation_selected_sources"
+        )
+        assert "audit_log" not in table_names(database_path)
+    finally:
+        engine.dispose()
+
+
+def test_the_migration_tombstone_matches_the_model() -> None:
+    """The frozen sentence in the migration and the one the code writes are equal.
+
+    A migration is a frozen record, so it carries its own copy; this fails the
+    moment the two drift, which would make every redaction violate the trigger.
+    """
+    import importlib.util
+
+    from app.db.models import AUDIT_TOMBSTONE_SUMMARY
+
+    path = PROJECT_ROOT / "migrations" / "versions" / "0006_audit_guard_and_change_provenance.py"
+    spec = importlib.util.spec_from_file_location("migration_0006", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    assert module.TOMBSTONE_SUMMARY == AUDIT_TOMBSTONE_SUMMARY

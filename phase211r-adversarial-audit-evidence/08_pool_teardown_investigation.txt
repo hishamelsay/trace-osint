@@ -1,0 +1,54 @@
+Audit E: the connection-pool teardown message in the cancellation benchmark
+
+== the message as it appears in the earlier bundle (prior_bundle/11_cancellation_stress.txt, lines 12-35)
+   12| WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+   13| ERROR [sqlalchemy.pool.impl.AsyncAdaptedQueuePool] Exception during reset or similar
+   14| Traceback (most recent call last):
+   15|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1051, in _finalize_fairy
+   16|     fairy._reset(
+   17|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1523, in _reset
+   18|     pool._dialect.do_rollback(self)
+   19|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 951, in do_rollback
+   20|     dbapi_connection.rollback()
+   21|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/dialects/sqlite/aiosqlite.py", line 228, in rollback
+   22|     super().rollback()
+   23|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py", line 434, in rollback
+   24|     await_(self._connection.rollback())
+   25|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 171, in await_
+   26|     return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+   27|            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   28|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 209, in greenlet_spawn
+   29|     value = await result
+   30|             ^^^^^^^^^^^^
+   31|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/aiosqlite/core.py", line 197, in rollback
+   32|     await self._execute(self._conn.rollback)
+   33|   File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/aiosqlite/core.py", line 160, in _execute
+   34|     return await future
+   35|            ^^^^^^^^^^^^
+
+== does a fresh cancellation case reproduce it?
+$ ./.venv/bin/python scripts/engine_e2e_stress.py --cancel --case 5000 > /tmp/cancel_audit.log 2>&1; echo exit=$?
+exit=0
+occurrences of 'Exception during reset' in that run: 0
+the run's own counters:
+5,000 combinations         plan=  0.664s  prepare=   0.62s  run= 40.319s  peak-rss= 101.16 MiB (+19.46)  plan+prep=  1.81 MiB  queue= 64  consumers=10  rows=  5000 {'completed': 5000}
+5,000 cancelled            plan=  0.672s  prepare=  0.639s  run=  1.117s  peak-rss=  104.4 MiB (+3.24)  plan+prep=  1.62 MiB  queue=None  consumers=None  rows=  5000 {'cancelled': 4990, 'completed': 10}
+20,000 cancelled           plan=  2.511s  prepare=  2.451s  run=  3.893s  peak-rss= 158.48 MiB (+54.08)  plan+prep=  2.34 MiB  queue=None  consumers=None  rows= 20000 {'cancelled': 19991, 'completed': 9}
+50,000 cancelled           plan=  6.527s  prepare=   6.37s  run=  9.649s  peak-rss= 260.04 MiB (+101.56)  plan+prep=  4.26 MiB  queue=None  consumers=None  rows= 50000 {'cancelled': 49991, 'completed': 9}
+      "combinations": 5000,
+      "cancelled_run": false,
+      "total_seconds": 40.319,
+        "cancelled": false,
+      "final_status": "completed",
+        "completed": 5000,
+        "cancelled": 0,
+        "completed": 5000
+
+== a probe that cancels a task inside an open transaction, then reads the database
+$ PYTHONPATH=. ./.venv/bin/python phase211r-adversarial-audit-evidence/pool_teardown_probe.py
+the holder was cancelled inside its open transaction (twice)
+pool teardown messages captured: 0
+rows visible after the cancelled transaction: 0 (expected 0)
+database file exists: True
+integrity: no partial write survived the cancelled transaction
+exit=0

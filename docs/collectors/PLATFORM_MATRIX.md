@@ -230,20 +230,21 @@ Anything else a platform answers with a 404 is `UNKNOWN` with
 `absent_shape_unverified`. The computed per-platform result, including a foreign
 404 for comparison, is `phase3-evidence/phase321/ABSENT_SHAPE_MATRIX.md`.
 
-### Phase 3.2.4: the route 404, per platform
+### Phase 3.4: the route 404, per platform, measured under the API prefix
 
-A 404 in the platform's own shape only means "absent" if the same host does not
-answer a missing route with the same body. `scripts/capture_route_404_evidence.py`
-asked every documented platform for both, live, on the same host
-(`phase3-evidence/phase324/ROUTE_404_COMPARISON.md`).
+A 404 in the platform's own shape only means "absent" if a bogus route under the same
+API prefix does not answer the same body. `scripts/capture_route_404_evidence.py`
+asks for both, live (`phase3-evidence/phase34/ROUTE_404_COMPARISON.md`). The 3.2.4
+capture probed the site root instead and is superseded.
 
-| Platform | Absent account | Absent route | Verdict |
+| Platform | Absent account | Bogus route, same prefix | Verdict |
 | --- | --- | --- | --- |
-| github | `404` JSON, `message` | `404` the same JSON object | **same shape: absence is an indicator (0.5)** |
-| mixcloud | `404` `error.type` | `404` the identical body | **same shape: absence is an indicator (0.5)** |
-| codeberg / gitea | `404` JSON, `message` | `404` `text/plain` `Not found.` | distinct: verified |
-| devto / dockerhub / mastodon / lichess | `404` JSON, named key | `404` `text/html` | distinct: verified |
-| chesscom | `404` `code: 0` | `404` `code: 9` | distinct: verified |
+| github | `404` JSON, `message` | the same JSON object | **same shape: absence is an indicator (0.5)** |
+| mixcloud | `404` `User does not exist.` | `404` `Upload does not exist.` | distinct: verified (0.9) |
+| devto / mastodon / lichess | `404` JSON, named key | `404` `text/html` | distinct: verified |
+| codeberg / gitea | `404` JSON, `message` | `404` `text/plain` | distinct: verified |
+| dockerhub | `404` `User not found` | `404` `404: Page Not Found` | distinct: verified |
+| chesscom | `404` `code: 0` | `404` `code: 0`, different message | distinct: verified |
 
 `Platform.absent_shape_shared_with_route` records the verdict, and
 `tests/test_absent_shape_route_and_limits.py` fails if the catalog and the capture

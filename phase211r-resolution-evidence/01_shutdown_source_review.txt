@@ -1,0 +1,847 @@
+Phase 2.1.1R final verification - shutdown lifecycle source review
+Generated 2026-12-05 12:56:48 EET from the working tree of the repository (branch main, HEAD 9352bd7) with this pass uncommitted changes.
+
+Every excerpt is cut from the file by an anchor string, so the line numbers match the
+file that is quoted. The code at 52f1220 is the commit the directive names as the
+expected HEAD, i.e. the state before this phase fixes.
+
+===== 1. shutdown(): the entry point and the whole policy (working tree) =====
+
+# app/engine/manager.py, lines 217-302
+ 217 |     async def shutdown(self) -> None:
+ 218 |         """Stop every active run, then close the transport.
+ 219 | 
+ 220 |         The policy is explicit, because a stop and a worker's write can otherwise
+ 221 |         overlap (docs/engine.md, decision U):
+ 222 | 
+ 223 |         1. the engine refuses new work from this point on;
+ 224 |         2. every run task is cancelled once;
+ 225 |         3. each run gets ``engine_shutdown_grace_seconds`` to stop, measured from
+ 226 |            one shared deadline so shutdown stays bounded;
+ 227 |         4. a run that stopped is persisted as cancelled, its counters are read
+ 228 |            back from the rows, it gets its one terminal event, and it leaves the
+ 229 |            registry;
+ 230 |         5. a run that did not stop is cancelled once more and given a second
+ 231 |            window. If it is still alive after that it is left running and
+ 232 |            registered: nothing is reconciled, its stream is not closed and no
+ 233 |            counters are published, because a worker may still be writing. Its
+ 234 |            rows stay unfinished, so the next startup recovery closes them as
+ 235 |            ``interrupted``;
+ 236 |         6. the HTTP manager is closed only when no run is left alive.
+ 237 |         """
+ 238 |         if self._shutdown_complete:
+ 239 |             return
+ 240 |         self._shutting_down = True
+ 241 |         runs = list(self._runs.values())
+ 242 |         for run in runs:
+ 243 |             if run.task is not None and not run.task.done():
+ 244 |                 run.task.cancel()
+ 245 |         grace = float(getattr(self._settings, "engine_shutdown_grace_seconds", 5.0))
+ 246 |         loop = asyncio.get_running_loop()
+ 247 |         stopped: list[_Run] = []
+ 248 |         deadline = loop.time() + grace
+ 249 |         for run in runs:
+ 250 |             if await self._wait_for_run(run, deadline=deadline):
+ 251 |                 stopped.append(run)
+ 252 |         stuck = [run for run in runs if all(run is not done for done in stopped)]
+ 253 |         if stuck:
+ 254 |             logger.error(
+ 255 |                 "runs were still active after the shutdown grace window; cancelling again",
+ 256 |                 extra={
+ 257 |                     "investigation_ids": [run.investigation_id for run in stuck],
+ 258 |                     "grace_seconds": grace,
+ 259 |                 },
+ 260 |             )
+ 261 |             for run in stuck:
+ 262 |                 if run.task is not None and not run.task.done():
+ 263 |                     run.task.cancel()
+ 264 |             deadline = loop.time() + grace
+ 265 |             remaining: list[_Run] = []
+ 266 |             for run in stuck:
+ 267 |                 if await self._wait_for_run(run, deadline=deadline):
+ 268 |                     stopped.append(run)
+ 269 |                 else:
+ 270 |                     remaining.append(run)
+ 271 |             stuck = remaining
+ 272 |         for run in stopped:
+ 273 |             if not run.settled:
+ 274 |                 # The run never recorded its own ending (it was cancelled before
+ 275 |                 # it started), so shutdown records it.
+ 276 |                 await self._stop_persisted(run.investigation_id, run.tracker)
+ 277 |                 self._publish_done(run, run.tracker.finish("cancelled"))
+ 278 |             self._forget(run.investigation_id, run)
+ 279 |         for run in stuck:
+ 280 |             logger.error(
+ 281 |                 "a run did not stop inside the shutdown window and was left active",
+ 282 |                 extra={"investigation_id": run.investigation_id, "grace_seconds": grace},
+ 283 |             )
+ 284 |         if self._runs:
+ 285 |             logger.error(
+ 286 |                 "the HTTP manager was left open because runs are still active",
+ 287 |                 extra={"active_runs": len(self._runs)},
+ 288 |             )
+ 289 |         else:
+ 290 |             await self._release_transport_if_idle()
+ 291 |         self._started = False
+ 292 |         # A shutdown that left a run alive is not final: another call retries the
+ 293 |         # cleanup, and the run itself closes the lifecycle if it finishes first.
+ 294 |         self._shutdown_complete = not self._runs
+ 295 |         logger.info(
+ 296 |             "engine stopped",
+ 297 |             extra={
+ 298 |                 "runs_cancelled": len(stopped),
+ 299 |                 "runs_left_active": len(stuck),
+ 300 |                 "completed_runs": self._completed_runs,
+ 301 |             },
+ 302 |         )
+
+
+===== 2. The wait on a cancelled run (working tree) =====
+
+# app/engine/manager.py, lines 304-320
+ 304 |     async def _wait_for_run(self, run: _Run, *, deadline: float) -> bool:
+ 305 |         """Wait for a cancelled run to stop. True when it is over."""
+ 306 |         task = run.task
+ 307 |         if task is None or task.done():
+ 308 |             return True
+ 309 |         remaining = max(0.0, deadline - asyncio.get_running_loop().time())
+ 310 |         try:
+ 311 |             await asyncio.wait_for(asyncio.shield(task), timeout=remaining)
+ 312 |         except asyncio.TimeoutError:
+ 313 |             return False
+ 314 |         except asyncio.CancelledError:
+ 315 |             if task.done():
+ 316 |                 return True
+ 317 |             raise
+ 318 |         except Exception:  # the run failed instead of stopping, so it is over
+ 319 |             return True
+ 320 |         return True
+
+
+===== 3. Removing a run from the registry (working tree) =====
+
+# app/engine/manager.py, lines 322-325
+ 322 |     def _forget(self, investigation_id: str, run: _Run) -> None:
+ 323 |         """Drop a run from the registry, without evicting a newer one."""
+ 324 |         if self._runs.get(investigation_id) is run:
+ 325 |             self._runs.pop(investigation_id, None)
+
+
+===== 4. The transport boundary (working tree) =====
+
+# app/engine/manager.py, lines 327-351
+ 327 |     async def _release_transport_if_idle(self) -> None:
+ 328 |         """Close the HTTP manager once shutdown has run and nothing uses it.
+ 329 | 
+ 330 |         Two callers reach this: ``shutdown()`` after its wait, and the run that
+ 331 |         was left alive and finishes later. The second one is why a partially shut
+ 332 |         down engine is not a permanent leak: the last run to end closes the
+ 333 |         transport, and a second ``shutdown()`` would do the same if nobody else
+ 334 |         did.
+ 335 |         """
+ 336 |         if (
+ 337 |             not self._shutting_down
+ 338 |             or self._runs
+ 339 |             or self._transport_closed
+ 340 |             or self._requests is None
+ 341 |         ):
+ 342 |             return
+ 343 |         await self._requests.aclose()
+ 344 |         self._transport_closed = True
+ 345 |         self._shutdown_complete = True
+ 346 |         logger.info(
+ 347 |             "engine transport closed",
+ 348 |             extra={"reason": "no run is left alive after shutdown"},
+ 349 |         )
+ 350 | 
+ 351 |     # ------------------------------------------------------------------ queries
+
+
+===== 5. The run own ending (working tree) =====
+
+# app/engine/manager.py, lines 489-539
+ 489 |     async def _execute(self, run: _Run, plan: TaskPlan) -> None:
+ 490 |         """Run every task of one investigation and persist the final status."""
+ 491 |         investigation_id = run.investigation_id
+ 492 |         tracker = run.tracker
+ 493 |         final = "failed"
+ 494 |         try:
+ 495 |             await self._set_status(investigation_id, InvestigationStatus.RUNNING)
+ 496 |             self._publish(investigation_id, tracker.started(plan.first_source or "engine"))
+ 497 |             worker = self._worker()
+ 498 |             scheduler = TaskScheduler(
+ 499 |                 worker=worker,
+ 500 |                 concurrency=int(getattr(self._settings, "max_concurrent_requests", 1)),
+ 501 |                 queue_size=int(getattr(self._settings, "task_queue_size", 64)),
+ 502 |                 on_progress=lambda snapshot: self._publish(investigation_id, snapshot),
+ 503 |             )
+ 504 |             await scheduler.run(investigation_id=investigation_id, tasks=plan, tracker=tracker)
+ 505 |             stats = scheduler.stats
+ 506 |             if stats is not None:
+ 507 |                 self._last_scheduler_stats = stats.to_dict()
+ 508 |             if stats is None or stats.tasks_total == 0 or stats.successful > 0:
+ 509 |                 final = "completed"
+ 510 |             await self._set_status(investigation_id, InvestigationStatus(final))
+ 511 |         except asyncio.CancelledError:
+ 512 |             final = "cancelled"
+ 513 |             # Persist the stop, then take the counters from the rows rather than
+ 514 |             # from memory: a task can be persisted just before the coroutine is
+ 515 |             # cancelled, and it must not then be counted as cancelled as well.
+ 516 |             await self._stop_persisted(investigation_id, tracker)
+ 517 |             raise
+ 518 |         except Exception:
+ 519 |             final = "failed"
+ 520 |             logger.exception("investigation run failed", extra={"investigation_id": investigation_id})
+ 521 |             with suppress(Exception):
+ 522 |                 await self._set_status(investigation_id, InvestigationStatus.FAILED)
+ 523 |         finally:
+ 524 |             snapshot = tracker.finish(final)
+ 525 |             self._publish_done(run, snapshot)
+ 526 |             run.settled = True
+ 527 |             self._completed_runs += 1
+ 528 |             self._forget(investigation_id, run)
+ 529 |             await self._release_transport_if_idle()
+ 530 |             logger.info(
+ 531 |                 "investigation run finished",
+ 532 |                 extra={
+ 533 |                     "investigation_id": investigation_id,
+ 534 |                     "status": final,
+ 535 |                     "tasks": tracker.snapshot().total_tasks,
+ 536 |                     "successful": tracker.snapshot().successful_tasks,
+ 537 |                     "failed": tracker.snapshot().failed_tasks,
+ 538 |                 },
+ 539 |             )
+
+
+===== 6. The same tail at 52f1220, before the fix =====
+
+# app/engine/manager.py at 52f1220, lines 270-297
+ 270 |             stuck = remaining
+ 271 |         for run in stopped:
+ 272 |             await self._stop_persisted(run.investigation_id, run.tracker)
+ 273 |             self._publish_done(run, run.tracker.finish("cancelled"))
+ 274 |             self._forget(run.investigation_id, run)
+ 275 |         for run in stuck:
+ 276 |             logger.error(
+ 277 |                 "a run did not stop inside the shutdown window and was left active",
+ 278 |                 extra={"investigation_id": run.investigation_id, "grace_seconds": grace},
+ 279 |             )
+ 280 |         if self._runs:
+ 281 |             logger.error(
+ 282 |                 "the HTTP manager was left open because runs are still active",
+ 283 |                 extra={"active_runs": len(self._runs)},
+ 284 |             )
+ 285 |         elif self._requests is not None and not self._transport_closed:
+ 286 |             await self._requests.aclose()
+ 287 |             self._transport_closed = True
+ 288 |         self._started = False
+ 289 |         self._shutdown_complete = True
+ 290 |         logger.info(
+ 291 |             "engine stopped",
+ 292 |             extra={
+ 293 |                 "runs_cancelled": len(stopped),
+ 294 |                 "runs_left_active": len(stuck),
+ 295 |                 "completed_runs": self._completed_runs,
+ 296 |             },
+ 297 |         )
+
+
+===== 7. The terminal event publisher (working tree) =====
+
+# app/engine/manager.py, lines 613-624
+ 613 |     def _publish_done(self, run: _Run, snapshot: ProgressSnapshot) -> None:
+ 614 |         """Send the terminal event once per run, then end the stream.
+ 615 | 
+ 616 |         A stop can be reached from two directions - the run's own ``finally`` and
+ 617 |         the caller that cancelled it - so the run remembers that its terminal
+ 618 |         event went out. One run publishes exactly one ``done``.
+ 619 |         """
+ 620 |         if run.done_published:
+ 621 |             return
+ 622 |         run.done_published = True
+ 623 |         self._bus.publish(run.investigation_id, {"event": "done", "data": snapshot.to_dict()})
+ 624 |         self._bus.close(run.investigation_id)
+
+
+===== 8. The subscriber close path (working tree) =====
+
+# app/engine/events.py, lines 67-88
+  67 |     def close(self) -> None:
+  68 |         """Stop the stream and detach from the bus.
+  69 | 
+  70 |         The close sentinel is what ends the stream, so it is enqueued even when the
+  71 |         queue is full: the oldest queued event is dropped to make room, and the drop
+  72 |         is counted. Without that, a subscriber that had fallen behind would never
+  73 |         see its stream end, because the sentinel would be the item thrown away.
+  74 |         """
+  75 |         if self._closed:
+  76 |             return
+  77 |         self._closed = True
+  78 |         self._bus._detach(self)
+  79 |         while True:
+  80 |             try:
+  81 |                 self._queue.put_nowait(_CLOSE)
+  82 |                 return
+  83 |             except asyncio.QueueFull:
+  84 |                 try:
+  85 |                     self._queue.get_nowait()
+  86 |                 except asyncio.QueueEmpty:  # pragma: no cover - defensive
+  87 |                     return
+  88 |                 self.dropped += 1
+
+
+===== 9. The same close path at 52f1220 =====
+
+# app/engine/events.py at 52f1220, lines 67-76
+  67 |     def close(self) -> None:
+  68 |         """Stop the stream and detach from the bus."""
+  69 |         if self._closed:
+  70 |             return
+  71 |         self._closed = True
+  72 |         self._bus._detach(self)
+  73 |         try:
+  74 |             self._queue.put_nowait(_CLOSE)
+  75 |         except asyncio.QueueFull:  # pragma: no cover - defensive
+  76 |             pass
+
+
+===== 10. Worker persistence boundary (app/engine/worker.py) =====
+
+# app/engine/worker.py, lines 42-68
+  42 |     async def execute(self, task: TaskSpec, *, investigation_id: str) -> TaskOutcome:
+  43 |         """Run one task and persist its task row and finding."""
+  44 |         url = task.source.url_for(task.target.value)
+  45 |         started = self._clock()
+  46 |         await self._mark_running(task, investigation_id)
+  47 |         try:
+  48 |             result = await self._requests.fetch(url, label=task.key)
+  49 |         except asyncio.CancelledError:
+  50 |             raise
+  51 |         except EngineError as exc:
+  52 |             logger.warning(
+  53 |                 "task failed before a response",
+  54 |                 extra={"investigation_id": investigation_id, "task": task.key, "reason": str(exc)},
+  55 |             )
+  56 |             outcome = TaskOutcome(
+  57 |                 task=task,
+  58 |                 status=TaskStatus.FAILED,
+  59 |                 state=FindingState.ERROR,
+  60 |                 error=str(exc),
+  61 |                 duration_seconds=self._clock() - started,
+  62 |             )
+  63 |             await self._persist(task, investigation_id, outcome, None)
+  64 |             return outcome
+  65 |         duration = self._clock() - started
+  66 |         outcome = self._classify(task, result, duration)
+  67 |         await self._persist(task, investigation_id, outcome, result)
+  68 |         return outcome
+
+# app/engine/worker.py, lines 70-94
+  70 |     def _classify(self, task: TaskSpec, result: FetchResult, duration: float) -> TaskOutcome:
+  71 |         """Map a fetch result to a task status and a finding state."""
+  72 |         if result.status is None:
+  73 |             state = FindingState.RATE_LIMITED if result.error_type == "status" else FindingState.ERROR
+  74 |             return TaskOutcome(
+  75 |                 task=task,
+  76 |                 status=TaskStatus.FAILED,
+  77 |                 state=state,
+  78 |                 attempts=result.attempts,
+  79 |                 error=result.error or "no response",
+  80 |                 duration_seconds=duration,
+  81 |             )
+  82 |         state = classify_transport_status(result.status)
+  83 |         status = TaskStatus.COMPLETED
+  84 |         if state in (FindingState.ERROR, FindingState.RATE_LIMITED):
+  85 |             status = TaskStatus.FAILED
+  86 |         return TaskOutcome(
+  87 |             task=task,
+  88 |             status=status,
+  89 |             state=state,
+  90 |             attempts=result.attempts,
+  91 |             http_status=result.status,
+  92 |             duration_seconds=duration,
+  93 |             bytes_received=len(result.body),
+  94 |         )
+
+# app/engine/worker.py, lines 112-150
+ 112 |     async def _persist(
+ 113 |         self,
+ 114 |         task: TaskSpec,
+ 115 |         investigation_id: str,
+ 116 |         outcome: TaskOutcome,
+ 117 |         result: FetchResult | None,
+ 118 |     ) -> None:
+ 119 |         """Store the task result and the finding in one short transaction."""
+ 120 |         evidence = self._evidence_text(task, outcome, result)
+ 121 |         async with self._database.transaction() as session:
+ 122 |             sources = SourceRepository(session)
+ 123 |             source = await sources.get_or_create(
+ 124 |                 task.source.name,
+ 125 |                 category=task.source.category,
+ 126 |                 base_url=task.source.base_url or task.source.url_template,
+ 127 |             )
+ 128 |             tasks = EngineTaskRepository(session)
+ 129 |             row = await tasks.get_or_create(
+ 130 |                 investigation_id=investigation_id,
+ 131 |                 target_id=task.target.id,
+ 132 |                 source_id=source.id,
+ 133 |             )
+ 134 |             await tasks.mark_finished(
+ 135 |                 row,
+ 136 |                 status=outcome.status,
+ 137 |                 finding_state=outcome.state,
+ 138 |                 attempts=outcome.attempts,
+ 139 |                 http_status=outcome.http_status,
+ 140 |                 error=outcome.error,
+ 141 |             )
+ 142 |             await FindingRepository(session).upsert(
+ 143 |                 investigation_id=investigation_id,
+ 144 |                 target_id=task.target.id,
+ 145 |                 source=source,
+ 146 |                 state=outcome.state,
+ 147 |                 verification_status=VerificationStatus.INCONCLUSIVE,
+ 148 |                 evidence_summary=evidence,
+ 149 |                 public_url=result.url if result and result.status is not None else None,
+ 150 |             )
+
+
+===== 11. Progress reconciliation (app/engine/progress.py) =====
+
+# app/engine/progress.py, lines 71-94
+  71 |     def reconcile(self, counts: Mapping[str, int]) -> ProgressSnapshot:
+  72 |         """Set every counter from the persisted task rows.
+  73 | 
+  74 |         A run that is stopped can be interrupted between persisting a task row
+  75 |         and recording its outcome here, so at that moment the in-memory counters
+  76 |         are not authoritative. The persisted rows are: this copies them in, so
+  77 |         each task contributes to exactly one terminal state and the progress
+  78 |         numbers equal the database. ``completed_tasks`` stays the terminal total
+  79 |         (successful + failed + cancelled + interrupted), which is not the same
+  80 |         thing as the database's ``completed`` status.
+  81 |         """
+  82 |         successful = int(counts.get("completed", 0))
+  83 |         failed = int(counts.get("failed", 0))
+  84 |         cancelled = int(counts.get("cancelled", 0))
+  85 |         interrupted = int(counts.get("interrupted", 0))
+  86 |         self._snapshot.successful_tasks = successful
+  87 |         self._snapshot.failed_tasks = failed
+  88 |         self._snapshot.cancelled_tasks = cancelled
+  89 |         self._snapshot.interrupted_tasks = interrupted
+  90 |         self._snapshot.completed_tasks = successful + failed + cancelled + interrupted
+  91 |         self._snapshot.last_update = utcnow()
+  92 |         self._reconciled = True
+  93 |         self._unreconciled_reason = None
+  94 |         return self.snapshot()
+
+
+===== 12. Scheduler cancellation (app/engine/scheduler.py) =====
+
+# app/engine/scheduler.py, lines 113-220
+ 113 |     async def run(
+ 114 |         self,
+ 115 |         *,
+ 116 |         investigation_id: str,
+ 117 |         tasks: Iterable[TaskSpec],
+ 118 |         tracker: ProgressTracker,
+ 119 |     ) -> list[TaskOutcome]:
+ 120 |         """Execute every task, isolating each failure from the others.
+ 121 | 
+ 122 |         ``tasks`` must be re-iterable and must know its length: the plan is
+ 123 |         walked lazily by the producer, and the length is what sizes the consumer
+ 124 |         set and the denominator of progress. Outcomes are counted, not stored,
+ 125 |         unless the caller asks for them - keeping one object per task would put
+ 126 |         the whole run back in memory for a large investigation.
+ 127 |         """
+ 128 |         total = len(tasks)  # type: ignore[arg-type]
+ 129 |         if total == 0:
+ 130 |             self._stats = SchedulerStats(0, 0, 0, 0, 0, self._queue_size, 0, False)
+ 131 |             return []
+ 132 | 
+ 133 |         consumer_count = max(1, min(self._concurrency, total))
+ 134 |         bound = max(1, min(self._queue_size, total))
+ 135 |         queue: asyncio.Queue[TaskSpec | None] = asyncio.Queue(maxsize=bound)
+ 136 |         outcomes: list[TaskOutcome] = []
+ 137 |         state = {"dispatched": 0, "depth": 0, "cancelled": False, "successful": 0, "failed": 0}
+ 138 | 
+ 139 |         def sample_depth() -> None:
+ 140 |             state["depth"] = max(state["depth"], queue.qsize())
+ 141 | 
+ 142 |         async def produce() -> None:
+ 143 |             for task in tasks:
+ 144 |                 await queue.put(task)
+ 145 |                 state["dispatched"] += 1
+ 146 |                 sample_depth()
+ 147 |             for _ in range(consumer_count):
+ 148 |                 await queue.put(None)
+ 149 | 
+ 150 |         async def consume() -> None:
+ 151 |             while True:
+ 152 |                 task = await queue.get()
+ 153 |                 try:
+ 154 |                     if task is None:
+ 155 |                         return
+ 156 |                     self._emit(tracker.started(task.source.name))
+ 157 |                     try:
+ 158 |                         outcome = await self._worker.execute(task, investigation_id=investigation_id)
+ 159 |                     except asyncio.CancelledError:
+ 160 |                         raise
+ 161 |                     except EngineError as exc:  # pragma: no cover - the worker classifies these
+ 162 |                         outcome = TaskOutcome(
+ 163 |                             task=task,
+ 164 |                             status=TaskStatus.FAILED,
+ 165 |                             state=FindingState.ERROR,
+ 166 |                             error=str(exc),
+ 167 |                         )
+ 168 |                     except Exception as exc:  # noqa: BLE001 - one task must not kill the run
+ 169 |                         logger.exception(
+ 170 |                             "task raised an unexpected error",
+ 171 |                             extra={"investigation_id": investigation_id, "task": task.key},
+ 172 |                         )
+ 173 |                         outcome = TaskOutcome(
+ 174 |                             task=task,
+ 175 |                             status=TaskStatus.FAILED,
+ 176 |                             state=FindingState.ERROR,
+ 177 |                             error=repr(exc),
+ 178 |                         )
+ 179 |                     if self._collect_outcomes:
+ 180 |                         outcomes.append(outcome)
+ 181 |                     if outcome.succeeded:
+ 182 |                         state["successful"] += 1
+ 183 |                     else:
+ 184 |                         state["failed"] += 1
+ 185 |                     self._emit(tracker.finished(outcome))
+ 186 |                 finally:
+ 187 |                     queue.task_done()
+ 188 |                     sample_depth()
+ 189 | 
+ 190 |         producer = asyncio.create_task(produce(), name="trace-producer")
+ 191 |         consumers = [
+ 192 |             asyncio.create_task(consume(), name=f"trace-task-{index}")
+ 193 |             for index in range(consumer_count)
+ 194 |         ]
+ 195 |         jobs = [producer, *consumers]
+ 196 |         try:
+ 197 |             await asyncio.gather(*jobs)
+ 198 |         except asyncio.CancelledError:
+ 199 |             state["cancelled"] = True
+ 200 |             raise
+ 201 |         finally:
+ 202 |             for job in jobs:
+ 203 |                 if not job.done():
+ 204 |                     job.cancel()
+ 205 |             with suppress(asyncio.CancelledError, Exception):
+ 206 |                 await asyncio.gather(*jobs, return_exceptions=True)
+ 207 |             self._stats = SchedulerStats(
+ 208 |                 tasks_total=total,
+ 209 |                 dispatched=state["dispatched"],
+ 210 |                 outcomes=state["successful"] + state["failed"],
+ 211 |                 abandoned=total - (state["successful"] + state["failed"]),
+ 212 |                 max_queue_depth=state["depth"],
+ 213 |                 queue_size=bound,
+ 214 |                 consumers=consumer_count,
+ 215 |                 cancelled=state["cancelled"],
+ 216 |                 successful=state["successful"],
+ 217 |                 failed=state["failed"],
+ 218 |             )
+ 219 |             logger.info("scheduler run finished", extra={"investigation_id": investigation_id, **self._stats.to_dict()})
+ 220 |         return outcomes
+
+# app/engine/scheduler.py, lines 150-220
+ 150 |         async def consume() -> None:
+ 151 |             while True:
+ 152 |                 task = await queue.get()
+ 153 |                 try:
+ 154 |                     if task is None:
+ 155 |                         return
+ 156 |                     self._emit(tracker.started(task.source.name))
+ 157 |                     try:
+ 158 |                         outcome = await self._worker.execute(task, investigation_id=investigation_id)
+ 159 |                     except asyncio.CancelledError:
+ 160 |                         raise
+ 161 |                     except EngineError as exc:  # pragma: no cover - the worker classifies these
+ 162 |                         outcome = TaskOutcome(
+ 163 |                             task=task,
+ 164 |                             status=TaskStatus.FAILED,
+ 165 |                             state=FindingState.ERROR,
+ 166 |                             error=str(exc),
+ 167 |                         )
+ 168 |                     except Exception as exc:  # noqa: BLE001 - one task must not kill the run
+ 169 |                         logger.exception(
+ 170 |                             "task raised an unexpected error",
+ 171 |                             extra={"investigation_id": investigation_id, "task": task.key},
+ 172 |                         )
+ 173 |                         outcome = TaskOutcome(
+ 174 |                             task=task,
+ 175 |                             status=TaskStatus.FAILED,
+ 176 |                             state=FindingState.ERROR,
+ 177 |                             error=repr(exc),
+ 178 |                         )
+ 179 |                     if self._collect_outcomes:
+ 180 |                         outcomes.append(outcome)
+ 181 |                     if outcome.succeeded:
+ 182 |                         state["successful"] += 1
+ 183 |                     else:
+ 184 |                         state["failed"] += 1
+ 185 |                     self._emit(tracker.finished(outcome))
+ 186 |                 finally:
+ 187 |                     queue.task_done()
+ 188 |                     sample_depth()
+ 189 | 
+ 190 |         producer = asyncio.create_task(produce(), name="trace-producer")
+ 191 |         consumers = [
+ 192 |             asyncio.create_task(consume(), name=f"trace-task-{index}")
+ 193 |             for index in range(consumer_count)
+ 194 |         ]
+ 195 |         jobs = [producer, *consumers]
+ 196 |         try:
+ 197 |             await asyncio.gather(*jobs)
+ 198 |         except asyncio.CancelledError:
+ 199 |             state["cancelled"] = True
+ 200 |             raise
+ 201 |         finally:
+ 202 |             for job in jobs:
+ 203 |                 if not job.done():
+ 204 |                     job.cancel()
+ 205 |             with suppress(asyncio.CancelledError, Exception):
+ 206 |                 await asyncio.gather(*jobs, return_exceptions=True)
+ 207 |             self._stats = SchedulerStats(
+ 208 |                 tasks_total=total,
+ 209 |                 dispatched=state["dispatched"],
+ 210 |                 outcomes=state["successful"] + state["failed"],
+ 211 |                 abandoned=total - (state["successful"] + state["failed"]),
+ 212 |                 max_queue_depth=state["depth"],
+ 213 |                 queue_size=bound,
+ 214 |                 consumers=consumer_count,
+ 215 |                 cancelled=state["cancelled"],
+ 216 |                 successful=state["successful"],
+ 217 |                 failed=state["failed"],
+ 218 |             )
+ 219 |             logger.info("scheduler run finished", extra={"investigation_id": investigation_id, **self._stats.to_dict()})
+ 220 |         return outcomes
+
+
+===== 13. The deterministic lifecycle tests (tests/test_engine_shutdown.py) =====
+
+# tests/test_engine_shutdown.py, lines 196-249
+ 196 | async def test_shutdown_reports_a_run_that_ignores_the_grace_window(env: SimpleNamespace) -> None:
+ 197 |     """A run that will not stop is left alone, not reconciled behind its back."""
+ 198 |     env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 0.05})
+ 199 |     engine = await make_engine(env, [source(env, "/never")])
+ 200 |     release = asyncio.Event()
+ 201 | 
+ 202 |     async def stubborn(run, plan) -> None:  # type: ignore[no-untyped-def]
+ 203 |         try:
+ 204 |             await engine._set_status(run.investigation_id, InvestigationStatus.RUNNING)
+ 205 |             while not release.is_set():
+ 206 |                 try:
+ 207 |                     await asyncio.wait_for(release.wait(), timeout=0.01)
+ 208 |                 except (asyncio.CancelledError, asyncio.TimeoutError):
+ 209 |                     continue
+ 210 |         finally:
+ 211 |             engine._forget(run.investigation_id, run)
+ 212 | 
+ 213 |     engine._execute = stubborn  # type: ignore[method-assign]
+ 214 |     closed = {"count": 0}
+ 215 |     original = engine._requests.aclose  # type: ignore[union-attr]
+ 216 | 
+ 217 |     async def record_close() -> None:
+ 218 |         closed["count"] += 1
+ 219 |         await original()
+ 220 | 
+ 221 |     engine._requests.aclose = record_close  # type: ignore[union-attr,method-assign]
+ 222 |     investigation_id = await make_investigation(env, ("alice",))
+ 223 |     try:
+ 224 |         await engine.submit(investigation_id)
+ 225 |         await asyncio.sleep(0.02)  # let the run task enter its loop
+ 226 |         assert engine.active_runs == 1
+ 227 | 
+ 228 |         started = time.perf_counter()
+ 229 |         await engine.shutdown()
+ 230 |         elapsed = time.perf_counter() - started
+ 231 | 
+ 232 |         assert elapsed < 2.0  # two bounded windows, not an unbounded wait
+ 233 |         assert engine.active_runs == 1
+ 234 |         # The run was not reconciled, so nothing claims it is cancelled or consistent.
+ 235 |         assert await read_status(env, investigation_id) == InvestigationStatus.RUNNING.value
+ 236 |         assert await counts_by_status(env, investigation_id) == {"pending": 1}
+ 237 |         # The transport stays open because a worker may still be using it.
+ 238 |         assert closed["count"] == 0
+ 239 |     finally:
+ 240 |         release.set()
+ 241 |         for _ in range(200):
+ 242 |             if engine.active_runs == 0:
+ 243 |                 break
+ 244 |             await asyncio.sleep(0.01)
+ 245 |         assert engine.active_runs == 0
+ 246 |         # A shutdown that left a run alive is not final: a second call finishes the
+ 247 |         # cleanup, and it does not close the transport twice.
+ 248 |         await engine.shutdown()
+ 249 |         assert closed["count"] == 1
+
+# tests/test_engine_shutdown.py, lines 580-640
+ 580 | async def test_a_run_that_finishes_after_shutdown_returns_closes_the_lifecycle(
+ 581 |     env: SimpleNamespace,
+ 582 | ) -> None:
+ 583 |     """A run left alive by shutdown finishes later and closes everything it owns."""
+ 584 |     env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 0.05})
+ 585 |     engine = await make_engine(env, [source(env, "/ok")], concurrency=1)
+ 586 |     worker = StubbornWorker(request_manager=engine._requests, database=env.database)  # type: ignore[arg-type]
+ 587 |     use_worker(engine, worker)
+ 588 |     closed: list[list[str]] = []
+ 589 |     original = engine._requests.aclose  # type: ignore[union-attr]
+ 590 | 
+ 591 |     async def record_close() -> None:
+ 592 |         closed.append([task.get_name() for task in trace_tasks()])
+ 593 |         await original()
+ 594 | 
+ 595 |     engine._requests.aclose = record_close  # type: ignore[union-attr,method-assign]
+ 596 |     investigation_id = await make_investigation(env, ("alice",))
+ 597 |     await engine.submit(investigation_id)
+ 598 |     await wait_for(worker.entered)
+ 599 |     await wait_until_running(engine, investigation_id)
+ 600 |     subscription = await engine.subscribe(investigation_id)
+ 601 | 
+ 602 |     await engine.shutdown()
+ 603 | 
+ 604 |     # 3-4: shutdown returned, the run is still registered, nothing was reconciled
+ 605 |     # for it and the transport is still open.
+ 606 |     assert engine.active_runs == 1
+ 607 |     assert closed == []
+ 608 |     assert await read_status(env, investigation_id) == InvestigationStatus.RUNNING.value
+ 609 |     assert worker.cancellations >= 2
+ 610 | 
+ 611 |     # 5: the run is allowed to finish.
+ 612 |     worker.release.set()
+ 613 |     for _ in range(500):
+ 614 |         if engine.active_runs == 0:
+ 615 |             break
+ 616 |         await asyncio.sleep(0.01)
+ 617 | 
+ 618 |     # 6-10: a well-defined final state, with exactly one terminal event, the
+ 619 |     # counters equal to the rows, the registry empty and the transport closed by
+ 620 |     # the run that was its last user.
+ 621 |     assert engine.active_runs == 0
+ 622 |     # The task finished and persisted itself after shutdown returned; the run that
+ 623 |     # carried it was still stopped, so the investigation is cancelled and the one
+ 624 |     # row is completed. Both views agree, and neither is invented.
+ 625 |     assert await counts_by_status(env, investigation_id) == {"completed": 1}
+ 626 |     snapshot = await engine.progress(investigation_id)
+ 627 |     assert snapshot.status == InvestigationStatus.CANCELLED.value
+ 628 |     assert (snapshot.successful_tasks, snapshot.cancelled_tasks) == (1, 0)
+ 629 |     assert snapshot.completed_tasks == snapshot.total_tasks == 1
+ 630 |     events = await drain(subscription)
+ 631 |     terminal = [event for event in events if event["event"] == "done"]
+ 632 |     assert len(terminal) == 1
+ 633 |     assert events[-1]["data"]["status"] == "cancelled"
+ 634 |     assert len(closed) == 1
+ 635 |     assert all(name.startswith("trace-run-") for name in closed[0])
+ 636 | 
+ 637 |     # A second shutdown finds nothing to do and does not close the transport again.
+ 638 |     await engine.shutdown()
+ 639 |     assert len(closed) == 1
+ 640 |     assert trace_tasks() == []
+
+# tests/test_engine_shutdown.py, lines 667-694
+ 667 | async def test_a_settled_run_is_not_relabelled_by_shutdown(env: SimpleNamespace) -> None:
+ 668 |     """A run that recorded its own ending is never re-persisted as cancelled.
+ 669 | 
+ 670 |     The state pinned here is the one a narrow race produces: ``shutdown()`` takes
+ 671 |     its snapshot of the registry, the run finishes on its own before the wait
+ 672 |     returns, and shutdown then walks a list that still holds it. Rather than race
+ 673 |     into it, the finished run is kept registered by replacing one attribute on one
+ 674 |     engine instance (the seam this file documents), which is exactly the shape the
+ 675 |     snapshot sees.
+ 676 |     """
+ 677 |     engine = await make_engine(env, [source(env, "/ok")])
+ 678 |     investigation_id = await make_investigation(env, ("alice",))
+ 679 |     forget = engine._forget
+ 680 |     engine._forget = lambda *args, **kwargs: None  # keep the finished run registered
+ 681 |     try:
+ 682 |         await engine.submit(investigation_id)
+ 683 |         final = await engine.wait(investigation_id, timeout=5)
+ 684 |     finally:
+ 685 |         engine._forget = forget
+ 686 | 
+ 687 |     assert final.status == "completed"
+ 688 |     assert investigation_id in engine._runs, "the settled run must still be registered"
+ 689 | 
+ 690 |     await engine.shutdown()
+ 691 | 
+ 692 |     assert await read_status(env, investigation_id) == InvestigationStatus.COMPLETED.value
+ 693 |     assert await counts_by_status(env, investigation_id) == {"completed": 1}
+ 694 |     assert investigation_id not in engine._runs
+
+# tests/test_engine_shutdown.py, lines 643-649
+ 643 | async def test_no_new_run_is_accepted_after_shutdown(env: SimpleNamespace) -> None:
+ 644 |     engine = await make_engine(env, [source(env, "/ok")])
+ 645 |     investigation_id = await make_investigation(env, ("alice",))
+ 646 |     await engine.shutdown()
+ 647 | 
+ 648 |     with pytest.raises(EngineShutdown):
+ 649 |         await engine.submit(investigation_id)
+
+# tests/test_engine_shutdown.py, lines 335-357
+ 335 | async def test_the_transport_is_closed_only_after_every_run_has_stopped(
+ 336 |     env: SimpleNamespace,
+ 337 | ) -> None:
+ 338 |     env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 2.0})
+ 339 |     engine = await make_engine(env, [source(env, "/never")])
+ 340 |     seen: list[list[str]] = []
+ 341 |     original = engine._requests.aclose  # type: ignore[union-attr]
+ 342 | 
+ 343 |     async def record_close() -> None:
+ 344 |         seen.append([task.get_name() for task in trace_tasks()])
+ 345 |         await original()
+ 346 | 
+ 347 |     engine._requests.aclose = record_close  # type: ignore[union-attr,method-assign]
+ 348 |     investigation_id = await make_investigation(env, ("alice",))
+ 349 |     await engine.submit(investigation_id)
+ 350 |     await wait_until_running(engine, investigation_id)
+ 351 | 
+ 352 |     await engine.shutdown()
+ 353 | 
+ 354 |     # The transport is closed once, and the only engine task alive at that moment
+ 355 |     # is the run's own bookkeeping: no producer, no consumer and no worker.
+ 356 |     assert len(seen) == 1
+ 357 |     assert all(name.startswith("trace-run-") for name in seen[0])
+
+# tests/test_engine_shutdown.py, lines 697-709
+ 697 | async def test_a_closed_stream_ends_even_when_its_queue_is_full(env: SimpleNamespace) -> None:
+ 698 |     """The close sentinel is not the item a full queue throws away."""
+ 699 |     bus = EventBus(queue_size=2, heartbeat_seconds=0.05, max_subscribers=4)
+ 700 |     subscription = bus.subscribe("investigation-1", initial={"status": "running"})
+ 701 |     bus.publish("investigation-1", {"event": "progress", "data": {"status": "running"}})
+ 702 |     bus.publish("investigation-1", {"event": "done", "data": {"status": "cancelled"}})
+ 703 | 
+ 704 |     bus.close("investigation-1")
+ 705 | 
+ 706 |     events = await drain(subscription, timeout=2.0)
+ 707 |     assert [event["event"] for event in events][-1] == "done"
+ 708 |     assert subscription.dropped >= 1
+ 709 |     assert bus.stats()["subscribers"] == 0
+
+
+===== What this review establishes =====
+
+shutdown() cancels each run once, waits against one shared deadline, cancels the survivors
+a second time, and leaves a run that is still alive registered. It never awaits a run to
+completion, so the run continues after shutdown() returns.
+
+A run that outlives the window is removed from _runs and given its terminal event by its
+own _execute coroutine, which also reconciles its counters from the persisted rows and
+calls _release_transport_if_idle(). The last run to end therefore closes the HTTP manager,
+and a second shutdown() closes it too if nobody else did: _shutdown_complete is set only
+when _runs is empty.
+
+At 52f1220 the tail set _shutdown_complete = True unconditionally and closed the transport
+only in the elif branch, so a run left alive left the transport open for the life of the
+process and no later shutdown() retried. It also re-persisted every run it had seen stop,
+including a run that had already recorded its own ending, which could relabel a completed
+investigation as cancelled.
+
+Nothing reconciles a stuck run while it may still write: its rows stay unfinished and the
+next startup recovery closes them as interrupted. No new run can start once _shutting_down
+is set.
+
+Subscription.close() at 52f1220 dropped the close sentinel when the queue was full, so a
+subscriber that had fallen behind never saw its stream end.

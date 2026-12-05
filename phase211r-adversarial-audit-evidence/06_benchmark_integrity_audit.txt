@@ -1,0 +1,105 @@
+== the facts each category must state, read from the raw evidence
+  e2e_full_lifecycle.json      n=  5000 persistence=real     transport=loopback stub (no sock planned=  5000 prepared=  5000 dispatched=  5000 terminal_rows=  5000 status=completed
+  e2e_full_lifecycle.json      n= 20000 persistence=real     transport=loopback stub (no sock planned= 20000 prepared= 20000 dispatched= 20000 terminal_rows= 20000 status=completed
+  e2e_full_lifecycle.json      n= 50000 persistence=real     transport=loopback stub (no sock planned= 50000 prepared= 50000 dispatched= 50000 terminal_rows= 50000 status=completed
+  e2e_dispatch_only.json       n= 50000 persistence=stubbed  transport=loopback stub (no sock planned= 50000 prepared= 50000 dispatched= 50000 terminal_rows=     0 status=completed
+  cancellation.json            n=  5000 persistence=real     transport=loopback stub (no sock planned=  5000 prepared=  5000 dispatched=     0 terminal_rows=  5000 status=cancelled
+  cancellation.json            n= 20000 persistence=real     transport=loopback stub (no sock planned= 20000 prepared= 20000 dispatched=     0 terminal_rows= 20000 status=cancelled
+  cancellation.json            n= 50000 persistence=real     transport=loopback stub (no sock planned= 50000 prepared= 50000 dispatched=     0 terminal_rows= 50000 status=cancelled
+  e2e_batch_sweep.json         n=  5000 persistence=real     transport=loopback stub (no sock planned=  5000 prepared=  5000 dispatched=  5000 terminal_rows=  5000 status=completed
+  e2e_batch_sweep.json         n=  5000 persistence=real     transport=loopback stub (no sock planned=  5000 prepared=  5000 dispatched=  5000 terminal_rows=  5000 status=completed
+  e2e_batch_sweep.json         n=  5000 persistence=real     transport=loopback stub (no sock planned=  5000 prepared=  5000 dispatched=  5000 terminal_rows=  5000 status=completed
+
+== category A - full lifecycle
+  ok    A                  plan s                        0.353  <- | 5,000 | 500 / 10 |
+  ok    A                  prepare s                     0.331  <- | 5,000 | 500 / 10 |
+  ok    A                  run s                        17.529  <- | 5,000 | 500 / 10 |
+  ok    A                  rss MiB                      103.12  <- | 5,000 | 500 / 10 |
+  ok    A                  completed                     5,000  <- | 5,000 | 500 / 10 |
+  ok    A                  task rows                completed 5,000  <- | 5,000 | 500 / 10 |
+  ok    A                  plan s                        1.311  <- | 20,000 | 1000 / 20 |
+  ok    A                  prepare s                     1.280  <- | 20,000 | 1000 / 20 |
+  ok    A                  run s                        69.603  <- | 20,000 | 1000 / 20 |
+  ok    A                  rss MiB                      148.71  <- | 20,000 | 1000 / 20 |
+  ok    A                  completed                    20,000  <- | 20,000 | 1000 / 20 |
+  ok    A                  task rows                completed 20,000  <- | 20,000 | 1000 / 20 |
+  ok    A                  plan s                        3.226  <- | 50,000 | 2000 / 25 |
+  ok    A                  prepare s                     3.174  <- | 50,000 | 2000 / 25 |
+  ok    A                  run s                       173.327  <- | 50,000 | 2000 / 25 |
+  ok    A                  rss MiB                      242.84  <- | 50,000 | 2000 / 25 |
+  ok    A                  completed                    50,000  <- | 50,000 | 2000 / 25 |
+  ok    A                  task rows                completed 50,000  <- | 50,000 | 2000 / 25 |
+
+== category B - dispatch only
+  ok    B                  plan s                        3.210  <- | 50,000 |
+  ok    B                  prepare s                     3.158  <- | 50,000 |
+  ok    B                  dispatch s                    3.744  <- | 50,000 |
+  ok    B                  rss MiB                       94.60  <- | 50,000 |
+  ok    B                  dispatched                   50,000  <- | 50,000 |
+  ok    B                  task rows                pending 50,000  <- | 50,000 |
+
+== category C - preparation only (inside the category A cases)
+  ok    C                  batch size                      500  <- | 5,000 | 5,000 | 10 |
+  ok    C                  rows inserted                 5,000  <- | 5,000 | 5,000 | 10 |
+  ok    C                  prepare s                     0.331  <- | 5,000 | 5,000 | 10 |
+  ok    C                  batch size                      500  <- | 20,000 | 20,000 | 40 |
+  ok    C                  rows inserted                20,000  <- | 20,000 | 20,000 | 40 |
+  ok    C                  prepare s                     1.280  <- | 20,000 | 20,000 | 40 |
+  ok    C                  batch size                      500  <- | 50,000 | 50,000 | 100 |
+  ok    C                  rows inserted                50,000  <- | 50,000 | 50,000 | 100 |
+  ok    C                  prepare s                     3.174  <- | 50,000 | 50,000 | 100 |
+
+== category D - cancellation
+  ok    D                  completed                     5,000  <- | 5,000 | 0.704 |
+  ok    D                  cancelled                     4,963  <- | 5,000 | 0.704 |
+  ok    D                  failed                            0  <- | 5,000 | 0.704 |
+  ok    D                  cancelled rows           cancelled 4,963  <- | 5,000 | 0.704 |
+  ok    D                  completed rows           completed 37  <- | 5,000 | 0.704 |
+  ok    D                  completed                    20,000  <- | 20,000 | 2.145 |
+  ok    D                  cancelled                    19,962  <- | 20,000 | 2.145 |
+  ok    D                  failed                            0  <- | 20,000 | 2.145 |
+  ok    D                  cancelled rows           cancelled 19,962  <- | 20,000 | 2.145 |
+  ok    D                  completed rows           completed 38  <- | 20,000 | 2.145 |
+  ok    D                  completed                    50,000  <- | 50,000 | 4.837 |
+  ok    D                  cancelled                    49,965  <- | 50,000 | 4.837 |
+  ok    D                  failed                            0  <- | 50,000 | 4.837 |
+  ok    D                  cancelled rows           cancelled 49,965  <- | 50,000 | 4.837 |
+  ok    D                  completed rows           completed 35  <- | 50,000 | 4.837 |
+
+== category E - planning memory (log JSON lines)
+  ok    E                  tasks                        50,000  <- | materialized | 2000 / 25 |
+  ok    E                  seconds                      0.0769  <- | materialized | 2000 / 25 |
+  ok    E                  alloc MiB                     4.422  <- | materialized | 2000 / 25 |
+  ok    E                  bytes/task                    92.75  <- | materialized | 2000 / 25 |
+  ok    E                  rss MiB                       34.12  <- | materialized | 2000 / 25 |
+  ok    E                  tasks                        50,000  <- | lazy | 2000 / 25 |
+  ok    E                  seconds                      0.0756  <- | lazy | 2000 / 25 |
+  ok    E                  alloc MiB                     0.123  <- | lazy | 2000 / 25 |
+  ok    E                  bytes/task                     2.58  <- | lazy | 2000 / 25 |
+  ok    E                  rss MiB                       19.85  <- | lazy | 2000 / 25 |
+  ok    digest in report: f62ef31e95ea196c6c4696b10eb2b06b99ad7c22de7ad2f38c2703cd99a3045b
+  modes produced the same task sequence: True
+
+== category F - batch RSS (log JSON lines)
+  ok    F                  rows inserted                 5,000  <- | 100 | 50 |
+  ok    F                  prepare s                    0.4929  <- | 100 | 50 |
+  ok    F                  alloc MiB                     0.342  <- | 100 | 50 |
+  ok    F                  rss MiB                       82.54  <- | 100 | 50 |
+  ok    F                  rows inserted                 5,000  <- | 500 | 10 |
+  ok    F                  prepare s                    0.3580  <- | 500 | 10 |
+  ok    F                  alloc MiB                     0.961  <- | 500 | 10 |
+  ok    F                  rss MiB                       83.47  <- | 500 | 10 |
+  ok    F                  rows inserted                 5,000  <- | 2000 | 3 |
+  ok    F                  prepare s                    0.3456  <- | 2000 | 3 |
+  ok    F                  alloc MiB                     3.323  <- | 2000 | 3 |
+  ok    F                  rss MiB                       88.56  <- | 2000 | 3 |
+
+== exit statuses recorded in the captured logs
+  04_full_lifecycle_benchmarks.txt     exit=0 lines: 3  nonzero: 0
+  05_dispatch_only_benchmark.txt       exit=0 lines: 1  nonzero: 0
+  07_cancellation_benchmark.txt        exit=0 lines: 1  nonzero: 0
+  08_planning_memory_benchmark.txt     exit=0 lines: 1  nonzero: 0
+  13_batch_rss.txt                     exit=0 lines: 1  nonzero: 0
+
+== verdict
+mismatches: 0

@@ -31,7 +31,7 @@ from app.engine.worker import SourceWorker
 from tests.capture_fixtures import has, observed, observed_body
 from tests.collectors_shared import collector, response
 
-CAPTURE = Path(__file__).resolve().parents[1] / "phase3-evidence" / "phase324" / "route-404-capture.json"
+CAPTURE = Path(__file__).resolve().parents[1] / "phase3-evidence" / "phase34" / "route-404-capture.json"
 DOCUMENTED = tuple(
     platform
     for platform in PLATFORMS

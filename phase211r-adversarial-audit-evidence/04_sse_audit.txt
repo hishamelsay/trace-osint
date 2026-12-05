@@ -1,0 +1,237 @@
+Audit C: SSE guarantees
+
+== app/engine/events.py (whole file)
+    1| """In-process event bus for live progress (Server-Sent Events).
+    2| 
+    3| Each subscriber owns a bounded queue. When a subscriber is slower than the
+    4| engine, the oldest queued event is dropped and a counter records it: the queue
+    5| never grows without limit, and a stalled client cannot slow the investigation
+    6| down. A heartbeat is produced by the stream itself when no event arrives in
+    7| time, so an idle but healthy connection stays open and a dead one is noticed.
+    8| 
+    9| The bus is per process. Two uvicorn workers do not share it, so a subscriber
+   10| connected to worker A sees only the runs executed by worker A. That limitation
+   11| is documented in ``docs/engine.md`` and is the reason the engine is specified
+   12| for a single worker in this phase.
+   13| """
+   14| 
+   15| from __future__ import annotations
+   16| 
+   17| import asyncio
+   18| from typing import Any, AsyncIterator
+   19| 
+   20| from app.engine.exceptions import SubscriberLimitReached
+   21| 
+   22| 
+   23| class _Close:
+   24|     """Sentinel pushed to a subscriber's queue when the run is over."""
+   25| 
+   26| 
+   27| _CLOSE = _Close()
+   28| 
+   29| 
+   30| class Subscription:
+   31|     """One subscriber's bounded view of an investigation's events."""
+   32| 
+   33|     def __init__(
+   34|         self,
+   35|         *,
+   36|         bus: "EventBus",
+   37|         investigation_id: str,
+   38|         queue: asyncio.Queue,
+   39|         heartbeat_seconds: float,
+   40|     ) -> None:
+   41|         self._bus = bus
+   42|         self._investigation_id = investigation_id
+   43|         self._queue = queue
+   44|         self._heartbeat = heartbeat_seconds
+   45|         self._closed = False
+   46|         self.dropped = 0
+   47| 
+   48|     @property
+   49|     def investigation_id(self) -> str:
+   50|         """The investigation this subscription follows."""
+   51|         return self._investigation_id
+   52| 
+   53|     def _push(self, event: dict[str, Any]) -> None:
+   54|         """Queue an event, dropping the oldest one when the queue is full."""
+   55|         if self._closed:
+   56|             return
+   57|         try:
+   58|             self._queue.put_nowait(event)
+   59|         except asyncio.QueueFull:
+   60|             try:
+   61|                 self._queue.get_nowait()
+   62|             except asyncio.QueueEmpty:  # pragma: no cover - defensive
+   63|                 pass
+   64|             self.dropped += 1
+   65|             self._queue.put_nowait(event)
+   66| 
+   67|     def close(self) -> None:
+   68|         """Stop the stream and detach from the bus.
+   69| 
+   70|         The close sentinel is an optimisation, not the only ending: ``stream()``
+   71|         also returns when the subscription is closed and its queue is empty. That is
+   72|         what keeps a full queue from costing a subscriber the events already in it,
+   73|         including the terminal one, while still guaranteeing the stream ends.
+   74|         """
+   75|         if self._closed:
+   76|             return
+   77|         self._closed = True
+   78|         self._bus._detach(self)
+   79|         try:
+   80|             self._queue.put_nowait(_CLOSE)
+   81|         except asyncio.QueueFull:
+   82|             # The consumer ends on the closed-and-empty check instead. Nothing is
+   83|             # evicted for the sentinel: a dropped terminal event is worse than a
+   84|             # stream that ends one event later.
+   85|             pass
+   86| 
+   87|     async def stream(self) -> AsyncIterator[dict[str, Any]]:
+   88|         """Yield events, with a heartbeat whenever the run is quiet."""
+   89|         try:
+   90|             while True:
+   91|                 if self._closed and self._queue.empty():
+   92|                     return
+   93|                 try:
+   94|                     event = await asyncio.wait_for(self._queue.get(), timeout=self._heartbeat)
+   95|                 except asyncio.TimeoutError:
+   96|                     yield {"event": "heartbeat", "data": {"investigation_id": self._investigation_id}}
+   97|                     continue
+   98|                 if isinstance(event, _Close):
+   99|                     return
+  100|                 yield event
+  101|         finally:
+  102|             self.close()
+  103| 
+  104| 
+  105| class EventBus:
+  106|     """Fan-out of investigation events to bounded subscriber queues."""
+  107| 
+  108|     def __init__(
+  109|         self,
+  110|         *,
+  111|         queue_size: int = 64,
+  112|         heartbeat_seconds: float = 15.0,
+  113|         max_subscribers: int = 8,
+  114|     ) -> None:
+  115|         if queue_size < 1:
+  116|             raise ValueError("queue_size must be at least 1")
+  117|         self._queue_size = queue_size
+  118|         self._heartbeat = heartbeat_seconds
+  119|         self._max_subscribers = max_subscribers
+  120|         self._subscribers: dict[str, set[Subscription]] = {}
+  121|         self._published = 0
+  122|         self._dropped = 0
+  123|         self._unrouted = 0
+  124| 
+  125|     def subscribe(self, investigation_id: str, *, initial: dict[str, Any]) -> Subscription:
+  126|         """Attach a subscriber and deliver the current state as its first event."""
+  127|         existing = self._subscribers.setdefault(investigation_id, set())
+  128|         if len(existing) >= self._max_subscribers:
+  129|             raise SubscriberLimitReached(
+  130|                 f"{investigation_id} already has {self._max_subscribers} subscribers"
+  131|             )
+  132|         queue: asyncio.Queue = asyncio.Queue(maxsize=self._queue_size)
+  133|         subscription = Subscription(
+  134|             bus=self,
+  135|             investigation_id=investigation_id,
+  136|             queue=queue,
+  137|             heartbeat_seconds=self._heartbeat,
+  138|         )
+  139|         existing.add(subscription)
+  140|         subscription._push({"event": "snapshot", "data": initial})
+  141|         return subscription
+  142| 
+  143|     def publish(self, investigation_id: str, event: dict[str, Any]) -> None:
+  144|         """Send an event to every subscriber of one investigation.
+  145| 
+  146|         An event published with no subscriber is counted as unrouted: the bus can
+  147|         then account for every event it accepted, which is what lets a reader tell a
+  148|         dropped event from one that had nowhere to go.
+  149|         """
+  150|         self._published += 1
+  151|         subscribers = self._subscribers.get(investigation_id, ())
+  152|         if not subscribers:
+  153|             self._unrouted += 1
+  154|             return
+  155|         for subscription in list(subscribers):
+  156|             subscription._push(event)
+  157|             self._dropped += subscription.dropped - getattr(subscription, "_counted", 0)
+  158|             subscription._counted = subscription.dropped  # type: ignore[attr-defined]
+  159| 
+  160|     def close(self, investigation_id: str) -> None:
+  161|         """End every subscription for one investigation."""
+  162|         for subscription in list(self._subscribers.get(investigation_id, ())):
+  163|             subscription.close()
+  164| 
+  165|     def _detach(self, subscription: Subscription) -> None:
+  166|         subscribers = self._subscribers.get(subscription.investigation_id)
+  167|         if not subscribers:
+  168|             return
+  169|         subscribers.discard(subscription)
+  170|         if not subscribers:
+  171|             self._subscribers.pop(subscription.investigation_id, None)
+  172| 
+  173|     def stats(self) -> dict[str, object]:
+  174|         """Counters for the report and the health of the bus."""
+  175|         return {
+  176|             "investigations": len(self._subscribers),
+  177|             "subscribers": sum(len(items) for items in self._subscribers.values()),
+  178|             "max_subscribers": self._max_subscribers,
+  179|             "queue_size": self._queue_size,
+  180|             "published": self._published,
+  181|             "dropped": self._dropped,
+  182|             "unrouted": self._unrouted,
+  183|         }
+
+== app/api/routers/investigations.py: the stream endpoint (lines 177-208)
+  177| @router.get(
+  178|     "/{investigation_id}/events",
+  179|     summary="Follow investigation progress as Server-Sent Events",
+  180|     description=(
+  181|         "Streams an initial snapshot event, a progress event per task transition and a "
+  182|         "heartbeat when the run is quiet. The stream closes when the run ends. The bus is "
+  183|         "in-process, so a multi-worker deployment would need a shared broker."
+  184|     ),
+  185|     responses={404: {"description": "No investigation with that id"}, 429: {"description": "Subscriber limit"}},
+  186| )
+  187| async def stream_events(investigation_id: str, engine: EngineDep) -> StreamingResponse:
+  188|     """Stream progress events for one investigation."""
+  189|     try:
+  190|         subscription = await engine.subscribe(investigation_id)
+  191|     except InvestigationNotFound:
+  192|         raise NotFoundError("investigation", investigation_id) from None
+  193|     except SubscriberLimitReached as exc:
+  194|         raise RateLimitedError(str(exc)) from None
+  195| 
+  196|     async def event_source():
+  197|         try:
+  198|             async for event in subscription.stream():
+  199|                 payload = json.dumps(event["data"], default=str)
+  200|                 yield f"event: {event['event']}\ndata: {payload}\n\n"
+  201|         finally:
+  202|             subscription.close()
+  203| 
+  204|     return StreamingResponse(
+  205|         event_source(),
+  206|         media_type="text/event-stream",
+  207|         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+  208|     )
+
+$ ./.venv/bin/python -m pytest tests/test_engine_lifecycle.py tests/test_engine_shutdown.py -v -p no:randomly -k 'event or stream or subscriber or queue or terminal'
+tests/test_engine_lifecycle.py::test_the_events_endpoint_streams_real_progress PASSED [  7%]
+tests/test_engine_lifecycle.py::test_the_events_endpoint_ends_for_a_finished_investigation PASSED [ 15%]
+tests/test_engine_lifecycle.py::test_a_subscriber_gets_the_snapshot_first_and_heartbeats_after PASSED [ 23%]
+tests/test_engine_lifecycle.py::test_a_slow_subscriber_cannot_grow_its_queue_without_limit PASSED [ 30%]
+tests/test_engine_lifecycle.py::test_the_subscriber_limit_is_enforced PASSED [ 38%]
+tests/test_engine_lifecycle.py::test_a_disconnected_subscriber_is_cleaned_up PASSED [ 46%]
+tests/test_engine_lifecycle.py::test_cancel_with_a_partially_filled_queue PASSED [ 53%]
+tests/test_engine_shutdown.py::test_one_cancellation_publishes_one_terminal_event PASSED [ 61%]
+tests/test_engine_shutdown.py::test_a_closed_stream_ends_even_when_its_queue_is_full PASSED [ 69%]
+tests/test_engine_shutdown.py::test_a_run_settles_even_when_its_terminal_event_cannot_be_published PASSED [ 76%]
+tests/test_engine_shutdown.py::test_a_failed_terminal_publish_still_ends_the_stream PASSED [ 84%]
+tests/test_engine_shutdown.py::test_a_terminal_event_survives_a_full_single_slot_queue PASSED [ 92%]
+tests/test_engine_shutdown.py::test_a_publish_with_no_subscriber_is_counted_as_unrouted PASSED [100%]
+================= 13 passed, 42 deselected, 1 warning in 1.63s =================
+exit=0

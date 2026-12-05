@@ -1,0 +1,13 @@
+$ ./.venv/bin/python -m pytest -q
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+215 passed, 1 warning in 13.79s
+exit=0
+
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -q -p no:randomly
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+26 passed, 1 warning in 2.24s
+
+== determinism: the shutdown file run eight times in a row, random order left on
+iterations=8 failed_iterations=0

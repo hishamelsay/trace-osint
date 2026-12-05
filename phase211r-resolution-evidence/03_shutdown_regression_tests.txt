@@ -1,0 +1,38 @@
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 19 items
+
+tests/test_engine_shutdown.py::test_shutdown_stops_a_run_inside_the_grace_window PASSED [  5%]
+tests/test_engine_shutdown.py::test_shutdown_reports_a_run_that_ignores_the_grace_window PASSED [ 10%]
+tests/test_engine_shutdown.py::test_a_task_persisted_before_the_shutdown_cancellation_is_counted_once PASSED [ 15%]
+tests/test_engine_shutdown.py::test_cancellation_inside_a_transaction_rolls_back PASSED [ 21%]
+tests/test_engine_shutdown.py::test_a_worker_cancelled_before_its_write_leaves_no_partial_state PASSED [ 26%]
+tests/test_engine_shutdown.py::test_no_task_row_changes_after_shutdown_returns PASSED [ 31%]
+tests/test_engine_shutdown.py::test_the_transport_is_closed_only_after_every_run_has_stopped PASSED [ 36%]
+tests/test_engine_shutdown.py::test_shutdown_stops_every_active_investigation PASSED [ 42%]
+tests/test_engine_shutdown.py::test_one_cancellation_publishes_one_terminal_event PASSED [ 47%]
+tests/test_engine_shutdown.py::test_a_failed_reconciliation_is_marked_and_the_api_serves_the_rows PASSED [ 52%]
+tests/test_engine_shutdown.py::test_the_race_window_is_reached_and_the_counters_follow_the_rows PASSED [ 57%]
+tests/test_engine_shutdown.py::test_startup_recovery_marks_unfinished_rows_interrupted PASSED [ 63%]
+tests/test_engine_shutdown.py::test_every_task_state_has_its_own_counter PASSED [ 68%]
+tests/test_engine_shutdown.py::test_all_tasks_failed_leaves_error_findings_and_no_successful_result PASSED [ 73%]
+tests/test_engine_shutdown.py::test_a_run_that_finishes_after_shutdown_returns_closes_the_lifecycle PASSED [ 78%]
+tests/test_engine_shutdown.py::test_no_new_run_is_accepted_after_shutdown PASSED [ 84%]
+tests/test_engine_shutdown.py::test_a_finished_investigation_keeps_its_status_across_shutdown PASSED [ 89%]
+tests/test_engine_shutdown.py::test_a_settled_run_is_not_relabelled_by_shutdown PASSED [ 94%]
+tests/test_engine_shutdown.py::test_a_closed_stream_ends_even_when_its_queue_is_full PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 19 passed, 1 warning in 1.91s =========================
+exit=0

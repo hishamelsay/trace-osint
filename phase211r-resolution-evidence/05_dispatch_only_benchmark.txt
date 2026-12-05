@@ -1,0 +1,92 @@
+$ ./.venv/bin/python scripts/engine_e2e_stress.py --case 50000 --no-persist --json-out /tmp/dispatch.json
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+== end-to-end lifecycle ==
+50,000 combinations        plan=   3.21s  prepare=  3.158s  run=  3.744s  peak-rss=   94.6 MiB (+2.62)  plan+prep=  4.12 MiB  queue= 64  consumers=10  rows= 50000 {'pending': 50000}
+
+raw results merged into /tmp/dispatch.json
+
+== raw JSON ==
+{
+  "cases": [
+    {
+      "persistence": "stubbed",
+      "combinations": 50000,
+      "targets": 2000,
+      "sources": 25,
+      "batch_size": 500,
+      "cancelled_run": false,
+      "workload": {
+        "preparation": "real: pending rows inserted in batches",
+        "per_task_persistence": "stubbed",
+        "transport": "loopback stub (no socket, no network)",
+        "real_worker_execute": false,
+        "tasks_reach_terminal_state": false,
+        "terminal_rows": 0,
+        "every_task_terminal": false
+      },
+      "reported_total_tasks": 50000,
+      "plan_seconds": 3.21,
+      "total_seconds": 3.744,
+      "preparation": {
+        "planned": 50000,
+        "batches": 100,
+        "batch_size": 500,
+        "rows_inserted": 50000,
+        "seconds": 3.158
+      },
+      "scheduling": {
+        "tasks_total": 50000,
+        "dispatched": 50000,
+        "outcomes": 50000,
+        "abandoned": 0,
+        "max_queue_depth": 64,
+        "queue_size": 64,
+        "consumers": 10,
+        "cancelled": false,
+        "successful": 50000,
+        "failed": 0
+      },
+      "plan_prepare_peak_mib": 4.12,
+      "peak_rss_mib": 94.6,
+      "peak_rss_delta_mib": 2.62,
+      "final_status": "completed",
+      "progress": {
+        "completed": 50000,
+        "failed": 0,
+        "cancelled": 0,
+        "total": 50000
+      },
+      "transport": {
+        "requests": 0,
+        "max_in_flight": 0
+      },
+      "task_rows": 50000,
+      "task_rows_by_status": {
+        "pending": 50000
+      },
+      "finding_rows": 0,
+      "materialised_plan": {
+        "tasks": 50000,
+        "peak_bytes": 4792336,
+        "bytes_per_task": 95.8,
+        "targets": 2000,
+        "sources": 25
+      }
+    }
+  ],
+  "materialised": [
+    {
+      "tasks": 50000,
+      "peak_bytes": 4792336,
+      "bytes_per_task": 95.8,
+      "targets": 2000,
+      "sources": 25
+    }
+  ]
+}
+exit=0

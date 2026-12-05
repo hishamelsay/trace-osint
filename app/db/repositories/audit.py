@@ -15,18 +15,20 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import utcnow
-from app.db.models import AuditEntry
-
-#: The sentence a redacted entry keeps. It says what happened without saying
-#: what the entry used to contain.
-TOMBSTONE_SUMMARY = (
-    "This entry described an investigation that has since been deleted. Its content was "
-    "removed with that investigation; what remains is the record that this action took place."
+from app.db.models import (
+    AUDIT_REDACTION_REASONS,
+    AUDIT_TOMBSTONE_SUMMARY,
+    AuditEntry,
+    Investigation,
 )
+
+#: The sentence a redacted entry keeps. Defined beside the model, because the
+#: database trigger compares against the same string.
+TOMBSTONE_SUMMARY = AUDIT_TOMBSTONE_SUMMARY
 
 #: Why an entry may be redacted. A closed list, so the reason is always a fact
 #: about the system rather than free text.
-REDACTION_REASONS: tuple[str, ...] = ("investigation_deleted",)
+REDACTION_REASONS: tuple[str, ...] = AUDIT_REDACTION_REASONS
 
 
 class AuditRepository:
@@ -98,6 +100,16 @@ class AuditRepository:
         """
         if reason not in REDACTION_REASONS:
             raise ValueError(f"unknown redaction reason: {reason}")
+        # Redaction is the deletion path's step, not a general-purpose edit: an
+        # investigation that still exists must never lose its log's content.
+        still_there = await self._session.scalar(
+            select(func.count()).select_from(Investigation).where(Investigation.id == investigation_id)
+        )
+        if int(still_there or 0):
+            raise ValueError(
+                f"investigation {investigation_id} has not been deleted; its audit entries "
+                "cannot be redacted while it exists"
+            )
         entries = await self.list_for_investigation(investigation_id, limit=10_000)
         redacted = 0
         now = utcnow()

@@ -291,10 +291,12 @@ PLATFORMS: tuple[Platform, ...] = (
             ("error.type", r"ResourceNotFoundException"),
             ("error.message", r"User does not exist\."),
         ),
-        # Captured 2026-12-05 (phase3-evidence/phase324): the route 404 on this host
-        # carries the identical body, so the shape cannot tell an absence from a
-        # wrong URL. The absence is therefore an indicator, not a verified finding.
-        absent_shape_shared_with_route=True,
+        # Captured live 2026-12-05 (phase3-evidence/phase34): the site root answers the
+        # identical body, but a bogus route under the API prefix answers
+        # "Upload does not exist." against the account's "User does not exist.". The
+        # declared rule pins that message, so a wrong URL cannot satisfy it and the
+        # absence stays verified.
+        absent_shape_shared_with_route=False,
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$",
         policy_url="https://www.mixcloud.com/terms/",
         policy_note="Public JSON profile endpoint; no uploads are listed.",

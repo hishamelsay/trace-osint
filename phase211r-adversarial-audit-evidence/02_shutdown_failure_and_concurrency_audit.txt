@@ -1,0 +1,266 @@
+Audit A, questions 6-12: terminal cleanup, failure paths and concurrency
+
+== app/engine/manager.py: the run's finally, as it is now (lines 545-575)
+  545|             with suppress(Exception):
+  546|                 await self._set_status(investigation_id, InvestigationStatus.FAILED)
+  547|         finally:
+  548|             try:
+  549|                 snapshot = tracker.finish(final)
+  550|                 self._publish_done(run, snapshot)
+  551|             finally:
+  552|                 # The registry, the counter and the transport release are what make
+  553|                 # the engine consistent after a run; nothing above may skip them.
+  554|                 run.settled = True
+  555|                 self._completed_runs += 1
+  556|                 self._forget(investigation_id, run)
+  557|                 try:
+  558|                     await self._release_transport_if_idle()
+  559|                 except Exception:
+  560|                     logger.exception(
+  561|                         "the transport could not be closed after the last run stopped; "
+  562|                         "a later shutdown retries it",
+  563|                         extra={"investigation_id": investigation_id},
+  564|                     )
+  565|             logger.info(
+  566|                 "investigation run finished",
+  567|                 extra={
+  568|                     "investigation_id": investigation_id,
+  569|                     "status": final,
+  570|                     "tasks": tracker.snapshot().total_tasks,
+  571|                     "successful": tracker.snapshot().successful_tasks,
+  572|                     "failed": tracker.snapshot().failed_tasks,
+  573|                 },
+  574|             )
+  575| 
+
+== app/engine/manager.py: shutdown and its guard (lines 217-330)
+  217| 
+  218|     async def shutdown(self) -> None:
+  219|         """Stop every active run, then close the transport.
+  220| 
+  221|         The policy is explicit, because a stop and a worker's write can otherwise
+  222|         overlap (docs/engine.md, decision U):
+  223| 
+  224|         1. the engine refuses new work from this point on;
+  225|         2. every run task is cancelled once;
+  226|         3. each run gets ``engine_shutdown_grace_seconds`` to stop, measured from
+  227|            one shared deadline so shutdown stays bounded;
+  228|         4. a run that stopped is persisted as cancelled, its counters are read
+  229|            back from the rows, it gets its one terminal event, and it leaves the
+  230|            registry;
+  231|         5. a run that did not stop is cancelled once more and given a second
+  232|            window. If it is still alive after that it is left running and
+  233|            registered: nothing is reconciled, its stream is not closed and no
+  234|            counters are published, because a worker may still be writing. Its
+  235|            rows stay unfinished, so the next startup recovery closes them as
+  236|            ``interrupted``;
+  237|         6. the HTTP manager is closed only when no run is left alive.
+  238| 
+  239|         Two callers can arrive at once - the application lifespan and an operator -
+  240|         so the policy runs under ``_shutdown_guard``: the second call waits for the
+  241|         first and then finds the shutdown complete, which is what keeps the
+  242|         transport from being closed twice. The flag and the registry snapshot are
+  243|         taken under ``_lock``, the same lock a submit holds while it registers a
+  244|         run, so a run cannot be registered between the two.
+  245|         """
+  246|         if self._shutdown_complete:
+  247|             return
+  248|         async with self._shutdown_guard:
+  249|             if self._shutdown_complete:
+  250|                 return
+  251|             await self._stop_all_runs()
+  252| 
+  253|     async def _stop_all_runs(self) -> None:
+  254|         """One pass of the shutdown policy, serialised by ``_shutdown_guard``."""
+  255|         async with self._lock:
+  256|             self._shutting_down = True
+  257|             runs = list(self._runs.values())
+  258|         runs = list(self._runs.values())
+  259|         for run in runs:
+  260|             if run.task is not None and not run.task.done():
+  261|                 run.task.cancel()
+  262|         grace = float(getattr(self._settings, "engine_shutdown_grace_seconds", 5.0))
+  263|         loop = asyncio.get_running_loop()
+  264|         stopped: list[_Run] = []
+  265|         deadline = loop.time() + grace
+  266|         for run in runs:
+  267|             if await self._wait_for_run(run, deadline=deadline):
+  268|                 stopped.append(run)
+  269|         stuck = [run for run in runs if all(run is not done for done in stopped)]
+  270|         if stuck:
+  271|             logger.error(
+  272|                 "runs were still active after the shutdown grace window; cancelling again",
+  273|                 extra={
+  274|                     "investigation_ids": [run.investigation_id for run in stuck],
+  275|                     "grace_seconds": grace,
+  276|                 },
+  277|             )
+  278|             for run in stuck:
+  279|                 if run.task is not None and not run.task.done():
+  280|                     run.task.cancel()
+  281|             deadline = loop.time() + grace
+  282|             remaining: list[_Run] = []
+  283|             for run in stuck:
+  284|                 if await self._wait_for_run(run, deadline=deadline):
+  285|                     stopped.append(run)
+  286|                 else:
+  287|                     remaining.append(run)
+  288|             stuck = remaining
+  289|         for run in stopped:
+  290|             if not run.settled:
+  291|                 # The run never recorded its own ending (it was cancelled before
+  292|                 # it started), so shutdown records it.
+  293|                 await self._stop_persisted(run.investigation_id, run.tracker)
+  294|                 self._publish_done(run, run.tracker.finish("cancelled"))
+  295|             self._forget(run.investigation_id, run)
+  296|         for run in stuck:
+  297|             logger.error(
+  298|                 "a run did not stop inside the shutdown window and was left active",
+  299|                 extra={"investigation_id": run.investigation_id, "grace_seconds": grace},
+  300|             )
+  301|         if self._runs:
+  302|             logger.error(
+  303|                 "the HTTP manager was left open because runs are still active",
+  304|                 extra={"active_runs": len(self._runs)},
+  305|             )
+  306|         else:
+  307|             await self._release_transport_if_idle()
+  308|         self._started = False
+  309|         # A shutdown that left a run alive is not final: another call retries the
+  310|         # cleanup, and the run itself closes the lifecycle if it finishes first.
+  311|         self._shutdown_complete = not self._runs
+  312|         logger.info(
+  313|             "engine stopped",
+  314|             extra={
+  315|                 "runs_cancelled": len(stopped),
+  316|                 "runs_left_active": len(stuck),
+  317|                 "completed_runs": self._completed_runs,
+  318|             },
+  319|         )
+  320| 
+  321|     async def _wait_for_run(self, run: _Run, *, deadline: float) -> bool:
+  322|         """Wait for a cancelled run to stop. True when it is over."""
+  323|         task = run.task
+  324|         if task is None or task.done():
+  325|             return True
+  326|         remaining = max(0.0, deadline - asyncio.get_running_loop().time())
+  327|         try:
+  328|             await asyncio.wait_for(asyncio.shield(task), timeout=remaining)
+  329|         except asyncio.TimeoutError:
+  330|             return False
+
+== app/engine/manager.py: submit's registration (lines 445-480)
+  445|     # ------------------------------------------------------------------ commands
+  446|     async def submit(self, investigation_id: str) -> ProgressSnapshot:
+  447|         """Start a run for one investigation and return its initial progress."""
+  448|         if self._shutting_down:
+  449|             raise EngineShutdown("the engine is shutting down")
+  450|         async with self._lock:
+  451|             # The fast check above is outside the lock, so a shutdown that started
+  452|             # while this call was waiting is re-checked here: registering a run
+  453|             # after shutdown took its snapshot would leave it active and uncancelled.
+  454|             if self._shutting_down:
+  455|                 raise EngineShutdown("the engine is shutting down")
+  456|             if self.is_running(investigation_id):
+  457|                 raise InvestigationAlreadyRunning(
+  458|                     f"investigation {investigation_id} is already running"
+  459|                 )
+  460|             investigation = await self._load(investigation_id)
+  461|             if investigation.status == InvestigationStatus.RUNNING.value:
+  462|                 raise InvestigationAlreadyRunning(
+  463|                     f"investigation {investigation_id} is already running"
+  464|                 )
+  465|             registry = self._registry or await self._load_registry()
+  466|             if self._requests is None:
+  467|                 self._requests = build_request_manager(
+  468|                     settings=self._settings, registry_hosts=registry.hosts
+  469|                 )
+  470|             plan = self._plan(investigation, registry)
+  471|             self._last_prepare_stats = await self._prepare_plan(investigation_id, plan)
+  472|             tracker = ProgressTracker(investigation_id=investigation_id, total_tasks=len(plan))
+  473|             run = _Run(investigation_id=investigation_id, tracker=tracker)
+  474|             self._runs[investigation_id] = run
+  475|             # The task is created under the lock as well: a shutdown that takes its
+  476|             # snapshot after the registry write must not see a run it cannot cancel.
+  477|             run.task = asyncio.create_task(
+  478|                 self._execute(run, plan), name=f"trace-run-{investigation_id}"
+  479|             )
+  480|         logger.info(
+
+== app/engine/manager.py: _publish_done and _release_transport_if_idle
+648:    def _publish_done(self, run: _Run, snapshot: ProgressSnapshot) -> None:
+649-        """Send the terminal event once per run, then end the stream.
+650-
+651-        A stop can be reached from two directions - the run's own ``finally`` and
+652-        the caller that cancelled it - so the run remembers that its terminal
+653-        event went out. One run publishes exactly one ``done``.
+654-
+655-        The event is best effort and the stream close is not: a subscriber that
+656-        cannot be handed the event is still owed an ending, and a failed fan-out
+657-        must not travel back into the bookkeeping that settles the run.
+658-        """
+659-        if run.done_published:
+660-            return
+661-        run.done_published = True
+662-        try:
+663-            self._bus.publish(run.investigation_id, {"event": "done", "data": snapshot.to_dict()})
+664-        except Exception:
+665-            logger.exception(
+666-                "could not publish the terminal event; the stream is closed anyway",
+667-                extra={"investigation_id": run.investigation_id},
+668-            )
+669-        finally:
+670-            self._bus.close(run.investigation_id)
+671-
+672-    def _plan(self, investigation: Investigation, registry: SourceRegistry) -> TaskPlan:
+673-        """Every (target, source) pair for one investigation, described lazily."""
+674-        return TaskPlan(
+344:    async def _release_transport_if_idle(self) -> None:
+345-        """Close the HTTP manager once shutdown has run and nothing uses it.
+346-
+347-        Two callers reach this: ``shutdown()`` after its wait, and the run that
+348-        was left alive and finishes later. The second one is why a partially shut
+349-        down engine is not a permanent leak: the last run to end closes the
+350-        transport, and a second ``shutdown()`` would do the same if nobody else
+351-        did.
+352-        """
+353-        if (
+354-            not self._shutting_down
+355-            or self._runs
+356-            or self._transport_closed
+357-            or self._requests is None
+358-        ):
+359-            return
+360-        await self._requests.aclose()
+361-        self._transport_closed = True
+362-        self._shutdown_complete = True
+363-        logger.info(
+364-            "engine transport closed",
+365-            extra={"reason": "no run is left alive after shutdown"},
+366-        )
+367-
+368-    # ------------------------------------------------------------------ queries
+
+== the regression tests for the six reproduced defects, against the code before this audit
+$ ./.venv/bin/python -m pytest tests/test_engine_shutdown.py -v -p no:randomly -k 'terminal_event_cannot or failed_terminal_publish or submitted_while_shutdown or concurrent_shutdown_calls or single_slot or unrouted'   # pre-fix tree
+tests/test_engine_shutdown.py::test_a_run_settles_even_when_its_terminal_event_cannot_be_published FAILED [ 16%]
+tests/test_engine_shutdown.py::test_a_failed_terminal_publish_still_ends_the_stream FAILED [ 33%]
+tests/test_engine_shutdown.py::test_a_run_submitted_while_shutdown_starts_is_still_stopped FAILED [ 50%]
+tests/test_engine_shutdown.py::test_concurrent_shutdown_calls_close_the_transport_once FAILED [ 66%]
+tests/test_engine_shutdown.py::test_a_terminal_event_survives_a_full_single_slot_queue FAILED [ 83%]
+tests/test_engine_shutdown.py::test_a_publish_with_no_subscriber_is_counted_as_unrouted FAILED [100%]
+>       assert run.settled is True
+E       AssertionError: assert False is True
+E        +  where False = _Run(investigation_id='8487ed322ba8454e8aa39290bd3ac477', tracker=<app.engine.progress.ProgressTracker object at 0x7f184b497260>, task=<Task finished name='trace-run-8487ed322ba8454e8aa39290bd3ac477' coro=<InvestigationEngine._execute() done, defined at /downloads/trace-osint/app/engine/manager.py:489> exception=RuntimeError('the terminal fan-out failed')>, done_published=True, settled=False).settled
+  (the full pre-fix run is quoted in 10_regression_tests.txt; all six failed)
+
+$ the same selection against the fixed tree
+tests/test_engine_shutdown.py::test_a_run_settles_even_when_its_terminal_event_cannot_be_published PASSED [ 14%]
+tests/test_engine_shutdown.py::test_a_failed_terminal_publish_still_ends_the_stream PASSED [ 28%]
+tests/test_engine_shutdown.py::test_a_run_submitted_while_shutdown_starts_is_still_stopped PASSED [ 42%]
+tests/test_engine_shutdown.py::test_concurrent_shutdown_calls_close_the_transport_once PASSED [ 57%]
+tests/test_engine_shutdown.py::test_a_terminal_event_survives_a_full_single_slot_queue PASSED [ 71%]
+tests/test_engine_shutdown.py::test_a_publish_with_no_subscriber_is_counted_as_unrouted PASSED [ 85%]
+tests/test_engine_shutdown.py::test_a_failed_transport_close_is_retried_by_a_later_shutdown PASSED [100%]
+================= 7 passed, 19 deselected, 1 warning in 1.05s ==================
+exit=0

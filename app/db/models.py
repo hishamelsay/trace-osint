@@ -283,6 +283,11 @@ class FindingObservation(Base, TimestampMixin):
         DateTime(timezone=True), default=utcnow, nullable=False
     )
     observation_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    #: The investigation that last wrote this canonical answer. Not a foreign
+    #: key: the observation outlives the run, and a deletion clears it rather
+    #: than cascading. It exists so a deletion can find the rows that carry the
+    #: deleted run's values without guessing.
+    last_investigation_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
 
     changes: Mapped[list["FindingChange"]] = relationship(
         back_populates="observation",
@@ -320,7 +325,19 @@ class FindingChange(Base, TimestampMixin):
     previous_confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     previous_evidence_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     previous_public_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
-    previous_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    previous_observed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    #: The investigation that recorded the earlier answer. Cleared values on a
+    #: deleted run are found through it; it is not a foreign key for the same
+    #: reason ``last_investigation_id`` is not.
+    previous_investigation_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    #: Set when a deletion removed the earlier answer from this row. The row
+    #: stays, because the newer answer belongs to an investigation that still
+    #: exists; what the deleted run saw is gone.
+    previous_redacted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     new_state: Mapped[str] = mapped_column(String(16), nullable=False)
     new_verification_status: Mapped[str] = mapped_column(String(16), nullable=False)
@@ -336,6 +353,20 @@ class FindingChange(Base, TimestampMixin):
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"FindingChange(id={self.id!r}, {self.previous_state!r}->{self.new_state!r})"
+
+
+#: The one sentence a redacted entry keeps. It says what happened without
+#: saying what the entry used to contain. The database trigger in migration
+#: 0006 compares against this exact string, so a tombstone can only ever say
+#: this.
+AUDIT_TOMBSTONE_SUMMARY = (
+    "This entry described an investigation that has since been deleted. Its content was "
+    "removed with that investigation; what remains is the record that this action took place."
+)
+
+#: Why an entry may be redacted. A closed list, so the reason is always a fact
+#: about the system rather than free text.
+AUDIT_REDACTION_REASONS = ("investigation_deleted",)
 
 
 class AuditEntry(Base, TimestampMixin):
@@ -413,6 +444,18 @@ def _audit_entry_is_append_only(_mapper, _connection, target: AuditEntry) -> Non
         )
     if target.redacted_at is None or not target.redacted_reason:
         raise ValueError("a redaction must record when it happened and why")
+    if target.redacted_reason not in AUDIT_REDACTION_REASONS:
+        raise ValueError(
+            f"a redaction must give a documented reason, not {target.redacted_reason!r}"
+        )
+    if target.summary != AUDIT_TOMBSTONE_SUMMARY:
+        raise ValueError(
+            "a redaction may only write the fixed tombstone sentence; it cannot say anything else"
+        )
+    if target.subject is not None or target.detail is not None:
+        raise ValueError(
+            "a redaction may only clear content: the subject and the detail must be empty"
+        )
 
 
 @event.listens_for(AuditEntry, "before_delete")

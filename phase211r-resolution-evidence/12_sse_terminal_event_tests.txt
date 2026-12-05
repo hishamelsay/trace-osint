@@ -1,0 +1,27 @@
+$ ./.venv/bin/python -m pytest tests/test_engine_lifecycle.py tests/test_engine_shutdown.py -v -k 'events_endpoint or subscriber or stream or terminal_event or queue_is_full'
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 48 items / 40 deselected / 8 selected
+
+tests/test_engine_lifecycle.py::test_the_events_endpoint_streams_real_progress PASSED [ 12%]
+tests/test_engine_lifecycle.py::test_the_events_endpoint_ends_for_a_finished_investigation PASSED [ 25%]
+tests/test_engine_lifecycle.py::test_a_subscriber_gets_the_snapshot_first_and_heartbeats_after PASSED [ 37%]
+tests/test_engine_lifecycle.py::test_a_slow_subscriber_cannot_grow_its_queue_without_limit PASSED [ 50%]
+tests/test_engine_lifecycle.py::test_the_subscriber_limit_is_enforced PASSED [ 62%]
+tests/test_engine_lifecycle.py::test_a_disconnected_subscriber_is_cleaned_up PASSED [ 75%]
+tests/test_engine_shutdown.py::test_one_cancellation_publishes_one_terminal_event PASSED [ 87%]
+tests/test_engine_shutdown.py::test_a_closed_stream_ends_even_when_its_queue_is_full PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 8 passed, 40 deselected, 1 warning in 1.19s ==================
+exit=0

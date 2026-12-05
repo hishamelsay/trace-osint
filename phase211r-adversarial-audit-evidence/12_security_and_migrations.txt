@@ -1,0 +1,17 @@
+$ ./.venv/bin/alembic heads
+0003_engine_tasks (head)
+
+$ ./.venv/bin/python -m pytest tests/test_engine_pinning.py tests/test_engine_network.py tests/test_engine_retry_after.py tests/test_engine_requests.py tests/test_migrations.py -q
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+73 passed, 1 warning in 2.70s
+exit=0
+
+$ ./.venv/bin/python scripts/import_graph.py
+    -> app.db.session
+    -> app.engine.init
+
+no import cycles in the application package
+request-layer modules importing routers: none
+
+$ ./.venv/bin/python -m compileall -q app scripts
+exit=0

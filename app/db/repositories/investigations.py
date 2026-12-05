@@ -11,13 +11,20 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.states import InvestigationStatus, TargetKind
+from app.core.states import FindingState, InvestigationStatus, TargetKind, VerificationStatus
 from app.db.base import utcnow
-from app.db.models import EngineTask, Finding, FindingObservation, Investigation, Target
+from app.db.models import (
+    EngineTask,
+    Finding,
+    FindingChange,
+    FindingObservation,
+    Investigation,
+    Target,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +37,8 @@ class DeletionSummary:
     engine_tasks_deleted: int
     observations_removed: int
     observations_kept: int
+    change_rows_scrubbed: int
+    change_rows_deleted: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,6 +171,43 @@ class InvestigationRepository:
             or 0
         )
 
+        # What the deleted run saw must not survive in a change row that belongs
+        # to a run which still exists. Two kinds of row carry it:
+        #   * a surviving row whose ``previous_*`` side came from this run - the
+        #     earlier answer, its URL and its timestamp are cleared;
+        #   * this run's own change row - the whole row is this run's record of a
+        #     change, so it goes with the run.
+        scrubbed = await self._session.execute(
+            update(FindingChange)
+            .where(
+                FindingChange.previous_investigation_id == investigation_id,
+                FindingChange.previous_redacted_at.is_(None),
+            )
+            .values(
+                previous_state=FindingState.UNKNOWN.value,
+                previous_verification_status=VerificationStatus.INCONCLUSIVE.value,
+                previous_confidence=None,
+                previous_evidence_summary=None,
+                previous_public_url=None,
+                previous_observed_at=None,
+                previous_investigation_id=None,
+                previous_redacted_at=utcnow(),
+            )
+        )
+        change_rows_deleted = int(
+            (
+                await self._session.execute(
+                    delete(FindingChange).where(FindingChange.investigation_id == investigation_id)
+                )
+            ).rowcount
+            or 0
+        )
+        await self._session.execute(
+            update(FindingObservation)
+            .where(FindingObservation.last_investigation_id == investigation_id)
+            .values(last_investigation_id=None)
+        )
+
         tasks = await self._session.execute(
             delete(EngineTask).where(EngineTask.investigation_id == investigation_id)
         )
@@ -202,4 +248,6 @@ class InvestigationRepository:
             engine_tasks_deleted=int(tasks.rowcount or 0),
             observations_removed=removed,
             observations_kept=kept,
+            change_rows_scrubbed=int(scrubbed.rowcount or 0),
+            change_rows_deleted=change_rows_deleted,
         )
