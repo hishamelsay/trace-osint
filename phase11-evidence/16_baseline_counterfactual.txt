@@ -1,0 +1,46 @@
+# The Phase 1.1 tests, run against the Phase 1 baseline commit 58dc2c3.
+# A failing test here is the proof that the new tests catch the original defect.
+# Worktree: /tmp/p11-baseline (git worktree of 58dc2c3), same virtual environment.
+
+$ cd /tmp/p11-baseline && ./.venv -> /downloads/trace-osint/.venv
+$ python -m pytest -q tests/test_settings_isolation.py tests/test_transactions.py
+tmp_path = PosixPath('/tmp/pytest-of-sandbox/pytest-24/test_a_failed_commit_returns_50')
+    async def test_a_failed_commit_returns_500_and_stores_nothing(tmp_path: Path) -> None:
+        settings = make_settings(tmp_path, "commit-failure")
+        application = create_app(settings)
+        async with application.router.lifespan_context(application):
+            database: Database = application.state.db
+            healthy_transaction = database.transaction
+            @asynccontextmanager
+            async def failing_transaction():  # type: ignore[no-untyped-def]
+                """Roll back, then fail the way a broken commit would."""
+                session = database.session()
+                try:
+                    yield session
+                    await session.rollback()
+                    raise RuntimeError("simulated commit failure")
+                finally:
+                    await session.close()
+            database.transaction = failing_transaction  # type: ignore[method-assign]
+            transport = ASGITransport(app=application, raise_app_exceptions=False)
+            async with AsyncClient(transport=transport, base_url="http://trace.test") as client:
+                response = await client.post(
+                    "/api/investigations",
+                    json={"targets": [{"kind": "username", "value": "torvalds"}]},
+                )
+>           assert response.status_code == 500
+E           assert 201 == 500
+E            +  where 201 = <Response [201 Created]>.status_code
+tests/test_transactions.py:63: AssertionError
+=============================== warnings summary ===============================
+../../downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_settings_isolation.py::test_a_target_cap_is_read_from_the_application
+FAILED tests/test_settings_isolation.py::test_b_phone_region_is_read_from_the_application
+FAILED tests/test_settings_isolation.py::test_c_two_applications_do_not_leak_configuration
+FAILED tests/test_settings_isolation.py::test_request_handling_never_reads_the_process_settings
+FAILED tests/test_transactions.py::test_a_failed_commit_returns_500_and_stores_nothing
+5 failed, 1 passed, 1 warning in 0.18s

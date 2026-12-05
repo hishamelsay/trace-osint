@@ -26,7 +26,7 @@ def main() -> None:
             names = [f"{name} on {table}" for k, name, table in rows if k == kind]
             if names:
                 label = {"index": "indexes", "trigger": "triggers", "view": "views"}[kind]
-            print(f"{label}: " + ", ".join(names))
+                print(f"{label}: " + ", ".join(names))
         if "alembic_version" in tables:
             revision = connection.execute("SELECT version_num FROM alembic_version").fetchone()
             print("alembic revision: " + (revision[0] if revision else "(empty)"))

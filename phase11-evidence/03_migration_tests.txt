@@ -14,4 +14,4 @@ tests/test_migrations.py ....                                            [100%]
     from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-========================= 4 passed, 1 warning in 1.04s =========================
+========================= 4 passed, 1 warning in 0.25s =========================

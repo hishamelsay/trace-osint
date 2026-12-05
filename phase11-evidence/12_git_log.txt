@@ -1,3 +1,46 @@
+74ce2ac Phase 1.1: settings isolation, Alembic migrations, transaction scope
+ .gitignore                                         |   2 +
+ README.md                                          |  84 +++++++-
+ alembic.ini                                        |  54 ++++++
+ app/api/deps.py                                    |  23 ++-
+ app/api/routers/investigations.py                  |   4 +-
+ app/api/schemas.py                                 |  45 ++---
+ app/api/validation.py                              |  67 +++++++
+ app/core/config.py                                 |  19 +-
+ app/core/errors.py                                 |  16 ++
+ app/db/models.py                                   |   8 +
+ app/main.py                                        |  11 +-
+ docs/api.md                                        |  15 +-
+ docs/architecture.md                               |  83 +++++++-
+ docs/decisions.md                                  |  31 +++
+ migrations/env.py                                  |  94 +++++++++
+ migrations/script.py.mako                          |  27 +++
+ .../versions/0002_findings_confidence_range.py     |  43 +++++
+ migrations/versions/72b110d04877_initial_schema.py | 149 ++++++++++++++
+ phase11-evidence/01_pytest_full.txt                |   8 +
+ phase11-evidence/02_settings_isolation_tests.txt   |  17 ++
+ phase11-evidence/03_migration_tests.txt            |  17 ++
+ phase11-evidence/04_transaction_tests.txt          |  17 ++
+ phase11-evidence/05_alembic_lifecycle.txt          |  35 ++++
+ phase11-evidence/06_alembic_history.txt            |  36 ++++
+ phase11-evidence/07_stamp_adoption.txt             |  25 +++
+ phase11-evidence/08_settings_isolation_demo.txt    |   6 +
+ phase11-evidence/09_global_settings_audit.txt      |  13 ++
+ phase11-evidence/10_http_smoke.txt                 |  59 ++++++
+ phase11-evidence/11_api_docs.png                   | Bin 0 -> 80551 bytes
+ phase11-evidence/12_git_log.txt                    |  99 ++++++++++
+ phase11-evidence/13_tracked_files.txt              |  88 +++++++++
+ phase11-evidence/14_project_tree.txt               | 143 ++++++++++++++
+ phase11-evidence/15_dependencies.txt               |  59 ++++++
+ phase11-evidence/server.log                        |  10 +
+ requirements-dev.txt                               |   1 +
+ scripts/capture_evidence_11.sh                     | 191 ++++++++++++++++++
+ scripts/demo_settings_isolation.py                 |  93 +++++++++
+ scripts/dump_schema.py                             |  40 ++++
+ tests/test_migrations.py                           | 214 +++++++++++++++++++++
+ tests/test_settings_isolation.py                   | 171 ++++++++++++++++
+ tests/test_transactions.py                         |  95 +++++++++
+ 41 files changed, 2150 insertions(+), 62 deletions(-)
 384d5f4 docs: add plain-text source bundle for WhatsApp delivery
  reports/TRACE_OSINT_phase1_source_bundle.txt | 4478 ++++++++++++++++++++++++++
  1 file changed, 4478 insertions(+)

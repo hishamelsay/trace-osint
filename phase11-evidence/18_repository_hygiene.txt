@@ -1,0 +1,14 @@
+$ git ls-files | grep -iE "\.env|\.db$|\.sqlite3$|\.zip$|\.pem$|\.key$"
+.env.example
+
+$ git ls-files | grep -c "\.env"   # only the example, never a real .env
+1
+
+$ git check-ignore -v .env trace_osint.db reports/example.zip
+.gitignore:7:.env	.env
+.gitignore:8:*.db	trace_osint.db
+.gitignore:13:reports/*.zip	reports/example.zip
+
+$ grep -rniE "password|secret|api[_-]?key|bearer |token" app/ --include="*.py"
+app/core/logging.py:1:"""Structured logging with request correlation and secret redaction.
+app/core/logging.py:23:_SENSITIVE_MARKERS = ("password", "secret", "token", "api_key", "apikey", "authorization", "cookie")

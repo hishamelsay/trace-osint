@@ -1,10 +1,10 @@
-{"timestamp": "2026-12-05T01:38:14.117188+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Started server process [2148]", "context": {"color_message": "Started server process [\u001b[36m%d\u001b[0m]"}}
-{"timestamp": "2026-12-05T01:38:14.117326+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Waiting for application startup."}
-{"timestamp": "2026-12-05T01:38:14.330650+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Application startup complete."}
-{"timestamp": "2026-12-05T01:38:14.331786+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)", "context": {"color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)"}}
-{"timestamp": "2026-12-05T01:38:14.412696+00:00", "level": "WARNING", "logger": "app.core.errors", "message": "application error", "request_id": "4ed3851e3deb4ea8b696a3b871d728ac", "context": {"path": "/api/investigations", "code": "bad_request", "status": 400}}
-{"timestamp": "2026-12-05T01:38:14.417678+00:00", "level": "WARNING", "logger": "app.core.errors", "message": "application error", "request_id": "db27978ea10542dc91e8c8b7290168d6", "context": {"path": "/api/investigations", "code": "validation_error", "status": 422}}
-{"timestamp": "2026-12-05T01:38:16.334399+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Shutting down"}
-{"timestamp": "2026-12-05T01:38:16.434735+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Waiting for application shutdown."}
-{"timestamp": "2026-12-05T01:38:16.435514+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Application shutdown complete."}
-{"timestamp": "2026-12-05T01:38:16.435574+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Finished server process [2148]", "context": {"color_message": "Finished server process [\u001b[36m%d\u001b[0m]"}}
+{"timestamp": "2026-12-05T01:41:25.066269+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Started server process [2986]", "context": {"color_message": "Started server process [\u001b[36m%d\u001b[0m]"}}
+{"timestamp": "2026-12-05T01:41:25.066393+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Waiting for application startup."}
+{"timestamp": "2026-12-05T01:41:25.095585+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Application startup complete."}
+{"timestamp": "2026-12-05T01:41:25.096426+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)", "context": {"color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)"}}
+{"timestamp": "2026-12-05T01:41:25.359600+00:00", "level": "WARNING", "logger": "app.core.errors", "message": "application error", "request_id": "56df8dc7d84e424a94dcaa8a742ac091", "context": {"path": "/api/investigations", "code": "bad_request", "status": 400}}
+{"timestamp": "2026-12-05T01:41:25.364053+00:00", "level": "WARNING", "logger": "app.core.errors", "message": "application error", "request_id": "401e12032dcd4928907f62d3377eeca5", "context": {"path": "/api/investigations", "code": "validation_error", "status": 422}}
+{"timestamp": "2026-12-05T01:41:27.201133+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Shutting down"}
+{"timestamp": "2026-12-05T01:41:27.301579+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Waiting for application shutdown."}
+{"timestamp": "2026-12-05T01:41:27.302606+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Application shutdown complete."}
+{"timestamp": "2026-12-05T01:41:27.302668+00:00", "level": "INFO", "logger": "uvicorn.error", "message": "Finished server process [2986]", "context": {"color_message": "Finished server process [\u001b[36m%d\u001b[0m]"}}

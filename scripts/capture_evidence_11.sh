@@ -172,10 +172,20 @@ kill $SERVER_PID 2>/dev/null
 wait $SERVER_PID 2>/dev/null
 trap - EXIT
 
+# --- 17: the application import graph, and a clean import of the whole app
+{
+  echo '$ python scripts/import_graph.py'
+  $PY scripts/import_graph.py
+  echo
+  echo '$ python -c "import app.main"   # silent when the import succeeds'
+  $PY -c "import app.main; print('import ok')"
+} > "$OUT/17_import_graph.txt" 2>&1
+
 # --- 12-14: repository state
 git log --oneline --stat > "$OUT/12_git_log.txt" 2>&1
 git ls-files > "$OUT/13_tracked_files.txt" 2>&1
-find . -path ./.venv -prune -o -path ./.git -prune -o -name __pycache__ -prune -o -print \
+find . -path ./.venv -prune -o -path ./.git -prune -o -name __pycache__ -prune \
+  -o -name .pytest_cache -prune -o -print \
   | sort | sed 's|^\./||' > "$OUT/14_project_tree.txt" 2>&1
 
 # --- 15: dependency inventory

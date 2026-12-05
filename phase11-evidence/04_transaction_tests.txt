@@ -14,4 +14,4 @@ tests/test_transactions.py ..                                            [100%]
     from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-========================= 2 passed, 1 warning in 0.37s =========================
+========================= 2 passed, 1 warning in 0.09s =========================

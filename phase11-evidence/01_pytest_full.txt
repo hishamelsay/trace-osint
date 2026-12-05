@@ -5,4 +5,4 @@
     from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-59 passed, 1 warning in 1.16s
+59 passed, 1 warning in 0.98s
