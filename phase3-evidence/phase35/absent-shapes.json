@@ -1,0 +1,345 @@
+{
+  "_note": "DRAFT working artifact for the tier-A entries, derived mechanically from candidates.json. Do not copy into the catalog as-is: identifier_field_path is None wherever the recorded existing body does not carry the handle as a leaf (dev-code pack rows do not record existing_handle), and absent_body_fields is empty where the absent body's values sit under arrays the snippet truncated. handle_pattern, policy_url and profile_template are pending the documented metadata and are listed per row.",
+  "rows": [
+    {
+      "platform": "stackoverflow",
+      "api_template": "https://api.stackexchange.com/2.3/users/{value}",
+      "profile_template": null,
+      "base_url": "https://api.stackexchange.com",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        200
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [],
+      "absent_leaf_paths": [
+        "$.items",
+        "$.has_more"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "superuser",
+      "api_template": "https://api.stackexchange.com/2.3/users/{value}",
+      "profile_template": null,
+      "base_url": "https://api.stackexchange.com",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        200
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [],
+      "absent_leaf_paths": [
+        "$.items",
+        "$.has_more"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "serverfault",
+      "api_template": "https://api.stackexchange.com/2.3/users/{value}",
+      "profile_template": null,
+      "base_url": "https://api.stackexchange.com",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        200
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [],
+      "absent_leaf_paths": [
+        "$.items",
+        "$.has_more"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "bitbucket",
+      "api_template": "https://api.bitbucket.org/2.0/workspaces/{value}",
+      "profile_template": null,
+      "base_url": "https://api.bitbucket.org",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        404
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [
+        [
+          "$.type",
+          "error"
+        ],
+        [
+          "$.error.message",
+          "No\\ workspace\\ with\\ identifier\\ 'zq7xk3vw9trp2mhd'\\."
+        ]
+      ],
+      "absent_leaf_paths": [
+        "$.type",
+        "$.error.message"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "rubygems",
+      "api_template": "https://rubygems.org/api/v1/profiles/{value}",
+      "profile_template": null,
+      "base_url": "https://rubygems.org",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        404
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [
+        [
+          "$.error",
+          "Not\\ Found"
+        ]
+      ],
+      "absent_leaf_paths": [
+        "$.error"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "huggingface",
+      "api_template": "https://huggingface.co/api/users/julien-c/{value}",
+      "profile_template": null,
+      "base_url": "https://huggingface.co",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        404
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [
+        [
+          "$.error",
+          "This\\ user\\ does\\ not\\ exist"
+        ]
+      ],
+      "absent_leaf_paths": [
+        "$.error"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "codeforces",
+      "api_template": "https://codeforces.com/api/{value}",
+      "profile_template": null,
+      "base_url": "https://codeforces.com",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        400
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [
+        [
+          "$.status",
+          "FAILED"
+        ],
+        [
+          "$.comment",
+          "handles:\\ User\\ with\\ handle\\ zq7xk3vw9trp2mhd\\ not\\ found"
+        ]
+      ],
+      "absent_leaf_paths": [
+        "$.status",
+        "$.comment"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "codewars",
+      "api_template": "https://www.codewars.com/api/v1/users/{value}",
+      "profile_template": null,
+      "base_url": "https://www.codewars.com",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        404
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [
+        [
+          "$.reason",
+          "not\\ found"
+        ]
+      ],
+      "absent_leaf_paths": [
+        "$.success",
+        "$.reason"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "gitee",
+      "api_template": "https://gitee.com/api/v5/users/{value}",
+      "profile_template": null,
+      "base_url": "https://gitee.com",
+      "detection": "json_object",
+      "identifier_field_path": "$.remark",
+      "absent_http_statuses": [
+        404
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [
+        [
+          "$.message",
+          "404\\ Not\\ Found"
+        ]
+      ],
+      "absent_leaf_paths": [
+        "$.message"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "dailymotion",
+      "api_template": "https://api.{value}.com/user/{value}",
+      "profile_template": null,
+      "base_url": "https://api.dailymotion.com",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        404
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [],
+      "absent_leaf_paths": [
+        "$.error.code"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    },
+    {
+      "platform": "bluesky",
+      "api_template": "https://public.api.bsky.app/xrpc/{value}",
+      "profile_template": null,
+      "base_url": "https://public.api.bsky.app",
+      "detection": "json_object",
+      "identifier_field_path": null,
+      "absent_http_statuses": [
+        400
+      ],
+      "absent_content_types": [
+        "application/json"
+      ],
+      "absent_body_fields": [
+        [
+          "$.error",
+          "InvalidRequest"
+        ],
+        [
+          "$.message",
+          "Profile\\ not\\ found"
+        ]
+      ],
+      "absent_leaf_paths": [
+        "$.error",
+        "$.message"
+      ],
+      "pending": [
+        "handle_pattern",
+        "policy_url",
+        "policy_note",
+        "rate_limit_note",
+        "profile_template"
+      ],
+      "evidence": "phase3-evidence/phase35/candidates.json"
+    }
+  ]
+}
