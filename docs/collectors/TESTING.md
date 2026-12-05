@@ -141,3 +141,24 @@ invariants:
 The seed is fixed, so a failure is reproducible, and one test asserts the sweep is
 not vacuous: all five states must occur, and every catalog platform must
 contribute cases.
+
+## Phase 3.2: the candidate harness
+
+The capture above covers the catalog. Candidates are probed separately, because a
+candidate is a question ("does this endpoint distinguish?") and the catalog
+capture is a regression check ("does the answer still hold?").
+
+```bash
+.venv/bin/python scripts/capture_candidate_evidence.py \
+  > phase3-evidence/platform-candidates-$(date -u +%Y-%m-%dT%H-%M-%SZ).json
+.venv/bin/python scripts/build_candidate_verdicts.py
+```
+
+The first command writes a new file every time and never overwrites one; the
+second regenerates `phase3-evidence/CANDIDATE_VERDICTS.md` from the newest
+capture plus the catalog, and prints the admitted/excluded counts.
+
+The edge-case suite follows the catalog: `tests/test_collector_edge_cases.py`
+runs every situation in its `SITUATIONS` table against every platform in
+`VERIFIED`, so admitting a platform without adding its fixtures fails the suite
+(`test_every_verified_platform_is_covered`).

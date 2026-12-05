@@ -1,4 +1,4 @@
-# Per-platform edge cases (Phase 3.1)
+# Per-platform edge cases (Phase 3.2)
 
 Every platform answers in its own shape, and each shape has its own way of
 looking like an answer when it is not one. This document is the written list
@@ -145,3 +145,133 @@ copied out of a record is kept only when it is a token from a fixed vocabulary
 (`detail.account_type`), so no arbitrary body text can reach storage.
 `tests/test_collector_evidence.py::test_no_platform_string_is_stored_in_a_finding`
 asserts it for every catalog platform.
+
+---
+
+# Added in Phase 3.2
+
+The seven platforms below were admitted on 2026-12-05 from
+`phase3-evidence/platform-candidates-2026-12-05T16-32-48Z.json`. Each one answers
+`200` with a record naming the account for a handle that exists and `404` for one
+that cannot, which is the same clean pair the first five were admitted on. The
+situations table in `tests/test_collector_edge_cases.py` now covers all twelve
+verified platforms, so every row below runs against a fixture.
+
+## devto - `json_object`, identifier `username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[devto-existing]` |
+| Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[devto-renamed]` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[devto-absence]` |
+| `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[devto-non_json]` |
+| `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[devto-wrong_shape]` |
+| Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[devto]` |
+| `429` | `RATE_LIMITED`, never a negative finding | `test_every_platform_has_the_required_fixture[devto-rate_limited]` |
+| `403` | `ERROR`, never a negative finding | `test_every_platform_has_the_required_fixture[devto-forbidden]` |
+| `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[devto-server_error]` |
+| Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[devto-transport_failure]` |
+| Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[devto]` |
+| Handle containing a dot or a slash | rejected by the pattern before the lookup query is built, so no malformed query reaches the API | `test_invalid_handle_never_reaches_the_network[devto]` |
+
+## dockerhub - `json_object`, identifier `username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[dockerhub-existing]` |
+| Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[dockerhub-renamed]` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[dockerhub-absence]` |
+| `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[dockerhub-non_json]` |
+| `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[dockerhub-wrong_shape]` |
+| Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[dockerhub]` |
+| `429` | `RATE_LIMITED`, never a negative finding | `test_every_platform_has_the_required_fixture[dockerhub-rate_limited]` |
+| `403` | `ERROR`, never a negative finding | `test_every_platform_has_the_required_fixture[dockerhub-forbidden]` |
+| `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[dockerhub-server_error]` |
+| Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[dockerhub-transport_failure]` |
+| Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[dockerhub]` |
+| Upper-case handle | rejected: Docker Hub handles are lower case only | `test_invalid_handle_never_reaches_the_network[dockerhub]` |
+
+## mastodon - `json_object`, identifier `username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[mastodon-existing]` |
+| Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[mastodon-renamed]` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[mastodon-absence]` |
+| `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[mastodon-non_json]` |
+| `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[mastodon-wrong_shape]` |
+| Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[mastodon]` |
+| `429` | `RATE_LIMITED`, never a negative finding | `test_every_platform_has_the_required_fixture[mastodon-rate_limited]` |
+| `403` | `ERROR`, never a negative finding | `test_every_platform_has_the_required_fixture[mastodon-forbidden]` |
+| `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[mastodon-server_error]` |
+| Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[mastodon-transport_failure]` |
+| Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[mastodon]` |
+| `acct` is `user@instance` for a remote account | the entry compares `username`, the local part; a `NOT_FOUND` means "not on mastodon.social", not "does not exist" | `test_every_platform_has_the_required_fixture[mastodon-existing]` |
+
+## chesscom - `json_object`, identifier `username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[chesscom-existing]` |
+| Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[chesscom-renamed]` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[chesscom-absence]` |
+| `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[chesscom-non_json]` |
+| `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[chesscom-wrong_shape]` |
+| Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[chesscom]` |
+| `429` | `RATE_LIMITED`, never a negative finding | `test_every_platform_has_the_required_fixture[chesscom-rate_limited]` |
+| `403` | `ERROR`, never a negative finding | `test_every_platform_has_the_required_fixture[chesscom-forbidden]` |
+| `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[chesscom-server_error]` |
+| Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[chesscom-transport_failure]` |
+| Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[chesscom]` |
+| Absent body is `{"code":0,"message":"User … not found."}` on a `404` | the status decides the absence; the message text is not parsed and not stored | `test_every_platform_has_the_required_fixture[chesscom-absence]` |
+
+## lichess - `json_object`, identifier `username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[lichess-existing]` |
+| Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[lichess-renamed]` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[lichess-absence]` |
+| `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[lichess-non_json]` |
+| `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[lichess-wrong_shape]` |
+| Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[lichess]` |
+| `429` | `RATE_LIMITED`, never a negative finding | `test_every_platform_has_the_required_fixture[lichess-rate_limited]` |
+| `403` | `ERROR`, never a negative finding | `test_every_platform_has_the_required_fixture[lichess-forbidden]` |
+| `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[lichess-server_error]` |
+| Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[lichess-transport_failure]` |
+| Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[lichess]` |
+| Record carries both `id` and `username` | the entry compares `username`; `id` is not read as the identifier | `test_every_platform_has_the_required_fixture[lichess-existing]` |
+
+## mixcloud - `json_object`, identifier `username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[mixcloud-existing]` |
+| Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[mixcloud-renamed]` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[mixcloud-absence]` |
+| `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[mixcloud-non_json]` |
+| `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[mixcloud-wrong_shape]` |
+| Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[mixcloud]` |
+| `429` | `RATE_LIMITED`, never a negative finding | `test_every_platform_has_the_required_fixture[mixcloud-rate_limited]` |
+| `403` | `ERROR`, never a negative finding | `test_every_platform_has_the_required_fixture[mixcloud-forbidden]` |
+| `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[mixcloud-server_error]` |
+| Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[mixcloud-transport_failure]` |
+| Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[mixcloud]` |
+| Body served as `text/javascript` | parsed as JSON; a body that is not JSON is `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[mixcloud-existing]` |
+
+## gitea - `json_object`, identifier `login`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[gitea-existing]` |
+| Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[gitea-renamed]` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[gitea-absence]` |
+| `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[gitea-non_json]` |
+| `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[gitea-wrong_shape]` |
+| Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[gitea]` |
+| `429` | `RATE_LIMITED`, never a negative finding | `test_every_platform_has_the_required_fixture[gitea-rate_limited]` |
+| `403` | `ERROR`, never a negative finding | `test_every_platform_has_the_required_fixture[gitea-forbidden]` |
+| `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[gitea-server_error]` |
+| Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[gitea-transport_failure]` |
+| Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[gitea]` |
+| `404` body carries a swagger URL | the status decides the absence; nothing in the body is read as a record | `test_every_platform_has_the_required_fixture[gitea-absence]` |

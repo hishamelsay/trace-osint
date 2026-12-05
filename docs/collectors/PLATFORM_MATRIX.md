@@ -1,4 +1,4 @@
-# Platform selection matrix (Phase 3.1)
+# Platform selection matrix (Phase 3.2)
 
 Which public platforms a username can be checked against, why each one is in or
 out, and what was actually observed when the decision was checked.
@@ -29,7 +29,7 @@ A platform is included only when all four hold:
 
 ## Selected platforms
 
-Five of these are enabled by default; reddit is in the catalog and switched off
+Twelve of these are enabled by default; reddit is in the catalog and switched off
 (see its decision below).
 
 | Platform | Category | Endpoint | Existing handle (observed) | Absent handle (observed) | Signal |
@@ -116,3 +116,83 @@ the Phase 3.0 capture in `phase3-evidence/CAPTURE_DIFF.md`: 32 probes, 0 drifted
 Every decision in the matrix above still rests on what the platforms answer
 today. Reddit answered `403` for both the existing and the absent handle again,
 which is why it stays disabled.
+
+## Phase 3.2 expansion (2026-12-05)
+
+Twenty further candidates were probed on 2026-12-05 with the same discipline the
+first five were admitted under: one public GET to a handle known to exist and one
+to a handle that cannot exist, no authentication, no retries. The capture is
+`phase3-evidence/platform-candidates-2026-12-05T16-32-48Z.json` (40 probes) and
+the per-candidate verdicts are in `phase3-evidence/CANDIDATE_VERDICTS.md`, built
+from that capture by `scripts/build_candidate_verdicts.py` so the table and the
+catalog cannot disagree.
+
+**Seven were admitted. Thirteen were not, and none of the thirteen was
+registered.** The catalog now holds thirteen entries, twelve of them enabled by
+default.
+
+### Admitted
+
+| Platform | Category | Endpoint | Existing handle (observed) | Absent handle (observed) | Signal |
+| --- | --- | --- | --- | --- | --- |
+| devto | community | `https://dev.to/api/users/by_username?url={handle}` | `200`, JSON object, `username: "ben"` | `404`, `{"error":"not found","status":404}` | Strong: status plus a named record |
+| dockerhub | package registry | `https://hub.docker.com/v2/users/{handle}/` | `200`, JSON object, `username: "tianon"` | `404`, `{"errinfo":…,"message":"User not found"}` | Strong: status plus a named record |
+| mastodon | social (mastodon.social instance) | `https://mastodon.social/api/v1/accounts/lookup?acct={handle}` | `200`, JSON object, `username: "Gargron"` | `404`, `{"error":"Record not found"}` | Strong: status plus a named record |
+| chesscom | games | `https://api.chess.com/pub/player/{handle}` | `200`, JSON object, `username: "hikaru"` | `404`, `{"code":0,"message":"User … not found."}` | Strong: status plus a named record |
+| lichess | games | `https://lichess.org/api/user/{handle}` | `200`, JSON object, `username: "thibault"` | `404`, `{"error":"Not found"}` | Strong: status plus a named record |
+| mixcloud | audio | `https://api.mixcloud.com/{handle}/` | `200`, JSON object served as `text/javascript`, `username: "bbcradio1"` | `404`, `{"error":{"type":"ResourceNotFoundException",…}}` | Strong: status plus a named record |
+| gitea | code hosting (gitea.com instance) | `https://gitea.com/api/v1/users/{handle}` | `200`, JSON object, `login: "gitea"` | `404`, `{"message":"user not found"}` | Strong: status plus a named record |
+
+Two of the seven are instance-scoped and the catalog entry says so: `mastodon`
+covers the mastodon.social instance, not the fediverse, and `gitea` covers the
+gitea.com instance, not Gitea servers generally. A `NOT_FOUND` from either means
+"not on that instance".
+
+Rate limits and policy pages for the seven were not re-observed in this capture
+(the probe recorded each platform's published policy URL beside it, and the
+catalog carries that URL and a rate-limit note). **Treat those two columns as
+unverified for this batch** and re-check them on the next refresh.
+
+### Excluded
+
+Every exclusion below is a decision about the observed response, not about the
+site. The middle column is what a plain HTTP client received for a handle that
+cannot exist; where the existing handle is named, that is what it received too.
+
+| Platform | Observed | Why it is out |
+| --- | --- | --- |
+| npm | `403` with a Cloudflare `Just a moment…` challenge, both probes | Bot challenge; no existence signal without defeating it |
+| twitch | `401` `{"error":"Unauthorized","status":401,"message":"OAuth token is missing"}`, both probes | Authentication required; the catalog admits no source that needs a key |
+| hackerone | `404` `{"status":404,"error":"Not Found"}`, both probes | Could not be shown to distinguish exists from not-exists |
+| bitbucket | `404`, both probes (the known-account probe did not resolve either) | Endpoint unverified rather than negative; re-probe with a confirmed account |
+| lemmy | `404` `{"error":"couldnt_find_person"}`, both probes | No distinction shown |
+| codeforces | absent handle answered `400` `status: FAILED` | Absence cannot be separated from a malformed request |
+| bluesky | absent handle answered `400` `InvalidRequest`; the record is a DID | Neither the absence nor the match is clean |
+| stackoverflow | `200` with `items: []` for an absent handle (a clean absence) | The endpoint is a fuzzy search and the record carries a display name, so a returned name cannot be compared to the handle |
+| wikipedia | `200` with a `missing` key for an absent handle; the handle `Jimbo_Wales` came back as `name: "Jimbo Wales"` | The API normalises the handle, so there is neither an exact match nor a documented `404` |
+| duolingo | `200` with `users: []` for an absent handle | The record list is nested under `users`; the interpreter reads a top-level list, so this needs a shape change not made in this batch |
+| pypi | `200` with the same HTML shell for both probes | The status is not an existence signal |
+| soundcloud | `200` for an existing handle, `404` for an absent one, both HTML | It does distinguish, but only at page level. A page-level hit is an unverified indicator, not an account record, and the catalog admits no indicator-only source yet |
+| vimeo | `404` `… not found.` for an absent handle; the existing record carries a numeric id and a display name | No field equal to the requested handle, so a returned record cannot be compared to it |
+
+Three of the thirteen are worth separating from the rest, because they are not
+failures of the platform:
+
+- **soundcloud** distinguishes cleanly (`200`/`404`) and would be the strongest
+  candidate for a future batch if the owner wants indicator-class sources. It is
+  out today because the evidence class is different, not because the signal is
+  missing.
+- **stackoverflow**, **wikipedia** and **duolingo** each answer with a clean,
+  documented absence on `200`, but in a shape or with a field the interpreter
+  does not compare today. Each is a small, separate change: a nested record list,
+  or a name that is not the handle.
+- **bitbucket** was probed with an account name that did not resolve, so its
+  result says nothing about the endpoint. It needs one re-probe, not a decision.
+
+### What the expansion did not change
+
+The admission rule, the closed error vocabulary, the rule that no
+platform-written string is stored in a finding, the per-platform fixtures, the
+FastAPI and request-manager path, and reddit's disabled state are all unchanged.
+No schema change was needed: platforms are rows registered from data, and the
+capture is evidence, not a table.

@@ -84,6 +84,13 @@ CONFIRMED_RECORDS: dict[str, Any] = {
         "status": {"code": 0, "name": "OK"},
         "them": [{"id": "abc", "basics": {"username": "alice"}}],
     },
+    "devto": {"type_of": "user", "id": 1, "username": "alice", "name": "Alice"},
+    "dockerhub": {"id": "abc", "uuid": "abc", "username": "alice", "full_name": "Alice"},
+    "mastodon": {"id": "1", "username": "alice", "acct": "alice", "display_name": "Alice"},
+    "chesscom": {"player_id": 15448422, "username": "alice", "name": "Alice"},
+    "lichess": {"id": "alice", "username": "alice", "perfs": {}},
+    "mixcloud": {"key": "/alice/", "username": "alice", "name": "Alice"},
+    "gitea": {"id": 3, "login": "alice", "full_name": "Alice"},
 }
 
 #: The body each platform returns for a handle that does not exist, where the
@@ -149,7 +156,7 @@ def worker(registry: CollectorRegistry | None = None) -> SourceWorker:
 
 def test_catalog_is_reviewable_data() -> None:
     """Every catalog entry carries what a reviewer needs to check it."""
-    assert len(PLATFORMS) == 6
+    assert len(PLATFORMS) == 13
     names = [platform.name for platform in PLATFORMS]
     assert len(set(names)) == len(names), "platform names must be unique"
     for platform in PLATFORMS:
@@ -164,7 +171,7 @@ def test_catalog_is_reviewable_data() -> None:
         assert re.compile(platform.handle_pattern)
         if not platform.enabled_by_default:
             assert platform.disabled_reason, f"{platform.name} needs a reason for being disabled"
-    # The signed-off default set: five verified platforms on, reddit kept but off.
+    # The signed-off default set: every verified platform on, reddit kept but off.
     disabled = [platform.name for platform in PLATFORMS if not platform.enabled_by_default]
     assert disabled == ["reddit"]
     reddit = platform_by_name("reddit")
@@ -175,7 +182,7 @@ def test_catalog_is_reviewable_data() -> None:
 
 def test_excluded_platforms_are_named_with_a_reason() -> None:
     """The rejected platforms stay documented, and none of them is collectable."""
-    assert len(EXCLUDED_PLATFORMS) == 9
+    assert len(EXCLUDED_PLATFORMS) == 22
     registry = CollectorRegistry.default()
     for name, reason in EXCLUDED_PLATFORMS:
         assert reason.strip(), f"{name} needs a recorded reason"
@@ -196,14 +203,21 @@ def test_platform_lookup_is_case_insensitive() -> None:
 def test_registry_serves_every_catalog_platform() -> None:
     registry = CollectorRegistry.default()
     assert registry.names() == (
+        "chesscom",
         "codeberg",
+        "devto",
+        "dockerhub",
+        "gitea",
         "github",
         "gitlab",
         "hackernews",
         "keybase",
+        "lichess",
+        "mastodon",
+        "mixcloud",
         "reddit",
     )
-    assert len(registry) == 6
+    assert len(registry) == 13
     assert "github" in registry
     assert "GitLab" in registry
     assert "myspace" not in registry
@@ -219,7 +233,7 @@ def test_registry_serves_every_catalog_platform() -> None:
 def test_registry_does_not_discover_platforms_at_runtime() -> None:
     """An unknown name is unknown, whatever the request asks for."""
     assert CollectorRegistry.default().get("example.com") is None
-    assert len(list(CollectorRegistry.default())) == 6
+    assert len(list(CollectorRegistry.default())) == 13
 
 
 # ------------------------------------------------------------- handle handling

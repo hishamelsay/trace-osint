@@ -1,0 +1,9 @@
+ README.md                          |   6 +-
+ app/collectors/platforms.py        | 217 ++++++++++++++++++++++++++++++++++++-
+ docs/collectors/EDGE_CASES.md      | 132 +++++++++++++++++++++-
+ docs/collectors/PLATFORM_MATRIX.md |  84 +++++++++++++-
+ docs/collectors/README.md          |  11 +-
+ docs/collectors/TESTING.md         |  21 ++++
+ tests/test_collector_edge_cases.py | 127 +++++++++++++++++++++-
+ tests/test_collectors.py           |  24 +++-
+ 8 files changed, 604 insertions(+), 18 deletions(-)

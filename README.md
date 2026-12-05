@@ -30,7 +30,7 @@ schema, and the application refuses to start a database that is not migrated.
 | SQLAlchemy 2 async models, repositories, eager loading | Implemented |
 | Alembic migrations (async engine, SQLite batch mode) | Implemented in Phase 1.1 |
 | Alembic owns the schema; startup verifies the revision and refuses to run otherwise | Implemented in Phase 1.2 |
-| Username collectors for five verified platforms, with per-platform detection rules | Implemented in Phase 3.1 |
+| Username collectors for twelve verified platforms, with per-platform detection rules | Implemented in Phase 3.1, expanded in Phase 3.2 |
 | Source selection per investigation; the enabled catalog registers itself at startup | Implemented in Phase 3.1 |
 | Email/phone analysis, dashboard, reports | Phases 4-8 |
 
@@ -88,7 +88,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 806 tests
+./.venv/bin/python -m pytest -q            # 1247 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -96,7 +96,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          806 tests across 27 modules
+tests/          1247 tests across 27 modules
 scripts/        evidence harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
                 process per case), capture_evidence_221.sh

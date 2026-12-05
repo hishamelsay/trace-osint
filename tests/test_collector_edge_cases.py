@@ -28,7 +28,20 @@ from app.collectors.models import Platform
 from app.core.states import FindingState
 from tests.collectors_shared import collector, json_response, response
 
-VERIFIED = ("github", "gitlab", "codeberg", "hackernews", "keybase")
+VERIFIED = (
+    "github",
+    "gitlab",
+    "codeberg",
+    "hackernews",
+    "keybase",
+    "devto",
+    "dockerhub",
+    "mastodon",
+    "chesscom",
+    "lichess",
+    "mixcloud",
+    "gitea",
+)
 
 #: The ten situations criterion 1 requires for every verified platform:
 #: ``situation -> (expected state, canned response)``.
@@ -114,11 +127,116 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
             response(status=None, error="timeout", error_type="ConnectionTimeoutError"),
         ),
     },
+    "devto": {
+        "existing": (FindingState.FOUND, json_response({"type_of": "user", "id": 1, "username": "alice"})),
+        "absence": (FindingState.NOT_FOUND, json_response({"error": "not found", "status": 404}, status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=500)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
+    "dockerhub": {
+        "existing": (FindingState.FOUND, json_response({"id": "abc", "username": "alice"})),
+        "absence": (FindingState.NOT_FOUND, json_response({"errinfo": {"username": "zzqtraceprobe9f3k2"}, "message": "User not found"}, status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=502)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
+    "mastodon": {
+        "existing": (FindingState.FOUND, json_response({"id": "1", "username": "alice", "acct": "alice"})),
+        "absence": (FindingState.NOT_FOUND, json_response({"error": "Record not found"}, status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=503)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
+    "chesscom": {
+        "existing": (FindingState.FOUND, json_response({"player_id": 15448422, "username": "alice"})),
+        "absence": (FindingState.NOT_FOUND, json_response({"code": 0, "message": "User \"zzqtraceprobe9f3k2\" not found."}, status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=500)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
+    "lichess": {
+        "existing": (FindingState.FOUND, json_response({"id": "alice", "username": "alice", "perfs": {}})),
+        "absence": (FindingState.NOT_FOUND, json_response({"error": "Not found"}, status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=502)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
+    "mixcloud": {
+        "existing": (FindingState.FOUND, json_response({"key": "/alice/", "username": "alice"})),
+        "absence": (FindingState.NOT_FOUND, json_response({"error": {"type": "ResourceNotFoundException", "message": "User does not exist."}}, status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=503)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
+    "gitea": {
+        "existing": (FindingState.FOUND, json_response({"id": 3, "login": "alice"})),
+        "absence": (FindingState.NOT_FOUND, json_response({"message": "user not found", "url": "https://gitea.com/api/swagger"}, status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"login": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"login": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=500)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
 }
 
 #: A handle each platform's own pattern rejects.
 INVALID_HANDLES = {
     "github": "bad handle",
+    "devto": "bad handle",
+    "dockerhub": "Bad_Handle",  # Docker Hub handles are lower case only
+    "mastodon": "bad handle",
+    "chesscom": "bad handle",
+    "lichess": "bad handle",
+    "mixcloud": "bad handle",
+    "gitea": "bad handle",
     "gitlab": "bad handle",
     "codeberg": "bad handle",
     "hackernews": "a",  # the platform's minimum is two characters
@@ -379,6 +497,13 @@ SHAPE_CHANGES = {
     "codeberg": json_response({"id": 2, "full_name": "Alice"}),
     "hackernews": json_response({"karma": 1}),
     "keybase": json_response({"status": {"code": 0}, "them": [{"id": "abc"}]}),
+    "devto": json_response({"id": 1, "name": "Alice"}),
+    "dockerhub": json_response({"id": "abc", "full_name": "Alice"}),
+    "mastodon": json_response({"id": "1", "acct": "alice", "display_name": "Alice"}),
+    "chesscom": json_response({"player_id": 15448422, "name": "Alice"}),
+    "lichess": json_response({"id": "alice", "perfs": {}}),
+    "mixcloud": json_response({"key": "/alice/", "name": "Alice"}),
+    "gitea": json_response({"id": 3, "full_name": "Alice"}),
 }
 
 

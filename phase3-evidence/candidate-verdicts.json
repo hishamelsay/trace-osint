@@ -1,0 +1,435 @@
+{
+  "capture": "platform-candidates-2026-12-05T16-32-48Z.json",
+  "captured_at": "2026-12-05T16:32:54+00:00",
+  "probe_count": 40,
+  "candidate_count": 20,
+  "counts": {
+    "admitted": 7,
+    "excluded": 13,
+    "unadjudicated": 0
+  },
+  "catalog_size": 13,
+  "excluded_list_size": 22,
+  "candidates": [
+    {
+      "platform": "chesscom",
+      "verdict": "admitted",
+      "reason": "catalog entry: detection json_object, identifier username",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "hikaru",
+        "status": 200,
+        "final_url": "https://api.chess.com/pub/player/hikaru",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"avatar\":\"https://images.chesscomfiles.com/uploads/v1/user/15448422.88c010c1.200x200o.3c5619f5441e.png\",\"player_id\":154"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://api.chess.com/pub/player/zzqtraceprobe9f3k2",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"code\":0,\"message\":\"User \\\"zzqtraceprobe9f3k2\\\" not found.\"}"
+      }
+    },
+    {
+      "platform": "devto",
+      "verdict": "admitted",
+      "reason": "catalog entry: detection json_object, identifier username",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "ben",
+        "status": 200,
+        "final_url": "https://dev.to/api/users/by_username?url=ben",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"type_of\":\"user\",\"id\":1,\"username\":\"ben\",\"name\":\"Ben Halpern\",\"twitter_username\":\"bendhalpern\",\"github_username\":\"benha"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://dev.to/api/users/by_username?url=zzqtraceprobe9f3k2",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"error\":\"not found\",\"status\":404}"
+      }
+    },
+    {
+      "platform": "dockerhub",
+      "verdict": "admitted",
+      "reason": "catalog entry: detection json_object, identifier username",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "tianon",
+        "status": 200,
+        "final_url": "https://hub.docker.com/v2/users/tianon/",
+        "content_type": "application/json",
+        "body_signal": "{\"id\":\"22e64c4874c111e4bea40242ac11001b\",\"uuid\":\"22e64c48-74c1-11e4-bea4-0242ac11001b\",\"username\":\"tianon\",\"full_name\":\""
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://hub.docker.com/v2/users/zzqtraceprobe9f3k2/",
+        "content_type": "application/json",
+        "body_signal": "{\"errinfo\":{\"username\":\"zzqtraceprobe9f3k2\"},\"message\":\"User not found\"}\n"
+      }
+    },
+    {
+      "platform": "gitea",
+      "verdict": "admitted",
+      "reason": "catalog entry: detection json_object, identifier login",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "gitea",
+        "status": 200,
+        "final_url": "https://gitea.com/api/v1/users/gitea",
+        "content_type": "application/json;charset=utf-8",
+        "body_signal": "{\"id\":3,\"login\":\"gitea\",\"type\":\"Organization\",\"login_name\":\"\",\"source_id\":0,\"full_name\":\"\",\"email\":\"3+gitea@noreply.gite"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://gitea.com/api/v1/users/zzqtraceprobe9f3k2",
+        "content_type": "application/json;charset=utf-8",
+        "body_signal": "{\"message\":\"user not found\",\"url\":\"https://gitea.com/api/swagger\"}"
+      }
+    },
+    {
+      "platform": "lichess",
+      "verdict": "admitted",
+      "reason": "catalog entry: detection json_object, identifier username",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "thibault",
+        "status": 200,
+        "final_url": "https://lichess.org/api/user/thibault",
+        "content_type": "application/json",
+        "body_signal": "{\"id\":\"thibault\",\"username\":\"thibault\",\"perfs\":{\"ultraBullet\":{\"games\":3,\"rating\":1688,\"rd\":364,\"prog\":0,\"prov\":true},\"b"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://lichess.org/api/user/zzqtraceprobe9f3k2",
+        "content_type": "application/json",
+        "body_signal": "{\"error\":\"Not found\"}"
+      }
+    },
+    {
+      "platform": "mastodon",
+      "verdict": "admitted",
+      "reason": "catalog entry: detection json_object, identifier username",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "Gargron",
+        "status": 200,
+        "final_url": "https://mastodon.social/api/v1/accounts/lookup?acct=Gargron",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"id\":\"1\",\"username\":\"Gargron\",\"acct\":\"Gargron\",\"display_name\":\"Eugen Rochko\",\"locked\":false,\"bot\":false,\"discoverable\":"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://mastodon.social/api/v1/accounts/lookup?acct=zzqtraceprobe9f3k2",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"error\":\"Record not found\"}"
+      }
+    },
+    {
+      "platform": "mixcloud",
+      "verdict": "admitted",
+      "reason": "catalog entry: detection json_object, identifier username",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "bbcradio1",
+        "status": 200,
+        "final_url": "https://api.mixcloud.com/bbcradio1/",
+        "content_type": "text/javascript; charset=utf-8",
+        "body_signal": "{\n    \"key\": \"/bbcradio1/\",\n    \"url\": \"https://www.mixcloud.com/bbcradio1/\",\n    \"name\": \"BBC Radio 1\",\n    \"username\":"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://api.mixcloud.com/zzqtraceprobe9f3k2/",
+        "content_type": "text/javascript; charset=utf-8",
+        "body_signal": "{\n    \"error\": {\n        \"type\": \"ResourceNotFoundException\",\n        \"message\": \"User does not exist.\"\n    }\n}"
+      }
+    },
+    {
+      "platform": "bitbucket",
+      "verdict": "excluded",
+      "reason": "The users endpoint answered 404 for both probes (observed 2026-12-05): the known account probe did not resolve either, so the endpoint is unverified rather than negative. Re-probe with a confirmed account before admitting.",
+      "signal_class": "no-distinction",
+      "signal_note": "both probes answered 404, so the endpoint was not shown to distinguish",
+      "existing": {
+        "handle": "atlassian",
+        "status": 404,
+        "final_url": "https://api.bitbucket.org/2.0/users/atlassian",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"type\": \"error\", \"error\": {\"message\": \"atlassian\"}}"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://api.bitbucket.org/2.0/users/zzqtraceprobe9f3k2",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"type\": \"error\", \"error\": {\"message\": \"zzqtraceprobe9f3k2\"}}"
+      }
+    },
+    {
+      "platform": "bluesky",
+      "verdict": "excluded",
+      "reason": "The handle resolution endpoint answers HTTP 400 InvalidRequest for an absent handle (observed 2026-12-05) and returns a DID rather than the requested handle, so neither the absence nor the match is clean.",
+      "signal_class": "distinguishes-other",
+      "signal_note": "200 for the existing handle, 400 for the absent one",
+      "existing": {
+        "handle": "bsky.app",
+        "status": 200,
+        "final_url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=bsky.app",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"did\":\"did:plc:z72i7hdynmk6r22z27h6tvur\"}"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 400,
+        "final_url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=zzqtraceprobe9f3k2",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"error\":\"InvalidRequest\",\"message\":\"Invalid com.atproto.identity.resolveHandle params: Invalid handle (got \\\"zzqtracepr"
+      }
+    },
+    {
+      "platform": "codeforces",
+      "verdict": "excluded",
+      "reason": "Ambiguous absence: an absent handle is answered with HTTP 400 and status FAILED, not a 404 or an empty record (observed 2026-12-05), so absence cannot be separated from a malformed request.",
+      "signal_class": "distinguishes-other",
+      "signal_note": "200 for the existing handle, 400 for the absent one",
+      "existing": {
+        "handle": "tourist",
+        "status": 200,
+        "final_url": "https://codeforces.com/api/user.info?handles=tourist",
+        "content_type": "application/json;charset=UTF-8",
+        "body_signal": "{\"status\":\"OK\",\"result\":[{\"lastName\":\"Korotkevich\",\"country\":\"Belarus\",\"lastOnlineTimeSeconds\":1796407488,\"city\":\"Gomel\""
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 400,
+        "final_url": "https://codeforces.com/api/user.info?handles=zzqtraceprobe9f3k2",
+        "content_type": "application/json;charset=UTF-8",
+        "body_signal": "{\"status\":\"FAILED\",\"comment\":\"handles: User with handle zzqtraceprobe9f3k2 not found\"}"
+      }
+    },
+    {
+      "platform": "duolingo",
+      "verdict": "excluded",
+      "reason": "The account list is nested under 'users' and absence is an empty list inside a 200 response (observed 2026-12-05). The interpreter reads a top-level record list, so this needs a shape change that was not made in this batch.",
+      "signal_class": "no-distinction",
+      "signal_note": "both probes answered 200: the status is not an existence signal",
+      "existing": {
+        "handle": "LuisvonAhn",
+        "status": 200,
+        "final_url": "https://www.duolingo.com/2017-06-30/users?username=LuisvonAhn",
+        "content_type": "application/json",
+        "body_signal": "{\"users\":[{\"id\":623077017,\"acquisitionSurveyReason\":\"none\",\"resurrectedAcquisitionSurveyReason\":\"none\",\"bio\":\"\",\"courses"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 200,
+        "final_url": "https://www.duolingo.com/2017-06-30/users?username=zzqtraceprobe9f3k2",
+        "content_type": "application/json",
+        "body_signal": "{\"users\":[]}"
+      }
+    },
+    {
+      "platform": "hackerone",
+      "verdict": "excluded",
+      "reason": "The profile endpoint answered 404 for both an existing and an absent handle (observed 2026-12-05); it could not be shown to distinguish the two, so it is not registered.",
+      "signal_class": "no-distinction",
+      "signal_note": "both probes answered 404, so the endpoint was not shown to distinguish",
+      "existing": {
+        "handle": "yaworsk",
+        "status": 404,
+        "final_url": "https://hackerone.com/yaworsk.json",
+        "content_type": "application/json; charset=UTF-8",
+        "body_signal": "{\"status\":404,\"error\":\"Not Found\"}"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://hackerone.com/zzqtraceprobe9f3k2.json",
+        "content_type": "application/json; charset=UTF-8",
+        "body_signal": "{\"status\":404,\"error\":\"Not Found\"}"
+      }
+    },
+    {
+      "platform": "lemmy",
+      "verdict": "excluded",
+      "reason": "The person endpoint answered 404 'couldnt_find_person' for both probes (observed 2026-12-05); no distinction between existing and absent was shown.",
+      "signal_class": "no-distinction",
+      "signal_note": "both probes answered 404, so the endpoint was not shown to distinguish",
+      "existing": {
+        "handle": "dessalines",
+        "status": 404,
+        "final_url": "https://lemmy.world/api/v3/user?username=dessalines",
+        "content_type": "application/json",
+        "body_signal": "{\"error\":\"couldnt_find_person\"}"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://lemmy.world/api/v3/user?username=zzqtraceprobe9f3k2",
+        "content_type": "application/json",
+        "body_signal": "{\"error\":\"couldnt_find_person\"}"
+      }
+    },
+    {
+      "platform": "npm",
+      "verdict": "excluded",
+      "reason": "Blocked: the registry answered 403 with a Cloudflare 'Just a moment...' challenge page for both the existing and the absent handle (observed 2026-12-05), so no existence signal is available without defeating a bot challenge.",
+      "signal_class": "blocked",
+      "signal_note": "both probes answered 403/403: the endpoint refuses a plain client",
+      "existing": {
+        "handle": "sindresorhus",
+        "status": 403,
+        "final_url": "https://www.npmjs.com/~sindresorhus",
+        "content_type": "text/html; charset=UTF-8",
+        "body_signal": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 403,
+        "final_url": "https://www.npmjs.com/~zzqtraceprobe9f3k2",
+        "content_type": "text/html; charset=UTF-8",
+        "body_signal": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+      }
+    },
+    {
+      "platform": "pypi",
+      "verdict": "excluded",
+      "reason": "The project page answered 200 with the same HTML shell for both probes (observed 2026-12-05), so the response is not an existence signal.",
+      "signal_class": "no-distinction",
+      "signal_note": "both probes answered 200: the status is not an existence signal",
+      "existing": {
+        "handle": "dstufft",
+        "status": 200,
+        "final_url": "https://pypi.org/user/dstufft/",
+        "content_type": "text/html; charset=utf-8",
+        "body_signal": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta\n      http-equiv=\"Content-Security-Policy\"\n      content=\"default-sr"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 200,
+        "final_url": "https://pypi.org/user/zzqtraceprobe9f3k2/",
+        "content_type": "text/html; charset=utf-8",
+        "body_signal": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta\n      http-equiv=\"Content-Security-Policy\"\n      content=\"default-sr"
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "verdict": "excluded",
+      "reason": "The profile page does distinguish (200 for an existing handle, 404 for an absent one, observed 2026-12-05), but only as an HTML application shell. A page-level hit is an unverified indicator, not an account record, and the catalog admits no indicator-only source yet.",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "deadmau5",
+        "status": 200,
+        "final_url": "https://soundcloud.com/deadmau5",
+        "content_type": "text/html",
+        "body_signal": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"theme-color\" content=\"#333\">\n<link rel=\"dns-p"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://soundcloud.com/zzqtraceprobe9f3k2",
+        "content_type": "text/html",
+        "body_signal": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"theme-color\" content=\"#333\">\n<link rel=\"dns-p"
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "verdict": "excluded",
+      "reason": "The users endpoint answers 200 with an empty items list for an absent handle (a clean absence), but the record carries a display name and the endpoint is a fuzzy search, so a returned name cannot be compared to the requested handle.",
+      "signal_class": "no-distinction",
+      "signal_note": "both probes answered 200: the status is not an existence signal",
+      "existing": {
+        "handle": "jon-skeet",
+        "status": 200,
+        "final_url": "https://api.stackexchange.com/2.3/users?inname=jon-skeet&site=stackoverflow",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"items\":[{\"badge_counts\":{\"bronze\":0,\"silver\":0,\"gold\":0},\"account_id\":11356718,\"is_employee\":false,\"last_access_date\":"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 200,
+        "final_url": "https://api.stackexchange.com/2.3/users?inname=zzqtraceprobe9f3k2&site=stackoverflow",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"items\":[],\"has_more\":false,\"quota_max\":300,\"quota_remaining\":299}"
+      }
+    },
+    {
+      "platform": "twitch",
+      "verdict": "excluded",
+      "reason": "Authentication required: the public users endpoint answered 401 'OAuth token is missing' for both probes (observed 2026-12-05). The catalog admits no source that needs a key.",
+      "signal_class": "blocked",
+      "signal_note": "both probes answered 401/401: the endpoint refuses a plain client",
+      "existing": {
+        "handle": "shroud",
+        "status": 401,
+        "final_url": "https://api.twitch.tv/helix/users?login=shroud",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"error\":\"Unauthorized\",\"status\":401,\"message\":\"OAuth token is missing\"}"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 401,
+        "final_url": "https://api.twitch.tv/helix/users?login=zzqtraceprobe9f3k2",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"error\":\"Unauthorized\",\"status\":401,\"message\":\"OAuth token is missing\"}"
+      }
+    },
+    {
+      "platform": "vimeo",
+      "verdict": "excluded",
+      "reason": "The user endpoint answers 404 for an absent handle, but the record it returns for an existing one carries a numeric id and a display name and no field equal to the requested handle (observed 2026-12-05), so a returned record cannot be compared to the handle.",
+      "signal_class": "distinguishes",
+      "signal_note": "200 with a record for the existing handle, 404 for the absent one",
+      "existing": {
+        "handle": "staff",
+        "status": 200,
+        "final_url": "https://vimeo.com/api/v2/staff/info.json",
+        "content_type": "application/json",
+        "body_signal": "{\"id\":152184,\"display_name\":\"Vimeo\",\"created_on\":\"2007-01-18 11:40:11\",\"is_staff\":\"0\",\"is_plus\":\"0\",\"is_pro\":\"0\",\"locati"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 404,
+        "final_url": "https://vimeo.com/api/v2/zzqtraceprobe9f3k2/info.json",
+        "content_type": "text/html; charset=UTF-8",
+        "body_signal": "Zzqtraceprobe9f3k2 not found."
+      }
+    },
+    {
+      "platform": "wikipedia",
+      "verdict": "excluded",
+      "reason": "The users API normalises the handle (underscores become spaces) and marks absence with a 'missing' key inside a 200 response (observed 2026-12-05), so neither an exact match nor a documented 404 exists.",
+      "signal_class": "no-distinction",
+      "signal_note": "both probes answered 200: the status is not an existence signal",
+      "existing": {
+        "handle": "Jimbo_Wales",
+        "status": 200,
+        "final_url": "https://en.wikipedia.org/w/api.php?action=query&list=users&ususers=Jimbo_Wales&format=json",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"batchcomplete\":\"\",\"query\":{\"users\":[{\"userid\":24,\"name\":\"Jimbo Wales\"}]}}"
+      },
+      "absent": {
+        "handle": "zzqtraceprobe9f3k2",
+        "status": 200,
+        "final_url": "https://en.wikipedia.org/w/api.php?action=query&list=users&ususers=zzqtraceprobe9f3k2&format=json",
+        "content_type": "application/json; charset=utf-8",
+        "body_signal": "{\"batchcomplete\":\"\",\"query\":{\"users\":[{\"name\":\"Zzqtraceprobe9f3k2\",\"missing\":\"\"}]}}"
+      }
+    }
+  ]
+}

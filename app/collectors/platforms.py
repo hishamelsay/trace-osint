@@ -19,11 +19,20 @@ Platforms deliberately **not** implemented are listed in
 :data:`EXCLUDED_PLATFORMS` with the reason. Adding one later means adding data
 here plus a test, not a new code path.
 
-Five of the six entries below were verified end to end against the live
-endpoints on 2026-12-05 (see ``phase3-evidence/platform-probes.json``). Reddit is
-in the catalog but carries ``enabled_by_default=False``: its endpoint answered
-403 for both an existing and an unknown handle from the build network, so it is
-kept for review and deliberate use, not switched on.
+Twelve entries below are admitted on a live capture that showed a clean
+existing/absent pair (see ``phase3-evidence/platform-probes.json``,
+``phase3-evidence/platform-probes-2026-12-05T16-15-09Z.json`` and
+``phase3-evidence/platform-candidates-2026-12-05T16-32-48Z.json``; the verdict
+for each candidate is in ``phase3-evidence/CANDIDATE_VERDICTS.md``). Reddit is in
+the catalog but carries ``enabled_by_default=False``: its endpoint answered 403
+for both an existing and an unknown handle from the build network, so it is kept
+for review and deliberate use, not switched on.
+
+The seven entries admitted in Phase 3.2 were each probed twice on 2026-12-05: an
+account known to exist and a handle that cannot exist. Every one of them answered
+200 with a record naming the account for the first and 404 for the second. No
+entry in this file is admitted on a guessed absence signal; the candidates that
+failed that test are in :data:`EXCLUDED_PLATFORMS` with the response observed.
 """
 
 from __future__ import annotations
@@ -145,6 +154,128 @@ PLATFORMS: tuple[Platform, ...] = (
             "from them.basics.username."
         ),
     ),
+    Platform(
+        name="devto",
+        category="community",
+        api_template="https://dev.to/api/users/by_username?url={value}",
+        profile_template="https://dev.to/{value}",
+        base_url="https://dev.to",
+        detection="json_object",
+        identifier_field="username",
+        handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$",
+        policy_url="https://dev.to/terms",
+        policy_note="Public users API, no key and no login; one record per handle, no content listing.",
+        rate_limit_note="The API throttles per client; 429 is reported as rate limited.",
+        notes=(
+            "Observed 2026-12-05: 200 with a record whose 'username' echoed the handle for an "
+            "account that exists, 404 with {\"error\":\"not found\"} for one that cannot."
+        ),
+    ),
+    Platform(
+        name="dockerhub",
+        category="package_registry",
+        api_template="https://hub.docker.com/v2/users/{value}/",
+        profile_template="https://hub.docker.com/u/{value}",
+        base_url="https://hub.docker.com",
+        detection="json_object",
+        identifier_field="username",
+        handle_pattern=r"^[a-z0-9][a-z0-9_-]{3,29}$",
+        policy_url="https://www.docker.com/legal/docker-terms-service/",
+        policy_note="Public v2 users endpoint for one account record; no repositories are listed.",
+        rate_limit_note="The registry throttles per client; 429 is reported as rate limited.",
+        notes=(
+            "Observed 2026-12-05: 200 with a record whose 'username' echoed the handle, 404 with "
+            "{\"message\":\"User not found\"} for an absent one. Handles are lower case only."
+        ),
+    ),
+    Platform(
+        name="mastodon",
+        category="social",
+        api_template="https://mastodon.social/api/v1/accounts/lookup?acct={value}",
+        profile_template="https://mastodon.social/@{value}",
+        base_url="https://mastodon.social",
+        detection="json_object",
+        identifier_field="username",
+        handle_pattern=r"^[A-Za-z0-9_]{1,30}$",
+        policy_url="https://mastodon.social/terms",
+        policy_note="Documented public account lookup on the mastodon.social instance; no timeline is read.",
+        rate_limit_note="The instance rate limits per IP; 429 is reported as rate limited.",
+        notes=(
+            "This is the mastodon.social instance only, not the fediverse: a handle that is absent "
+            "here can exist on another instance, so NOT_FOUND means 'not on mastodon.social'. "
+            "Observed 2026-12-05: 200 with 'username' matching the handle, 404 for an absent one."
+        ),
+    ),
+    Platform(
+        name="chesscom",
+        category="games",
+        api_template="https://api.chess.com/pub/player/{value}",
+        profile_template="https://www.chess.com/member/{value}",
+        base_url="https://api.chess.com",
+        detection="json_object",
+        identifier_field="username",
+        handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,24}$",
+        policy_url="https://www.chess.com/legal/user-agreement",
+        policy_note="Public player profile endpoint; only the account record is requested.",
+        rate_limit_note="The API asks for a descriptive User-Agent and throttles; 429 is reported as rate limited.",
+        notes=(
+            "Observed 2026-12-05: 200 with 'username' matching the handle, 404 with "
+            "{\"code\":0,\"message\":\"User ... not found.\"} for an absent one."
+        ),
+    ),
+    Platform(
+        name="lichess",
+        category="games",
+        api_template="https://lichess.org/api/user/{value}",
+        profile_template="https://lichess.org/@/{value}",
+        base_url="https://lichess.org",
+        detection="json_object",
+        identifier_field="username",
+        handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$",
+        policy_url="https://lichess.org/terms-of-service",
+        policy_note="Documented public user API; no games or messages are read.",
+        rate_limit_note="Lichess publishes a per-endpoint limit and answers 429 when it is exceeded.",
+        notes=(
+            "Observed 2026-12-05: 200 with 'username' matching the handle, 404 with "
+            "{\"error\":\"Not found\"} for an absent one."
+        ),
+    ),
+    Platform(
+        name="mixcloud",
+        category="audio",
+        api_template="https://api.mixcloud.com/{value}/",
+        profile_template="https://www.mixcloud.com/{value}/",
+        base_url="https://api.mixcloud.com",
+        detection="json_object",
+        identifier_field="username",
+        handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$",
+        policy_url="https://www.mixcloud.com/terms/",
+        policy_note="Public JSON profile endpoint; no uploads are listed.",
+        rate_limit_note="The API throttles per client; 429 is reported as rate limited.",
+        notes=(
+            "Observed 2026-12-05: 200 with 'username' matching the handle (served as "
+            "text/javascript but parsed as JSON), 404 with a ResourceNotFoundException body for "
+            "an absent one."
+        ),
+    ),
+    Platform(
+        name="gitea",
+        category="code_hosting",
+        api_template="https://gitea.com/api/v1/users/{value}",
+        profile_template="https://gitea.com/{value}",
+        base_url="https://gitea.com",
+        detection="json_object",
+        identifier_field="login",
+        handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+        policy_url="https://gitea.com/api/swagger",
+        policy_note="Documented public API of the gitea.com instance; the same Gitea shape as codeberg.",
+        rate_limit_note="The instance throttles per IP; 429 is reported as rate limited.",
+        notes=(
+            "The gitea.com instance only, not Gitea servers generally. Observed 2026-12-05: 200 "
+            "with 'login' matching the handle, 404 with {\"message\":\"user not found\"} for an "
+            "absent one."
+        ),
+    ),
 )
 
 #: Platforms considered and rejected, with the reason. Kept in code so the
@@ -196,6 +327,82 @@ EXCLUDED_PLATFORMS: tuple[tuple[str, str], ...] = (
         "snapchat",
         "No public profile API: add/<handle> answers a 308 redirect (observed 2026-12-05), and its "
         "terms prohibit automated access.",
+    ),
+    # --- Phase 3.2 candidates: probed 2026-12-05, not admitted. -------------
+    (
+        "npm",
+        "Blocked: the registry answered 403 with a Cloudflare 'Just a moment...' challenge page for "
+        "both the existing and the absent handle (observed 2026-12-05), so no existence signal is "
+        "available without defeating a bot challenge.",
+    ),
+    (
+        "twitch",
+        "Authentication required: the public users endpoint answered 401 'OAuth token is missing' "
+        "for both probes (observed 2026-12-05). The catalog admits no source that needs a key.",
+    ),
+    (
+        "hackerone",
+        "The profile endpoint answered 404 for both an existing and an absent handle (observed "
+        "2026-12-05); it could not be shown to distinguish the two, so it is not registered.",
+    ),
+    (
+        "bitbucket",
+        "The users endpoint answered 404 for both probes (observed 2026-12-05): the known account "
+        "probe did not resolve either, so the endpoint is unverified rather than negative. Re-probe "
+        "with a confirmed account before admitting.",
+    ),
+    (
+        "lemmy",
+        "The person endpoint answered 404 'couldnt_find_person' for both probes (observed "
+        "2026-12-05); no distinction between existing and absent was shown.",
+    ),
+    (
+        "codeforces",
+        "Ambiguous absence: an absent handle is answered with HTTP 400 and status FAILED, not a "
+        "404 or an empty record (observed 2026-12-05), so absence cannot be separated from a "
+        "malformed request.",
+    ),
+    (
+        "bluesky",
+        "The handle resolution endpoint answers HTTP 400 InvalidRequest for an absent handle "
+        "(observed 2026-12-05) and returns a DID rather than the requested handle, so neither the "
+        "absence nor the match is clean.",
+    ),
+    (
+        "stackoverflow",
+        "The users endpoint answers 200 with an empty items list for an absent handle (a clean "
+        "absence), but the record carries a display name and the endpoint is a fuzzy search, so a "
+        "returned name cannot be compared to the requested handle.",
+    ),
+    (
+        "wikipedia",
+        "The users API normalises the handle (underscores become spaces) and marks absence with a "
+        "'missing' key inside a 200 response (observed 2026-12-05), so neither an exact match nor a "
+        "documented 404 exists.",
+    ),
+    (
+        "duolingo",
+        "The account list is nested under 'users' and absence is an empty list inside a 200 "
+        "response (observed 2026-12-05). The interpreter reads a top-level record list, so this "
+        "needs a shape change that was not made in this batch.",
+    ),
+    (
+        "pypi",
+        "The project page answered 200 with the same HTML shell for both probes (observed "
+        "2026-12-05), so the response is not an existence signal.",
+    ),
+    (
+        "soundcloud",
+        "The profile page does distinguish (200 for an existing handle, 404 for an absent one, "
+        "observed 2026-12-05), but only as an HTML application shell. A page-level hit is an "
+        "unverified indicator, not an account record, and the catalog admits no indicator-only "
+        "source yet.",
+    ),
+    (
+        "vimeo",
+        "The user endpoint answers 404 for an absent handle, but the record it returns for an "
+        "existing one carries a numeric id and a display name and no field equal to the requested "
+        "handle (observed 2026-12-05), so a returned record cannot be compared to the handle.",
     ),
 )
 
