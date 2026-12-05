@@ -101,6 +101,69 @@ iterable. A 50,000-task investigation therefore never holds 50,000 task objects,
 consumer set is fixed, and finished tasks are counted rather than accumulated
 unless a caller asks for the outcomes.
 
+## Task states, cancellation and progress accounting (Phase 2.1.1 remediation)
+
+One task has one terminal state, and the persisted row is the record of it:
+
+| Database status | Meaning |
+| --- | --- |
+| `pending` | prepared, never started |
+| `running` | a worker is executing it now |
+| `completed` | the request finished and produced a finding |
+| `failed` | the task ended in an error or rate-limited state |
+| `cancelled` | it had not reached a terminal state when the run was stopped |
+| `interrupted` | it was running when the process stopped without a clean shutdown |
+
+`ProgressSnapshot.completed_tasks` is the **terminal total** (successful + failed
++ cancelled + interrupted), not the database's `completed` status. The two words
+mean different things and the API reports both: `successful_tasks` is the count
+of rows in the `completed` status.
+
+Cancellation stops generation immediately: the producer is cancelled, queued
+tasks are abandoned, and the tasks that never reached a terminal state are
+persisted as `cancelled`. A task that persisted its row just before the coroutine
+was cancelled is `completed` in the database, and must not also be counted as
+cancelled. The window between the row being written and the outcome reaching the
+in-memory counter is real, so the counters are not trusted at that moment: the
+manager persists the stop, then calls `ProgressTracker.reconcile()` with the
+counts read from the rows. That is why progress and the database agree after a
+cancellation, and why `cancelled_remaining()` (which can only guess) is no longer
+used on that path.
+
+The same reconciliation runs on shutdown, so an interrupted process records the
+same consistent picture.
+
+### Investigation status semantics
+
+`COMPLETED` means the run finished, not that every task succeeded. The rule is:
+no tasks at all, or at least one successful task, means `COMPLETED`; every task
+failing means `FAILED`; a stopped run is `CANCELLED`. Partial results are normal
+and are visible in the counts and in the findings: a `COMPLETED` investigation
+with `failed_tasks > 0` finished with partial results. Tests pin all four cases
+(`test_status_is_completed_when_every_task_succeeds`,
+`test_status_is_completed_with_partial_results_and_counts_show_the_failures`,
+`test_status_is_failed_when_every_task_fails`,
+`test_status_is_cancelled_and_partial_results_stay_readable`).
+
+### Benchmark methodology and its limits
+
+Three harnesses, each measuring one thing:
+
+* `scripts/benchmark_planning.py` compares lazy and materialised planning alone.
+  Both modes run in their own process, use identical targets, sources and task
+  specifications, and are timed and traced over the same step: producing every
+  task. No database, no scheduler, no network. The script prints the sequence
+  digest of both modes so a reader can see they produce the same tasks in the
+  same order.
+* `scripts/benchmark_batch_rss.py` measures batched preparation at batch sizes
+  100, 500 and 2,000, one case per fresh process, because `ru_maxrss` is a
+  process high-water mark that an earlier case would otherwise inflate.
+* `scripts/engine_e2e_stress.py` measures whole lifecycles. Peak RSS is reported
+  as an absolute per-process value and never as a claim that a small delta means
+  low memory use: it can only rise, and it includes the interpreter, SQLAlchemy
+  and the SQLite page cache. Allocation peaks (tracemalloc) are reported
+  separately and are the figures that move with the batch size and the plan.
+
 ## Concurrency
 
 `max_concurrent_requests` caps all in-flight requests in the process.

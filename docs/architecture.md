@@ -216,3 +216,11 @@ exist before the first request without an all-at-once write or an ORM object per
 task. The scheduler accepts any iterable, so the same plan object is walked twice
 without being cached.
 
+## One terminal state per task (Phase 2.1.1 remediation)
+
+Progress and the database are two views of the same facts, and the rows win. A
+task that persisted its row just before a cancellation is completed, so the
+counters cannot be incremented only in memory: after a stop, the manager persists
+the cancellation and then reconciles the progress counters from the persisted
+counts. The database is the record; progress is a projection of it.
+

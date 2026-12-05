@@ -213,3 +213,38 @@ nothing, and re-running preparation is safe. The trade-off is that a partially
 prepared plan exists in the database while preparation is still running; nothing
 dispatches until preparation has finished.
 
+## Decision S - after a stop, the counters come from the rows (Phase 2.1.1 remediation)
+
+**Context.** The reviewer saw a one-task discrepancy between the database and the
+progress snapshot after a cancellation. The cause was a window, not a drifting
+counter: the worker persists the task row, then returns the outcome, and the
+scheduler records it in the progress tracker afterwards. A cancellation delivered
+inside that window cancelled the coroutine after the row was committed but before
+the tracker saw the outcome, and `cancelled_remaining()` then counted that task as
+cancelled because the tracker had not seen it finish.
+
+**Decision.** On the cancellation path and on shutdown, the manager persists the
+stop and then calls `ProgressTracker.reconcile()` with the counts read from the
+task rows. `cancelled_remaining()` stays for callers that hold no database
+counts, documented as a guess and no longer used here.
+
+**Consequences.** Progress and the database agree exactly after a stop, and each
+task contributes to exactly one terminal state. The cost is one grouped count
+query per stop, and the progress snapshot for a cancelled run is a projection of
+the rows rather than an independent tally. No counter is reset to hide a
+difference: the difference is resolved where it is created.
+
+## Decision T - COMPLETED means the run finished (Phase 2.1.1 remediation)
+
+**Context.** The reviewer asked whether `COMPLETED` should require every task to
+succeed. The existing rule was: no tasks, or at least one successful task, means
+`COMPLETED`; every task failing means `FAILED`.
+
+**Decision.** Keep the rule and document it. `COMPLETED` describes the execution
+of the investigation, not the outcome of every task. The task-level counts and the
+findings carry the detail, so a `COMPLETED` investigation with failures is a run
+that finished with partial results.
+
+**Consequences.** No API change, no new status value, no migration. The meaning is
+pinned by four tests, and the report states it explicitly.
+
