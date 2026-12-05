@@ -21,16 +21,30 @@ from app.db.repositories.findings import SourceRepository
 from app.db.session import Database
 
 
+#: Column widths, from the catalog itself: a fixed width let the longest category
+#: ("package_registry") run into the URL column, which made the report unreadable
+#: exactly where it mattered.
+NAME_WIDTH = max(len(platform.name) for platform in PLATFORMS) + 2
+CATEGORY_WIDTH = max(len(platform.category) for platform in PLATFORMS) + 2
+
+
 def _notes(platform: Platform) -> str:
     """The recorded policy text for one platform."""
     return f"{platform.policy_note} Policy: {platform.policy_url}"
 
 
 def _print_catalog() -> None:
-    """Print the catalog without touching the database."""
-    print(f"{'platform':<12}{'category':<15}api")
+    """Print the catalog without touching the database.
+
+    Both URLs are shown because they are not the same thing: ``base_url`` is what
+    a source row stores, and the template is what a request goes to.
+    """
+    print(f"{'platform':<{NAME_WIDTH}}{'category':<{CATEGORY_WIDTH}}{'base_url':<34}api template")
     for platform in PLATFORMS:
-        print(f"{platform.name:<12}{platform.category:<15}{platform.api_template}")
+        print(
+            f"{platform.name:<{NAME_WIDTH}}{platform.category:<{CATEGORY_WIDTH}}"
+            f"{platform.base_url:<34}{platform.api_template}"
+        )
     print()
     print("Not collected, with the reason recorded in the catalog:")
     for name, reason in EXCLUDED_PLATFORMS:
@@ -57,18 +71,25 @@ async def run(*, dry_run: bool, sync: bool, include_disabled: bool = False) -> i
                 if not platform.enabled_by_default and not include_disabled:
                     skipped += 1
                     print(
-                        f"skip    {platform.name:<12}disabled by default: "
+                        f"skip    {platform.name:<{NAME_WIDTH}}disabled by default: "
                         f"{platform.disabled_reason}"
                     )
                     continue
                 if existing is None:
                     created += 1
-                    print(f"create  {platform.name:<12}{platform.category:<15}{platform.api_template}")
+                    # One value, printed and stored: an earlier version printed the
+                    # API template while storing the base URL, so the report showed a
+                    # URL that never reached the database.
+                    stored_base_url = platform.base_url
+                    print(
+                        f"create  {platform.name:<{NAME_WIDTH}}"
+                        f"{platform.category:<{CATEGORY_WIDTH}}{stored_base_url}"
+                    )
                     if not dry_run:
                         await repository.get_or_create(
                             platform.name,
                             category=platform.category,
-                            base_url=platform.base_url,
+                            base_url=stored_base_url,
                             notes=notes,
                         )
                     continue
@@ -83,17 +104,17 @@ async def run(*, dry_run: bool, sync: bool, include_disabled: bool = False) -> i
                 ]
                 if not changes:
                     unchanged += 1
-                    print(f"keep    {platform.name:<12}already registered")
+                    print(f"keep    {platform.name:<{NAME_WIDTH}}already registered")
                     continue
                 if not sync:
                     unchanged += 1
                     print(
-                        f"keep    {platform.name:<12}already registered "
+                        f"keep    {platform.name:<{NAME_WIDTH}}already registered "
                         f"(differs in {', '.join(changes)}; --sync updates it)"
                     )
                     continue
                 updated += 1
-                print(f"update  {platform.name:<12}{', '.join(changes)}")
+                print(f"update  {platform.name:<{NAME_WIDTH}}{', '.join(changes)}")
                 if not dry_run:
                     existing.category = platform.category
                     existing.base_url = platform.base_url

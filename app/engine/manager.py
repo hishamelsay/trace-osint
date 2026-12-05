@@ -820,13 +820,15 @@ class InvestigationEngine:
     async def _load_registry(self) -> SourceRegistry:
         """Build the approved-source registry from the stored sources.
 
-        A source becomes contactable only once an operator registers it with a
-        base URL; the engine has no built-in list of platforms, which is what
-        keeps this phase free of external scanning.
+        A source becomes contactable by having an enabled row; the engine has no
+        built-in list of platforms, which is what keeps this phase free of
+        external scanning.
 
         The URL the engine requests is the platform's API template, not the base
-        URL on the row. The row says where the platform lives; the catalog says
-        how to ask it about a handle. Using the base URL as the template sent
+        URL on the row, for every platform the catalog knows. The row's base URL
+        is a record of where the platform lives, kept so a finding can point at
+        the page it came from; editing it does not move a request, and the row is
+        not a way to retarget a reviewed platform at another host. Using the base URL as the template sent
         every check to the API root with ``?q=<handle>``, a URL no platform
         answers with an account record, so every collector correctly refused to
         read it and the product returned nothing but UNKNOWN outside the test

@@ -12,7 +12,15 @@ Two rules keep it safe to run on every start:
   a platform whose detection is not verified (Reddit) is never switched on by
   the application itself;
 * it never modifies a row that already exists, so an operator who disabled a
-  source or corrected its URL keeps that decision across restarts.
+  source keeps that decision across restarts.
+
+What an existing row decides is whether the source is asked at all, its
+category, and the base URL recorded on its findings. It does not decide the URL
+a request goes to: the registry takes that from the platform catalog's template
+(see ``app.engine.registry``), so an operator who edits ``base_url`` on a row
+changes the record and not the request. Editing the row to redirect a request
+has no effect, and this module does not pretend otherwise: a row whose base URL
+differs from the catalog is reported as a warning at startup.
 """
 
 from __future__ import annotations
@@ -54,6 +62,19 @@ async def register_catalog_sources(
                 base_url=platform.base_url,
                 notes=platform.notes or None,
             )
+            if row.base_url != platform.base_url:
+                # The row is a record, not a control: a differing base URL changes
+                # nothing about what is contacted, so say so at startup instead of
+                # leaving drift invisible.
+                logger.warning(
+                    "source base_url differs from the catalog; the request still uses the "
+                    "catalog template",
+                    extra={
+                        "source": platform.name,
+                        "stored_base_url": row.base_url,
+                        "catalog_base_url": platform.base_url,
+                    },
+                )
             registered.append(row.name)
     logger.info(
         "platform catalog registered",

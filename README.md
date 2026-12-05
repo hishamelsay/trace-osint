@@ -85,7 +85,7 @@ cp .env.example .env                   # TRACE_DATABASE_URL, TRACE_ENVIRONMENT, 
 # 4. verify the revision the database records
 ./.venv/bin/alembic current            # must print 0004_investigation_selected_sources (head)
 # 5. (optional) register the platform catalog before the application starts
-./.venv/bin/python scripts/register_platforms.py   # idempotent; skips disabled platforms
+./.venv/bin/python -m scripts.register_platforms   # idempotent; skips disabled platforms
 # 6. start the application
 ./.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 curl -s http://127.0.0.1:8000/api/health | python -m json.tool
