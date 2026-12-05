@@ -1,0 +1,5 @@
+$ .venv/bin/alembic heads
+0003_engine_tasks (head)
+
+$ git status --porcelain app/db/schema_head.py
+(empty means the generated schema head matches the committed one)

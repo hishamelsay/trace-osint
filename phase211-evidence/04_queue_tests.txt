@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_engine_queue.py::test_a_large_task_collection_stays_bounded PASSED [ 14%]
+tests/test_engine_queue.py::test_outcomes_are_counted_but_not_kept_by_default PASSED [ 28%]
+tests/test_engine_queue.py::test_no_asyncio_task_is_created_per_unit_of_work PASSED [ 42%]
+tests/test_engine_queue.py::test_a_raising_task_does_not_stop_the_run PASSED [ 57%]
+tests/test_engine_queue.py::test_cancellation_leaves_no_blocked_producer_or_consumer PASSED [ 71%]
+tests/test_engine_queue.py::test_progress_accounting_matches_the_outcomes PASSED [ 85%]
+tests/test_engine_queue.py::test_real_requests_stay_bounded_under_a_large_task_list PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 7 passed, 1 warning in 1.16s =========================

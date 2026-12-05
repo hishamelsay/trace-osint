@@ -1,0 +1,6 @@
+$ grep -n -i task_prepare_batch_size app/core/config.py .env.example
+app/core/config.py:82:    task_prepare_batch_size: int = Field(default=500, ge=1, le=5_000)
+.env.example:34:TRACE_TASK_PREPARE_BATCH_SIZE=500
+
+$ python -c "from app.core.config import Settings; print(Settings(_env_file=None).task_prepare_batch_size)"
+500

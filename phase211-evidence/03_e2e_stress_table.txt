@@ -1,0 +1,17 @@
+== cases
+   5000    real plan=0.485s prep=0.453s batches=10 run=23.735s plan+prep-peak=1.81MiB rss=102.79MiB queue=64 consumers=10 rows={'completed': 5000}
+  20000    real plan=1.353s prep=1.321s batches=40 run=68.258s plan+prep-peak=2.56MiB rss=145.89MiB queue=64 consumers=10 rows={'completed': 20000}
+  50000 stubbed plan=3.241s prep=3.188s batches=100 run=3.74s plan+prep-peak=4.14MiB rss=94.59MiB queue=64 consumers=10 rows={'pending': 50000}
+
+== batch_sweep
+   5000    real plan=0.56s prep=0.502s batches=50 run=17.421s plan+prep-peak=1.39MiB rss=101.61MiB queue=64 consumers=10 rows={'completed': 5000}
+   5000    real plan=0.335s prep=0.316s batches=10 run=17.475s plan+prep-peak=1.62MiB rss=104.4MiB queue=64 consumers=10 rows={'completed': 5000}
+   5000    real plan=0.329s prep=0.31s batches=3 run=17.465s plan+prep-peak=3.98MiB rss=104.4MiB queue=64 consumers=10 rows={'completed': 5000}
+
+== cancellation
+   5000    real plan=0.38s prep=0.33s batches=10 run=0.721s plan+prep-peak=2.01MiB rss=101.88MiB queue=None consumers=None rows={'cancelled': 4962, 'completed': 38}
+  20000    real plan=1.341s prep=1.311s batches=40 run=2.126s plan+prep-peak=2.41MiB rss=157.12MiB queue=None consumers=None rows={'cancelled': 19962, 'completed': 38}
+  50000    real plan=3.376s prep=3.292s batches=100 run=5.041s plan+prep-peak=4.27MiB rss=257.46MiB queue=None consumers=None rows={'cancelled': 49964, 'completed': 36}
+
+== materialised plan comparison
+{'tasks': 50000, 'peak_bytes': 4792336, 'bytes_per_task': 95.8, 'targets': 2000, 'sources': 25}

@@ -1,0 +1,12 @@
+6bc2fd9 Docs: lazy planning, batched preparation, decision R, test count
+0b84f29 Stress harness: keep the production concurrency so SQLite lock contention does not appear as task failures
+2fa0e96 Phase 2.1.1: lazy task plan, batched preparation, counted outcomes
+d122620 Phase 2.1: evidence captures, report and snapshot
+e2ccc73 Phase 2.1: pinned destinations, Retry-After deferral, bounded dispatch and startup recovery
+bb10a03 Phase 2: evidence captures, report and snapshot
+e187ec9 Phase 2: asynchronous investigation engine with bounded concurrency, SSRF-safe requests, retries and SSE progress
+054cf97 Phase 1.2: repository evidence refreshed at delivery
+ef01a63 Phase 1.2: evidence captures, report and snapshot
+5a83b3c Phase 1.2: Alembic owns the schema, startup verifies the revision
+cf32cf3 Phase 1.1: refresh repo-state evidence and report
+14e23e5 Phase 1.1: evidence captures, report and snapshot
