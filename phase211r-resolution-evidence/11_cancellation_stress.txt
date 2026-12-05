@@ -1,0 +1,203 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+ERROR [sqlalchemy.pool.impl.AsyncAdaptedQueuePool] Exception during reset or similar
+Traceback (most recent call last):
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1051, in _finalize_fairy
+    fairy._reset(
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py", line 1523, in _reset
+    pool._dialect.do_rollback(self)
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 951, in do_rollback
+    dbapi_connection.rollback()
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/dialects/sqlite/aiosqlite.py", line 228, in rollback
+    super().rollback()
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py", line 434, in rollback
+    await_(self._connection.rollback())
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 171, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py", line 209, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/aiosqlite/core.py", line 197, in rollback
+    await self._execute(self._conn.rollback)
+  File "/downloads/trace-osint/.venv/lib/python3.12/site-packages/aiosqlite/core.py", line 160, in _execute
+    return await future
+           ^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+ERROR [asyncio] Task was destroyed but it is pending!
+task: <Task pending name='Task-44' coro=<AsyncAdapt_aiosqlite_connection._terminate_graceful_close() running at /downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/dialects/sqlite/aiosqlite.py:264> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+ERROR [asyncio] Task was destroyed but it is pending!
+task: <Task pending name='Task-45' coro=<AsyncAdapt_aiosqlite_connection._terminate_graceful_close() running at /downloads/trace-osint/.venv/lib/python3.12/site-packages/sqlalchemy/dialects/sqlite/aiosqlite.py:264> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+== cancellation in the middle of a run ==
+5,000 cancelled            plan=  0.328s  prepare=  0.274s  run=  0.655s  peak-rss= 102.18 MiB (+20.57)  plan+prep=  1.92 MiB  queue=None  consumers=None  rows=  5000 {'cancelled': 4945, 'completed': 55}
+20,000 cancelled           plan=  1.185s  prepare=  1.158s  run=  2.056s  peak-rss=  157.4 MiB (+55.22)  plan+prep=  2.39 MiB  queue=None  consumers=None  rows= 20000 {'cancelled': 19942, 'completed': 58}
+50,000 cancelled           plan=  3.114s  prepare=  3.066s  run=  4.915s  peak-rss= 259.96 MiB (+102.56)  plan+prep=  4.11 MiB  queue=None  consumers=None  rows= 50000 {'cancelled': 49952, 'completed': 48}
+
+raw results merged into phase211r-resolution-evidence/data/cancellation.json
+
+== raw JSON ==
+{
+  "cancellation": [
+    {
+      "persistence": "real",
+      "combinations": 5000,
+      "targets": 500,
+      "sources": 10,
+      "batch_size": 500,
+      "cancelled_run": true,
+      "workload": {
+        "preparation": "real: pending rows inserted in batches",
+        "per_task_persistence": "real",
+        "transport": "loopback stub (no socket, no network)",
+        "real_worker_execute": true,
+        "tasks_reach_terminal_state": true,
+        "terminal_rows": 5000,
+        "every_task_terminal": true
+      },
+      "reported_total_tasks": 5000,
+      "plan_seconds": 0.328,
+      "total_seconds": 0.655,
+      "preparation": {
+        "planned": 5000,
+        "batches": 10,
+        "batch_size": 500,
+        "rows_inserted": 5000,
+        "seconds": 0.274
+      },
+      "scheduling": {},
+      "plan_prepare_peak_mib": 1.92,
+      "peak_rss_mib": 102.18,
+      "peak_rss_delta_mib": 20.57,
+      "final_status": "cancelled",
+      "progress": {
+        "completed": 5000,
+        "failed": 0,
+        "cancelled": 4945,
+        "total": 5000
+      },
+      "transport": {
+        "requests": 59,
+        "max_in_flight": 1
+      },
+      "task_rows": 5000,
+      "task_rows_by_status": {
+        "cancelled": 4945,
+        "completed": 55
+      },
+      "finding_rows": 55
+    },
+    {
+      "persistence": "real",
+      "combinations": 20000,
+      "targets": 1000,
+      "sources": 20,
+      "batch_size": 500,
+      "cancelled_run": true,
+      "workload": {
+        "preparation": "real: pending rows inserted in batches",
+        "per_task_persistence": "real",
+        "transport": "loopback stub (no socket, no network)",
+        "real_worker_execute": true,
+        "tasks_reach_terminal_state": true,
+        "terminal_rows": 20000,
+        "every_task_terminal": true
+      },
+      "reported_total_tasks": 20000,
+      "plan_seconds": 1.185,
+      "total_seconds": 2.056,
+      "preparation": {
+        "planned": 20000,
+        "batches": 40,
+        "batch_size": 500,
+        "rows_inserted": 20000,
+        "seconds": 1.158
+      },
+      "scheduling": {},
+      "plan_prepare_peak_mib": 2.39,
+      "peak_rss_mib": 157.4,
+      "peak_rss_delta_mib": 55.22,
+      "final_status": "cancelled",
+      "progress": {
+        "completed": 20000,
+        "failed": 0,
+        "cancelled": 19942,
+        "total": 20000
+      },
+      "transport": {
+        "requests": 59,
+        "max_in_flight": 1
+      },
+      "task_rows": 20000,
+      "task_rows_by_status": {
+        "cancelled": 19942,
+        "completed": 58
+      },
+      "finding_rows": 58
+    },
+    {
+      "persistence": "real",
+      "combinations": 50000,
+      "targets": 2000,
+      "sources": 25,
+      "batch_size": 500,
+      "cancelled_run": true,
+      "workload": {
+        "preparation": "real: pending rows inserted in batches",
+        "per_task_persistence": "real",
+        "transport": "loopback stub (no socket, no network)",
+        "real_worker_execute": true,
+        "tasks_reach_terminal_state": true,
+        "terminal_rows": 50000,
+        "every_task_terminal": true
+      },
+      "reported_total_tasks": 50000,
+      "plan_seconds": 3.114,
+      "total_seconds": 4.915,
+      "preparation": {
+        "planned": 50000,
+        "batches": 100,
+        "batch_size": 500,
+        "rows_inserted": 50000,
+        "seconds": 3.066
+      },
+      "scheduling": {},
+      "plan_prepare_peak_mib": 4.11,
+      "peak_rss_mib": 259.96,
+      "peak_rss_delta_mib": 102.56,
+      "final_status": "cancelled",
+      "progress": {
+        "completed": 50000,
+        "failed": 0,
+        "cancelled": 49952,
+        "total": 50000
+      },
+      "transport": {
+        "requests": 54,
+        "max_in_flight": 1
+      },
+      "task_rows": 50000,
+      "task_rows_by_status": {
+        "cancelled": 49952,
+        "completed": 48
+      },
+      "finding_rows": 48
+    }
+  ]
+}

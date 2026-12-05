@@ -1,0 +1,35 @@
+$ git status --porcelain
+ M README.md
+ M app/engine/manager.py
+ M app/engine/progress.py
+ M docs/decisions.md
+ M docs/engine.md
+ M scripts/engine_e2e_stress.py
+ M tests/test_engine_lifecycle.py
+?? phase211r-resolution-evidence/
+?? reports/PHASE_2_1_1R_INDEPENDENT_REVIEW_PACKAGE.md
+?? tests/test_engine_shutdown.py
+
+$ git diff --stat
+ README.md                      |   4 +-
+ app/engine/manager.py          | 221 ++++++++++++++++++++++++++++++++---------
+ app/engine/progress.py         |  25 +++++
+ docs/decisions.md              |  49 +++++++++
+ docs/engine.md                 |  79 ++++++++++++++-
+ scripts/engine_e2e_stress.py   |  43 +++++++-
+ tests/test_engine_lifecycle.py |  35 ++++---
+ 7 files changed, 383 insertions(+), 73 deletions(-)
+
+$ git log --oneline -12
+54eadeb Phase 2.1.1 remediation report: PDF and Markdown from one source
+2ae9a85 Evidence: compare the two cancellation views on one definition
+8d2fec6 Phase 2.1.1 remediation: benchmarks, docs, evidence harness
+5d102f2 Benchmark: isolated lazy versus materialised planning, one process per mode
+2fc0a3d Phase 2.1.1 remediation: cancellation accounting from the persisted rows
+1185cd9 Phase 2.1.1 report: Markdown edition built from the same evidence
+d4f837f Phase 2.1.1: evidence captures, report and snapshot
+6bc2fd9 Docs: lazy planning, batched preparation, decision R, test count
+0b84f29 Stress harness: keep the production concurrency so SQLite lock contention does not appear as task failures
+2fa0e96 Phase 2.1.1: lazy task plan, batched preparation, counted outcomes
+d122620 Phase 2.1: evidence captures, report and snapshot
+e2ccc73 Phase 2.1: pinned destinations, Retry-After deferral, bounded dispatch and startup recovery

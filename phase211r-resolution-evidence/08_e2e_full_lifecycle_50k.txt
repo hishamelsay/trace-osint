@@ -1,0 +1,90 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
+INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
+INFO  [alembic.runtime.migration] Running upgrade 0002_findings_confidence_range -> 0003_engine_tasks, Add the engine task table.
+WARNI [app.engine.manager] startup recovery skipped: the schema revision was not verified
+== end-to-end lifecycle ==
+50,000 combinations        plan=  2.734s  prepare=   2.69s  run=121.141s  peak-rss= 243.14 MiB (+151.25)  plan+prep=  4.12 MiB  queue= 64  consumers=10  rows= 50000 {'completed': 50000}
+
+raw results merged into phase211r-resolution-evidence/data/e2e_full_lifecycle.json
+
+== raw JSON ==
+{
+  "cases": [
+    {
+      "persistence": "real",
+      "combinations": 50000,
+      "targets": 2000,
+      "sources": 25,
+      "batch_size": 500,
+      "cancelled_run": false,
+      "workload": {
+        "preparation": "real: pending rows inserted in batches",
+        "per_task_persistence": "real",
+        "transport": "loopback stub (no socket, no network)",
+        "real_worker_execute": true,
+        "tasks_reach_terminal_state": true,
+        "terminal_rows": 50000,
+        "every_task_terminal": true
+      },
+      "reported_total_tasks": 50000,
+      "plan_seconds": 2.734,
+      "total_seconds": 121.141,
+      "preparation": {
+        "planned": 50000,
+        "batches": 100,
+        "batch_size": 500,
+        "rows_inserted": 50000,
+        "seconds": 2.69
+      },
+      "scheduling": {
+        "tasks_total": 50000,
+        "dispatched": 50000,
+        "outcomes": 50000,
+        "abandoned": 0,
+        "max_queue_depth": 64,
+        "queue_size": 64,
+        "consumers": 10,
+        "cancelled": false,
+        "successful": 50000,
+        "failed": 0
+      },
+      "plan_prepare_peak_mib": 4.12,
+      "peak_rss_mib": 243.14,
+      "peak_rss_delta_mib": 151.25,
+      "final_status": "completed",
+      "progress": {
+        "completed": 50000,
+        "failed": 0,
+        "cancelled": 0,
+        "total": 50000
+      },
+      "transport": {
+        "requests": 50000,
+        "max_in_flight": 1
+      },
+      "task_rows": 50000,
+      "task_rows_by_status": {
+        "completed": 50000
+      },
+      "finding_rows": 50000,
+      "materialised_plan": {
+        "tasks": 50000,
+        "peak_bytes": 4792336,
+        "bytes_per_task": 95.8,
+        "targets": 2000,
+        "sources": 25
+      }
+    }
+  ],
+  "materialised": [
+    {
+      "tasks": 50000,
+      "peak_bytes": 4792336,
+      "bytes_per_task": 95.8,
+      "targets": 2000,
+      "sources": 25
+    }
+  ]
+}

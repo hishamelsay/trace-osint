@@ -1,0 +1,2 @@
+usage: benchmark_batch_rss.py [-h] [--batch-size {100,500,2000}] [--all]
+benchmark_batch_rss.py: error: pass --all or --batch-size
