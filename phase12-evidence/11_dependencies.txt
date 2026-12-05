@@ -1,12 +1,13 @@
-$ python -m pip list
-/downloads/trace-osint/.venv/bin/python: No module named pip
+# every installed package and the consistency check
+$ uv pip list --format=freeze | wc -l     # installed packages
+52
 
 $ uv pip check --python ./.venv/bin/python
-Checked 52 packages in 0.51ms
+Checked 52 packages in 0.49ms
 All installed packages are compatible
 
-$ alembic --version
+$ ./.venv/bin/alembic --version
 alembic 1.16.5
 
-alembic is a development dependency: requirements-dev.txt
+# alembic is a development dependency
 6:alembic==1.16.5

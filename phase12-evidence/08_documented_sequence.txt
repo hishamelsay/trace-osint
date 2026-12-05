@@ -1,6 +1,7 @@
 # the sequence documented in README.md, run in order
-$ python -m pip check          # 1. dependencies installed and consistent
-/downloads/trace-osint/.venv/bin/python: No module named pip
+$ uv pip check --python ./.venv/bin/python     # 1. dependencies installed and consistent
+Checked 52 packages in 0.53ms
+All installed packages are compatible
 
 $ cp .env.example .env        # 2. configure the environment (shown, not executed here)
 TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/sequence.db
@@ -8,8 +9,6 @@ TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/sequence.db
 $ alembic -x url=sqlite+aiosqlite:////tmp/phase12/sequence.db upgrade head      # 3. apply the migration chain
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
 INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
-INFO  [alembic.runtime.migration] Running upgrade  -> 72b110d04877, Initial schema: investigations, targets, sources and findings.
-INFO  [alembic.runtime.migration] Running upgrade 72b110d04877 -> 0002_findings_confidence_range, Enforce the confidence score range in the database.
 
 $ alembic -x url=sqlite+aiosqlite:////tmp/phase12/sequence.db current           # 4. verify the revision
 INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
@@ -17,7 +16,7 @@ INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
 0002_findings_confidence_range (head)
 
 $ TRACE_LOG_LEVEL=INFO TRACE_DATABASE_URL=sqlite+aiosqlite:////tmp/phase12/sequence.db uvicorn app.main:app --port 8018   # 5. start
-{"status":"ok","app":"TRACE OSINT","version":"0.1.0","environment":"test","uptime_seconds":0.057,"database":{"status":"ok","dialect":"sqlite"}}
+{"status":"ok","app":"TRACE OSINT","version":"0.1.0","environment":"development","uptime_seconds":0.185,"database":{"status":"ok","dialect":"sqlite"}}
 
 --- the two log lines that matter
-{"timestamp": "2026-12-05T03:33:28.276347+00:00", "level": "INFO", "logger": "app.main", "message": "application started", "context": {"environment": "test", "database_dialect": "sqlite", "schema_revision": "0002_findings_confidence_range", "version": "0.1.0"}}
+{"timestamp": "2026-12-05T03:35:31.196422+00:00", "level": "INFO", "logger": "app.main", "message": "application started", "context": {"environment": "development", "database_dialect": "sqlite", "schema_revision": "0002_findings_confidence_range", "version": "0.1.0"}}

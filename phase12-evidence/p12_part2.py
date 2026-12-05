@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from reportlab.lib.units import mm
+
 from p12_helpers import read, wrap
 from rpt_common import BULLETS, CODE, CONTENT_W, H1, H2, H3, P, SP, TBL
 
@@ -81,7 +83,7 @@ async def verify_schema(database: Database, *, head: str | None = None) -> str:
     out.append(CODE(refusal("05_startup_no_revision.txt")))
 
     out.append(H2("4.4  It never stamps and never migrates"))
-    out.append(BULLETS([
+    out.extend(BULLETS([
         "The application package contains no Alembic import on any request path, and the lifespan has no "
         "<font name='Courier'>create_schema</font> call (Section 3.2, evidence 09).",
         "Repair is a command a person runs. The message says which command and stops there; nothing is applied, "
@@ -166,5 +168,5 @@ cp .env.example .env                   # TRACE_DATABASE_URL, TRACE_ENVIRONMENT, 
     out.append(SP(4))
     out.append(P("Adoption, measured on a database that was written before Alembic existed: it refuses to start, one "
                  "stamp adopts it, and the row it already held is still served afterwards.", "small"))
-    out.append(CODE(wrap(read("07_legacy_adoption.txt"))))
+    out.append(CODE(wrap(read("07_legacy_adoption.txt").replace('\\n"}', ""))))
     return out

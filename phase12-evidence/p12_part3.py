@@ -2,8 +2,16 @@
 
 from __future__ import annotations
 
+from reportlab.lib.units import mm
+from reportlab.platypus import PageBreak
+
 from p12_helpers import (git_head, pytest_summary, pytest_warning, read, shorten_alembic,
                          tracked_count, wrap)
+def CASE_ROW(name: str, text: str) -> str:
+    """Test name on its own line, the assertion under it."""
+    return (f"<font name='Courier' size='7.2'>{name}</font><br/><font size='8'>{text}</font>")
+
+
 from rpt_common import BULLETS, CODE, CONTENT_W, Callout, H1, H2, H3, P, SP, TBL
 
 MODULE_COUNTS = [
@@ -30,27 +38,22 @@ def section6():
 
     out.append(H2("6.1  What each case asserts"))
     out.append(TBL([
-        ["Case", "Test", "What it proves"],
-        ["A", "<font name='Courier'>test_a_a_fresh_database_is_usable_after_upgrade_head</font>",
-         "The application refuses the empty file, <font name='Courier'>upgrade head</font> fixes it, then health, "
-         "create and list all answer, and the recorded revision is the head"],
-        ["B", "<font name='Courier'>test_b_startup_against_an_unmigrated_database_creates_no_tables</font>",
-         "Two unmigrated databases: an empty file (refused, still zero tables) and a pre-Alembic one (refused, same "
-         "tables, same row, no <font name='Courier'>alembic_version</font> added)"],
-        ["C", "<font name='Courier'>test_c_startup_against_an_outdated_revision_reports_both_revisions</font>",
-         "One migration behind: refused as <font name='Courier'>outdated</font>, message names both revisions and the "
-         "command"],
-        ["D", "<font name='Courier'>test_d_startup_at_the_current_head_succeeds</font>",
-         "At head: starts, health 200, <font name='Courier'>app.state.schema_revision</font> equals the head"],
-        ["E", "<font name='Courier'>test_e_an_existing_database_is_adopted_by_stamp_and_keeps_its_rows</font>",
-         "A stamped legacy database starts and serves the row it held before adoption"],
-        ["F", "<font name='Courier'>test_f_the_application_never_creates_or_changes_the_schema</font>",
-         "Source audit of <font name='Courier'>app/</font> for any schema-mutating call, plus behavioural proof that a "
-         "refused start writes nothing and a second start does not restamp"],
-        ["G", "<font name='Courier'>test_g_a_revision_this_code_does_not_know_is_refused</font>",
-         "A forged revision id is refused as <font name='Courier'>unknown_revision</font> and the message lists the "
-         "chain this code knows"],
-    ], [10 * mm, 58 * mm, CONTENT_W - 68 * mm]))
+        ["Case", "Test and assertion"],
+        ["A", CASE_ROW("test_a_a_fresh_database_is_usable_after_upgrade_head",
+                                "The application refuses the empty file, <font name='Courier'>upgrade head</font> fixes it, then health, create and list all answer, and the recorded revision is the head")],
+        ["B", CASE_ROW("test_b_startup_against_an_unmigrated_database_creates_no_tables",
+                                "Two unmigrated databases: an empty file (refused, still zero tables) and a pre-Alembic one (refused, same tables, same row, no <font name='Courier'>alembic_version</font> added)")],
+        ["C", CASE_ROW("test_c_startup_against_an_outdated_revision_reports_both_revisions",
+                                "One migration behind: refused as <font name='Courier'>outdated</font>, message names both revisions and the command")],
+        ["D", CASE_ROW("test_d_startup_at_the_current_head_succeeds",
+                                "At head: starts, health 200, <font name='Courier'>app.state.schema_revision</font> equals the head")],
+        ["E", CASE_ROW("test_e_an_existing_database_is_adopted_by_stamp_and_keeps_its_rows",
+                                "A stamped legacy database starts and serves the row it held before adoption")],
+        ["F", CASE_ROW("test_f_the_application_never_creates_or_changes_the_schema",
+                                "Source audit of <font name='Courier'>app/</font> for any schema-mutating call, plus behavioural proof that a refused start writes nothing and a second start does not restamp")],
+        ["G", CASE_ROW("test_g_a_revision_this_code_does_not_know_is_refused",
+                                "A forged revision id is refused as <font name='Courier'>unknown_revision</font> and the message lists the chain this code knows")],
+    ], [18 * mm, CONTENT_W - 18 * mm]))
 
     out.append(H2("6.2  The run"))
     out.append(P("Verbatim, from <font name='Courier'>phase12-evidence/02_schema_lifecycle_tests.txt</font>:", "small"))
@@ -112,12 +115,12 @@ def section7():
     rows = [["Module", "Tests", "What it covers"]] + [[f"<font name='Courier'>{m}</font>", c, w]
                                                       for m, c, w in MODULE_COUNTS]
     rows.append(["<b>Total</b>", "<b>67</b>", "60 from Phase 1 and 1.1 unchanged, 7 new in Phase 1.2"])
-    out.append(TBL(rows, [58 * mm, 14 * mm, CONTENT_W - 72 * mm]))
+    out.append(TBL(rows, [66 * mm, 13 * mm, CONTENT_W - 79 * mm]))
 
     out.append(H2("7.3  The one warning"))
     out.append(P("It comes from FastAPI's own telemetry import, is present since Phase 1, and is listed rather than "
                  "suppressed:", "small"))
-    out.append(CODE(pytest_warning()))
+    out.append(CODE(wrap(pytest_warning(), width=96)))
 
     out.append(H2("7.4  The application still serves"))
     out.append(P("A real uvicorn process, migrated database, driven with curl "
@@ -145,7 +148,10 @@ def section8():
          "the dev utility, the documentation and this report"],
     ], [24 * mm, 60 * mm, CONTENT_W - 84 * mm]))
     out.append(SP(4))
-    out.append(P(f"Working tree clean at delivery; {tracked_count()} tracked files."))
+    out.append(P(f"Working tree clean at delivery; {tracked_count()} tracked files. Evidence files 17 to 19 were "
+                 f"captured at the commit above, and the snapshot's HEAD is one commit later: that commit adds those "
+                 f"three files and this rebuilt report, and nothing else. A commit cannot list itself, so it is the only "
+                 f"difference between the log in evidence 17 and the history inside the zip."))
 
     out.append(H2("8.2  Evidence files in this phase"))
     out.append(TBL([
@@ -174,7 +180,7 @@ def section8():
     out.append(H2("8.3  What the snapshot contains"))
     out.append(P("The zip is the whole project including <font name='Courier'>.git</font>, so the history can be "
                  "inspected. Excluded deliberately:", "small"))
-    out.append(BULLETS([
+    out.extend(BULLETS([
         "<font name='Courier'>.venv/</font> - reproducible from the pinned requirements.",
         "<font name='Courier'>__pycache__/</font>, <font name='Courier'>*.pyc</font>, "
         "<font name='Courier'>.pytest_cache/</font> - build artefacts.",
@@ -227,7 +233,7 @@ def section9():
 
 
 def appendices():
-    out = [H1("A", "The three refusal messages in full")]
+    out = [PageBreak(), H1("A", "The three refusal messages in full")]
     out.append(P("Reproduced exactly as the process logged them, one per state. These are the strings a deployment "
                  "operator sees.", "small"))
     for name, title in [

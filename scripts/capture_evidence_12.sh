@@ -195,8 +195,8 @@ PYCREATE
 # --- 08: the documented startup sequence, on a database that does not exist yet
 {
   echo "# the sequence documented in README.md, run in order"
-  echo "\$ python -m pip check          # 1. dependencies installed and consistent"
-  $PY -m pip check 2>&1 | head -5
+  echo "\$ uv pip check --python ./.venv/bin/python     # 1. dependencies installed and consistent"
+  uv pip check --python ./.venv/bin/python 2>&1 | head -5
   echo
   echo "\$ cp .env.example .env        # 2. configure the environment (shown, not executed here)"
   echo "TRACE_DATABASE_URL=$(url sequence)"
@@ -230,13 +230,18 @@ PYCREATE
   echo "\$ grep -rn 'create_all\|drop_all\|create_schema' app/ --include='*.py'"
   grep -rn 'create_all\|drop_all\|create_schema' app/ --include='*.py'
   echo
-  echo "(the only match is the definition of Database.create_schema; no call site exists in app/)"
+  echo "# every match above is a definition or a docstring; no call site exists in app/"
   echo
-  echo "\$ grep -rn 'alembic' app/ --include='*.py'"
-  grep -rn 'alembic' app/ --include='*.py'
+  echo "\$ grep -rn 'create_all\|drop_all\|create_schema' app/ --include='*.py' | grep -v 'app/db/session.py'"
+  grep -rn 'create_all\|drop_all\|create_schema' app/ --include='*.py' | grep -v 'app/db/session.py' \
+    || echo "(no match: outside the definitions in app/db/session.py, nothing in app/ names a schema-creating function)"
   echo
-  echo "\$ grep -rn 'alembic' app/main.py app/api/ app/core/ app/db/session.py app/db/models.py"
-  grep -rn 'alembic' app/main.py app/api/ app/core/ app/db/session.py app/db/models.py || echo "(no match: the request path and the lifespan never touch Alembic)"
+  echo "\$ grep -rn 'import alembic\|from alembic' app/ --include='*.py'"
+  grep -rn 'import alembic\|from alembic' app/ --include='*.py' || echo "(no match)"
+  echo
+  echo "\$ grep -rn 'import alembic\|from alembic' app/ --include='*.py' | grep -v 'app/db/migrations.py'"
+  grep -rn 'import alembic\|from alembic' app/ --include='*.py' | grep -v 'app/db/migrations.py' \
+    || echo "(no match: Alembic is imported only by app/db/migrations.py, which no application module imports)"
   echo
   echo "\$ grep -rn 'create_schema' app/main.py"
   grep -rn 'create_schema' app/main.py || echo "(no match: the lifespan no longer creates the schema)"
@@ -264,8 +269,8 @@ PYCREATE
 
 # --- 11: dependency inventory
 {
-  echo "\$ python -m pip list"
-  $PY -m pip list 2>&1
+  echo "\$ uv pip list --format=freeze | wc -l     # installed packages"
+  uv pip list --format=freeze --python ./.venv/bin/python 2>&1 | wc -l
   echo
   echo "\$ uv pip check --python ./.venv/bin/python"
   uv pip check --python ./.venv/bin/python 2>&1
