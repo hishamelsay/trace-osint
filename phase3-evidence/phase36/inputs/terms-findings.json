@@ -3,7 +3,7 @@
   "_note": "One row per platform in platform_docs-b3f6458a.json. The class says what the quoted clause does, and only a class a quoted clause can support is used. The quote itself is in clause-reads.json (read from the live page on 2026-12-05) or, where that page could not be read, in the documentation capture. reviewer_note is required wherever the clause does not settle whether this check is permitted, or wherever the class needed a judgment the text does not force.",
   "classes": {
     "prohibits_automated_access": "the clause prohibits automated access, with no carve-out",
-    "prohibits_without_permission": "the clause prohibits automated access unless the platform has given prior written permission",
+    "prohibits_without_permission": "the clause gates automated access behind the platform's prior written permission, and does not say whether a call through its published interface is permitted",
     "prohibits_automated_access_except_api": "the clause prohibits automated access except through the platform's own APIs",
     "restricts_to_published_interfaces": "the clause limits access to the platform's published interfaces",
     "restricts_copying_and_use": "the clause restricts copying, downloading or storing public content rather than access",
@@ -72,8 +72,8 @@
       "terms_url": "https://www.dailymotion.com/legal/terms",
       "terms_status": "quote",
       "clause_source": "live_read",
-      "settles_access_question": true,
-      "reviewer_note": "The earlier record quoted the preceding sentence, which says automated access endangers the service but prohibits nothing. The operative sentence is the next one, quoted here."
+      "settles_access_question": false,
+      "reviewer_note": "The clause gates access: automated processes are prohibited \"without a prior written approval of Dailymotion\". It does not say a call through the published interface is forbidden, so it does not settle this check; what would satisfy the gate is Dailymotion's written approval, which a default run does not have."
     },
     {
       "platform": "deviantart",
@@ -269,8 +269,8 @@
       "terms_url": "https://www.tumblr.com/policy/en/terms-of-service",
       "terms_status": "quote",
       "clause_source": "live_read",
-      "settles_access_question": true,
-      "reviewer_note": "Clause (d) prohibits scraping under a \"without express prior written permission\" preamble, and clause (c) limits access to the published interfaces.",
+      "settles_access_question": false,
+      "reviewer_note": "The clause is a gate: \"You may not, without express prior written permission, do any of the following\", and item (c) of the same list forbids reaching the Services by any means other than Tumblr's published interfaces while item (d) prohibits scraping. It does not settle whether a call through a published interface is permitted; what would satisfy the gate is Tumblr's express prior written permission, which a default run does not have.",
       "reviewer_reading": {
         "documents": "Tumblr API License Agreement",
         "reading": [
@@ -311,8 +311,8 @@
       "terms_url": "https://www.youtube.com/t/terms",
       "terms_status": "quote",
       "clause_source": "live_read",
-      "settles_access_question": true,
-      "reviewer_note": "The carve-outs are public search engines and YouTube's prior written permission; this sentence has no API carve-out."
+      "settles_access_question": false,
+      "reviewer_note": "The clause is about automated means and carries a permission route: it prohibits them \"except (a) ... public search engines ... or (b) with YouTube's prior written permission\". It gates access rather than prohibiting it and does not say whether a call through the published interface is permitted; what would satisfy the gate is YouTube's prior written permission, which a default run does not have."
     }
   ],
   "hold": {

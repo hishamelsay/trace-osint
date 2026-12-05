@@ -288,7 +288,7 @@ What is documented about each of them, and what is not:
 
 These 17 platforms are held out until the user answers, and the hold does not depend on the class: it was set by the user's open question, not by what the clauses say. 14 of them also answered cleanly enough that the terms are the only thing holding them out. The classes below were derived one row at a time from that row's own sentence, and only a class a quoted clause can support is used. **prohibits_automated_access 4 (codewars, flickr, kaggle, soundcloud); prohibits_without_permission 3 (dailymotion, tumblr, youtube); prohibits_automated_access_except_api 1 (vimeo); restricts_to_published_interfaces 1 (bitbucket); restricts_copying_and_use 3 (serverfault, stackoverflow, superuser); requires_written_consent 1 (goodreads); restricts_data_collection 2 (dribbble, itch.io); restricts_purpose 1 (spotify); does_not_govern 1 (deviantart).**
 
-Only 8 of the 17 clauses prohibit the access this check would make. The rest restrict something else - volume, copying, purpose, collection - or were read and do not settle the question, and each of those rows records what its clause does say instead. Nothing here is a legal opinion: it records the sentence and who read it.
+Only 5 of the 17 clauses prohibit the access this check would make. 3 more gate it behind a permission the platform could grant and do not say whether a call through the published interface is permitted. The rest restrict something else - volume, copying, purpose, collection - or were read and do not govern this. Every row that does not settle the question records what its clause does say and, where there is one, what would satisfy the gate. The classification is a reading of each clause, dated 2026-12-05, and not a legal opinion. The guard in the script checks marker words and the presence of a note, not meaning: it can refuse a class the clause's words cannot support, and it cannot tell whether the reading itself is right, so a row that passes it is a row someone read and wrote down.
 
 **bitbucket** (tier A) - https://www.atlassian.com/legal/acceptable-use-policy
 
@@ -314,9 +314,9 @@ Only 8 of the 17 clauses prohibit the access this check would make. The rest res
 
 - Read from the live page on 2026-12-05, quoted verbatim:
     - "Access by means of automated processes is expressly prohibited without a prior written approval of Dailymotion."
-- Class: `prohibits_without_permission` - the clause prohibits automated access unless the platform has given prior written permission.
-- Does the clause settle whether this check is permitted? Yes: it forbids the access this check would make.
-- Reviewer note: The earlier record quoted the preceding sentence, which says automated access endangers the service but prohibits nothing. The operative sentence is the next one, quoted here.
+- Class: `prohibits_without_permission` - the clause gates automated access behind the platform's prior written permission, and does not say whether a call through its published interface is permitted.
+- Does the clause settle whether this check is permitted? No.
+- Reviewer note: The clause gates access: automated processes are prohibited "without a prior written approval of Dailymotion". It does not say a call through the published interface is forbidden, so it does not settle this check; what would satisfy the gate is Dailymotion's written approval, which a default run does not have.
 
 **deviantart** (tier C) - https://www.deviantart.com/about/policy/service/
 
@@ -431,9 +431,9 @@ Only 8 of the 17 clauses prohibit the access this check would make. The rest res
     - "You may not, without express prior written permission, do any of the following while accessing or using the Services:"
     - "(c) access or search or attempt to access or search the Services by any means (automated or otherwise) other than through our currently available, published interfaces that are provided by Tumblr (and only pursuant to those terms and conditions) or unless permitted by Tumblr's robots.txt file or other robot exclusion mechanisms;"
     - "(d) scrape the Services, and particularly scrape Content (as defined below) from the Services;"
-- Class: `prohibits_without_permission` - the clause prohibits automated access unless the platform has given prior written permission.
-- Does the clause settle whether this check is permitted? Yes: it forbids the access this check would make.
-- Reviewer note: Clause (d) prohibits scraping under a "without express prior written permission" preamble, and clause (c) limits access to the published interfaces.
+- Class: `prohibits_without_permission` - the clause gates automated access behind the platform's prior written permission, and does not say whether a call through its published interface is permitted.
+- Does the clause settle whether this check is permitted? No.
+- Reviewer note: The clause is a gate: "You may not, without express prior written permission, do any of the following", and item (c) of the same list forbids reaching the Services by any means other than Tumblr's published interfaces while item (d) prohibits scraping. It does not settle whether a call through a published interface is permitted; what would satisfy the gate is Tumblr's express prior written permission, which a default run does not have.
 - Read on 2026-12-05: Tumblr API License Agreement (the reviewer's reading, not a quotation except where text is in quotes):
     - The API agreement requires an API key.
     - API agreement section 9 bars enabling anyone to "investigate, track, monitor, surveil, profile" users.
@@ -455,9 +455,9 @@ Only 8 of the 17 clauses prohibit the access this check would make. The rest res
 
 - Read from the live page on 2026-12-05, quoted verbatim:
     - "access the Service using any automated means (such as robots, botnets or scrapers) except (a) in the case of public search engines, in accordance with YouTube’s robots.txt file; or (b) with YouTube’s prior written permission;"
-- Class: `prohibits_without_permission` - the clause prohibits automated access unless the platform has given prior written permission.
-- Does the clause settle whether this check is permitted? Yes: it forbids the access this check would make.
-- Reviewer note: The carve-outs are public search engines and YouTube's prior written permission; this sentence has no API carve-out.
+- Class: `prohibits_without_permission` - the clause gates automated access behind the platform's prior written permission, and does not say whether a call through its published interface is permitted.
+- Does the clause settle whether this check is permitted? No.
+- Reviewer note: The clause is about automated means and carries a permission route: it prohibits them "except (a) ... public search engines ... or (b) with YouTube's prior written permission". It gates access rather than prohibiting it and does not say whether a call through the published interface is permitted; what would satisfy the gate is YouTube's prior written permission, which a default run does not have.
 
 A keyed client would be a different proposition for the Stack Exchange sites in particular: their API terms set no restriction on purpose and impose no academic or commercial condition, which is why their row is classed as a copying restriction rather than a prohibition. Nothing in this catalog uses such a client yet.
 

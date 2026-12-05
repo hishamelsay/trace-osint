@@ -80,12 +80,33 @@ CARVE_WORDS = (
     "approval",
 )
 #: Classes that say the clause forbids the access this check would make. Only these may
-#: carry settles_access_question = true.
+#: carry settles_access_question = true. A class that gates access behind a permission the
+#: platform could grant is not one of them: it does not say a call through the published
+#: interface is forbidden, so its rows record settles = false and name the gate.
 SETTLING_CLASSES = (
     "prohibits_automated_access",
-    "prohibits_without_permission",
     "prohibits_automated_access_except_api",
 )
+#: Every class that says the clause prohibits automated access. A clause with this shape
+#: may not be filed under a weaker class.
+PROHIBITION_CLASSES = SETTLING_CLASSES + ("prohibits_without_permission",)
+#: Words that make a quoted clause read as an outright prohibition of automated access.
+PROHIBITION_VERBS = (
+    "prohibited",
+    "forbidden",
+    "must not",
+    "may not",
+    "will not",
+    "shall not",
+    "not permitted",
+    "not allowed",
+)
+
+#: The exemptions a row may claim when a marker check refuses it, and why each exists.
+#: A row that claims one has to name it here and give its own justification, so an
+#: exception is a decision someone can read rather than free text that switches a check
+#: off. A reviewer note never excuses a failed check.
+EXEMPTIONS: dict[str, str] = {}
 
 
 def clause_text(quote: str) -> str:
@@ -94,7 +115,19 @@ def clause_text(quote: str) -> str:
 
 
 def has(text: str, words: tuple[str, ...]) -> bool:
-    return any(word in text for word in words)
+    """Whether any marker appears as a word, not as a substring of another word.
+
+    "bot" must not match inside "both" and "scrap" must still match "scraping", so the
+    match starts on a word boundary and, for markers short enough to hide inside ordinary
+    words, also ends on one.
+    """
+    for word in words:
+        pattern = r"\b" + re.escape(word)
+        if len(word) <= 3:
+            pattern += r"\b"
+        if re.search(pattern, text):
+            return True
+    return False
 
 
 #: What each class claims about a quoted clause, as a check the generator can run. A class
@@ -140,25 +173,37 @@ def check_classification(
     """Refuse a classification the quoted clauses cannot support.
 
     A regenerate-and-diff test catches a changed file, not a wrong one, so the class of
-    every row is checked against its own quoted sentence here. Where a marker check can
-    decide, it refuses the row outright; where it cannot, the row must carry a reviewer
-    note saying why, so a class cannot change without someone writing the reason down.
+    every row is checked against its own quoted sentence here. The check reads marker
+    words, not meaning: it can refuse a class the clause's words cannot support, and it
+    cannot tell whether the reading itself is right. A failed check is refused outright; a
+    reviewer note never excuses one, and a real exception has to be a named exemption from
+    EXEMPTIONS with its own justification, so it is a recorded decision rather than text
+    that switches the check off.
     """
     unknown_hold = sorted(set(hold) - set(classified))
     if unknown_hold:
         raise SystemExit(
             "the hold list names platforms with no classification: " + ", ".join(unknown_hold)
         )
-    # A class has to be something the quoted clause can support. Where a marker check can
-    # decide that, it runs here and refuses the row; where it cannot, the row has to carry
-    # a reviewer note, so a class can never change without someone writing down why. The
-    # test that compares the generated section to the committed one catches a changed file,
-    # not a wrong one, so this is the guard that has to hold.
     for name, row in classified.items():
         kind = row["class"]
         note = (row.get("reviewer_note") or "").strip()
         source = row.get("clause_source")
         quote = quote_for(name, row, docs, reads)
+        exemption = row.get("exemption")
+        if exemption is not None:
+            if not isinstance(exemption, dict):
+                raise SystemExit(
+                    f"{name}: the exemption has to be an object with a name and a justification"
+                )
+            key = exemption.get("name")
+            if key not in EXEMPTIONS:
+                raise SystemExit(
+                    f"{name}: unknown exemption {key!r}; only the exemptions recorded in the "
+                    "script's EXEMPTIONS exist"
+                )
+            if not (exemption.get("justification") or "").strip():
+                raise SystemExit(f"{name}: exemption {key!r} needs its own justification")
         if source not in (None, "live_read", "capture"):
             raise SystemExit(f"{name}: unknown clause_source {source!r}")
         if kind == "no_clause_found":
@@ -171,17 +216,34 @@ def check_classification(
         if not quote:
             raise SystemExit(f"{name}: class {kind} but no clause is quoted for it")
         text = clause_text(quote)
-        if has(text, VOLUME_WORDS) and kind in SETTLING_CLASSES:
-            raise SystemExit(
-                f"{name}: the quoted clause reads as a volume or excess limit, so it cannot "
-                f"be classed {kind}"
+
+        failures: list[str] = []
+        if has(text, VOLUME_WORDS) and kind in PROHIBITION_CLASSES:
+            failures.append(
+                f"the quoted clause reads as a volume or excess limit, so it cannot be classed {kind}"
+            )
+        if (
+            has(text, PROHIBITION_VERBS)
+            and has(text, AUTOMATION_WORDS)
+            and not has(text, CARVE_WORDS)
+            and not has(text, VOLUME_WORDS)
+            and kind not in PROHIBITION_CLASSES
+        ):
+            failures.append(
+                "the quoted clause prohibits automated access outright, so it cannot be filed "
+                f"under the weaker class {kind}"
             )
         rule = RULES.get(kind)
-        if rule is not None and not rule(text) and not note:
+        if rule is not None and not rule(text):
+            failures.append(f"the quoted clause does not have the shape {kind} claims")
+        if failures and not exemption:
             raise SystemExit(
-                f"{name}: the quoted clause does not have the shape {kind} claims, and no "
-                "reviewer_note records why the class was chosen anyway"
+                f"{name}: "
+                + "; ".join(failures)
+                + ". A reviewer note does not excuse a failed check; a real exception has to be "
+                "a named exemption with its own justification."
             )
+
         if kind == "does_not_govern" and not note:
             raise SystemExit(
                 f"{name}: class does_not_govern is a judgment about what the clause "
@@ -399,7 +461,8 @@ def main() -> None:
         f"{kind} {len(names)} ({', '.join(sorted(names))})"
         for kind, names in ((k, by_class[k]) for k in classes if k in by_class)
     )
-    settling = sum(len(by_class.get(kind, [])) for kind in SETTLING_CLASSES)
+    settling = sum(1 for v in held if classified[v["platform"]]["settles_access_question"])
+    gated = len(by_class.get("prohibits_without_permission", []))
     add(
         f"These {len(held)} platforms are held out until the user answers, and the hold does not "
         f"depend on the class: it was set by the user's open question, not by what the clauses "
@@ -412,9 +475,15 @@ def main() -> None:
     add("")
     add(
         f"Only {settling} of the {len(held)} clauses prohibit the access this check would make. "
-        "The rest restrict something else - volume, copying, purpose, collection - or were read "
-        "and do not settle the question, and each of those rows records what its clause does say "
-        "instead. Nothing here is a legal opinion: it records the sentence and who read it."
+        f"{gated} more gate it behind a permission the platform could grant and do not say whether "
+        "a call through the published interface is permitted. The rest restrict something else - "
+        "volume, copying, purpose, collection - or were read and do not govern this. Every row "
+        "that does not settle the question records what its clause does say and, where there is "
+        "one, what would satisfy the gate. The classification is a reading of each clause, dated "
+        "2026-12-05, and not a legal opinion. The guard in the script checks marker words and the "
+        "presence of a note, not meaning: it can refuse a class the clause's words cannot support, "
+        "and it cannot tell whether the reading itself is right, so a row that passes it is a row "
+        "someone read and wrote down."
     )
     add("")
     for v in sorted(held, key=lambda row: row["platform"]):

@@ -71,9 +71,9 @@ def test_the_script_refuses_to_run_without_its_evidence(tmp_path: Path) -> None:
         raise AssertionError("the script built a section from evidence it does not have")
 
 
-def _check(rows: list[dict], quotes: dict[str, str]) -> None:
+def _check(rows: list[dict], quotes: dict[str, str], module: object | None = None) -> None:
     """Run the classification guard over synthetic rows."""
-    module = _script()
+    module = module or _script()
     classified = {row["platform"]: row for row in rows}
     docs = {
         row["platform"]: {"tos": {"url": "https://example.test/terms", "quote": ""}}
@@ -112,14 +112,89 @@ def test_a_row_with_a_quoted_clause_cannot_be_no_clause_found() -> None:
     assert "no_clause_found" in str(error.value)
 
 
-def test_a_class_whose_shape_check_fails_needs_a_reviewer_note() -> None:
+def test_a_reviewer_note_does_not_excuse_a_failed_check() -> None:
+    """A note is a reason for a judgment, not a switch that turns a check off."""
     with pytest.raises(SystemExit) as error:
-        _check([_row(reviewer_note="")], {"demo": "This clause says nothing about access."})
-    assert "reviewer_note" in str(error.value)
+        _check(
+            [_row(**{"class": "restricts_purpose"})],
+            {"demo": "This clause says nothing about access."},
+        )
+    assert "does not excuse a failed check" in str(error.value)
+
+
+def test_an_exemption_has_to_be_one_the_script_records() -> None:
+    with pytest.raises(SystemExit) as error:
+        _check(
+            [
+                _row(
+                    **{
+                        "class": "restricts_purpose",
+                        "exemption": {"name": "trust me", "justification": "because"},
+                    }
+                )
+            ],
+            {"demo": "This clause says nothing about access."},
+        )
+    assert "unknown exemption" in str(error.value)
+
+
+def test_a_recorded_exemption_with_its_justification_is_allowed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script()
+    monkeypatch.setitem(module.EXEMPTIONS, "demo-exception", "why the marker check cannot apply")
+    rows = [
+        _row(
+            **{
+                "class": "restricts_purpose",
+                "exemption": {"name": "demo-exception", "justification": "read by hand"},
+            }
+        )
+    ]
+    _check(rows, {"demo": "This clause says nothing about access."}, module)
 
 
 def test_a_documented_judgment_is_allowed() -> None:
     _check([_row()], {"demo": "This clause says nothing about access."})
+
+
+def test_markers_match_words_not_substrings() -> None:
+    """"bot" inside "both" is not an automation marker; "robots" still is."""
+    with pytest.raises(SystemExit):
+        _check(
+            [_row(**{"class": "prohibits_automated_access", "settles_access_question": True})],
+            {"demo": "Both parties agree to the terms."},
+        )
+    _check(
+        [_row(**{"class": "prohibits_automated_access", "settles_access_question": True})],
+        {"demo": "Automated agents, robots and spiders are prohibited."},
+    )
+
+
+def test_an_outright_prohibition_cannot_be_filed_under_a_weaker_class() -> None:
+    with pytest.raises(SystemExit) as error:
+        _check(
+            [_row(**{"class": "restricts_purpose"})],
+            {"demo": "Automated access to the Services is prohibited."},
+        )
+    assert "weaker class" in str(error.value)
+
+
+def test_a_permission_gate_cannot_settle_the_question() -> None:
+    with pytest.raises(SystemExit) as error:
+        _check(
+            [
+                _row(
+                    **{
+                        "class": "prohibits_without_permission",
+                        "settles_access_question": True,
+                        "reviewer_note": "a gate, not a prohibition",
+                    }
+                )
+            ],
+            {"demo": "Automated access is prohibited without our prior written permission."},
+        )
+    assert "cannot settle" in str(error.value)
 
 
 def test_only_a_prohibition_class_can_settle_the_access_question() -> None:
