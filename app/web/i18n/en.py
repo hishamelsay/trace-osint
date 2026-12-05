@@ -271,7 +271,10 @@ STRINGS = {
         "pill_failed": "Failed", "pill_pending": "Not started",
         "ended_complete": "Scan complete: {ok} answered, {bad} could not be checked or did not finish, out of {total} checks.",
         "ended_early": "Run ended early: ",
-        "banner_noanswer": "Complete, but {bad} check(s) gave no answer.",
+        # a plural pair, the same words the report page uses, never a "(s)" in the interface
+        "banner_noanswer_one": "Complete, but {bad} check gave no answer.",
+        "banner_noanswer_other": "Complete, but {bad} checks gave no answer.",
+        "banner_noanswer_body": "{failed} failed, {interrupted} interrupted, {cancelled} cancelled. These are not negative results.",
         "banner_early": "Run ended early. Results are partial.",
         "banner_notneg": " These are not negative results.",
         # the kind tag in the search card, lower case on purpose (it labels what will be sent)

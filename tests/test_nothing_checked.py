@@ -9,6 +9,7 @@ state that fact instead of a score.
 
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
@@ -152,3 +153,62 @@ async def test_the_document_of_a_run_that_asked_nothing_states_the_fact(
     assert response.status_code == 200, response.text
     assert NOTHING_HEAD in response.text
     assert "out of 0 checks" not in response.text
+
+
+# ---------------------------------------------------------- no placeholder ever reaches the screen
+
+
+def test_no_string_carries_a_plural_placeholder() -> None:
+    """A "(s)" is a placeholder the interface never resolved. The catalogue has none."""
+    from app.web.i18n.en import STRINGS
+
+    blob = json.dumps(STRINGS)
+    assert "(s)" not in blob
+
+
+def test_the_no_answer_band_pluralises_like_the_report_page() -> None:
+    from app.web.i18n.en import STRINGS
+
+    js = STRINGS["js"]
+    assert js["banner_noanswer_one"].format(bad=1) == "Complete, but 1 check gave no answer."
+    assert js["banner_noanswer_other"].format(bad=3) == "Complete, but 3 checks gave no answer."
+    # The head the server renders uses the same plural pair as the report page.
+    assert STRINGS["banner_noanswer_head"].format(n=1, noun="check") == (
+        "Complete, but 1 check gave no answer."
+    )
+    assert STRINGS["banner_noanswer_head"].format(n=3, noun="checks") == (
+        "Complete, but 3 checks gave no answer."
+    )
+
+
+SCRIPT = re.compile(r"<script\b.*?</script>", re.S)
+STYLE = re.compile(r"<style\b.*?</style>", re.S)
+
+
+async def test_no_page_leaves_a_placeholder_on_screen(client: AsyncClient, db: Database) -> None:
+    """Every screen, with a run that has answers: no stray brace, no "(s)"."""
+    from app.core.states import FindingState
+    from tests.test_pages import make_run
+
+    first = await make_run(db, [("github", FindingState.FOUND), ("gitlab", FindingState.NOT_FOUND)])
+    second = await make_run(db, [("github", FindingState.NOT_FOUND), ("gitlab", FindingState.UNKNOWN)])
+    quiet = await make_quiet_run(db)
+
+    pages = [
+        "/",
+        "/investigations",
+        f"/investigations/{first}",
+        f"/investigations/{first}/live",
+        f"/investigations/{first}/audit",
+        f"/investigations/{first}/document",
+        f"/investigations/{quiet}",
+        f"/investigations/{quiet}/live",
+        f"/investigations/{quiet}/document",
+        f"/diff?a={first}&b={second}",
+    ]
+    for path in pages:
+        response = await client.get(path, follow_redirects=True)
+        assert response.status_code == 200, path
+        visible = STYLE.sub("", SCRIPT.sub("", response.text))
+        assert "(s)" not in visible, path
+        assert "{" not in visible, path

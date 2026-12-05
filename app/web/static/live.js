@@ -79,8 +79,16 @@
     else if (p.status === "completed" && bad === 0) { if (banner) { banner.hidden = true; } }
     else {
       if (banner) { banner.hidden = false; }
-      if (head) { head.textContent = p.status === "completed" ? t("banner_noanswer", { bad: bad }) : t("banner_early"); }
-      if (body) { body.textContent = t("banner_notneg"); }
+      if (head) {
+        head.textContent = p.status === "completed"
+          ? t(bad === 1 ? "banner_noanswer_one" : "banner_noanswer_other", { bad: bad })
+          : t("banner_early");
+      }
+      if (body) {
+        body.textContent = " " + (p.status === "completed"
+          ? t("banner_noanswer_body", { failed: p.failed_tasks, interrupted: p.interrupted_tasks || 0, cancelled: p.cancelled_tasks })
+          : t("banner_notneg"));
+      }
     }
     conn("closed", t("finished_note"));
   }
