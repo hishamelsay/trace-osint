@@ -9,10 +9,27 @@
 {% block title %}{{ S['live_title'].format(name=inv.label or inv.id) }}{% endblock %}
 
 {% block banner %}
-<div class="band" id="live-banner" role="status" {% if ps == 'completed' %}hidden{% endif %}>
-  <div class="wrap"><strong id="live-banner-head">{% if ps in ('cancelled','failed') %}{{ S['live_band_ended_head'] }}{% else %}{{ S['live_band_running_head'] }}{% endif %}</strong>
-  <span id="live-banner-body"> {% if ps in ('running','pending') %}{{ S['live_band_running_body'] }}{% endif %}</span></div>
+{% set no_answer = progress.failed_tasks + progress.interrupted_tasks + progress.cancelled_tasks %}
+{% if ps in ('pending', 'running') %}
+<div class="band" id="live-banner" role="status">
+  <div class="wrap"><strong id="live-banner-head">{{ S['live_band_running_head'] }}</strong>
+  <span id="live-banner-body"> {{ S['live_band_running_body'] }}</span></div>
 </div>
+{% elif ps == 'completed' and progress.total_tasks == 0 %}
+{#- Nothing was asked, so nothing is partial and nothing failed. Saying "in progress" or
+    "results are partial" here would describe a run that never happened. -#}
+<div class="band" id="live-banner" role="status">
+  <div class="wrap"><strong id="live-banner-head">{{ S['nothing_head'] }}</strong>
+  <span id="live-banner-body"> {{ S['nothing_body'] }}</span></div>
+</div>
+{% elif ps == 'completed' and no_answer == 0 %}
+{#- a clean finish has nothing to warn about: no band at all -#}
+{% else %}
+<div class="band" id="live-banner" role="status">
+  <div class="wrap"><strong id="live-banner-head">{% if ps == 'completed' %}{{ S['banner_noanswer_head'].format(n=no_answer, noun=pl(no_answer, 'check')) }}{% else %}{{ S['live_band_ended_head'] }}{% endif %}</strong>
+  <span id="live-banner-body"> {% if ps == 'completed' %}{{ S['banner_noanswer_body'].format(failed=progress.failed_tasks, interrupted=progress.interrupted_tasks, cancelled=progress.cancelled_tasks) }}{% endif %}</span></div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -28,7 +45,8 @@
     </div>
     <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.progress_percent }}" aria-label="{{ S['live_checks_progress'] }}" id="meter"><div id="meter-fill" class="meter-fill" style="width: {{ progress.progress_percent }}%"></div></div>
     <p id="status-line" aria-live="polite">
-      {%- if progress.total_tasks == 0 and ps in ('running','pending') %}{{ S['live_running_checks'] }}
+      {%- if ps == 'completed' and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}
+      {%- elif progress.total_tasks == 0 and ps in ('running','pending') %}{{ S['live_running_checks'] }}
       {%- elif ps in ('running','pending') %}{{ S['live_checked'].format(done=progress.completed_tasks, total=progress.total_tasks) }}
       {%- else %}{{ S['live_finished'].format(done=progress.completed_tasks, total=progress.total_tasks) }}{% endif -%}
     </p>

@@ -40,6 +40,7 @@ from app.api.schemas import (
 )
 from app.api.validation import normalise_operator, normalise_source_selection, normalise_targets
 from app.audit import record_deletion, record_investigation_created
+from app.collectors.registry import CollectorRegistry
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateLimitedError
 from app.core.states import InvestigationStatus
 from app.results.diff import DiffResult, RunContext, RunSide, build_diff
@@ -82,7 +83,27 @@ async def create_investigation(
             details={"max_targets": settings.max_targets_per_investigation},
         )
     specs = normalise_targets(payload.targets, settings)
-    selected = normalise_source_selection(payload.sources, await sources.list())
+    source_rows = await sources.list()
+    selected = normalise_source_selection(payload.sources, source_rows)
+    registry = CollectorRegistry.default()
+    admitted = [source for source in source_rows if source.enabled]
+    checkable = {
+        spec.kind.value
+        for spec in specs
+        if any(registry.supports_kind(source.name, spec.kind.value) for source in admitted)
+    }
+    if not checkable:
+        raise BadRequestError(
+            "No admitted platform can answer for this kind of identifier, so nothing would be "
+            "checked. Nothing was created.",
+            details={
+                "kinds": sorted({spec.kind.value for spec in specs}),
+                "admitted_platforms": len(admitted),
+                # The normalised targets travel with the refusal so a caller can see the
+                # exact values that were read (lower-cased, region-parsed) and fix them.
+                "targets": [{"kind": spec.kind.value, "value": spec.value} for spec in specs],
+            },
+        )
     operator = normalise_operator(payload.operator)
     investigation = await repository.create(
         specs,

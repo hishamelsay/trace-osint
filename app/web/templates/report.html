@@ -39,9 +39,9 @@ body{max-width:900px;margin:0 auto;padding:24px}
   </button>
 </div>
 
-{% if s != 'completed' or no_answer %}
+{% if s != 'completed' or no_answer or (progress and progress.total_tasks == 0) %}
 <div class="band" role="status"><div style="padding:12px 16px"><strong>
-  {%- if s == 'pending' %}{{ S['banner_pending'] }}{% elif s == 'running' %}{{ S['banner_running'] }}{% elif s == 'cancelled' %}{{ S['banner_cancelled'] }}{% elif s == 'failed' %}{{ S['banner_failed'] }}{% else %}{{ S['banner_noanswer_head'].format(n=no_answer, noun=pl(no_answer, 'check')) }} {{ S['banner_noanswer_body'].format(failed=(progress.failed_tasks if progress else 0), interrupted=(progress.interrupted_tasks if progress else 0), cancelled=(progress.cancelled_tasks if progress else 0)) }}{% endif -%}
+  {%- if s == 'pending' %}{{ S['banner_pending'] }}{% elif s == 'running' %}{{ S['banner_running'] }}{% elif s == 'cancelled' %}{{ S['banner_cancelled'] }}{% elif s == 'failed' %}{{ S['banner_failed'] }}{% elif progress and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}{% else %}{{ S['banner_noanswer_head'].format(n=no_answer, noun=pl(no_answer, 'check')) }} {{ S['banner_noanswer_body'].format(failed=(progress.failed_tasks if progress else 0), interrupted=(progress.interrupted_tasks if progress else 0), cancelled=(progress.cancelled_tasks if progress else 0)) }}{% endif -%}
 </strong></div></div>
 {% endif %}
 
@@ -56,7 +56,7 @@ body{max-width:900px;margin:0 auto;padding:24px}
   <div><b>{{ ns.nf }}</b><span>{{ S['not_found'] }}</span></div>
   <div class="s-cnc"><b>{{ ns.cnc }}</b><span>{{ S['cnc'] }}</span></div>
 </div>
-<p class="hint">{% if s == 'completed' %}{{ S['doc_complete_line'].format(found=ns.found, cnc=ns.cnc, total=(progress.total_tasks if progress else inv.findings|length)) }}{% else %}{{ S['doc_partial_line'].format(n=inv.findings|length) }}{% endif %}</p>
+<p class="hint">{% if s == 'completed' and progress and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}{% elif s == 'completed' %}{{ S['doc_complete_line'].format(found=ns.found, cnc=ns.cnc, total=(progress.total_tasks if progress else inv.findings|length)) }}{% else %}{{ S['doc_partial_line'].format(n=inv.findings|length) }}{% endif %}</p>
 
 {% for key in ['found','cnc','not_found'] %}
   {% set grp = [] %}{% for f in inv.findings %}{% if outcome(f.state) == key %}{% set _ = grp.append(f) %}{% endif %}{% endfor %}

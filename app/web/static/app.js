@@ -121,6 +121,9 @@
     var value = input.value.trim(), kind = detect(value);
     if (!value) { say(t("type_first")); input.focus(); return; }
     if (!$("#consent").checked) { say(t("tick_consent")); return; }
+    // Nothing can answer for this kind: refuse before a run exists, rather than
+    // creating one that asks nobody anything and then reporting "complete".
+    if (supported.length && supported.indexOf(kind) === -1) { say(t("kind_blocked", { kind: kind })); input.focus(); return; }
     var api = form.getAttribute("data-api");
     var body = { targets: [{ kind: kind, value: value }], consent: true };
     var label = form.elements["label"].value.trim(), op = form.elements["operator"].value.trim();

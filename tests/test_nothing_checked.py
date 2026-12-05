@@ -1,0 +1,152 @@
+"""A run that asks nobody anything must say so, and must not be created at all.
+
+2026-12-05: an email target was accepted, a run was created, and the page then
+said "Finished: 0 of 0 checks." while a progress banner claimed the run was still
+going. Nothing could answer for an email address, so the honest outcome is to
+refuse the run up front, and, for any run that still ends up with no checks, to
+state that fact instead of a score.
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+from httpx import AsyncClient
+
+from app.core.states import InvestigationStatus, TargetKind
+from app.db.repositories import InvestigationRepository, TargetSpec
+from app.db.session import Database
+
+BANNER = re.compile(r'<div class="band" id="live-banner".*?</div>\s*</div>', re.S)
+
+
+def banner(html: str) -> str:
+    """The visible progress band only: the script bundle also carries the running words."""
+    match = BANNER.search(html)
+    assert match is not None, "the live page has no banner"
+    return match.group(0)
+
+
+NOTHING_HEAD = "Nothing was checked."
+NOTHING_BODY = "No admitted platform can answer for this kind of identifier"
+
+
+async def make_quiet_run(db: Database, *, status: str = "completed") -> str:
+    """A run whose only target no admitted platform can answer for."""
+    async with db.transaction() as session:
+        investigations = InvestigationRepository(session)
+        investigation = await investigations.create(
+            [TargetSpec(kind=TargetKind.EMAIL, value="person@example.com")], label="quiet run"
+        )
+        await investigations.set_status(investigation.id, InvestigationStatus(status))
+        return investigation.id
+
+
+async def test_an_email_run_is_refused_before_it_exists(client: AsyncClient) -> None:
+    """The API says why, and leaves no run behind."""
+    response = await client.post(
+        "/api/investigations",
+        json={"targets": [{"kind": "email", "value": "person@example.com"}]},
+    )
+
+    assert response.status_code == 400, response.text
+    error = response.json()["error"]
+    assert error["code"] == "bad_request"
+    assert NOTHING_BODY in error["message"]
+    assert error["details"]["kinds"] == ["email"]
+
+    listed = await client.get("/api/investigations")
+    assert listed.json()["total"] == 0
+
+
+@pytest.mark.parametrize("kind,value", [("phone", "+201001234567"), ("email", "a@b.co")])
+async def test_every_unanswerable_kind_is_refused(client: AsyncClient, kind: str, value: str) -> None:
+    response = await client.post("/api/investigations", json={"targets": [{"kind": kind, "value": value}]})
+
+    assert response.status_code == 400, response.text
+    assert response.json()["error"]["details"]["kinds"] == [kind]
+
+
+async def test_a_username_run_is_still_created(client: AsyncClient) -> None:
+    """The normal path is untouched."""
+    response = await client.post(
+        "/api/investigations", json={"targets": [{"kind": "username", "value": "octocat"}]}
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["targets"][0]["kind"] == "username"
+
+
+async def test_a_mixed_run_is_created_because_something_can_answer(
+    client: AsyncClient,
+) -> None:
+    response = await client.post(
+        "/api/investigations",
+        json={
+            "targets": [
+                {"kind": "username", "value": "octocat"},
+                {"kind": "email", "value": "person@example.com"},
+            ]
+        },
+    )
+
+    assert response.status_code == 201, response.text
+
+
+async def test_the_live_page_of_a_run_that_asked_nothing_states_the_fact(
+    client: AsyncClient, db: Database
+) -> None:
+    investigation_id = await make_quiet_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}/live")
+
+    assert response.status_code == 200, response.text
+    text = response.text
+    assert NOTHING_HEAD in text
+    assert NOTHING_BODY in text
+    # Nothing is in progress and nothing is partial, so nothing may say so.
+    band = banner(text)
+    assert NOTHING_HEAD in band
+    assert "Run in progress" not in band
+    assert "Results are partial" not in band
+    assert "Finished: 0 of 0" not in text
+
+
+async def test_the_live_page_of_a_running_run_still_says_it_is_running(
+    client: AsyncClient, db: Database
+) -> None:
+    investigation_id = await make_quiet_run(db, status="running")
+
+    response = await client.get(f"/investigations/{investigation_id}/live")
+
+    assert response.status_code == 200, response.text
+    band = banner(response.text)
+    assert "Run in progress" in band
+    assert NOTHING_HEAD not in band
+
+
+async def test_the_report_page_of_a_run_that_asked_nothing_states_the_fact(
+    client: AsyncClient, db: Database
+) -> None:
+    investigation_id = await make_quiet_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}")
+
+    assert response.status_code == 200, response.text
+    assert NOTHING_HEAD in response.text
+    assert NOTHING_BODY in response.text
+    assert "out of 0 checks" not in response.text
+    assert "Run in progress" not in response.text
+
+
+async def test_the_document_of_a_run_that_asked_nothing_states_the_fact(
+    client: AsyncClient, db: Database
+) -> None:
+    investigation_id = await make_quiet_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}/document")
+
+    assert response.status_code == 200, response.text
+    assert NOTHING_HEAD in response.text
+    assert "out of 0 checks" not in response.text

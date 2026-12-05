@@ -22,13 +22,18 @@ async def test_username_is_normalised_and_stored(client) -> None:  # type: ignor
 
 
 async def test_email_is_lower_cased(client) -> None:  # type: ignore[no-untyped-def]
+    """No admitted platform answers for an email, so the run is refused, not created.
+
+    The refusal still carries the normalised target, which is what shows the value
+    was lower-cased before anything was decided about it.
+    """
     response = await client.post(
         "/api/investigations",
         json={"targets": [{"kind": "email", "value": "Hisham@Example.COM"}]},
     )
 
-    assert response.status_code == 201
-    assert response.json()["targets"][0]["value"] == "hisham@example.com"
+    assert response.status_code == 400
+    assert response.json()["error"]["details"]["targets"][0]["value"] == "hisham@example.com"
 
 
 async def test_local_phone_uses_default_region(client) -> None:  # type: ignore[no-untyped-def]
@@ -36,8 +41,8 @@ async def test_local_phone_uses_default_region(client) -> None:  # type: ignore[
         "/api/investigations", json={"targets": [{"kind": "phone", "value": "01001234567"}]}
     )
 
-    assert response.status_code == 201
-    assert response.json()["targets"][0]["value"] == "+201001234567"
+    assert response.status_code == 400
+    assert response.json()["error"]["details"]["targets"][0]["value"] == "+201001234567"
 
 
 @pytest.mark.parametrize(

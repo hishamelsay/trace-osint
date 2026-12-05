@@ -58,6 +58,7 @@
 {% elif s == 'running' %}{% call band() %}{{ S['banner_running_html']|safe }} <a href="/investigations/{{ inv.id }}/live">{{ S['banner_watch_live'] }}</a>{% endcall %}
 {% elif s == 'cancelled' %}{% call band() %}{{ S['banner_cancelled_html']|safe }}{% endcall %}
 {% elif s == 'failed' %}{% call band() %}{{ S['banner_failed_html']|safe }}{% endcall %}
+{% elif s == 'completed' and progress and progress.total_tasks == 0 %}{% call band() %}<strong>{{ S['nothing_head'] }}</strong> {{ S['nothing_body'] }}{% endcall %}
 {% elif no_answer %}{% call band() %}<strong>{{ S['banner_noanswer_head'].format(n=no_answer, noun=pl(no_answer, 'check')) }}</strong> {{ S['banner_noanswer_body'].format(failed=progress.failed_tasks, interrupted=progress.interrupted_tasks, cancelled=progress.cancelled_tasks) }}{% endcall %}
 {% endif %}
 {% endblock %}
@@ -89,7 +90,7 @@
   <div><b>{{ ns.nf }}</b><span>{{ S['not_found'] }}</span></div>
   <div class="s-cnc"><b>{{ ns.cnc }}</b><span>{{ S['cnc'] }}</span></div>
 </div>
-<p class="hint">{% if s == 'completed' %}{% if progress %}{{ S['rep_complete_line'].format(found=ns.found, cnc=ns.cnc, total=progress.total_tasks) }}{% else %}{{ S['rep_complete_line_nototal'].format(found=ns.found, cnc=ns.cnc) }}{% endif %}{% else %}{{ S['rep_partial_line'].format(n=inv.findings|length) }}{% endif %}</p>
+<p class="hint">{% if s == 'completed' and progress and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}{% elif s == 'completed' %}{% if progress %}{{ S['rep_complete_line'].format(found=ns.found, cnc=ns.cnc, total=progress.total_tasks) }}{% else %}{{ S['rep_complete_line_nototal'].format(found=ns.found, cnc=ns.cnc) }}{% endif %}{% else %}{{ S['rep_partial_line'].format(n=inv.findings|length) }}{% endif %}</p>
 
 <section class="panel" aria-labelledby="cov">
   <h3 id="cov">{{ S['rep_covered'] }}</h3>

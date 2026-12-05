@@ -62,11 +62,21 @@
     var bad = p.failed_tasks + p.cancelled_tasks + (p.interrupted_tasks || 0);
     var line = el("status-line");
     if (line) {
-      line.textContent = t("ended_complete", { ok: p.successful_tasks, bad: bad, total: p.total_tasks });
+      line.textContent = (p.status === "completed" && p.total_tasks === 0)
+        ? t("nothing_head") + " " + t("nothing_body")
+        : t("ended_complete", { ok: p.successful_tasks, bad: bad, total: p.total_tasks });
       if (p.status !== "completed") { line.textContent = t("ended_early") + line.textContent; }
     }
     var banner = el("live-banner"), head = el("live-banner-head"), body = el("live-banner-body");
-    if (p.status === "completed" && bad === 0) { if (banner) { banner.hidden = true; } }
+    var nothing = p.total_tasks === 0;
+    // A run that asked nobody anything is neither in progress nor partial: it says so, in
+    // the words the page was rendered with, and never claims a run is still going.
+    if (nothing && p.status === "completed") {
+      if (banner) { banner.hidden = false; }
+      if (head) { head.textContent = t("nothing_head"); }
+      if (body) { body.textContent = " " + t("nothing_body"); }
+    }
+    else if (p.status === "completed" && bad === 0) { if (banner) { banner.hidden = true; } }
     else {
       if (banner) { banner.hidden = false; }
       if (head) { head.textContent = p.status === "completed" ? t("banner_noanswer", { bad: bad }) : t("banner_early"); }

@@ -74,7 +74,7 @@ async def test_unknown_id_returns_404(client) -> None:  # type: ignore[no-untype
 
 
 async def test_investigation_survives_a_new_application_instance(client, settings) -> None:  # type: ignore[no-untyped-def]
-    created = (await client.post("/api/investigations", json={"targets": [{"kind": "phone", "value": "+201001234567"}]})).json()
+    created = (await client.post("/api/investigations", json={"targets": [{"kind": "username", "value": "torvalds"}]})).json()
 
     # A second process, same database file: this is what proves persistence
     # rather than an in-memory object graph.
@@ -86,4 +86,4 @@ async def test_investigation_survives_a_new_application_instance(client, setting
 
     assert response.status_code == 200
     assert response.json()["id"] == created["id"]
-    assert response.json()["targets"][0]["value"] == "+201001234567"
+    assert response.json()["targets"][0]["value"] == "torvalds"
