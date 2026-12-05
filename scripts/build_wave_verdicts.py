@@ -28,6 +28,7 @@ Writes ``phase3-evidence/phase35/candidate-verdicts.json`` and
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Iterator
 from urllib.parse import parse_qsl, urlsplit
@@ -40,6 +41,13 @@ SOURCE = OUT / "candidates.json"
 #: stop at 2000 bytes. Absent means the identifier check cannot be decided and the
 #: platform cannot be tier A.
 BODIES = OUT / "existing-bodies.json"
+
+#: Route controls re-captured with the construction the rule states, beside a fresh
+#: absent answer so the two are compared as a pair.
+ROUTES = OUT / "route-probes.json"
+
+#: The bogus segment the documented construction appends.
+BOGUS_SEGMENT = "zz-no-such-route-48129"
 
 #: Where the probed identifier sits in an existing-probe URL: a query parameter, or
 #: the path segment after one of these words.
@@ -164,6 +172,74 @@ def _names_identifier(body: str | None, identifier: str | None) -> tuple[bool, s
     return False, None
 
 
+def _normalise_body(text: str | None, *replacements: str | None) -> str:
+    """A body with the identifiers blanked out, so two answers can be compared."""
+    if not text:
+        return ""
+    for value in replacements:
+        if value:
+            text = text.replace(value, "<ID>")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def route_matches_absent(entry: dict[str, Any]) -> bool | None:
+    """Does a bogus route answer the way a missing account does?
+
+    Same status and same media type is the first half. For a JSON answer the body
+    has to match too, with the identifiers blanked: ``{"detail": "Not Found"}`` for
+    both means the shape cannot tell an absence from a wrong URL. For a page, two
+    404s of the same type are the same answer - a page is not a shape, and the bytes
+    differ for reasons that have nothing to do with the account.
+    """
+    route = entry.get("route") or {}
+    absent = entry.get("absent") or {}
+    if route.get("status") is None or absent.get("status") is None:
+        return None
+    if route["status"] != absent["status"]:
+        return False
+    route_type = (route.get("content_type") or "").split(";")[0].strip().casefold()
+    absent_type = (absent.get("content_type") or "").split(";")[0].strip().casefold()
+    if route_type != absent_type:
+        return False
+    if "json" not in route_type:
+        return True
+    absent_url = entry.get("absent_url") or ""
+    absent_handle = absent_url.rstrip("/").split("/")[-1].split("?")[0].split("=")[-1]
+    return _normalise_body(
+        route.get("body"), absent_handle, BOGUS_SEGMENT
+    ) == _normalise_body(absent.get("body"), absent_handle, BOGUS_SEGMENT)
+
+
+def load_routes() -> dict[str, dict[str, Any]]:
+    """The re-captured route controls, by platform, or an empty map."""
+    if not ROUTES.exists():
+        return {}
+    payload = json.loads(ROUTES.read_text())
+    return {row["platform"]: row for row in payload.get("rows", [])}
+
+
+def route_control(row: dict[str, Any], routes: dict[str, dict[str, Any]]) -> tuple[bool, str]:
+    """(does the bogus route answer like an absent account, how the control was built).
+
+    A re-captured control is preferred: the recorded ones came from packs that
+    renamed a path segment instead of appending one, which answers a different
+    question - whether the endpoint is registered rather than whether the absence
+    answer is specific to the account.
+    """
+    fresh = routes.get(row["platform"])
+    if fresh is not None:
+        matches = route_matches_absent(fresh)
+        if matches is not None:
+            return matches, (
+                "re-captured with the documented construction: the existing path plus "
+                f"'{BOGUS_SEGMENT}', query dropped (route-probes.json)"
+            )
+    recorded = bool(row.get("route_matches_absent"))
+    if (row.get("route_probe") or {}).get("url"):
+        return recorded, "the pack's probe, which renamed a path segment instead of appending one"
+    return recorded, "no route probe was recorded"
+
+
 def load_bodies() -> dict[str, dict[str, Any]]:
     """The re-captured existing bodies, by platform, or an empty map."""
     if not BODIES.exists():
@@ -199,7 +275,9 @@ def identifier_check(
 
 
 def classify(
-    row: dict[str, Any], bodies: dict[str, dict[str, Any]] | None = None
+    row: dict[str, Any],
+    bodies: dict[str, dict[str, Any]] | None = None,
+    routes: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[str, str]:
     """Return (tier, reason) for one candidate, from the probes alone.
 
@@ -217,10 +295,11 @@ def classify(
         return "excluded", (
             "the only signal is a page title or a redirect; that is not an existence signal"
         )
-    if row.get("route_matches_absent"):
+    matches, construction = route_control(row, routes or {})
+    if matches:
         return "C", (
             "a bogus route under the same API prefix answers the same body as a missing "
-            "account, so the shape cannot tell an absence from a wrong URL"
+            f"account, so the shape cannot tell an absence from a wrong URL ({construction})"
         )
     shape = _shape(row)
     if _is_json_shape(shape) and _leaf_paths(shape):
@@ -251,9 +330,11 @@ def classify(
 def main() -> int:
     payload = json.loads(SOURCE.read_text())
     bodies = load_bodies()
+    routes = load_routes()
     verdicts = []
     for row in payload["rows"]:
-        tier, reason = classify(row, bodies)
+        tier, reason = classify(row, bodies, routes)
+        matches_absent, construction = route_control(row, routes)
         identifier, identifier_source = _probed_identifier(
             row["existing_probe"].get("url") or ""
         )
@@ -289,7 +370,8 @@ def main() -> int:
                     "status": (row.get("route_probe") or {}).get("status"),
                     "content_type": (row.get("route_probe") or {}).get("content_type"),
                 },
-                "route_matches_absent": row.get("route_matches_absent"),
+                "route_matches_absent": matches_absent,
+                "route_control_construction": construction,
                 "absent_shape": row.get("absent_shape"),
                 "observed": (row["absent_probe"].get("body_snippet") or "")[:300],
             }
@@ -313,6 +395,13 @@ def main() -> int:
         "Derived by `scripts/build_wave_verdicts.py` from the merged probes in",
         "`candidates.json` - the packs' own labels are not copied, the tier is computed",
         "from the recorded bodies.",
+        "",
+        "The route control is the one the rule states - the existing path plus a bogus",
+        "segment, query dropped - for every platform where it was re-captured, because the",
+        "recorded pack probes renamed a path segment instead of appending one, which answers",
+        "whether the endpoint is registered rather than whether the absence answer belongs to",
+        "the account. `route-probes.json` records those re-captures beside a fresh absent",
+        "answer, and each row below says which construction its control used.",
         "",
         "A tier-A platform also has to show that its existing record names the identifier",
         "that was probed, because that is what ties the pinned absent shape to an account.",

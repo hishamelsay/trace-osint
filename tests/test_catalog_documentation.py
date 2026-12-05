@@ -21,6 +21,8 @@ MATRIX = ROOT / "docs" / "collectors" / "PLATFORM_MATRIX.md"
 INPUTS = (
     "phase3-evidence/phase35/candidate-verdicts.json",
     "phase3-evidence/phase35/candidates.json",
+    "phase3-evidence/phase35/existing-bodies.json",
+    "phase3-evidence/phase35/route-probes.json",
     "phase3-evidence/phase36/inputs/platform_docs-b3f6458a.json",
     "phase3-evidence/phase36/inputs/platform-probes-academic-gov-f6debfae.json",
     "phase3-evidence/phase36/inputs/terms-findings.json",

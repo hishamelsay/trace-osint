@@ -4,6 +4,13 @@ Derived by `scripts/build_wave_verdicts.py` from the merged probes in
 `candidates.json` - the packs' own labels are not copied, the tier is computed
 from the recorded bodies.
 
+The route control is the one the rule states - the existing path plus a bogus
+segment, query dropped - for every platform where it was re-captured, because the
+recorded pack probes renamed a path segment instead of appending one, which answers
+whether the endpoint is registered rather than whether the absence answer belongs to
+the account. `route-probes.json` records those re-captures beside a fresh absent
+answer, and each row below says which construction its control used.
+
 A tier-A platform also has to show that its existing record names the identifier
 that was probed, because that is what ties the pinned absent shape to an account.
 The check reads the full existing body from `existing-bodies.json`, re-captured
@@ -11,9 +18,9 @@ on 2026-12-05: the snippets in `candidates.json` stop at 2000 bytes, which is no
 always enough to reach the field that names the account.
 
 - probed: 62
-- tier A: 19 (11 new)
-- tier B: 11 (11 new)
-- tier C: 6 (6 new)
+- tier A: 18 (10 new)
+- tier B: 9 (9 new)
+- tier C: 9 (9 new)
 - excluded: 26
 
 ## Admitted tiers
@@ -24,7 +31,6 @@ always enough to reach the field that names the account.
 | bluesky | A | new | bsky.app - $.handle = 'bsky.app' (identifier read from ?actor=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.handle = 'bsky.app' (identifier read from ?actor=) |
 | chess.com | A | yes | hikaru - $.username = 'hikaru' (identifier read from /player/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'hikaru' (identifier read from /player/) |
 | codeforces | A | new | tourist - $.result[0].handle = 'tourist' (identifier read from ?handles=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.result[0].handle = 'tourist' (identifier read from ?handles=) |
-| codewars | A | new | jhoffner - $.username = 'jhoffner' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'jhoffner' (identifier read from /users/) |
 | dailymotion | A | new | dailymotion - $.screenname = 'dailymotion' (identifier read from /user/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.screenname = 'dailymotion' (identifier read from /user/) |
 | devto | A | yes | ben - $.username = 'ben' (identifier read from ?url=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'ben' (identifier read from ?url=) |
 | dockerhub | A | yes | jfrazelle - $.username = 'jfrazelle' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'jfrazelle' (identifier read from /users/) |
@@ -41,8 +47,6 @@ always enough to reach the field that names the account.
 | superuser | A | new | 3 - $.items[0].account_id = '3' (identifier read from /users/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.items[0].account_id = '3' (identifier read from /users/); keyed by a numeric id, not a handle |
 | flickr | B | new | flickr - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
 | itch.io | B | new | none read - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| kaggle | B | new | jhoward - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| packagist | B | new | fabpot - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
 | soundcloud | B | new | soundcloud - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
 | sourceforge | B | new | beuc - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
 | spotify | B | new | spotify - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
@@ -50,12 +54,15 @@ always enough to reach the field that names the account.
 | vimeo | B | new | staff - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
 | write.as | B | new | matt - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
 | youtube | B | new | @YouTube - not applicable: this tier does not claim a named record | the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator |
-| crates.io | C | new | carols10cents - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| deviantart | C | new | spyed - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| dribbble | C | new | dribbble - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| exercism | C | new | iHiD - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| goodreads | C | new | show - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
-| hackerrank | C | new | profile - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL |
+| codewars | C | new | jhoffner - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
+| crates.io | C | new | carols10cents - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
+| deviantart | C | new | spyed - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (the pack's probe, which renamed a path segment instead of appending one) |
+| dribbble | C | new | dribbble - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (the pack's probe, which renamed a path segment instead of appending one) |
+| exercism | C | new | iHiD - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
+| goodreads | C | new | show - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
+| hackerrank | C | new | profile - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
+| kaggle | C | new | jhoward - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
+| packagist | C | new | fabpot - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
 
 ## Excluded, with the observed response
 

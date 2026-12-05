@@ -28,6 +28,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -65,6 +66,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "http_status": 400,
         "content_type_family": "json",
@@ -102,6 +104,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "http_status": 404,
         "content_type_family": "json",
@@ -138,6 +141,7 @@
         "content_type": "text/html;charset=UTF-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 400,
@@ -147,43 +151,6 @@
         }
       },
       "observed": "{\"status\":\"FAILED\",\"comment\":\"handles: User with handle zq7xk3vw9trp2mhd not found\"}"
-    },
-    {
-      "platform": "codewars",
-      "tier": "A",
-      "reason": "the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'jhoffner' (identifier read from /users/)",
-      "in_catalog": false,
-      "numeric_id": false,
-      "existing_identifier": "jhoffner",
-      "existing_identifier_source": "/users/",
-      "existing_names_identifier": true,
-      "existing_identifier_path": "$.username = 'jhoffner' (identifier read from /users/)",
-      "distinguishes": true,
-      "existing": {
-        "url": "https://www.codewars.com/api/v1/users/jhoffner",
-        "status": 200,
-        "content_type": "application/json; charset=utf-8"
-      },
-      "absent": {
-        "url": "https://www.codewars.com/api/v1/users/zq7xk3vw9trp2mhd",
-        "status": 404,
-        "content_type": "application/json; charset=utf-8"
-      },
-      "route": {
-        "url": "https://www.codewars.com/api/v1/userz/zq7xk3vw9trp2mhd",
-        "status": 404,
-        "content_type": "text/html; charset=utf-8"
-      },
-      "route_matches_absent": false,
-      "absent_shape": {
-        "content_type_family": "application/json",
-        "http_status": 404,
-        "leaf_paths": {
-          "$.success": false,
-          "$.reason": "not found"
-        }
-      },
-      "observed": "{\"success\":false,\"reason\":\"not found\"}"
     },
     {
       "platform": "dailymotion",
@@ -212,6 +179,7 @@
         "content_type": "application/json; charset=UTF-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "http_status": 404,
         "content_type_family": "json",
@@ -248,6 +216,7 @@
         "content_type": "text/html; charset=UTF-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -285,6 +254,7 @@
         "content_type": "text/html"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -322,6 +292,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -358,6 +329,7 @@
         "content_type": "application/json"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 200,
@@ -394,6 +366,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -430,6 +403,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "http_status": 200,
         "content_type_family": "json",
@@ -467,6 +441,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "http_status": 404,
         "content_type_family": "json",
@@ -503,6 +478,7 @@
         "content_type": "*/*; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "http_status": 404,
         "content_type_family": "json",
@@ -539,6 +515,7 @@
         "content_type": "text/javascript; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "http_status": 404,
         "content_type_family": "json",
@@ -575,6 +552,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -611,6 +589,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 200,
@@ -648,6 +627,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 200,
@@ -685,6 +665,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 200,
@@ -722,6 +703,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -756,80 +738,13 @@
         "content_type": "text/html"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
         "description": "HTML; status 404 vs 200; wildcard subdomain"
       },
       "observed": "<!DOCTYPE HTML><html lang=\"en\"><head><meta charset=\"UTF-8\"/><META name=\"GENERATOR\" content=\"IBM HomePage Builder 2001 V5.0.0 for Windows\"><meta name=\"msvalidate.01\" content=\"3BB4D18369B9C21326AF7A99FCCC5A09\" /><meta property=\"fb:app_id\" content=\"537395183072744\" /><title>itch.io</title><meta name=\"c"
-    },
-    {
-      "platform": "kaggle",
-      "tier": "B",
-      "reason": "the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator",
-      "in_catalog": false,
-      "numeric_id": false,
-      "existing_identifier": "jhoward",
-      "existing_identifier_source": "last path segment",
-      "existing_names_identifier": null,
-      "existing_identifier_path": "not applicable: this tier does not claim a named record",
-      "distinguishes": true,
-      "existing": {
-        "url": "https://www.kaggle.com/jhoward",
-        "status": 200,
-        "content_type": "text/html; charset=utf-8"
-      },
-      "absent": {
-        "url": "https://www.kaggle.com/zq7xk3vw9trp2mhd",
-        "status": 404,
-        "content_type": "text/html; charset=utf-8"
-      },
-      "route": {
-        "url": "https://www.kaggle.com/zq7xk3vw9trp2mhd/zzzz",
-        "status": 404,
-        "content_type": "text/html; charset=utf-8"
-      },
-      "route_matches_absent": false,
-      "absent_shape": {
-        "content_type_family": "text/html",
-        "http_status": 404,
-        "note": "not JSON; status 200 vs 404, absent <title> is generic 'Kaggle: Your Home for Data Science'"
-      },
-      "observed": "\r\n\r\n<!DOCTYPE html>\r\n<html lang=\"en\">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset=\"utf-8\" />\r\n    <meta name=\"robots\" content=\"index, follow\" />\r\n  <meta name=\"description\" content=\"Discover what actually works in AI. Join millions of builders, researchers, and la"
-    },
-    {
-      "platform": "packagist",
-      "tier": "B",
-      "reason": "the platform distinguishes by status but the absent body is HTML with no stable JSON shape, and the bogus route differs; the absence is an indicator",
-      "in_catalog": false,
-      "numeric_id": false,
-      "existing_identifier": "fabpot",
-      "existing_identifier_source": "/users/",
-      "existing_names_identifier": null,
-      "existing_identifier_path": "not applicable: this tier does not claim a named record",
-      "distinguishes": true,
-      "existing": {
-        "url": "https://packagist.org/users/fabpot/",
-        "status": 200,
-        "content_type": "text/html; charset=UTF-8"
-      },
-      "absent": {
-        "url": "https://packagist.org/users/zq7xk3vw9trp2mhd/",
-        "status": 404,
-        "content_type": "text/html; charset=UTF-8"
-      },
-      "route": {
-        "url": "https://packagist.org/userz/zq7xk3vw9trp2mhd/",
-        "status": 404,
-        "content_type": "text/html; charset=UTF-8"
-      },
-      "route_matches_absent": false,
-      "absent_shape": {
-        "content_type_family": "text/html",
-        "http_status": 404,
-        "note": "not JSON; status 200 vs 404 on /users/<handle>/"
-      },
-      "observed": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n\n        <title>Packagist.org</title>\n        <meta name=\"description\" content=\"The PHP Package Repository\" />\n        <meta name=\"author\" content=\"Jordi Boggiano\" />\n        <meta name=\"canonical\" href=\"https://packagist.org/users/z"
     },
     {
       "platform": "soundcloud",
@@ -858,6 +773,7 @@
         "content_type": "text/html"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -892,6 +808,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "text/html",
         "http_status": 404,
@@ -926,6 +843,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -960,6 +878,7 @@
         "content_type": "text/html"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -994,6 +913,7 @@
         "content_type": "text/html; charset=UTF-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -1028,6 +948,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -1062,6 +983,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -1070,9 +992,47 @@
       "observed": "<html lang=\"en\" dir=\"ltr\"><head><title>404 Not Found</title><style nonce=\"U2DjU0lYkvsnSEOEzEtAIA\">*{margin:0;padding:0;border:0}html,body{height:100%;}</style><link rel=\"shortcut icon\" href=\"https://www.youtube.com/img/favicon.ico\" type=\"image/x-icon\"><link rel=\"icon\" href=\"https://www.youtube.com/i"
     },
     {
+      "platform": "codewars",
+      "tier": "C",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json))",
+      "in_catalog": false,
+      "numeric_id": false,
+      "existing_identifier": "jhoffner",
+      "existing_identifier_source": "/users/",
+      "existing_names_identifier": null,
+      "existing_identifier_path": "not applicable: this tier does not claim a named record",
+      "distinguishes": true,
+      "existing": {
+        "url": "https://www.codewars.com/api/v1/users/jhoffner",
+        "status": 200,
+        "content_type": "application/json; charset=utf-8"
+      },
+      "absent": {
+        "url": "https://www.codewars.com/api/v1/users/zq7xk3vw9trp2mhd",
+        "status": 404,
+        "content_type": "application/json; charset=utf-8"
+      },
+      "route": {
+        "url": "https://www.codewars.com/api/v1/userz/zq7xk3vw9trp2mhd",
+        "status": 404,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "route_matches_absent": true,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
+      "absent_shape": {
+        "content_type_family": "application/json",
+        "http_status": 404,
+        "leaf_paths": {
+          "$.success": false,
+          "$.reason": "not found"
+        }
+      },
+      "observed": "{\"success\":false,\"reason\":\"not found\"}"
+    },
+    {
       "platform": "crates.io",
       "tier": "C",
-      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json))",
       "in_catalog": false,
       "numeric_id": false,
       "existing_identifier": "carols10cents",
@@ -1096,6 +1056,7 @@
         "content_type": "application/json"
       },
       "route_matches_absent": true,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -1108,7 +1069,7 @@
     {
       "platform": "deviantart",
       "tier": "C",
-      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (the pack's probe, which renamed a path segment instead of appending one)",
       "in_catalog": false,
       "numeric_id": false,
       "existing_identifier": "spyed",
@@ -1132,6 +1093,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": true,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -1142,7 +1104,7 @@
     {
       "platform": "dribbble",
       "tier": "C",
-      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (the pack's probe, which renamed a path segment instead of appending one)",
       "in_catalog": false,
       "numeric_id": false,
       "existing_identifier": "dribbble",
@@ -1166,6 +1128,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": true,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -1176,7 +1139,7 @@
     {
       "platform": "exercism",
       "tier": "C",
-      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json))",
       "in_catalog": false,
       "numeric_id": false,
       "existing_identifier": "iHiD",
@@ -1200,6 +1163,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": true,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "text/html",
         "http_status": 404,
@@ -1210,7 +1174,7 @@
     {
       "platform": "goodreads",
       "tier": "C",
-      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json))",
       "in_catalog": false,
       "numeric_id": false,
       "existing_identifier": "show",
@@ -1234,6 +1198,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": true,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -1244,7 +1209,7 @@
     {
       "platform": "hackerrank",
       "tier": "C",
-      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json))",
       "in_catalog": false,
       "numeric_id": false,
       "existing_identifier": "profile",
@@ -1268,6 +1233,7 @@
         "content_type": "application/json; charset=utf-8"
       },
       "route_matches_absent": true,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
       "absent_shape": {
         "content_type_family": "application/json",
         "http_status": 404,
@@ -1276,6 +1242,76 @@
         }
       },
       "observed": "{\"error\":\"Not Found\"}"
+    },
+    {
+      "platform": "kaggle",
+      "tier": "C",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json))",
+      "in_catalog": false,
+      "numeric_id": false,
+      "existing_identifier": "jhoward",
+      "existing_identifier_source": "last path segment",
+      "existing_names_identifier": null,
+      "existing_identifier_path": "not applicable: this tier does not claim a named record",
+      "distinguishes": true,
+      "existing": {
+        "url": "https://www.kaggle.com/jhoward",
+        "status": 200,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "absent": {
+        "url": "https://www.kaggle.com/zq7xk3vw9trp2mhd",
+        "status": 404,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "route": {
+        "url": "https://www.kaggle.com/zq7xk3vw9trp2mhd/zzzz",
+        "status": 404,
+        "content_type": "text/html; charset=utf-8"
+      },
+      "route_matches_absent": true,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
+      "absent_shape": {
+        "content_type_family": "text/html",
+        "http_status": 404,
+        "note": "not JSON; status 200 vs 404, absent <title> is generic 'Kaggle: Your Home for Data Science'"
+      },
+      "observed": "\r\n\r\n<!DOCTYPE html>\r\n<html lang=\"en\">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset=\"utf-8\" />\r\n    <meta name=\"robots\" content=\"index, follow\" />\r\n  <meta name=\"description\" content=\"Discover what actually works in AI. Join millions of builders, researchers, and la"
+    },
+    {
+      "platform": "packagist",
+      "tier": "C",
+      "reason": "a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json))",
+      "in_catalog": false,
+      "numeric_id": false,
+      "existing_identifier": "fabpot",
+      "existing_identifier_source": "/users/",
+      "existing_names_identifier": null,
+      "existing_identifier_path": "not applicable: this tier does not claim a named record",
+      "distinguishes": true,
+      "existing": {
+        "url": "https://packagist.org/users/fabpot/",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8"
+      },
+      "absent": {
+        "url": "https://packagist.org/users/zq7xk3vw9trp2mhd/",
+        "status": 404,
+        "content_type": "text/html; charset=UTF-8"
+      },
+      "route": {
+        "url": "https://packagist.org/userz/zq7xk3vw9trp2mhd/",
+        "status": 404,
+        "content_type": "text/html; charset=UTF-8"
+      },
+      "route_matches_absent": true,
+      "route_control_construction": "re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)",
+      "absent_shape": {
+        "content_type_family": "text/html",
+        "http_status": 404,
+        "note": "not JSON; status 200 vs 404 on /users/<handle>/"
+      },
+      "observed": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n\n        <title>Packagist.org</title>\n        <meta name=\"description\" content=\"The PHP Package Repository\" />\n        <meta name=\"author\" content=\"Jordi Boggiano\" />\n        <meta name=\"canonical\" href=\"https://packagist.org/users/z"
     },
     {
       "platform": "bandcamp",
@@ -1304,6 +1340,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta\n      http-equiv=\"Content-Security-Policy\"\n      content=\"default-src 'self'; img-src 'self' data:; media-src 'self' data:; object-src 'none'; style-src 'self' 'sha256-o4vzfmmUENEg4chMjjRP9EuW9ucGnGIGVdbl8d0SHQQ='; script-src 'self' 'sha256-a9bHdQG"
     },
@@ -1334,6 +1371,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "\n       <!doctype html>\n       <html>\n         <head>\n           <meta name=\"robots\" content=\"noindex,nofollow\">\n         </head>\n         <body>\n           <script>\n             document.cookie = \"js_challenge_value=5f9415f3bf3ac2be8aeaa85179e41f9e5abd547a03d57d32225e136ae8ab8ff6d79c1e2a3a1d8ea0d33"
     },
@@ -1364,6 +1402,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "Unauthorized. See https://boardgamegeek.com/using_the_xml_api"
     },
@@ -1394,6 +1433,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal"
     },
@@ -1424,6 +1464,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "{\"message\": \"401: Unauthorized\", \"code\": 0}"
     },
@@ -1454,6 +1495,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": ""
     },
@@ -1484,6 +1526,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"utf-8\">\n\n    <title>JSFiddle</title>\n    <style media=\"screen\">\n      @keyframes fa-author-colors {\n        0% { transform: rotateX(17deg) rotateY(9deg); }\n        10% { transform: rotateX(27deg) rotateY(0deg); }\n        30% { transform: rotateX(37d"
     },
@@ -1514,6 +1557,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html>\n<html>\n  <head>\n    <title>Last.fm - Rate Limited</title>\n    <link href=\"https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;700&display=swap\" rel=\"stylesheet\">\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\">\n    <meta name=\"robots\" content=\"noindex\""
     },
@@ -1544,6 +1588,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "Object: <lp.systemhomes.WebServiceApplication object at 0x7fde9c1f8fd0>, name: '~zq7xk3vw9trp2mhd'"
     },
@@ -1574,6 +1619,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal"
     },
@@ -1604,6 +1650,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal"
     },
@@ -1634,6 +1681,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal"
     },
@@ -1664,6 +1712,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal"
     },
@@ -1694,6 +1743,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "{\"ok\":false}"
     },
@@ -1724,6 +1774,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!doctype html>\n<html dir=\"ltr\">\n  <head>\n    <script>\n(function(){try{if(location.search.indexOf('legacy=1')!==-1)throw 1;eval(\"class C{#x=1;static s=2}let a=1;a??=2;a&&=1;a||=0;a?.toString();[1].at(0);structuredClone(a);Object.hasOwn({},'x')\")}catch(e){\nif(typeof Object.hasOwn!=='function')Object."
     },
@@ -1754,6 +1805,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html class=\"en\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta content=\"width=device-width, initial-scale=1\" id=\"viewport\" name=\"viewport\"/><script async=\"\" crossorigin=\"anonymous\" fetchPriority=\"high\" nonce=\"ecd9fd1775b8e671d3f50ef392af4469\" src=\"https://s.pinimg.com/webapp/polyfills-"
     },
@@ -1784,6 +1836,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta\n      http-equiv=\"Content-Security-Policy\"\n      content=\"default-src 'self'; img-src 'self' data:; media-src 'self' data:; object-src 'none'; style-src 'self' 'sha256-o4vzfmmUENEg4chMjjRP9EuW9ucGnGIGVdbl8d0SHQQ='; script-src 'self' 'sha256-a9bHdQG"
     },
@@ -1814,6 +1867,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "API endpoint not found"
     },
@@ -1844,6 +1898,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 404,
@@ -1878,6 +1933,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal"
     },
@@ -1908,6 +1964,7 @@
         "content_type": "text/html; charset=UTF-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 200,
@@ -1942,6 +1999,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 200,
@@ -1976,6 +2034,7 @@
         "content_type": "text/html; charset=utf-8"
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 200,
@@ -2010,6 +2069,7 @@
         "content_type": "text/html; charset=\"utf-8\""
       },
       "route_matches_absent": false,
+      "route_control_construction": "the pack's probe, which renamed a path segment instead of appending one",
       "absent_shape": {
         "body_is_json": false,
         "http_status": 200,
@@ -2044,6 +2104,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html>\n<html\n  lang=en\n  dir=ltr\n  data-theme=\"system\"\n  data-seasonal-theme=\"none\"\n  data-mobile-os=\"unknown\"\n  data-device=\"unknown\"\n  data-deployment-sha=\"3b33c56\"\n>\n  <head>\n<meta name=\"sentry-trace\" content=\"e8ca9b89f97941b7b37c18a618da369e-8eec18b303aaaa6f-0\"/><meta name=\"baggage\" con"
     },
@@ -2074,6 +2135,7 @@
         "content_type": null
       },
       "route_matches_absent": false,
+      "route_control_construction": "no route probe was recorded",
       "absent_shape": null,
       "observed": "<!DOCTYPE html><html class=\"tw-root--hover\"><head><script>performance.mark(\"html:head\")</script><meta charset=\"utf-8\"><title>Twitch</title><meta property='og:site_name' content='Twitch'><meta property='og:title' content='Twitch'><meta property='og:description' content='Twitch is the world&#39;s lead"
     }

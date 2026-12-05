@@ -443,6 +443,24 @@ def main() -> None:
         "typed by hand."
     )
     add("")
+    documented_routes = sum(
+        1
+        for verdict in verdicts
+        if "documented construction" in (verdict.get("route_control_construction") or "")
+    )
+    add(
+        "Two of the controls behind these verdicts were rebuilt on 2026-12-05 instead of "
+        "inherited from the packs. The route control is the construction the rule states - the "
+        f"existing path plus a bogus segment, query dropped - and {documented_routes} of the rows "
+        "below use it, re-captured beside a fresh absent answer in "
+        "`phase3-evidence/phase35/route-probes.json`. The rest keep a pack probe that renamed a "
+        "path segment instead of appending one, which answers whether the endpoint is "
+        "registered rather than whether the absence answer belongs to the account. Separately, "
+        "a tier-A row has to show that its existing record names the identifier that was "
+        "probed, read from the full body in `phase3-evidence/phase35/existing-bodies.json`, "
+        "because the snippets in `candidates.json` stop at 2000 bytes."
+    )
+    add("")
     add(
         f"Of the {len(verdicts)} platforms this wave documented, **{len(admitted)} are admitted**, "
         f"{len(held)} are held out pending the user's terms decision, and "
