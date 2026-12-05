@@ -5,8 +5,9 @@ accepts a username, email address or phone number, and (from Phase 3) checks
 public sources concurrently and reports what was observed.
 
 **Current status: Phase 3.4 - the collector layer, the audit log and the results
-surface are implemented and hardened.** Twelve public platforms are checked through
-the investigation workflow, a run can be limited to chosen sources, and every finding
+surface are implemented and hardened.** Twelve of the thirteen catalogued platforms are checked through
+the investigation workflow (Reddit stays disabled: its endpoint answers the same 403
+for an existing and an unknown handle), a run can be limited to chosen sources, and every finding
 carries the sentence it was derived from plus an explanation of its confidence that is
 composed from that sentence. Every investigative action is written to an append-only
 audit log that the database itself refuses to rewrite or delete, deleting an

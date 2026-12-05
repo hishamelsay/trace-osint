@@ -296,7 +296,16 @@ async def test_a_cancelled_run_says_so_in_the_log(engine_env: SimpleNamespace) -
                 [TargetSpec(kind=TargetKind.USERNAME, value="alice")]
             )
         await engine.submit(investigation.id)
-        await asyncio.sleep(0.05)
+        # Wait for the run to have started rather than sleeping a fixed time: on a
+        # loaded machine the cancel could otherwise arrive before the start entry
+        # was written, and the test would fail for the harness's timing rather than
+        # for the behaviour it is checking.
+        for _ in range(200):
+            if "investigation.run_started" in await _audit_actions(
+                engine_env.database, investigation.id
+            ):
+                break
+            await asyncio.sleep(0.01)
         await engine.cancel(investigation.id)
         actions = await _audit_actions(engine_env.database, investigation.id)
         async with engine_env.database.transaction() as session:
