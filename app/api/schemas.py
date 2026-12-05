@@ -477,13 +477,42 @@ class DeletionResultOut(BaseModel):
 
 
 class ObservationChangeOut(BaseModel):
-    """One recorded difference between two observations of the same pair."""
+    """One recorded difference between two observations of the same pair.
+
+    Both sides are here in full: what the earlier answer said, what the later one
+    said, the evidence text and the URL on each side, and which runs saw them. A
+    change row that says something moved without saying what is a history a reader
+    cannot use.
+
+    When the earlier answer belonged to a deleted investigation its content is
+    gone. That side is returned as null with ``previous_redacted`` set, never as
+    UNKNOWN: UNKNOWN is a real answer this system records, and a reader must not
+    mistake one for the other.
+    """
 
     id: int
-    investigation_id: str | None
-    previous_state: FindingState
-    previous_verification_status: VerificationStatus
-    previous_confidence: float | None
+    investigation_id: str | None = Field(
+        default=None, description="The run that recorded the newer answer"
+    )
+    previous_investigation_id: str | None = Field(
+        default=None, description="The run that recorded the earlier answer, when it is known"
+    )
+    previous_redacted: bool = Field(
+        default=False,
+        description=(
+            "True when the earlier answer was removed with a deleted investigation; every "
+            "previous_* field is then null"
+        ),
+    )
+    previous_state: FindingState | None = None
+    previous_verification_status: VerificationStatus | None = None
+    previous_confidence: float | None = None
+    previous_evidence_summary: str | None = Field(
+        default=None, description="What the earlier check observed, in its own words"
+    )
+    previous_public_url: str | None = Field(
+        default=None, description="The page the earlier check pointed at"
+    )
     previous_observed_at: datetime | None = Field(
         default=None,
         description="None when the earlier answer belonged to a deleted investigation",
@@ -495,30 +524,125 @@ class ObservationChangeOut(BaseModel):
     new_state: FindingState
     new_verification_status: VerificationStatus
     new_confidence: float | None
+    new_evidence_summary: str | None = Field(
+        default=None, description="What the later check observed, in its own words"
+    )
+    new_public_url: str | None = Field(
+        default=None, description="The page the later check pointed at"
+    )
+    fields_changed: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Which of state, verification_status and confidence moved. Evidence text and "
+            "URL are recorded beside a change but never decide one, because they carry "
+            "durations and attempt counts"
+        ),
+    )
     detected_at: datetime
 
     @field_validator("previous_observed_at", "detected_at", mode="before")
+    @classmethod
+    def _utc(cls, value: datetime | None) -> datetime | None:
+        """Normalise timestamps to UTC, and pass a missing one through.
+
+        ``previous_observed_at`` is null when the earlier answer belonged to a
+        deleted investigation, which is a fact about the record rather than an
+        error to raise on.
+        """
+        return None if value is None else _as_utc(value)
+
+    @classmethod
+    def from_model(cls, change: FindingChange) -> "ObservationChangeOut":
+        """Build the response model from a stored change row."""
+        redacted = change.previous_redacted_at is not None
+        fields_changed: list[str] = []
+        if not redacted:
+            if change.previous_state != change.new_state:
+                fields_changed.append("state")
+            if change.previous_verification_status != change.new_verification_status:
+                fields_changed.append("verification_status")
+            if change.previous_confidence != change.new_confidence:
+                fields_changed.append("confidence")
+        return cls(
+            id=change.id,
+            investigation_id=change.investigation_id,
+            previous_investigation_id=change.previous_investigation_id,
+            previous_redacted=redacted,
+            previous_state=None if redacted else FindingState(change.previous_state),
+            previous_verification_status=(
+                None if redacted else VerificationStatus(change.previous_verification_status)
+            ),
+            previous_confidence=None if redacted else change.previous_confidence,
+            previous_evidence_summary=None if redacted else change.previous_evidence_summary,
+            previous_public_url=None if redacted else change.previous_public_url,
+            previous_observed_at=change.previous_observed_at,
+            previous_redacted_at=change.previous_redacted_at,
+            new_state=FindingState(change.new_state),
+            new_verification_status=VerificationStatus(change.new_verification_status),
+            new_confidence=change.new_confidence,
+            new_evidence_summary=change.new_evidence_summary,
+            new_public_url=change.new_public_url,
+            fields_changed=fields_changed,
+            detected_at=change.detected_at,
+        )
+
+
+class ObservationSummaryOut(BaseModel):
+    """One identifier's answer from one source, with how much history it carries."""
+
+    id: int
+    source: SourceOut | None = None
+    target_kind: TargetKind
+    target_value: str
+    state: FindingState
+    verification_status: VerificationStatus
+    confidence: float | None
+    public_url: str | None
+    first_observed_at: datetime
+    last_observed_at: datetime
+    observation_count: int
+    change_count: int = Field(
+        default=0,
+        description=(
+            "How many recorded changes this observation has. A change is written only when "
+            "state, verification or confidence moved, so a URL-only difference leaves no row"
+        ),
+    )
+
+    @field_validator("first_observed_at", "last_observed_at", mode="before")
     @classmethod
     def _utc(cls, value: datetime) -> datetime:
         """Normalise timestamps to UTC."""
         return _as_utc(value)
 
     @classmethod
-    def from_model(cls, change: FindingChange) -> "ObservationChangeOut":
-        """Build the response model from a stored change row."""
+    def from_model(
+        cls, observation: FindingObservation, *, source: Source | None = None, change_count: int = 0
+    ) -> "ObservationSummaryOut":
+        """Build the summary from a stored observation."""
         return cls(
-            id=change.id,
-            investigation_id=change.investigation_id,
-            previous_state=FindingState(change.previous_state),
-            previous_verification_status=VerificationStatus(change.previous_verification_status),
-            previous_confidence=change.previous_confidence,
-            previous_observed_at=change.previous_observed_at,
-            previous_redacted_at=change.previous_redacted_at,
-            new_state=FindingState(change.new_state),
-            new_verification_status=VerificationStatus(change.new_verification_status),
-            new_confidence=change.new_confidence,
-            detected_at=change.detected_at,
+            id=observation.id,
+            source=SourceOut.model_validate(source) if source is not None else None,
+            target_kind=TargetKind(observation.target_kind),
+            target_value=observation.target_value,
+            state=FindingState(observation.state),
+            verification_status=VerificationStatus(observation.verification_status),
+            confidence=observation.confidence,
+            public_url=observation.public_url,
+            first_observed_at=observation.first_observed_at,
+            last_observed_at=observation.last_observed_at,
+            observation_count=observation.observation_count,
+            change_count=change_count,
         )
+
+
+class ObservationListOut(BaseModel):
+    """Every source's answer for one identifier."""
+
+    target_kind: TargetKind
+    target_value: str
+    count: int
+    items: list[ObservationSummaryOut] = Field(default_factory=list)
 
 
 class ObservationOut(BaseModel):

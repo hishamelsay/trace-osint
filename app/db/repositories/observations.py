@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.states import FindingState, VerificationStatus
@@ -123,6 +123,36 @@ class ObservationRepository:
         existing.last_investigation_id = investigation_id
         await self._session.flush()
         return existing, change, False
+
+    async def list_for_target(
+        self, *, target_kind: str, target_value: str
+    ) -> Sequence[FindingObservation]:
+        """Every stored observation of one identifier, across sources.
+
+        This is the way into the history without already holding a finding: a
+        reader asks what the sources have said about a handle, not which run
+        happened to see it first.
+        """
+        result = await self._session.scalars(
+            select(FindingObservation)
+            .where(
+                FindingObservation.target_kind == target_kind,
+                FindingObservation.target_value == target_value,
+            )
+            .order_by(FindingObservation.source_id)
+        )
+        return result.all()
+
+    async def change_counts(self, observation_ids: Sequence[int]) -> dict[int, int]:
+        """How many change rows each observation has, in one query."""
+        if not observation_ids:
+            return {}
+        result = await self._session.execute(
+            select(FindingChange.observation_id, func.count(FindingChange.id))
+            .where(FindingChange.observation_id.in_(list(observation_ids)))
+            .group_by(FindingChange.observation_id)
+        )
+        return {observation_id: count for observation_id, count in result.all()}
 
     async def changes_for(self, observation_id: int) -> Sequence[FindingChange]:
         """Every recorded change of one observation, oldest first."""

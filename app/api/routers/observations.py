@@ -8,11 +8,12 @@ did the answer change?" instead of comparing two investigations by hand.
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app.api.deps import ObservationRepoDep, SourceRepoDep
-from app.api.schemas import ObservationOut
+from app.api.schemas import ObservationListOut, ObservationOut, ObservationSummaryOut
 from app.core.errors import NotFoundError
+from app.core.states import TargetKind
 
 router = APIRouter(prefix="/observations", tags=["observations"])
 
@@ -40,3 +41,43 @@ async def get_observation(
     changes = list(await observations.changes_for(observation_id))
     source = await sources.get_by_id(observation.source_id)
     return ObservationOut.from_model(observation, changes, source=source)
+
+
+@router.get(
+    "",
+    response_model=ObservationListOut,
+    summary="Every source's answer for one identifier",
+    description=(
+        "The way into the history without already holding a finding: one identifier, every "
+        "source that has answered for it, each with the number of recorded changes. A change "
+        "is written only when state, verification or confidence moved, so this is not a "
+        "complete record of every difference - a URL-only change leaves no row."
+    ),
+)
+async def list_observations(
+    observations: ObservationRepoDep,
+    sources: SourceRepoDep,
+    target_kind: TargetKind = Query(description="The kind of identifier to look up"),
+    target_value: str = Query(description="The normalised identifier, as it was stored"),
+) -> ObservationListOut:
+    """List the stored answers for one identifier across sources."""
+    stored = list(
+        await observations.list_for_target(
+            target_kind=target_kind.value, target_value=target_value
+        )
+    )
+    counts = await observations.change_counts([observation.id for observation in stored])
+    items = []
+    for observation in stored:
+        source = await sources.get_by_id(observation.source_id)
+        items.append(
+            ObservationSummaryOut.from_model(
+                observation, source=source, change_count=counts.get(observation.id, 0)
+            )
+        )
+    return ObservationListOut(
+        target_kind=target_kind,
+        target_value=target_value,
+        count=len(items),
+        items=items,
+    )

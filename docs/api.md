@@ -161,3 +161,36 @@ the investigation already has `sse_max_subscribers` streams.
 
 The selection is applied when the run is planned, so a run contacts exactly the
 sources it named. `selected_sources` is returned on the investigation resource.
+
+## Observation history (Phase 3.4, extended 2026-12-05)
+
+### GET /api/observations/{id}
+
+The canonical answer for one (source, identifier) pair, how many times it has been
+observed, why it carries the confidence it does, and every earlier answer that
+differed from it.
+
+Each change carries both sides in full: `previous_evidence_summary`,
+`new_evidence_summary`, `previous_public_url`, `new_public_url`, the state,
+verification status and confidence on each side, the run behind each side
+(`previous_investigation_id`, `investigation_id`), and `fields_changed`, which names
+whichever of `state`, `verification_status` and `confidence` moved.
+
+Two rules a reader should know:
+
+- **A change row is written only when state, verification or confidence moves.**
+  Evidence text and URL are recorded beside a change, never used to decide one,
+  because they carry durations and attempt counts. So this history is not a complete
+  record of every difference: a platform whose URL changed while the answer stayed
+  the same produced no row, by design.
+- **A redacted earlier answer is not UNKNOWN.** When the earlier side belonged to a
+  deleted investigation, its content is gone: every `previous_*` field is null,
+  `previous_redacted` is true, and `previous_observed_at` is null. UNKNOWN is a real
+  answer this system records, and a client must not render one as the other.
+
+### GET /api/observations?target_kind=&target_value=
+
+Every source's stored answer for one identifier, each with `change_count`. This is
+the way into the history without already holding a finding: a reader asks what the
+sources have said about a handle, not which run happened to see it first. An
+identifier nobody has answered returns `count: 0` and an empty list, not a 404.
