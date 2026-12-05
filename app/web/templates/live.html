@@ -1,80 +1,77 @@
-{#- SCREEN 4: live progress for a running investigation.
-    Context:
-      inv       InvestigationOut (id, label, operator, status, targets)
-      progress  ProgressOut: the server-rendered first paint, so the page is correct before any JS runs
-      tasks     OPTIONAL list of task rows from GET /api/investigations/{id}/tasks. That route and the
-                SSE "task" event are in the spec and DO NOT EXIST yet. With tasks=None the page shows
-                counters only, and says per-check detail is unavailable.
-    The script (static/live.js) reads data-* attributes below. Events used, all existing:
-    snapshot, progress, done, heartbeat on GET {api_prefix}/investigations/{id}/events.
-    The stream is advisory (bounded queue, may drop events, single process). On "done" the
-    script re-reads {api_prefix}/investigations/{id}/progress and reloads the page, so the final
-    numbers come from the database, never from the last event. -#}
+{#- LIVE PROGRESS. No user-facing text here: all from S.
+    Context: S, lang, dir, inv (InvestigationOut), progress (ProgressOut, server-rendered first paint),
+    tasks (OPTIONAL rows; None = counters only), api_prefix.
+    Events used, all existing: snapshot, progress, done, heartbeat. Found / Not found are not shown live:
+    progress events carry counters, not findings. -#}
 {% extends "base.html" %}
-{% from "_macros.html" import ts, state, status_word, band %}
-{% block title %}Live: {{ inv.label or inv.id }}{% endblock %}
+{% from "_macros.html" import ts, outcome, outcome_text, status_pill, kind, pl with context %}
+{% set ps = progress.status %}
+{% block title %}{{ S['live_title'].format(name=inv.label or inv.id) }}{% endblock %}
 
 {% block banner %}
-<div id="live-banner" class="band band-incomplete" role="status" aria-live="polite">
-  <div class="band-in">
-    <strong id="live-banner-head">{% if progress.status in ('completed',) %}Run finished.{% elif progress.status in ('cancelled','failed') %}Run ended early, results are partial.{% else %}Run in progress. Results are partial until it finishes.{% endif %}</strong>
-    <span id="live-banner-body">{% if progress.status in ('running','pending') %}Counters below are what has finished so far. A check that has not finished is not a negative result.{% endif %}</span>
-  </div>
+<div class="band" id="live-banner" role="status" {% if ps == 'completed' %}hidden{% endif %}>
+  <div class="wrap"><strong id="live-banner-head">{% if ps in ('cancelled','failed') %}{{ S['live_band_ended_head'] }}{% else %}{{ S['live_band_running_head'] }}{% endif %}</strong>
+  <span id="live-banner-body"> {% if ps in ('running','pending') %}{{ S['live_band_running_body'] }}{% endif %}</span></div>
 </div>
 {% endblock %}
 
 {% block content %}
-<p class="crumb"><a href="/">Investigations</a> / <a href="/investigations/{{ inv.id }}">{{ inv.label or inv.id }}</a> / Live</p>
-<h1>{{ inv.label or 'Untitled investigation' }} <span id="live-status" class="rs rs-{{ progress.status }}">{{ progress.status|upper }}</span></h1>
-<p class="hint">Asked by {{ inv.operator }} (self-declared, not authenticated). Targets: {% for t in inv.targets %}{{ t.kind }} <span class="mono">{{ t.value }}</span>{{ ', ' if not loop.last }}{% endfor %}</p>
+<p class="crumb"><a href="/investigations">{{ S['crumb_history'] }}</a> / <a href="/investigations/{{ inv.id }}">{{ inv.label or inv.id }}</a> / {{ S['crumb_live'] }}</p>
 
-<div id="live" data-investigation="{{ inv.id }}" data-api="{{ api_prefix|default('/api') }}" data-detail="/investigations/{{ inv.id }}">
+<div id="live" data-investigation="{{ inv.id }}" data-api="{{ api_prefix|default('/api') }}">
+  <section class="panel">
+    <div class="prog-head">
+      <span id="live-pill">{{ status_pill(ps) }}</span>
+      <span class="mono">{% for t in inv.targets %}{{ t.value }}{{ ', ' if not loop.last }}{% endfor %}</span>
+      <span class="pct"><span id="n-pct">{{ progress.progress_percent }}</span>%</span>
+    </div>
+    <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.progress_percent }}" aria-label="{{ S['live_checks_progress'] }}" id="meter"><div id="meter-fill" class="meter-fill" style="width: {{ progress.progress_percent }}%"></div></div>
+    <p id="status-line" aria-live="polite">
+      {%- if progress.total_tasks == 0 and ps in ('running','pending') %}{{ S['live_running_checks'] }}
+      {%- elif ps in ('running','pending') %}{{ S['live_checked'].format(done=progress.completed_tasks, total=progress.total_tasks) }}
+      {%- else %}{{ S['live_finished'].format(done=progress.completed_tasks, total=progress.total_tasks) }}{% endif -%}
+    </p>
+    <p class="hint">{{ S['live_no_estimate'] }}</p>
+    <p class="proves">{{ S['live_proves_html']|safe }}</p>
+  </section>
 
-  <div class="meter" aria-hidden="true"><div id="meter-fill" class="meter-fill" style="width: {{ progress.progress_percent }}%"></div></div>
-  <p class="big-line"><span id="n-done" class="num">{{ progress.completed_tasks }}</span> of <span id="n-total" class="num">{{ progress.total_tasks }}</span> checks finished
-     <span class="hint">(<span id="n-pct">{{ progress.progress_percent }}</span>%). This counts finished checks only. There is no time estimate because nothing measures one.</span></p>
+  <div class="stats" style="--n:4" aria-label="{{ S['live_stats'] }}">
+    <div><b id="n-ok">{{ progress.successful_tasks }}</b><span>{{ S['live_answered'] }}</span></div>
+    <div class="s-cnc"><b id="n-failed">{{ progress.failed_tasks }}</b><span>{{ S['cnc'] }}</span></div>
+    <div class="s-cnc"><b id="n-interrupted">{{ progress.interrupted_tasks }}</b><span>{{ S['live_interrupted'] }}</span></div>
+    <div class="s-cnc"><b id="n-cancelled">{{ progress.cancelled_tasks }}</b><span>{{ S['live_cancelled'] }}</span></div>
+  </div>
+  {#- the value is escaped first, then turned back into a plain str: str.format escapes Markup
+      arguments, which would print the span tags instead of using them. -#}
+  {% set cur_value = '%s' % ((progress.current_source or S['live_none_yet'])|e) %}
+  {% set cur_span = '<span id="n-current" class="mono">' ~ cur_value ~ '</span>' %}
+  <p class="hint">{{ S['live_note_html'].format(skipped=progress.skipped_pairs, notasked=progress.not_asked_targets, current=cur_span)|safe }}</p>
 
-  <table class="grid tight counters">
-    <tbody>
-      <tr><th scope="row">Answered</th><td id="n-ok" class="num">{{ progress.successful_tasks }}</td><td class="sub">a usable response, not necessarily FOUND</td></tr>
-      <tr><th scope="row">Failed</th><td id="n-failed" class="num">{{ progress.failed_tasks }}</td><td class="sub">transport error or rate limit, says nothing about the person</td></tr>
-      <tr><th scope="row">Interrupted</th><td id="n-interrupted" class="num">{{ progress.interrupted_tasks }}</td><td class="sub">stopped before an answer</td></tr>
-      <tr><th scope="row">Cancelled</th><td id="n-cancelled" class="num">{{ progress.cancelled_tasks }}</td><td class="sub">never sent</td></tr>
-      <tr><th scope="row">Left out of the plan</th><td class="num">{{ progress.skipped_pairs }}</td><td class="sub">platform cannot answer for that identifier kind, never asked</td></tr>
-      <tr><th scope="row">Targets asked nowhere</th><td class="num">{{ progress.not_asked_targets }}</td><td class="sub">no approved platform can check them</td></tr>
-    </tbody>
-  </table>
-
-  <p class="sub">Last platform to report: <span id="n-current" class="mono">{{ progress.current_source or 'none yet' }}</span>.
-     With checks running in parallel this is the latest report, not everything running now.</p>
-
-  <p id="conn" class="conn" data-state="connecting">Connecting to the live stream.</p>
+  <p id="conn" class="conn" data-state="connecting" aria-live="polite">{{ S['live_waiting'] }}</p>
 
   {% if tasks is not none %}
-  <h2>Checks</h2>
-  <table class="grid tasks" id="tasks">
-    <thead><tr><th>Target</th><th>Platform</th><th>Status</th><th>Answer</th><th class="r">HTTP</th></tr></thead>
+  <h3>{{ S['live_checks_h'] }}</h3>
+  <table id="tasks">
+    <thead><tr><th scope="col">{{ S['col_identifier'] }}</th><th scope="col">{{ S['col_platform'] }}</th><th scope="col">{{ S['col_status'] }}</th><th scope="col">{{ S['col_answer'] }}</th><th scope="col" class="num hide-s">{{ S['col_http'] }}</th></tr></thead>
     <tbody>
     {% for k in tasks %}
-      <tr data-status="{{ k.status }}" class="{{ 'row-open' if k.status in ('failed','interrupted','cancelled') }}">
-        <td><span class="kind">{{ k.target.kind }}</span> <span class="mono">{{ k.target.value }}</span></td>
+      <tr data-status="{{ k.status }}" class="{{ 'open' if k.status in ('failed','interrupted','cancelled') }}">
+        <td><span class="kind">{{ kind(k.target.kind) }}</span> <span class="mono">{{ k.target.value }}</span></td>
         <td>{{ k.source }}</td>
-        <td>{{ k.status|upper }}</td>
-        <td>{% if k.finding_state %}{{ state(k.finding_state) }}{% elif k.status in ('failed','interrupted','cancelled') %}<span class="warn">no answer: {{ k.error or k.status }}</span>{% else %}<span class="none">waiting</span>{% endif %}</td>
-        <td class="r num">{{ k.http_status or '-' }}</td>
+        <td>{{ S['task_status_' ~ k.status] }}</td>
+        <td>{% if k.finding_state %}{{ outcome_text(k.finding_state) }}{% elif k.status in ('failed','interrupted','cancelled') %}<span class="warn">{{ S['live_cnc_row'].format(why=k.error or S['task_status_' ~ k.status]) }}</span>{% else %}<span class="none">{{ S['live_waiting_row'] }}</span>{% endif %}</td>
+        <td class="num hide-s">{{ k.http_status or '-' }}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
   {% else %}
-  <p class="hint">Per-check detail is not available from the API yet, so this screen shows counters only. When the tasks route exists, pass <span class="mono">tasks</span> and add a handler for the <span class="mono">task</span> event in live.js.</p>
+  <p class="hint">{{ S['live_nodetail'] }}</p>
   {% endif %}
 
-  <p class="actions">
-    <a id="to-detail" href="/investigations/{{ inv.id }}">Open the investigation</a>
-  </p>
-  <noscript><p class="warn">JavaScript is off. This page shows the numbers as of load and will not update. Reload to refresh.</p></noscript>
+  <p style="margin-top:22px"><a class="btn ghost" id="to-report" href="/investigations/{{ inv.id }}">{{ S['open_report'] }}</a></p>
+  <noscript><p class="warn">{{ S['live_noscript'] }}</p></noscript>
 </div>
 {% endblock %}
 
-{% block scripts %}<script src="{{ static_url|default('/static') }}/live.js"></script>{% endblock %}
+{% block scripts %}<script src="{{ static_url|default('/static') }}/live.js" defer></script>{% endblock %}

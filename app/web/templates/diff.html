@@ -1,108 +1,85 @@
-{#- SCREEN 3: difference between two runs.
-    Context: diff = RunDiffOut exactly as specified in TRACE_demo_gaps_spec section 1
-      (GET /api/investigations/{a}/diff/{b}). That route DOES NOT EXIST at tip 6b62176.
-      diff.a / diff.b : {id, operator, status, started_at, label}
-      diff.complete   : bool
-      diff.summary    : {changed, unchanged, not_comparable, only_in_a, only_in_b}
-      diff.rows[]     : {target{kind,value}, source{id,name}, class, a|null, b|null,
-                         fields_changed[], reason|null}
-      only_changes    : bool, whether ?only_changes=true was applied
-    Wording rule from the spec: "disappeared" / "appeared" are never used. A definitive
-    change is "the two checks answered differently". Rows are grouped by class in the order
-    the API sorts them; this template does not re-sort. -#}
+{#- DIFF: difference between two runs. No user-facing text here: all from S.
+    Context: diff = RunDiffOut exactly as in TRACE_demo_gaps_spec section 1
+      (GET /api/investigations/{a}/diff/{b}); that route does not exist at tip 6b62176.
+      a, b: {id, operator, status, started_at, label}; complete; summary{changed, unchanged,
+      not_comparable, only_in_a, only_in_b}; rows[]{target, source, class, a|null, b|null,
+      fields_changed[], reason|null}.  only_changes: bool.
+    Rules: non-definitive state on either side = Not comparable, never "disappeared";
+    a pair in one run = Only in A/B, never Not found; incomplete run = incomplete diff.
+    Rows are in API order, not re-sorted. -#}
 {% extends "base.html" %}
-{% from "_macros.html" import ts, state, conf, status_word, band %}
-{% block title %}Diff {{ diff.a.id[:8] }} and {{ diff.b.id[:8] }}{% endblock %}
+{% from "_macros.html" import ts, outcome, outcome_text, conf, status_pill, band, kind, verification with context %}
+{% block title %}{{ S['diff_title'].format(a=diff.a.id[:8], b=diff.b.id[:8]) }}{% endblock %}
 
 {% macro side(x) -%}
-  {%- if x -%}{{ state(x.state) }} <span class="sub">{{ x.verification_status|lower }}, {{ conf(x.confidence) }}</span>
-  {%- else -%}<span class="none">no row: not asked</span>{%- endif -%}
+  {%- if x -%}<b {% if outcome(x.state) == 'found' %}class="acc"{% endif %}>{{ outcome_text(x.state) }}</b>
+    <small>{{ verification(x.verification_status) }}, {{ S['confidence_word'] }} {{ conf(x.confidence) }}</small>
+  {%- else -%}<span class="none">{{ S['diff_no_row'] }}</span>{%- endif -%}
 {%- endmacro %}
 
 {% block banner %}
 {% if not diff.complete %}
-  {% call band('incomplete') %}
-    <strong>This comparison is incomplete.</strong>
-    Run A is {{ status_word(diff.a.status) }} and run B is {{ status_word(diff.b.status) }}.
-    A run that is cancelled, running or failed has not finished asking. A missing row here is a check that never ran, not a platform that answered "no". Nothing below proves an account is gone or new.
-  {% endcall %}
+  {% call band() %}{{ S['diff_band_html'].format(a=status_pill(diff.a.status), b=status_pill(diff.b.status))|safe }}{% endcall %}
 {% endif %}
 {% endblock %}
 
 {% block content %}
-<p class="crumb"><a href="/">Investigations</a> / Compare</p>
-<h1>Difference between two runs {% if not diff.complete %}<span class="rs rs-cancelled">INCOMPLETE</span>{% else %}<span class="rs rs-completed">BOTH RUNS COMPLETE</span>{% endif %}</h1>
+<p class="crumb"><a href="/investigations">{{ S['crumb_history'] }}</a> / {{ S['crumb_compare'] }}</p>
+<h1>{{ S['diff_h1'] }} {% if diff.complete %}<span class="pill done">{{ S['diff_pill_complete'] }}</span>{% else %}<span class="pill warn">{{ S['diff_pill_incomplete'] }}</span>{% endif %}</h1>
 
-<table class="grid runs">
-  <thead><tr><th></th><th>Run A (base)</th><th>Run B (compare)</th></tr></thead>
+<table>
+  <thead><tr><th scope="col"></th><th scope="col">{{ S['diff_run_a'] }}</th><th scope="col">{{ S['diff_run_b'] }}</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Investigation</th>
-      <td><a href="/investigations/{{ diff.a.id }}">{{ diff.a.label or 'Untitled' }}</a><div class="sub mono">{{ diff.a.id }}</div></td>
-      <td><a href="/investigations/{{ diff.b.id }}">{{ diff.b.label or 'Untitled' }}</a><div class="sub mono">{{ diff.b.id }}</div></td></tr>
-    <tr><th scope="row">Status</th><td>{{ status_word(diff.a.status) }}</td><td>{{ status_word(diff.b.status) }}</td></tr>
-    <tr><th scope="row">Started</th><td>{{ ts(diff.a.started_at) }}</td><td>{{ ts(diff.b.started_at) }}</td></tr>
-    <tr><th scope="row">Asked by</th><td>{{ diff.a.operator }}</td><td>{{ diff.b.operator }}</td></tr>
+    <tr><th scope="row">{{ S['diff_investigation'] }}</th>
+      <td><a href="/investigations/{{ diff.a.id }}">{{ diff.a.label or S['untitled'] }}</a><small class="mono">{{ diff.a.id }}</small></td>
+      <td><a href="/investigations/{{ diff.b.id }}">{{ diff.b.label or S['untitled'] }}</a><small class="mono">{{ diff.b.id }}</small></td></tr>
+    <tr><th scope="row">{{ S['col_status'] }}</th><td>{{ status_pill(diff.a.status) }}</td><td>{{ status_pill(diff.b.status) }}</td></tr>
+    <tr><th scope="row">{{ S['diff_started'] }}</th><td>{{ ts(diff.a.started_at) }}</td><td>{{ ts(diff.b.started_at) }}</td></tr>
+    <tr><th scope="row">{{ S['asked_by'] }}</th><td>{{ diff.a.operator }}</td><td>{{ diff.b.operator }}</td></tr>
   </tbody>
 </table>
-<p class="hint">Operator names are self-declared, not authenticated.</p>
+<p class="hint">{{ S['operator_note'] }}.</p>
 
 {% set sm = diff.summary %}
-<h2>Summary</h2>
-<table class="grid summary">
-  <thead><tr>
-    <th>Answered differently</th><th>Same answer</th><th>Not comparable</th><th>Only in A</th><th>Only in B</th>
-  </tr></thead>
-  <tbody><tr>
-    <td class="num big">{{ sm.changed }}</td>
-    <td class="num big">{{ sm.unchanged }}</td>
-    <td class="num big">{{ sm.not_comparable }}</td>
-    <td class="num big">{{ sm.only_in_a }}</td>
-    <td class="num big">{{ sm.only_in_b }}</td>
-  </tr>
-  <tr class="sub-row">
-    <td>FOUND vs NOT FOUND, or the evidence grade moved</td>
-    <td>same state, grade and URL</td>
-    <td>a check failed on one side, so there is no answer to compare</td>
-    <td>run B never asked this platform</td>
-    <td>run A never asked this platform</td>
-  </tr></tbody>
-</table>
-{% if not diff.complete %}<p class="warn strong">These counts describe only what both runs managed to ask. They are a lower bound on the differences, not the full picture.</p>{% endif %}
-<p class="hint">A different answer is evidence that the check changed. It is not proof that the account changed.
-  {% if only_changes %}Showing differing rows only. <a href="?">Show all rows</a>.{% else %}<a href="?only_changes=true">Show only rows that differ</a>.{% endif %}</p>
+<div class="stats" style="--n:5" aria-label="{{ S['diff_summary'] }}">
+  <div class="s-found"><b>{{ sm.changed }}</b><span>{{ S['diff_s_changed'] }}</span></div>
+  <div><b>{{ sm.unchanged }}</b><span>{{ S['diff_s_unchanged'] }}</span></div>
+  <div class="s-cnc"><b>{{ sm.not_comparable }}</b><span>{{ S['diff_s_nc'] }}</span></div>
+  <div class="s-cnc"><b>{{ sm.only_in_a }}</b><span>{{ S['diff_s_a'] }}</span></div>
+  <div class="s-cnc"><b>{{ sm.only_in_b }}</b><span>{{ S['diff_s_b'] }}</span></div>
+</div>
+{% if not diff.complete %}<p class="warn">{{ S['diff_lower_bound'] }}</p>{% endif %}
+<p class="hint">{{ S['diff_evidence_note'] }}
+  {% if only_changes %}{{ S['diff_only_showing'] }} <a href="?">{{ S['diff_show_all'] }}</a>.{% else %}<a href="?only_changes=true">{{ S['diff_show_changed'] }}</a>.{% endif %}</p>
 
 {% set groups = [
-  ('changed',        'Answered differently',  'Both runs gave a definitive answer and the answers differ. Read this as: the two checks answered differently.'),
-  ('not_comparable', 'Not comparable',        'At least one side is UNKNOWN, RATE LIMITED or ERROR. That is a failed or inconclusive check. It is not an answer, so nothing here is "disappeared" or "new".'),
-  ('only_in_a',      'Only in run A',         'Run B has no row for these. It did not ask, so there is no answer to compare. This is not NOT FOUND.'),
-  ('only_in_b',      'Only in run B',         'Run A has no row for these. It did not ask, so there is no answer to compare. This is not NOT FOUND.'),
-  ('unchanged',      'Same answer',           'Same state, verification and confidence. Evidence text is not compared because it carries timings.'),
+  ('changed','diff_g_changed','diff_g_changed_d', false),
+  ('not_comparable','diff_g_nc','diff_g_nc_d', true),
+  ('only_in_a','diff_g_a','diff_g_a_d', true),
+  ('only_in_b','diff_g_b','diff_g_b_d', true),
+  ('unchanged','diff_g_unchanged','diff_g_unchanged_d', false),
 ] %}
-
-{% for key, title, blurb in groups %}
-  {% set rs = diff.rows|selectattr('row_class', 'equalto', key)|list %}
+{% for key, title, blurb, attn in groups %}
+  {% set rs = diff.rows|selectattr('class', 'equalto', key)|list %}
   {% if rs and not (only_changes and key == 'unchanged') %}
-  <section class="dgroup dg-{{ key }}">
-    <h2>{{ title }} <span class="count">{{ rs|length }}</span></h2>
-    <p class="lede">{{ blurb }}</p>
-    <table class="grid diffrows">
-      <thead><tr><th>Target</th><th>Platform</th><th>Run A</th><th>Run B</th><th>What differs</th></tr></thead>
+  <section class="dgroup {{ 'attn' if attn }}">
+    <h2>{{ S[title] }} <span class="mut mono">{{ rs|length }}</span></h2>
+    <p class="hint">{{ S[blurb] }}</p>
+    <table>
+      <thead><tr><th scope="col">{{ S['col_identifier'] }}</th><th scope="col">{{ S['col_platform'] }}</th><th scope="col">{{ S['diff_col_a'] }}</th><th scope="col">{{ S['diff_col_b'] }}</th><th scope="col">{{ S['diff_col_what'] }}</th></tr></thead>
       <tbody>
       {% for r in rs %}
-        <tr class="{{ 'row-open' if key in ('not_comparable','only_in_a','only_in_b') }}">
-          <td><span class="kind">{{ r.kind }}</span> <span class="mono">{{ r.value }}</span></td>
-          <td>{{ r.source_name }}</td>
+        <tr class="{{ 'open' if attn }}">
+          <td><span class="kind">{{ kind(r.target.kind) }}</span> <span class="mono">{{ r.target.value }}</span></td>
+          <td>{{ r.source.name }}</td>
           <td>{{ side(r.a) }}</td>
           <td>{{ side(r.b) }}</td>
           <td>
-            {% if key == 'changed' %}
-              {{ r.fields_changed|join(', ')|replace('_',' ') }}
-              {% if r.a and r.b and r.a.public_url != r.b.public_url %}<div class="sub mono">{{ r.a.public_url or 'no URL' }} to {{ r.b.public_url or 'no URL' }}</div>{% endif %}
-            {% elif key == 'not_comparable' %}
-              A check failed or was inconclusive on {% if r.a and r.a.state not in ('FOUND','NOT_FOUND') and r.b and r.b.state not in ('FOUND','NOT_FOUND') %}both sides{% elif r.a and r.a.state not in ('FOUND','NOT_FOUND') %}run A{% else %}run B{% endif %}. No statement about the account.
-            {% elif key in ('only_in_a','only_in_b') %}
-              {{ r.reason if r.reason and r.reason != 'unknown' else 'No stored fact explains why this platform was not asked in the other run.' }}
-            {% else %}no difference{% endif %}
+            {% if key == 'changed' %}{% for fld in r.fields_changed %}{{ S['field_' ~ fld] if ('field_' ~ fld) in S else fld }}{{ ', ' if not loop.last }}{% endfor %}
+              {% if r.a and r.b and r.a.public_url != r.b.public_url %}<small class="mono">{{ r.a.public_url or S['diff_no_link'] }} {{ S['diff_to'] }} {{ r.b.public_url or S['diff_no_link'] }}</small>{% endif %}
+            {% elif key == 'not_comparable' %}{% if r.a and outcome(r.a.state) == 'cnc' and r.b and outcome(r.b.state) == 'cnc' %}{{ S['diff_nc_both'] }}{% elif r.a and outcome(r.a.state) == 'cnc' %}{{ S['diff_nc_a'] }}{% else %}{{ S['diff_nc_b'] }}{% endif %}
+            {% elif key in ('only_in_a','only_in_b') %}{{ r.reason if r.reason and r.reason != 'unknown' else S['diff_no_reason'] }}
+            {% else %}{{ S['diff_no_diff'] }}{% endif %}
           </td>
         </tr>
       {% endfor %}
@@ -111,6 +88,5 @@
   </section>
   {% endif %}
 {% endfor %}
-
-{% if not diff.rows %}<p class="empty">The two runs share no rows.{% if not diff.complete %} At least one run is incomplete, so this says nothing about the accounts.{% endif %}</p>{% endif %}
+{% if not diff.rows %}<p class="empty">{{ S['diff_empty'] }}{% if not diff.complete %} {{ S['diff_empty_incomplete'] }}{% endif %}</p>{% endif %}
 {% endblock %}

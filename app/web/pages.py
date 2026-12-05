@@ -1,20 +1,27 @@
-"""Server-rendered pages.
+"""Server-rendered pages on the agreed design.
 
-The four screens and the create form. They read the same repositories the JSON API
-uses, so a page cannot show something the API would refuse to report, and the
-honesty rules live in the templates: an incomplete run says so above the heading,
-and every finding shows its evidence and what that evidence does not cover.
+Seven routes and one document: the home page and its search card, the history list
+with the compare form, one investigation as a report, its live progress, its audit
+trail, the difference between two runs, and the standalone export document. Every
+one of them renders what the JSON API already reports, so a page cannot say
+something the API would refuse to say.
 
-These routes are not part of the documented API surface; they exist to be looked
-at. The JSON API remains the contract.
+The words all come from :mod:`app.web.i18n.en`; the templates hold keys and data,
+never prose. That is why every route passes ``S``, ``lang`` and ``dir``: a template
+rendered without them has no strings and fails loudly under StrictUndefined.
+
+The counts on the home and history lists are not in the API. They are computed here
+from the loaded findings of each investigation, so the numbers on a row always equal
+the rows a reader can open.
 """
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
-from fastapi import APIRouter, Form, Query, Request
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -27,33 +34,121 @@ from app.api.deps import (
     SettingsDep,
     SourceRepoDep,
 )
-from app.api.schemas import InvestigationDetailOut, InvestigationOut, TargetIn
-from app.api.validation import normalise_operator, normalise_source_selection, normalise_targets
+from app.api.schemas import AuditEntryOut, InvestigationDetailOut, InvestigationOut
+from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.registry import CollectorRegistry
-from app.core.errors import AppError, NotFoundError
 from app.core.states import TargetKind
+from app.db.schema_head import SCHEMA_HEAD
+from app.results.export import build_body, canonical_json, sha256_hex
+from app.web.i18n import en
 
-TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+WEB_DIR = Path(__file__).parent
+TEMPLATES = Jinja2Templates(directory=str(WEB_DIR / "templates"))
+STATIC_DIR = WEB_DIR / "static"
 
 router = APIRouter(tags=["pages"], include_in_schema=False)
 
+S = en.STRINGS
+LANG = en.LANG
+DIR = en.DIR
 
-def _render(request: Request, template: str, **context: Any) -> HTMLResponse:
-    """Render one page with the context every page needs."""
+#: How many audit entries the audit page and the export document carry. The log of
+#: one investigation is small by construction (a run writes a handful of entries),
+#: and a report that silently dropped the tail of its own log would be lying.
+AUDIT_PAGE_LIMIT = 1000
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _render(
+    request: Request, template: str, *, status_code: int = 200, **context: Any
+) -> HTMLResponse:
+    """Render one page with the strings and the settings every page needs."""
     settings = request.app.state.settings
     return TEMPLATES.TemplateResponse(
         request,
         template,
         {
+            "S": S,
+            "lang": LANG,
+            "dir": DIR,
             "app_version": getattr(settings, "app_version", ""),
             "api_prefix": settings.api_prefix,
             "static_url": "/static",
             **context,
         },
+        status_code=status_code,
     )
 
 
-async def _task_rows(request: Request, investigation_id: str) -> list[dict[str, object]]:
+def _not_found(request: Request) -> HTMLResponse:
+    """The design's 404 page, with the status a 404 has to carry."""
+    return _render(request, "404.html", status_code=404, nav="")
+
+
+def _catalog(sources: list[Any]) -> dict[str, int]:
+    """The four numbers the home page prints, computed from the catalog.
+
+    ``admitted`` is what the engine will actually contact. ``possible`` is a platform
+    the catalog holds but has not admitted (reddit, kept for review). ``weak`` counts
+    admitted platforms whose absence signal is an indicator rather than a verified
+    negative, because the same host answers a wrong route the same way. ``probed`` is
+    every platform examined, admitted or excluded, so the lead sentence says how much
+    work stands behind the admitted list.
+    """
+    admitted_names = {source.name for source in sources if source.enabled}
+    admitted = len(admitted_names)
+    return {
+        "admitted": admitted,
+        "possible": max(len(PLATFORMS) - admitted, 0),
+        "weak": sum(
+            1
+            for platform in PLATFORMS
+            if platform.name in admitted_names
+            and getattr(platform, "absent_shape_shared_with_route", False)
+        ),
+        "probed": len(PLATFORMS) + len(EXCLUDED_PLATFORMS),
+    }
+
+
+def _kinds_supported(sources: list[Any]) -> list[str]:
+    """The kinds of identifier at least one admitted platform can answer for."""
+    registry = CollectorRegistry.default()
+    admitted = [source for source in sources if source.enabled]
+    return [
+        kind.value
+        for kind in TargetKind
+        if any(registry.supports_kind(source.name, kind.value) for source in admitted)
+    ]
+
+
+def _counts(detail: dict[str, Any]) -> dict[str, int]:
+    """Found / not found / could not check for one run, from its own findings."""
+    counts = {"found": 0, "not_found": 0, "could_not_check": 0}
+    for finding in detail["findings"]:
+        state = str(finding["state"]).split(".")[-1]
+        if state == "FOUND":
+            counts["found"] += 1
+        elif state == "NOT_FOUND":
+            counts["not_found"] += 1
+        else:
+            counts["could_not_check"] += 1
+    counts["total"] = sum(counts.values())
+    return counts
+
+
+def _row(investigation: Any) -> dict[str, Any]:
+    """One history row: the investigation as the API reports it, plus its counts."""
+    detail = InvestigationDetailOut.from_model(investigation).model_dump(mode="json")
+    return {
+        "inv": InvestigationOut.from_model(investigation).model_dump(mode="json"),
+        "counts": _counts(detail),
+    }
+
+
+async def _task_rows(request: Request, investigation_id: str) -> list[dict[str, Any]]:
     """The checks of one run, named, for the pages that list them."""
     from app.db.repositories.engine_tasks import EngineTaskRepository
 
@@ -69,94 +164,73 @@ async def _plan_record(audit: AuditRepoDep, investigation_id: str) -> dict[str, 
     return dict(entry.detail or {})
 
 
+async def _progress(engine: EngineDep, investigation_id: str) -> dict[str, Any] | None:
+    """The stored progress of a run, or None when the engine cannot report it."""
+    try:
+        return (await engine.progress(investigation_id)).to_dict()
+    except Exception:  # noqa: BLE001 - a page must render even if the engine cannot report
+        return None
+
+
+async def _audit_entries(audit: AuditRepoDep, investigation_id: str) -> list[dict[str, Any]]:
+    """Every audit entry of one investigation, oldest first, all pages of them."""
+    entries = await audit.list_for_investigation(investigation_id, limit=AUDIT_PAGE_LIMIT, offset=0)
+    return [AuditEntryOut.from_model(entry).model_dump(mode="json") for entry in entries]
+
+
 @router.get("/", response_class=HTMLResponse)
-async def investigations_page(
+async def home_page(
+    request: Request,
+    repository: InvestigationRepoDep,
+    sources: SourceRepoDep,
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+) -> HTMLResponse:
+    """The search card, the recent runs, and what the platform list actually is."""
+    investigations = await repository.list(limit=limit, offset=offset)
+    total = await repository.count()
+    source_rows = await sources.list()
+    return _render(
+        request,
+        "home.html",
+        nav="home",
+        catalog=_catalog(source_rows),
+        sources=[
+            {"name": source.name, "category": source.category}
+            for source in source_rows
+            if source.enabled
+        ],
+        kinds_supported=_kinds_supported(source_rows),
+        rows=[_row(investigation) for investigation in investigations],
+        total=total,
+    )
+
+
+@router.get("/investigations", response_class=HTMLResponse)
+async def history_page(
     request: Request,
     repository: InvestigationRepoDep,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> HTMLResponse:
-    """The investigation list."""
+    """Every run, newest first, with the compare form."""
     investigations = await repository.list(limit=limit, offset=offset)
     total = await repository.count()
-    rows = [
-        {"inv": InvestigationOut.from_model(investigation).model_dump(mode="json"),
-         "findings_count": len(investigation.findings)}
-        for investigation in investigations
-    ]
-    return _render(
-        request, "investigations.html", rows=rows, total=total, limit=limit, offset=offset, nav="list"
-    )
-
-
-@router.get("/investigations/new", response_class=HTMLResponse)
-async def create_page(request: Request, sources: SourceRepoDep) -> HTMLResponse:
-    """The form that starts a run, and what each platform can answer for."""
-    registry = CollectorRegistry.default()
-    rows = []
-    for source in await sources.list():
-        rows.append(
-            {
-                "name": source.name,
-                "category": source.category,
-                "enabled": source.enabled,
-                "kinds": [
-                    kind.value for kind in TargetKind if registry.supports_kind(source.name, kind.value)
-                ],
-            }
-        )
     return _render(
         request,
-        "create.html",
-        sources=rows,
-        kinds=[kind.value for kind in TargetKind],
-        nav="new",
+        "history.html",
+        nav="history",
+        rows=[_row(investigation) for investigation in investigations],
+        total=total,
+        limit=limit,
+        offset=offset,
     )
 
 
-@router.post("/investigations/new")
-async def create_investigation(
-    request: Request,
-    repository: InvestigationRepoDep,
-    sources: SourceRepoDep,
-    settings: SettingsDep,
-    kind: str = Form(...),
-    value: str = Form(...),
-    operator: str = Form(default=""),
-    chosen: list[str] = Form(default=[]),
-) -> Any:
-    """Create an investigation from the form, then show it."""
-    try:
-        targets = normalise_targets([TargetIn(kind=kind, value=value)], settings)
-        selected = normalise_source_selection(chosen, await sources.list())
-        investigation = await repository.create(
-            targets, selected_sources=selected, operator=normalise_operator(operator)
-        )
-    except AppError as error:
-        registry = CollectorRegistry.default()
-        rows = [
-            {
-                "name": source.name,
-                "category": source.category,
-                "enabled": source.enabled,
-                "kinds": [
-                    kind_value
-                    for kind_value in (item.value for item in TargetKind)
-                    if registry.supports_kind(source.name, kind_value)
-                ],
-            }
-            for source in await sources.list()
-        ]
-        return _render(
-            request,
-            "create.html",
-            sources=rows,
-            kinds=[item.value for item in TargetKind],
-            error=error.message,
-            submitted={"kind": kind, "value": value, "operator": operator, "chosen": chosen},
-            nav="new",
-        )
-    return RedirectResponse(f"/investigations/{investigation.id}", status_code=303)
+@router.get("/investigations/new")
+async def create_page_redirect() -> RedirectResponse:
+    """The create form is the search card on the home page; the old address points there."""
+    return RedirectResponse("/#hero", status_code=303)
 
 
 @router.get("/investigations/{investigation_id}", response_class=HTMLResponse)
@@ -168,25 +242,57 @@ async def investigation_page(
     audit: AuditRepoDep,
     sources: SourceRepoDep,
 ) -> HTMLResponse:
-    """One investigation, with what each check found and what it did not cover."""
+    """One investigation as a report: what was asked, what answered, what was not checked."""
     investigation = await repository.get(investigation_id)
     if investigation is None:
-        raise NotFoundError("investigation", investigation_id)
-    try:
-        progress = (await engine.progress(investigation_id)).to_dict()
-    except Exception:  # noqa: BLE001 - a page must render even if the engine cannot report
-        progress = None
+        return _not_found(request)
     return _render(
         request,
         "investigation.html",
         inv=InvestigationDetailOut.from_model(investigation).model_dump(mode="json"),
-        progress=progress,
+        progress=await _progress(engine, investigation_id),
         plan=await _plan_record(audit, investigation_id),
         tasks=await _task_rows(request, investigation_id),
         registered_sources=[
             {"name": source.name, "category": source.category, "enabled": source.enabled}
             for source in await sources.list()
         ],
+        phone=None,
+        extras=None,
+        nav="list",
+    )
+
+
+@router.get("/investigations/{investigation_id}/audit", response_class=HTMLResponse)
+async def audit_page(
+    request: Request,
+    investigation_id: str,
+    repository: InvestigationRepoDep,
+    audit: AuditRepoDep,
+) -> HTMLResponse:
+    """Every recorded action for one investigation, oldest first."""
+    investigation = await repository.get(investigation_id)
+    entries = await _audit_entries(audit, investigation_id)
+    if investigation is None and not entries:
+        return _not_found(request)
+    return _render(
+        request,
+        "audit.html",
+        inv=(
+            InvestigationOut.from_model(investigation).model_dump(mode="json")
+            if investigation is not None
+            else {
+                "id": investigation_id,
+                "status": "completed",
+                "label": None,
+                "operator": "",
+                "targets": [],
+                "selected_sources": None,
+                "created_at": None,
+                "updated_at": None,
+            }
+        ),
+        audit=entries,
         nav="list",
     )
 
@@ -201,24 +307,23 @@ async def live_page(
     """Live progress, server-rendered first so the page is right before any script runs."""
     investigation = await repository.get(investigation_id)
     if investigation is None:
-        raise NotFoundError("investigation", investigation_id)
-    try:
-        progress = (await engine.progress(investigation_id)).to_dict()
-    except Exception:  # noqa: BLE001
-        progress = None
+        return _not_found(request)
+    progress = await _progress(engine, investigation_id)
+    if progress is None:
+        return _not_found(request)
     return _render(
         request,
         "live.html",
         inv=InvestigationOut.from_model(investigation).model_dump(mode="json"),
         progress=progress,
-        tasks=None,
+        tasks=await _task_rows(request, investigation_id),
         nav="list",
     )
 
 
 @router.get("/diff")
 async def diff_redirect(a: str = Query(...), b: str = Query(...)) -> RedirectResponse:
-    """The template's two-field form lands here; the comparison has its own address."""
+    """The compare form lands here; the comparison has its own address."""
     return RedirectResponse(f"/investigations/{a}/diff/{b}", status_code=303)
 
 
@@ -245,6 +350,79 @@ async def diff_page(
     payload = await get_run_diff(
         investigation_id, other_id, repository, findings, tasks, audit, only_changes
     )
+    data = payload.model_dump(mode="json")
+    # The API names a row's classification `row_class` and keeps the identifier and the
+    # platform flat; the template reads `class`, `target` and `source`. The mapping lives
+    # here so the page cannot drift from the API's own vocabulary.
+    data["rows"] = [
+        {
+            "target": {"kind": row["kind"], "value": row["value"]},
+            "source": {"name": row["source_name"]},
+            "class": row["row_class"],
+            "a": row["a"],
+            "b": row["b"],
+            "fields_changed": row["fields_changed"],
+            "reason": row["reason"],
+        }
+        for row in data["rows"]
+    ]
     return _render(
-        request, "diff.html", diff=payload.model_dump(mode="json"), only_changes=only_changes, nav="list"
+        request,
+        "diff.html",
+        diff=data,
+        only_changes=only_changes,
+        nav="list",
+    )
+
+
+@router.get("/investigations/{investigation_id}/document", response_class=HTMLResponse)
+async def export_document(
+    request: Request,
+    investigation_id: str,
+    repository: InvestigationRepoDep,
+    engine: EngineDep,
+    audit: AuditRepoDep,
+    settings: SettingsDep,
+) -> HTMLResponse:
+    """The export document: the report as a file, with the hash of its JSON body.
+
+    The body is built by the same function the JSON export uses, so the hash in the
+    footer is the hash of that body and a reader can compare the two. The document
+    does not write an audit entry of its own, and says so in its footer; the JSON and
+    PDF exports do record theirs.
+    """
+    investigation = await repository.get(investigation_id)
+    if investigation is None:
+        return _not_found(request)
+    detail = InvestigationDetailOut.from_model(investigation).model_dump(mode="json")
+    progress = await _progress(engine, investigation_id)
+    plan = await _plan_record(audit, investigation_id)
+    exported_at = _now()
+    body = build_body(
+        detail,
+        progress=progress,
+        plan=plan,
+        exported_at=exported_at,
+        exported_by=investigation.operator,
+        app_version=settings.app_version,
+        schema_head=SCHEMA_HEAD,
+    )
+    return _render(
+        request,
+        "report.html",
+        inv=detail,
+        progress=progress,
+        plan=plan,
+        phone=None,
+        extras=None,
+        audit=await _audit_entries(audit, investigation_id),
+        css=(STATIC_DIR / "trace.css").read_text(encoding="utf-8"),
+        export={
+            "sha256": sha256_hex(canonical_json(body)),
+            "schema_head": SCHEMA_HEAD,
+            "exported_at": exported_at,
+            "exported_by": investigation.operator,
+            "app_version": settings.app_version,
+        },
+        nav="list",
     )

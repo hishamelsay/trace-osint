@@ -1,0 +1,26 @@
+{#- AUDIT TRAIL: every recorded action for one investigation, oldest first. No user-facing text here: all from S.
+    Context: S, lang, dir, inv (InvestigationOut), audit (list of AuditEntryOut, ALL pages, oldest first).
+    Entries are shown as recorded: the action name verbatim, the summary as the server wrote it.
+    A deleted investigation keeps its entries as tombstones (redacted_at set). -#}
+{% extends "base.html" %}
+{% from "_macros.html" import ts, status_pill with context %}
+{% block title %}{{ S['audit_trail'] }} - {{ inv.label or inv.id }}{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="/investigations">{{ S['crumb_history'] }}</a> / <a href="/investigations/{{ inv.id }}">{{ inv.label or inv.id }}</a> / {{ S['audit_trail'] }}</p>
+<h1>{{ S['audit_trail'] }}</h1>
+<p class="hint">{{ status_pill(inv.status) }} <span class="mono">{{ inv.id }}</span>
+  {% for t in inv.targets %}<span class="mono">{{ t.value }}</span>{% endfor %}</p>
+<p class="hint">{{ S['action_log_note'] }}</p>
+
+<table>
+  <thead><tr><th scope="col">{{ S['col_when'] }}</th><th scope="col">{{ S['col_actor'] }}</th><th scope="col">{{ S['col_action'] }}</th><th scope="col">{{ S['col_summary'] }}</th></tr></thead>
+  <tbody>
+  {% for a in audit %}
+    <tr><td>{{ ts(a.created_at) }}</td><td>{{ a.actor }}</td><td class="mono act-name">{{ a.action }}</td>
+      <td>{% if a.redacted_at %}<span class="none">{{ S['redacted'] }}</span>{% else %}{{ a.summary }}{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if not audit %}<p class="empty">{{ S['none_recorded'] }}</p>{% endif %}
+{% endblock %}

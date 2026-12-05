@@ -61,14 +61,24 @@ async def test_the_list_page_renders(client: AsyncClient, db: Database) -> None:
     assert "Case 14" in response.text
 
 
-async def test_the_create_page_selects_nothing_by_default(client: AsyncClient) -> None:
-    """A run against everything is the slow one, so the form does not choose it."""
-    response = await client.get("/investigations/new")
+async def test_the_old_create_address_points_at_the_home_search_card(client: AsyncClient) -> None:
+    """The create form is the search card now, so the old address must not 404."""
+    response = await client.get("/investigations/new", follow_redirects=False)
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/#hero"
+
+
+async def test_the_home_page_carries_the_search_card(client: AsyncClient, db: Database) -> None:
+    """The card is the only way to start a run, and it asks for consent before it will."""
+    await make_run(db, [("github", FindingState.FOUND)], label="Case 14")
+
+    response = await client.get("/")
 
     assert response.status_code == 200, response.text
-    assert "Nothing is selected by default" in response.text
-    assert "Answers for" in response.text
-    assert "checked" not in response.text.split("<tbody>")[1].split("</tbody>")[0]
+    assert 'id="scan-form"' in response.text
+    assert 'id="consent"' in response.text
+    assert "Case 14" in response.text
 
 
 async def test_a_finding_page_shows_its_evidence_and_what_it_does_not_cover(
@@ -83,7 +93,7 @@ async def test_a_finding_page_shows_its_evidence_and_what_it_does_not_cover(
     assert "github answered for octocat" in response.text
     # The heading is upper-cased by the stylesheet, so match the text, not the pixels.
     assert "does not cover" in response.text.lower()
-    assert "Confidence describes the quality of the evidence" in response.text
+    assert "Confidence describes the evidence behind one finding" in response.text
 
 
 async def test_an_unfinished_run_says_so_above_the_heading(
@@ -95,7 +105,7 @@ async def test_an_unfinished_run_says_so_above_the_heading(
     response = await client.get(f"/investigations/{run}")
 
     assert response.status_code == 200, response.text
-    assert "incomplete" in response.text.lower()
+    assert "cancelled before it finished" in response.text.lower()
 
 
 async def test_the_diff_page_reads_a_change_without_naming_a_disappearance(

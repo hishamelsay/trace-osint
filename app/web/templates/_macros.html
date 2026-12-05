@@ -1,29 +1,73 @@
-{#- Shared macros. Import with: {% from "_macros.html" import state, conf, ts, status_word, incomplete_banner with context %}
-    State is always a TEXT label plus a symbol; colour is only reinforcement (projectors wash colour out). -#}
+{#- Shared macros. Import: {% from "_macros.html" import ... with context %} so S is visible.
+    Three outcomes, always the same words: Found, Not found, Could not check. -#}
+
+{#- Plural by key pair: pl(3, 'check') -> S['check_other'] -#}
+{% macro pl(n, key) -%}{{ S[key ~ ('_one' if n == 1 else '_other')] }}{%- endmacro %}
 
 {% macro ts(value) -%}
-  {%- if value -%}<time datetime="{{ value }}">{{ (value|string)[:19]|replace('T',' ') }} UTC</time>{%- else -%}<span class="none">not recorded</span>{%- endif -%}
+  {%- if value -%}<time datetime="{{ value }}">{{ (value|string)[:16]|replace('T',' ') }} {{ S['utc'] }}</time>{%- else -%}<span class="none">{{ S['not_recorded'] }}</span>{%- endif -%}
 {%- endmacro %}
 
-{#- state: FindingState value as a string, e.g. "FOUND". -#}
-{% macro state(value) -%}
-  {%- set v = value|string -%}
-  {%- set v = v.split('.')[-1] -%}
-  {%- set sym = {'FOUND':'●','NOT_FOUND':'○','UNKNOWN':'?','RATE_LIMITED':'⏸','ERROR':'✕'} -%}
-  <span class="st st-{{ v|lower|replace('_','-') }}"><span class="sym" aria-hidden="true">{{ sym.get(v, '?') }}</span>{{ v|replace('_',' ') }}</span>
+{#- outcome(state) -> "found" | "not_found" | "cnc" (CSS/filter key, not shown) -#}
+{% macro outcome(value) -%}
+  {%- set v = value|string -%}{%- set v = v.split('.')[-1] -%}
+  {%- if v == 'FOUND' -%}found{%- elif v == 'NOT_FOUND' -%}not_found{%- else -%}cnc{%- endif -%}
 {%- endmacro %}
+
+{% macro outcome_text(value) -%}
+  {%- set v = value|string -%}{%- set v = v.split('.')[-1] -%}
+  {%- if v == 'FOUND' -%}{{ S['found'] }}{%- elif v == 'NOT_FOUND' -%}{{ S['not_found'] }}{%- else -%}{{ S['cnc'] }}{%- endif -%}
+{%- endmacro %}
+
+{% macro cnc_reason(value) -%}
+  {%- set v = (value|string).split('.')[-1]|lower -%}
+  {%- if v in ('rate_limited','error','unknown') -%}{{ S['cnc_' ~ v] }}{%- endif -%}
+{%- endmacro %}
+
+{% macro kind(k) -%}{{ S['kind_' ~ ((k|string).split('.')[-1]|lower)] }}{%- endmacro %}
+{% macro verification(v) -%}{{ S['ver_' ~ ((v|string).split('.')[-1]|lower)] }}{%- endmacro %}
 
 {% macro conf(value) -%}
-  {%- if value is none -%}<span class="none">none recorded</span>{%- else -%}<span class="num">{{ '%.2f'|format(value) }}</span>{%- endif -%}
+  {%- if value is none -%}<span class="none">{{ S['none_recorded'] }}</span>{%- else -%}<span class="mono">{{ '%.2f'|format(value) }}</span>{%- endif -%}
 {%- endmacro %}
 
-{#- Run status as a word. Anything but "completed" is flagged as incomplete in text. -#}
-{% macro status_word(value) -%}
-  {%- set v = value|string -%}{%- set v = v.split('.')[-1]|lower -%}
-  <span class="rs rs-{{ v }}">{{ v|upper }}</span>
+{% macro status_pill(value) -%}
+  {%- set v = (value|string).split('.')[-1]|lower -%}
+  {%- if v == 'completed' -%}<span class="pill done">{{ S['pill_complete'] }}</span>
+  {%- elif v == 'running' -%}<span class="pill">{{ S['pill_running'] }}</span>
+  {%- elif v == 'pending' -%}<span class="pill warn">{{ S['pill_pending'] }}</span>
+  {%- elif v == 'cancelled' -%}<span class="pill warn">{{ S['pill_cancelled'] }}</span>
+  {%- else -%}<span class="pill err">{{ S['pill_failed'] }}</span>{%- endif -%}
 {%- endmacro %}
 
-{#- Full-width band for the banner block. kind: "incomplete" | "notice". Put the reason in the caller body. -#}
-{% macro band(kind) -%}
-  <div class="band band-{{ kind }}" role="status"><div class="band-in">{{ caller() }}</div></div>
+{#- Full-width band for the banner block. -#}
+{% macro band() -%}
+  <div class="band" role="status"><div class="wrap">{{ caller() }}</div></div>
+{%- endmacro %}
+
+{#- One result row. f = FindingOut, t = its target (or None), idx = stagger index, multi = more than one target. -#}
+{% macro row(f, t, idx, multi) -%}
+  {% set o = outcome(f.state) %}
+  <li class="item {{ o }}" style="--i:{{ idx if idx < 14 else 0 }}" data-o="{{ o }}" data-cat="{{ f.source.category if f.source else '' }}">
+    <div class="t"><b>{{ f.source.name if f.source else S['unknown_platform'] }}</b>
+      <small>{% if o == 'found' and f.public_url %}{{ f.public_url }}{% else %}{{ f.source.category if f.source else '' }}{% if multi and t %} · {{ kind(t.kind) }} {{ t.value }}{% endif %}{% endif %}</small></div>
+    <div class="meta">{% if o == 'found' %}{{ verification(f.verification_status) }}, {{ S['confidence_word'] }} {{ conf(f.confidence) }}{% if multi and t %} · {{ kind(t.kind) }} {{ t.value }}{% endif %}{% else %}{{ ts(f.collected_at) }}{% endif %}</div>
+    <div class="act">
+      {% if o == 'found' %}
+        {% if f.public_url %}<button class="copy" type="button" data-copy="{{ f.public_url }}">{{ S['copy_link'] }}</button><a class="open" href="{{ f.public_url }}" target="_blank" rel="noreferrer noopener">{{ S['open'] }}</a>{% else %}<span class="tag">{{ S['no_link'] }}</span>{% endif %}
+      {% elif o == 'not_found' %}<span class="tag">{{ S['not_found'] }}</span>
+      {% else %}<span class="tag">{{ S['cnc'] }}</span>{% endif %}
+    </div>
+    {% if o == 'cnc' %}<div class="why">{{ S['cnc_row_why'].format(reason=cnc_reason(f.state)) }}</div>{% endif %}
+    {% set ce = f.confidence_explanation %}
+    <details {% if o != 'not_found' %}open{% endif %}>
+      <summary>{{ S['why_confidence'] }}</summary>
+      {% if ce %}
+        <p>{{ ce.summary }}</p>
+        {% if ce.evidence %}<p><span class="lbl">{{ S['evidence'] }}</span><span class="quote">{{ ce.evidence }}</span></p>{% endif %}
+        {% if ce.missing %}<p><span class="lbl">{{ S['does_not_cover'] }}</span></p><ul>{% for m in ce.missing %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% else %}<p class="warn">{{ S['no_explanation'] }}</p>{% endif %}
+      {% if f.observation_count and f.observation_count > 1 %}<p class="hint">{{ S['observed_n'].format(n=f.observation_count) }}</p>{% endif %}
+    </details>
+  </li>
 {%- endmacro %}

@@ -1,0 +1,33 @@
+{#- Rows for the investigations table; included by home.html and history.html.
+    rows: [{inv: InvestigationOut, counts: {found, not_found, could_not_check, total}}]
+    counts are NOT in the API: a page route computes them from the loaded findings. -#}
+{% from "_macros.html" import ts, status_pill, pl, kind with context %}
+<div style="overflow-x:auto"><table>
+  <thead><tr>
+    <th scope="col">{{ S['hist_col_inv'] }}</th><th scope="col">{{ S['col_status'] }}</th>
+    <th scope="col" class="hide-s">{{ S['hist_col_created'] }}</th>
+    <th scope="col" class="num">{{ S['found'] }}</th><th scope="col" class="num">{{ S['not_found'] }}</th><th scope="col" class="num">{{ S['cnc'] }}</th>
+    <th scope="col"><span class="sr">{{ S['hist_col_actions'] }}</span></th>
+  </tr></thead>
+  <tbody>
+  {% for row in rows %}
+    {% set inv = row.inv %}{% set s = inv.status|string|lower %}
+    <tr class="{{ 'open' if s != 'completed' }}">
+      <td><a href="/investigations/{{ inv.id }}">{{ inv.label or S['untitled'] }}</a>
+        <small>{{ S['hist_targets_line'].format(n=inv.targets|length, noun=pl(inv.targets|length, 'target')) }}
+          {% for t in inv.targets[:3] %}<span class="mono">{{ t.value }}</span>{{ ', ' if not loop.last }}{% endfor %}{% if inv.targets|length > 3 %} {{ S['hist_and_more'].format(n=inv.targets|length - 3) }}{% endif %}</small>
+        <small>{{ S['hist_by'].format(who=inv.operator) }}{% if inv.operator == 'unattributed' %} ({{ S['unattributed_note'] }}){% endif %}</small></td>
+      <td>{{ status_pill(inv.status) }}
+        {% if s == 'running' %}<small><a class="act-l" href="/investigations/{{ inv.id }}/live">{{ S['hist_watch'] }}</a></small>
+        {% elif s == 'pending' %}<small>{{ S['hist_never_run'] }}</small>
+        {% elif s in ('cancelled','failed') %}<small>{{ S['hist_partial'] }}</small>{% endif %}</td>
+      <td class="hide-s">{{ ts(inv.created_at) }}</td>
+      <td class="num">{{ row.counts.found }}</td>
+      <td class="num">{{ row.counts.not_found }}</td>
+      <td class="num">{{ row.counts.could_not_check }}</td>
+      <td><a class="act-l" href="/investigations/{{ inv.id }}">{{ S['open'] }}</a>
+        <button class="copy" type="button" data-delete="{{ inv.id }}" data-api="{{ api_prefix|default('/api') }}" aria-label="{{ S['hist_delete_for'].format(name=inv.label or inv.id) }}">{{ S['delete'] }}</button></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>

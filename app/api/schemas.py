@@ -93,6 +93,16 @@ class InvestigationCreate(BaseModel):
             "disabled, is rejected with 422 rather than silently skipped."
         ),
     )
+    consent: bool | None = Field(
+        default=None,
+        description=(
+            "The operator's declaration that the target is their own account, or that its "
+            "owner agreed to the check. The interface sends true; it is stored with the UTC "
+            "moment it was given. A declaration, not a verification: the system cannot check "
+            "whether it is true. Omit it and the row records that no basis was recorded, "
+            "which is not the same as a refusal."
+        ),
+    )
 
     @field_validator("sources")
     @classmethod

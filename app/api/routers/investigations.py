@@ -85,7 +85,11 @@ async def create_investigation(
     selected = normalise_source_selection(payload.sources, await sources.list())
     operator = normalise_operator(payload.operator)
     investigation = await repository.create(
-        specs, label=payload.label, selected_sources=selected, operator=operator
+        specs,
+        label=payload.label,
+        selected_sources=selected,
+        operator=operator,
+        consent_declared=payload.consent,
     )
     await record_investigation_created(
         audit,
@@ -93,6 +97,7 @@ async def create_investigation(
         targets=[(spec.kind.value, spec.value) for spec in specs],
         selected_sources=selected,
         operator=operator,
+        consent_declared=payload.consent,
     )
     logger.info(
         "investigation created",

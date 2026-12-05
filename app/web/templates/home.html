@@ -1,0 +1,86 @@
+{#- HOME: search card (creates an investigation) over recent investigations. No user-facing text here: all from S.
+    Context: S, lang, dir; catalog {admitted, possible, weak, probed} from the backend; sources [{id, name, category}] (SourceOut; no tier field exists);
+    kinds_supported (e.g. ["username"]); rows (see _history_rows.html); total.
+    Form behaviour is in static/app.js; its messages come from S['js']. -#}
+{% extends "base.html" %}
+{% from "_macros.html" import pl with context %}
+{% set nav = 'home' %}
+{% block title %}{{ S['home_title'] }}{% endblock %}
+{% block bodyclass %}home{% endblock %}
+
+{% block content %}
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="count">{{ S['home_count'].format(admitted=catalog.admitted, probed=catalog.probed) }}</div>
+  <h1>{{ S['home_h1'] }}</h1>
+  <p class="lead">{{ S['home_lead'].format(probed=catalog.probed, admitted=catalog.admitted, possible=catalog.possible, weak=catalog.weak) }}</p>
+
+  <form class="card" id="scan-form" data-api="{{ api_prefix|default('/api') }}" data-kinds="{{ kinds_supported|join(',') }}" novalidate>
+    <div class="field">
+      <svg class="s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr" for="target">{{ S['home_input_label'] }}</label>
+      <input id="target" name="target" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="{{ S['home_placeholder'] }}">
+      <span class="kind" id="kind-tag" hidden></span>
+      <button class="btn" id="go" type="submit">{{ S['home_start'] }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+
+    <div class="opts">
+      <label class="chk"><input type="checkbox" id="consent" name="consent"><span>{{ S['home_consent_html']|safe }}</span></label>
+      <div class="row2">
+        <label>{{ S['who_label'] }}<input name="label" maxlength="120" autocomplete="off"></label>
+        <label>{{ S['home_operator_label'] }}<input name="operator" maxlength="32" autocomplete="off"></label>
+      </div>
+
+      {% if sources %}
+      <details class="plats" id="plats">
+        <summary>{{ S['home_platforms_sel_html'].format(count=S['home_all_n'].format(n=sources|length))|safe }}</summary>
+        <div class="bar"><a href="#" id="plats-all">{{ S['home_select_all'] }}</a><a href="#" id="plats-none">{{ S['home_select_none'] }}</a></div>
+        <div class="pl">
+          {% for cat, items in sources|groupby('category') %}
+            <h4>{{ cat }}</h4>
+            {% for s in items %}<label><input type="checkbox" name="source" value="{{ s.name }}" checked>{{ s.name }}{% if s.category %} <span class="kind">{{ s.category }}</span>{% endif %}</label>{% endfor %}
+          {% endfor %}
+        </div>
+      </details>
+      {% endif %}
+
+      <p class="notice" id="kind-note" hidden>{{ S['home_kind_note_html']|safe }}</p>
+    </div>
+
+    <p class="err" id="form-err" role="alert"></p>
+    <p class="after">{{ S['home_after'] }} <a href="/investigations">{{ S['home_view_history'] }}</a></p>
+  </form>
+</section>
+
+{% if rows %}
+<section class="doc" id="recent">
+  <h2>{{ S['home_recent'] }}</h2>
+  {% include "_history_rows.html" %}
+  <p class="hint"><a class="more" href="/investigations">{{ S['home_all_link'].format(n=total) }}</a></p>
+</section>
+{% endif %}
+
+<section class="doc" id="how">
+  <h2>{{ S['home_how'] }}</h2>
+  <div class="steps">
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><h4>{{ S['home_step1_t'] }}</h4><p>{{ S['home_step1_p'] }}</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h6l2-6 2 12 2-6h4"/></svg><h4>{{ S['home_step2_t'] }}</h4><p>{{ S['home_step2_p'] }}</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><h4>{{ S['home_step3_t'] }}</h4><p>{{ S['home_step3_p'] }}</p></div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h8l4 4v12H7zM15 4v4h4"/></svg><h4>{{ S['home_step4_t'] }}</h4><p>{{ S['home_step4_p'] }}</p></div>
+  </div>
+</section>
+
+<section class="doc" id="method">
+  <h2>{{ S['home_method'] }}</h2>
+  <dl class="defs">
+    {% for k in ['found','not_found','cnc','notasked','conf','operator'] %}
+    <dt>{{ S['def_' ~ k ~ '_t'] }}</dt><dd>{{ S['def_' ~ k ~ '_d'] }}</dd>
+    {% endfor %}
+  </dl>
+</section>
+
+<section class="doc" id="ethics">
+  <h2>{{ S['home_ethics'] }}</h2>
+  <p class="proves">{{ S['home_ethics_p'] }}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,144 @@
+/* Shared behaviour: theme toggle, header border, copy link, delete, result filter chips,
+   and (home only) the search card and parallax. No framework, no build step.
+   Every user-facing string comes from #i18n (i18n/en.py, the "js" dict), never from here. */
+(function () {
+  "use strict";
+  var doc = document, root = doc.documentElement;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $(s, c) { return (c || doc).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); }
+
+  var T = {};
+  try { T = JSON.parse(doc.getElementById("i18n").textContent) || {}; } catch (e) { T = {}; }
+  function t(k, vars) {
+    var s = T[k] || "";
+    if (vars) { Object.keys(vars).forEach(function (n) { s = s.split("{" + n + "}").join(String(vars[n])); }); }
+    return s;
+  }
+
+  // theme (the pre-paint script in <head> already set the attribute)
+  var tog = $("#theme-toggle");
+  if (tog) { tog.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("th-theme", next); } catch (e) {}
+  }); }
+
+  // header gains a border after 4px of scroll; home parallax
+  var site = $("#site"), hero = $("#hero");
+  function onScroll() {
+    var y = window.scrollY || 0;
+    if (site) { site.classList.toggle("scrolled", y > 4); }
+    if (hero && !reduce) {
+      var p = Math.min(y, 600);
+      hero.style.transform = "translate3d(0," + (p * 0.06) + "px,0)";
+      var bg = $(".hero-bg", hero); if (bg) { bg.style.transform = "translate3d(0," + (p * -0.12) + "px,0)"; }
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // copy link, with feedback and no toast library
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-copy]");
+    if (!b) { return; }
+    var v = b.getAttribute("data-copy"), old = b.textContent;
+    var done = function () { b.textContent = t("copied"); setTimeout(function () { b.textContent = old; }, 1400); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(v).then(done, function () { b.textContent = t("copy_failed"); }); }
+    else { b.textContent = t("copy_failed"); }
+  });
+
+  // delete: DELETE /investigations/{id}; the audit log keeps a tombstone
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-delete]");
+    if (!b) { return; }
+    if (!window.confirm(t("delete_confirm"))) { return; }
+    fetch(b.getAttribute("data-api") + "/investigations/" + encodeURIComponent(b.getAttribute("data-delete")), { method: "DELETE" })
+      .then(function (r) { if (!r.ok) { throw new Error(); } window.location.reload(); })
+      .catch(function () { b.textContent = t("delete_failed"); });
+  });
+
+  // filter chips on the report
+  var chips = $("#chips");
+  if (chips) {
+    chips.addEventListener("click", function (e) {
+      var c = e.target.closest(".chip"); if (!c) { return; }
+      $$(".chip", chips).forEach(function (x) { x.setAttribute("aria-selected", x === c ? "true" : "false"); });
+      var f = c.getAttribute("data-f"), cat = c.getAttribute("data-cat"), shown = 0;
+      $$("#results .item").forEach(function (li) {
+        var o = li.getAttribute("data-o");
+        var ok = cat ? (o === "found" && li.getAttribute("data-cat") === cat) : (!f || f === "all" || f === o);
+        li.hidden = !ok; if (ok) { shown += 1; }
+      });
+      $$("#results [data-sec]").forEach(function (h) {
+        var list = $("[data-sec-list='" + h.getAttribute("data-sec") + "']");
+        var any = list && $$(".item", list).some(function (li) { return !li.hidden; });
+        h.hidden = !any; if (list) { list.hidden = !any; }
+      });
+      var none = $("#no-rows"); if (none) { none.hidden = shown !== 0; }
+    });
+  }
+
+  // search card (home only)
+  var form = $("#scan-form"); if (!form) { return; }
+  var input = $("#target"), tag = $("#kind-tag"), note = $("#kind-note"), err = $("#form-err"), go = $("#go");
+  var supported = (form.getAttribute("data-kinds") || "").split(",").filter(Boolean);
+
+  // Advisory only: the server normalises and validates. The tag shows what will be sent.
+  function detect(v) {
+    v = v.trim(); if (!v) { return null; }
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { return "email"; }
+    if (/^\+/.test(v) && /^\+[\d\s().-]{6,}$/.test(v)) { return "phone"; }
+    return "username";
+  }
+  function refresh() {
+    var k = detect(input.value);
+    tag.hidden = !k; tag.textContent = k ? t("k_" + k) : "";
+    note.hidden = !(k && supported.indexOf(k) === -1);
+  }
+  input.addEventListener("input", refresh); refresh();
+
+  // platform selection
+  var plats = $("#plats");
+  function platCount() {
+    var all = $$("input[name=source]", form), on = all.filter(function (x) { return x.checked; });
+    var c = $("#plats-count"); if (c) { c.textContent = on.length === all.length ? t("plats_all", { n: all.length }) : t("plats_some", { n: on.length, total: all.length }); }
+  }
+  if (plats) {
+    plats.addEventListener("change", platCount);
+    [["#plats-all", true], ["#plats-none", false]].forEach(function (p) {
+      var a = $(p[0]); if (a) { a.addEventListener("click", function (e) { e.preventDefault(); $$("input[name=source]", form).forEach(function (x) { x.checked = p[1]; }); platCount(); }); }
+    });
+  }
+
+  function say(m) { err.textContent = m || ""; }
+  function apiError(r, body) {
+    var m = body && body.error && body.error.message;
+    return m || t("server_refused");
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); say("");
+    var value = input.value.trim(), kind = detect(value);
+    if (!value) { say(t("type_first")); input.focus(); return; }
+    if (!$("#consent").checked) { say(t("tick_consent")); return; }
+    var api = form.getAttribute("data-api");
+    var body = { targets: [{ kind: kind, value: value }], consent: true };
+    var label = form.elements["label"].value.trim(), op = form.elements["operator"].value.trim();
+    if (label) { body.label = label; } if (op) { body.operator = op; }
+    var all = $$("input[name=source]", form), on = all.filter(function (x) { return x.checked; });
+    if (all.length) {
+      if (!on.length) { say(t("pick_platform")); return; }
+      if (on.length !== all.length) { body.sources = on.map(function (x) { return x.value; }); }
+    }
+    go.disabled = true;
+    var json = { "Content-Type": "application/json" };
+    fetch(api + "/investigations", { method: "POST", headers: json, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (b) { if (!r.ok) { throw new Error(apiError(r, b)); } return b; }); })
+      .then(function (inv) {
+        return fetch(api + "/investigations/" + encodeURIComponent(inv.id) + "/run", { method: "POST" })
+          .then(function (r) { return r.json().then(function (b) { if (!r.ok) { throw new Error(apiError(r, b)); } return inv; }); });
+      })
+      .then(function (inv) { window.location.href = "/investigations/" + encodeURIComponent(inv.id) + "/live"; })
+      .catch(function (ex) { go.disabled = false; say(ex && ex.message ? ex.message : t("cannot_reach")); });
+  });
+})();

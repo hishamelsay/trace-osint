@@ -1,110 +1,113 @@
-/* Live progress for one screen. No framework, no build step.
-   Consumes the existing SSE route: snapshot, progress, done, heartbeat.
-   The stream is advisory (bounded queue, drops oldest). On "done", or if the
-   stream dies, the script re-reads /progress, which comes from the database. */
+/* Live progress, this screen only. No framework. Existing SSE events: snapshot, progress, done, heartbeat.
+   The stream is advisory (bounded queue, may drop events). On "done", or when the stream is lost,
+   the script re-reads /progress, which comes from the database.
+   Every user-facing string comes from #i18n (i18n/en.py, the "js" dict), never from here. */
 (function () {
   "use strict";
   var root = document.getElementById("live");
   if (!root || !window.EventSource) { return; }
+  var base = root.dataset.api + "/investigations/" + encodeURIComponent(root.dataset.investigation);
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var STALE_MS = 45000; // must exceed the server heartbeat interval
+  var lastEvent = Date.now(), finished = false, errors = 0;
 
-  var id = root.dataset.investigation;
-  var api = root.dataset.api;
-  var base = api + "/investigations/" + encodeURIComponent(id);
-  var STALE_MS = 45000; // longer than the server heartbeat; adjust to its setting
-  var lastEvent = Date.now();
-  var finished = false;
+  var T = {};
+  try { T = JSON.parse(document.getElementById("i18n").textContent) || {}; } catch (e) { T = {}; }
+  function t(k, vars) {
+    var s = T[k] || "";
+    if (vars) { Object.keys(vars).forEach(function (n) { s = s.split("{" + n + "}").join(String(vars[n])); }); }
+    return s;
+  }
 
-  function el(name) { return document.getElementById(name); }
-  function setText(name, value) { var e = el(name); if (e) { e.textContent = value; } }
+  function el(id) { return document.getElementById(id); }
+  function setText(id, v) { var e = el(id); if (e) { e.textContent = v; } }
+  function conn(state, text) { var e = el("conn"); if (e) { e.dataset.state = state; e.textContent = text; } }
 
-  function setConn(state, text) {
-    var e = el("conn");
-    if (!e) { return; }
-    e.dataset.state = state;
-    e.textContent = text;
+  // Counter easing as in the brief: 250 ms, ease-out cubic. Skipped under reduced motion.
+  function tween(id, to) {
+    var e = el(id); if (!e) { return; }
+    var from = parseInt(e.textContent, 10) || 0;
+    if (reduce || from === to) { e.textContent = to; return; }
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) { t0 = ts; }
+      var p = Math.min((ts - t0) / 250, 1), k = 1 - Math.pow(1 - p, 3);
+      e.textContent = Math.round(from + (to - from) * k);
+      if (p < 1) { requestAnimationFrame(step); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function pill(status) {
+    var cls = status === "running" ? "pill" : status === "completed" ? "pill done" :
+              status === "failed" ? "pill err" : "pill warn";
+    var key = status === "running" ? "pill_running" : status === "completed" ? "pill_completed" :
+              status === "cancelled" ? "pill_cancelled" : status === "failed" ? "pill_failed" : "pill_pending";
+    var h = el("live-pill"); if (h) { h.innerHTML = ""; var s = document.createElement("span"); s.className = cls; s.textContent = t(key); h.appendChild(s); }
   }
 
   function render(p) {
-    setText("n-done", p.completed_tasks);
-    setText("n-total", p.total_tasks);
+    tween("n-done", p.completed_tasks); setText("n-total", p.total_tasks);
     setText("n-pct", p.progress_percent);
-    setText("n-ok", p.successful_tasks);
-    setText("n-failed", p.failed_tasks);
-    setText("n-interrupted", p.interrupted_tasks || 0);
-    setText("n-cancelled", p.cancelled_tasks);
-    setText("n-current", p.current_source || "none yet");
-    var fill = el("meter-fill");
-    if (fill) { fill.style.width = p.progress_percent + "%"; }
-    var st = el("live-status");
-    if (st) { st.textContent = String(p.status).toUpperCase(); st.className = "rs rs-" + p.status; }
+    tween("n-ok", p.successful_tasks); tween("n-failed", p.failed_tasks);
+    tween("n-interrupted", p.interrupted_tasks || 0); tween("n-cancelled", p.cancelled_tasks);
+    setText("n-current", p.current_source || t("none_yet"));
+    var f = el("meter-fill"); if (f) { f.style.width = p.progress_percent + "%"; }
+    var m = el("meter"); if (m) { m.setAttribute("aria-valuenow", p.progress_percent); }
+    pill(p.status);
   }
 
-  function showEnded(p) {
+  function ended(p) {
     finished = true;
-    var head = el("live-banner-head");
-    var body = el("live-banner-body");
-    var partial = p.status !== "completed" ||
-      p.failed_tasks > 0 || p.cancelled_tasks > 0 || (p.interrupted_tasks || 0) > 0;
-    if (head) {
-      head.textContent = p.status === "completed" && !partial ? "Run finished." :
-        p.status === "completed" ? "Run finished, but some checks gave no answer." :
-        "Run ended early, results are partial.";
+    var bad = p.failed_tasks + p.cancelled_tasks + (p.interrupted_tasks || 0);
+    var line = el("status-line");
+    if (line) {
+      line.textContent = t("ended_complete", { ok: p.successful_tasks, bad: bad, total: p.total_tasks });
+      if (p.status !== "completed") { line.textContent = t("ended_early") + line.textContent; }
     }
-    if (body) {
-      body.textContent = partial
-        ? " " + (p.failed_tasks + p.cancelled_tasks + (p.interrupted_tasks || 0)) +
-          " check(s) failed, were interrupted or cancelled. They are not negative results."
-        : "";
+    var banner = el("live-banner"), head = el("live-banner-head"), body = el("live-banner-body");
+    if (p.status === "completed" && bad === 0) { if (banner) { banner.hidden = true; } }
+    else {
+      if (banner) { banner.hidden = false; }
+      if (head) { head.textContent = p.status === "completed" ? t("banner_noanswer", { bad: bad }) : t("banner_early"); }
+      if (body) { body.textContent = t("banner_notneg"); }
     }
-    setConn("closed", "Stream closed. Final numbers were read from the stored record.");
+    conn("closed", t("finished_note"));
   }
 
   function reread(thenEnd) {
-    // Authoritative copy from the database.
     fetch(base + "/progress", { headers: { "Accept": "application/json" } })
       .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-      .then(function (p) { render(p); if (thenEnd) { showEnded(p); } })
-      .catch(function () {
-        setConn("lost", "Could not read the stored progress. The numbers above may be stale. Reload the page.");
-      });
+      .then(function (p) { render(p); if (thenEnd) { ended(p); } })
+      .catch(function () { conn("lost", t("lost")); });
   }
 
   var es = new EventSource(base + "/events");
-
-  es.addEventListener("open", function () {
-    lastEvent = Date.now();
-    setConn("open", "Live stream connected.");
-  });
-  ["snapshot", "progress"].forEach(function (name) {
-    es.addEventListener(name, function (ev) {
-      lastEvent = Date.now();
-      try { render(JSON.parse(ev.data)); } catch (e) { /* ignore a malformed frame */ }
-      setConn("open", "Live stream connected.");
+  es.addEventListener("open", function () { lastEvent = Date.now(); errors = 0; conn("open", t("waiting")); });
+  ["snapshot", "progress"].forEach(function (n) {
+    es.addEventListener(n, function (ev) {
+      lastEvent = Date.now(); errors = 0;
+      try { render(JSON.parse(ev.data)); conn("open", t("connected")); } catch (e) { /* ignore a bad frame */ }
     });
   });
-  es.addEventListener("heartbeat", function () {
-    lastEvent = Date.now();
-    setConn("open", "Live stream connected. Waiting for the next check to finish.");
-  });
+  es.addEventListener("heartbeat", function () { lastEvent = Date.now(); conn("open", t("connected_waiting")); });
   es.addEventListener("done", function (ev) {
     lastEvent = Date.now();
     try { render(JSON.parse(ev.data)); } catch (e) { /* fall through to the re-read */ }
-    es.close();
-    reread(true);
-    // Per-check rows only exist after the tasks route does; reload to pick them up.
+    es.close(); reread(true);
     setTimeout(function () { if (el("tasks")) { window.location.reload(); } }, 1500);
   });
   es.onerror = function () {
     if (finished) { return; }
-    // EventSource retries by itself. Say so, and do not pretend the numbers are current.
-    setConn("lost", "Live stream interrupted. Numbers may be behind. Retrying; the run continues on the server.");
+    errors += 1;
+    // First few retries are a hiccup; after that say plainly that the stream is lost and keep the data.
+    if (errors <= 3) { conn("hiccup", t("hiccup")); }
+    else { conn("lost", t("lost")); }
     reread(false);
   };
-
   setInterval(function () {
     if (!finished && Date.now() - lastEvent > STALE_MS) {
-      setConn("lost", "No update for " + Math.round((Date.now() - lastEvent) / 1000) +
-        " seconds. Numbers may be behind. The run may still be going.");
+      conn("lost", t("stale", { s: Math.round((Date.now() - lastEvent) / 1000) }));
     }
   }, 5000);
 })();

@@ -1,0 +1,31 @@
+{#- HISTORY. Context: S, rows (see _history_rows.html), total, limit, offset. -#}
+{% extends "base.html" %}
+{% from "_macros.html" import pl with context %}
+{% set nav = 'history' %}
+{% block title %}{{ S['hist_title'] }}{% endblock %}
+{% block content %}
+{% set noun = pl(total, 'investigation') %}
+<h1>{{ S['hist_h1'] }}</h1>
+<p class="hint">{% if total > limit %}{{ S['hist_showing'].format(from_=offset + 1, to=[offset + limit, total]|min, total=total, noun=noun) }}{% else %}{{ S['hist_count'].format(total=total, noun=noun) }}{% endif %}
+  {{ S['hist_note'] }}</p>
+
+{% if rows %}
+  {% include "_history_rows.html" %}
+  <nav class="hint" style="display:flex;gap:18px;margin:12px 0" aria-label="{{ S['hist_pages'] }}">
+    {% if offset > 0 %}<a href="?offset={{ [offset - limit, 0]|max }}&amp;limit={{ limit }}">{{ S['hist_newer'] }}</a>{% endif %}
+    {% if offset + limit < total %}<a href="?offset={{ offset + limit }}&amp;limit={{ limit }}">{{ S['hist_older'] }}</a>{% endif %}
+  </nav>
+  <section class="panel">
+    <h3>{{ S['hist_compare'] }}</h3>
+    <form method="get" action="/diff" class="opts" style="margin:0">
+      <div class="row2">
+        <label>{{ S['hist_base'] }}<input name="a" class="mono" required></label>
+        <label>{{ S['hist_other'] }}<input name="b" class="mono" required></label>
+      </div>
+      <div><button class="btn ghost" type="submit">{{ S['hist_compare_btn'] }}</button></div>
+    </form>
+  </section>
+{% else %}
+  <p class="empty">{{ S['hist_empty_html']|safe }}</p>
+{% endif %}
+{% endblock %}
