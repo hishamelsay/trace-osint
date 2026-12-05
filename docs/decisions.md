@@ -248,3 +248,52 @@ that finished with partial results.
 **Consequences.** No API change, no new status value, no migration. The meaning is
 pinned by four tests, and the report states it explicitly.
 
+
+## Decision U - shutdown is bounded, and a run that will not stop is left alone (Phase 2.1.1R)
+
+**Context.** The review found the shutdown path reconciling runs it had not
+actually stopped. `shutdown()` cancelled every run, waited `wait_for(shield(task))`
+per run, then persisted the stop and reconciled the counters for every run
+regardless of whether the wait had succeeded. Three things followed from that:
+a worker whose run survived the timeout could still commit a task row *after* the
+counters had been read from the rows, the bus was closed under a run that was
+still publishing, and the HTTP manager was closed under a worker that was still
+using it. The grace was also applied per run, so N active investigations could
+each add the full window to shutdown.
+
+**Decision.**
+
+* one shared deadline for the whole shutdown, so it is bounded by two windows at
+  most rather than by the number of runs;
+* a run that stopped is persisted as cancelled, its counters are read from the
+  rows, it gets its terminal event, and it leaves the registry;
+* a run that is still alive after a second cancellation and a second window is
+  **left running and registered**. Nothing is reconciled for it, its stream is
+  not closed, and no counters are published, because a worker may still be
+  writing. The case is logged as an error with the investigation id;
+* the HTTP manager is closed only when no run is left alive, and only once;
+* repeated shutdown is a no-op once a shutdown has completed.
+
+**Consequences.** In the normal path no write can land after a final
+reconciliation. In the abnormal path the engine reports a run it could not stop
+instead of inventing a consistent picture: the investigation stays `running` and
+its rows stay unfinished, so the next start's recovery closes them as
+`interrupted`. Shutdown takes at most twice the grace window, whatever the number
+of active runs.
+
+## Decision V - one terminal event per run (Phase 2.1.1R)
+
+**Context.** A terminal `done` event could be published twice for the same run:
+once from the run's own `finally` and once from the caller that cancelled it.
+Subscribers only ever saw one because closing the bus detaches them, so the
+second publish was invisible rather than absent - and a test could not tell the
+difference. In the other direction, a run stopped by shutdown that had never
+started, or that was still alive, published no terminal event at all.
+
+**Decision.** The run object records that its terminal event has gone out, and
+`_publish_done` does nothing afterwards. Shutdown publishes the terminal event
+for every run it stops, before closing that run's stream.
+
+**Consequences.** Exactly one `done` reaches subscribers per run, whether the run
+completed, failed, was cancelled or was stopped by shutdown. A test can assert
+the sequence `snapshot, progress..., done` and mean it.

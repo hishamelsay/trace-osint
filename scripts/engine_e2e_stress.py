@@ -10,9 +10,22 @@ plans, prepares in batches, schedules through the bounded queue and the fixed
 consumer set, and the real :class:`~app.engine.worker.SourceWorker` persists each
 task row and finding in short transactions. The only thing replaced is the
 socket: :class:`LoopbackTransport` implements the transport interface and answers
-in process, so the numbers measure the engine rather than the network, and
-50,000 tasks finish in seconds instead of hours. The concurrency controller, the
-rate limiter, the retry policy and the queue are the production ones.
+in process, so the numbers measure the engine rather than the network. The
+concurrency controller, the rate limiter, the retry policy and the queue are the
+production ones.
+
+Two workloads are possible and they are never mixed in one number:
+
+* the default, **full lifecycle with real persistence**: the real worker runs,
+  writes both short transactions per task, and every task ends in a terminal row;
+* ``--no-persist``, **dispatch only with stubbed per-task persistence**: the
+  worker is replaced by :class:`StubWorker`, so no task row is written or updated
+  and every prepared row stays ``pending``. It exists for one case only - 50,000
+  tasks - and the argument is refused for any other size.
+
+Each result carries a ``workload`` block that says which of the two ran, whether
+the real worker executed, and how many rows reached a terminal status, so a
+table built from the JSON cannot describe a dispatch-only run as an execution.
 
     ./.venv/bin/python scripts/engine_e2e_stress.py
 
@@ -293,6 +306,13 @@ async def measure_run(
         "sources": source_count,
         "batch_size": batch_size,
         "cancelled_run": cancel,
+        "workload": {
+            "preparation": "real: pending rows inserted in batches",
+            "per_task_persistence": "stubbed" if stub_persistence else "real",
+            "transport": "loopback stub (no socket, no network)",
+            "real_worker_execute": not stub_persistence,
+            "tasks_reach_terminal_state": not stub_persistence,
+        },
     }
     try:
         await engine.start()
@@ -349,6 +369,15 @@ async def measure_run(
         )
         await engine.shutdown()
         result.update(count_rows(database_path, investigation_id))
+        statuses = result.get("task_rows_by_status") or {}
+        terminal = sum(
+            int(statuses.get(status, 0))  # type: ignore[union-attr]
+            for status in ("completed", "failed", "cancelled", "interrupted")
+        )
+        workload = result["workload"]
+        assert isinstance(workload, dict)
+        workload["terminal_rows"] = terminal
+        workload["every_task_terminal"] = terminal == int(result.get("task_rows") or 0)
     finally:
         await manager.aclose()
         await database.dispose()
@@ -417,10 +446,16 @@ async def main() -> int:
     parser.add_argument(
         "--no-persist",
         action="store_true",
-        help="stub the per-task write path (only for the 50,000 case, and labelled)",
+        help="stub the per-task write path; refused unless --case 50000, and labelled in the result",
     )
     parser.add_argument("--quiet-json", action="store_true", help="do not print the raw JSON")
     arguments = parser.parse_args()
+
+    if arguments.no_persist and arguments.case != 50_000:
+        parser.error(
+            "--no-persist is only for the 50,000 dispatch-only case; every other size runs "
+            "the full lifecycle with real persistence"
+        )
 
     selected = arguments.case is not None or arguments.batch_sweep or arguments.cancel
     lifecycle = [] if selected else list(CASES)

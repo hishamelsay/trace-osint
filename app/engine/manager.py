@@ -88,6 +88,7 @@ class _Run:
     investigation_id: str
     tracker: ProgressTracker
     task: asyncio.Task | None = None
+    done_published: bool = False
 
 
 class InvestigationEngine:
@@ -115,6 +116,8 @@ class InvestigationEngine:
         self._lock = asyncio.Lock()
         self._started = False
         self._shutting_down = False
+        self._shutdown_complete = False
+        self._transport_closed = False
         self._completed_runs = 0
         self._recovery: RecoveryReport | None = None
         self._last_scheduler_stats: dict[str, object] | None = None
@@ -132,6 +135,7 @@ class InvestigationEngine:
         """
         self._started = True
         self._shutting_down = False
+        self._shutdown_complete = False
         if schema_verified_revision is None:
             logger.warning(
                 "startup recovery skipped: the schema revision was not verified",
@@ -210,37 +214,110 @@ class InvestigationEngine:
         return report
 
     async def shutdown(self) -> None:
-        """Cancel every active run and close the transport.
+        """Stop every active run, then close the transport.
 
-        A run interrupted by shutdown is recorded as cancelled, with the tasks
-        that never finished marked cancelled, so a later reader is not told the
-        work completed.
+        The policy is explicit, because a stop and a worker's write can otherwise
+        overlap (docs/engine.md, decision U):
+
+        1. the engine refuses new work from this point on;
+        2. every run task is cancelled once;
+        3. each run gets ``engine_shutdown_grace_seconds`` to stop, measured from
+           one shared deadline so shutdown stays bounded;
+        4. a run that stopped is persisted as cancelled, its counters are read
+           back from the rows, it gets its one terminal event, and it leaves the
+           registry;
+        5. a run that did not stop is cancelled once more and given a second
+           window. If it is still alive after that it is left running and
+           registered: nothing is reconciled, its stream is not closed and no
+           counters are published, because a worker may still be writing. Its
+           rows stay unfinished, so the next startup recovery closes them as
+           ``interrupted``;
+        6. the HTTP manager is closed only when no run is left alive.
         """
+        if self._shutdown_complete:
+            return
         self._shutting_down = True
         runs = list(self._runs.values())
         for run in runs:
             if run.task is not None and not run.task.done():
                 run.task.cancel()
         grace = float(getattr(self._settings, "engine_shutdown_grace_seconds", 5.0))
+        loop = asyncio.get_running_loop()
+        stopped: list[_Run] = []
+        deadline = loop.time() + grace
         for run in runs:
-            if run.task is None:
-                continue
-            with suppress(asyncio.CancelledError, Exception):
-                await asyncio.wait_for(asyncio.shield(run.task), timeout=grace)
-        for run in runs:
-            await self._persist_cancellation(run.investigation_id)
-            with suppress(Exception):
-                await self._reconcile_tracker(run.investigation_id, run.tracker)
-            run.tracker.finish("cancelled")
-            self._bus.close(run.investigation_id)
-        self._runs.clear()
-        if self._requests is not None:
+            if await self._wait_for_run(run, deadline=deadline):
+                stopped.append(run)
+        stuck = [run for run in runs if all(run is not done for done in stopped)]
+        if stuck:
+            logger.error(
+                "runs were still active after the shutdown grace window; cancelling again",
+                extra={
+                    "investigation_ids": [run.investigation_id for run in stuck],
+                    "grace_seconds": grace,
+                },
+            )
+            for run in stuck:
+                if run.task is not None and not run.task.done():
+                    run.task.cancel()
+            deadline = loop.time() + grace
+            remaining: list[_Run] = []
+            for run in stuck:
+                if await self._wait_for_run(run, deadline=deadline):
+                    stopped.append(run)
+                else:
+                    remaining.append(run)
+            stuck = remaining
+        for run in stopped:
+            await self._stop_persisted(run.investigation_id, run.tracker)
+            self._publish_done(run, run.tracker.finish("cancelled"))
+            self._forget(run.investigation_id, run)
+        for run in stuck:
+            logger.error(
+                "a run did not stop inside the shutdown window and was left active",
+                extra={"investigation_id": run.investigation_id, "grace_seconds": grace},
+            )
+        if self._runs:
+            logger.error(
+                "the HTTP manager was left open because runs are still active",
+                extra={"active_runs": len(self._runs)},
+            )
+        elif self._requests is not None and not self._transport_closed:
             await self._requests.aclose()
+            self._transport_closed = True
         self._started = False
+        self._shutdown_complete = True
         logger.info(
             "engine stopped",
-            extra={"runs_cancelled": len(runs), "completed_runs": self._completed_runs},
+            extra={
+                "runs_cancelled": len(stopped),
+                "runs_left_active": len(stuck),
+                "completed_runs": self._completed_runs,
+            },
         )
+
+    async def _wait_for_run(self, run: _Run, *, deadline: float) -> bool:
+        """Wait for a cancelled run to stop. True when it is over."""
+        task = run.task
+        if task is None or task.done():
+            return True
+        remaining = max(0.0, deadline - asyncio.get_running_loop().time())
+        try:
+            await asyncio.wait_for(asyncio.shield(task), timeout=remaining)
+        except asyncio.TimeoutError:
+            return False
+        except asyncio.CancelledError:
+            if task.done():
+                return True
+            raise
+        except Exception:  # the run failed instead of stopping, so it is over
+            return True
+        return True
+
+    def _forget(self, investigation_id: str, run: _Run) -> None:
+        """Drop a run from the registry, without evicting a newer one."""
+        if self._runs.get(investigation_id) is run:
+            self._runs.pop(investigation_id, None)
 
     # ------------------------------------------------------------------ queries
     @property
@@ -274,9 +351,23 @@ class InvestigationEngine:
         return run is not None and run.task is not None and not run.task.done()
 
     async def progress(self, investigation_id: str) -> ProgressSnapshot:
-        """Live progress when a run is active, otherwise the persisted state."""
+        """Live progress when a run is active, otherwise the persisted state.
+
+        When a reconciliation failed, the in-memory counters are not known to
+        match the rows, so the answer is rebuilt from the database instead of
+        presenting numbers nobody verified.
+        """
         run = self._runs.get(investigation_id)
         if run is not None and run.task is not None and not run.task.done():
+            if not run.tracker.reconciled:
+                logger.warning(
+                    "live counters are not reconciled with the task rows; serving the persisted state",
+                    extra={
+                        "investigation_id": investigation_id,
+                        "reason": run.tracker.unreconciled_reason,
+                    },
+                )
+                return await self._persisted_progress(investigation_id)
             return run.tracker.snapshot()
         return await self._persisted_progress(investigation_id)
 
@@ -331,7 +422,7 @@ class InvestigationEngine:
             run = _Run(investigation_id=investigation_id, tracker=tracker)
             self._runs[investigation_id] = run
         run.task = asyncio.create_task(
-            self._execute(investigation_id, plan, tracker), name=f"trace-run-{investigation_id}"
+            self._execute(run, plan), name=f"trace-run-{investigation_id}"
         )
         logger.info(
             "investigation run submitted",
@@ -352,27 +443,24 @@ class InvestigationEngine:
         run.task.cancel()
         with suppress(asyncio.CancelledError):
             await run.task
-        async with self._lock:
-            self._runs.pop(investigation_id, None)
+        self._forget(investigation_id, run)
         tracker = run.tracker
         snapshot = tracker.snapshot()
-        if snapshot.completed_tasks != snapshot.total_tasks:
+        if snapshot.completed_tasks != snapshot.total_tasks or not tracker.reconciled:
             # The run stopped without reconciling (it had already finished, or it
             # was cancelled before it started). The persisted rows are the
             # record, so take the numbers from them.
-            with suppress(Exception):
-                await self._persist_cancellation(investigation_id)
-                await self._reconcile_tracker(investigation_id, tracker)
+            await self._stop_persisted(investigation_id, tracker)
         snapshot = tracker.finish("cancelled")
-        self._publish_done(investigation_id, snapshot)
+        self._publish_done(run, snapshot)
         logger.info("investigation run cancelled", extra={"investigation_id": investigation_id})
         return snapshot
 
     # ------------------------------------------------------------------ internals
-    async def _execute(
-        self, investigation_id: str, plan: TaskPlan, tracker: ProgressTracker
-    ) -> None:
+    async def _execute(self, run: _Run, plan: TaskPlan) -> None:
         """Run every task of one investigation and persist the final status."""
+        investigation_id = run.investigation_id
+        tracker = run.tracker
         final = "failed"
         try:
             await self._set_status(investigation_id, InvestigationStatus.RUNNING)
@@ -396,9 +484,7 @@ class InvestigationEngine:
             # Persist the stop, then take the counters from the rows rather than
             # from memory: a task can be persisted just before the coroutine is
             # cancelled, and it must not then be counted as cancelled as well.
-            with suppress(Exception):
-                await self._persist_cancellation(investigation_id)
-                await self._reconcile_tracker(investigation_id, tracker)
+            await self._stop_persisted(investigation_id, tracker)
             raise
         except Exception:
             final = "failed"
@@ -407,10 +493,9 @@ class InvestigationEngine:
                 await self._set_status(investigation_id, InvestigationStatus.FAILED)
         finally:
             snapshot = tracker.finish(final)
-            self._publish_done(investigation_id, snapshot)
+            self._publish_done(run, snapshot)
             self._completed_runs += 1
-            async with self._lock:
-                self._runs.pop(investigation_id, None)
+            self._forget(investigation_id, run)
             logger.info(
                 "investigation run finished",
                 extra={
@@ -494,10 +579,18 @@ class InvestigationEngine:
         """Push a progress snapshot to every subscriber."""
         self._bus.publish(investigation_id, {"event": "progress", "data": snapshot.to_dict()})
 
-    def _publish_done(self, investigation_id: str, snapshot: ProgressSnapshot) -> None:
-        """Send the terminal event, then end the stream."""
-        self._bus.publish(investigation_id, {"event": "done", "data": snapshot.to_dict()})
-        self._bus.close(investigation_id)
+    def _publish_done(self, run: _Run, snapshot: ProgressSnapshot) -> None:
+        """Send the terminal event once per run, then end the stream.
+
+        A stop can be reached from two directions - the run's own ``finally`` and
+        the caller that cancelled it - so the run remembers that its terminal
+        event went out. One run publishes exactly one ``done``.
+        """
+        if run.done_published:
+            return
+        run.done_published = True
+        self._bus.publish(run.investigation_id, {"event": "done", "data": snapshot.to_dict()})
+        self._bus.close(run.investigation_id)
 
     def _plan(self, investigation: Investigation, registry: SourceRegistry) -> TaskPlan:
         """Every (target, source) pair for one investigation, described lazily."""
@@ -554,21 +647,55 @@ class InvestigationEngine:
         async with self._database.transaction() as session:
             await InvestigationRepository(session).set_status(investigation_id, status)
 
+    async def _stop_persisted(self, investigation_id: str, tracker: ProgressTracker) -> None:
+        """Record a stop, then take the counters from the persisted rows."""
+        await self._persist_cancellation(investigation_id)
+        await self._reconcile_tracker(investigation_id, tracker)
+
     async def _reconcile_tracker(
         self, investigation_id: str, tracker: ProgressTracker
-    ) -> None:
-        """Bring the live counters onto the persisted task rows."""
-        async with self._database.transaction() as session:
-            counts = await EngineTaskRepository(session).count_by_status(investigation_id)
+    ) -> bool:
+        """Bring the live counters onto the persisted task rows.
+
+        A failed read is logged with the investigation it belongs to and marks
+        the tracker unreconciled, so no caller is told that memory and the rows
+        agree when the read that would prove it failed.
+        """
+        try:
+            async with self._database.transaction() as session:
+                counts = await EngineTaskRepository(session).count_by_status(investigation_id)
+        except Exception as exc:
+            tracker.mark_unreconciled(reason=repr(exc))
+            logger.exception(
+                "progress reconciliation failed; the counters were not verified against the rows",
+                extra={"investigation_id": investigation_id},
+            )
+            return False
         tracker.reconcile(counts)
+        return True
 
     async def _persist_cancellation(self, investigation_id: str) -> None:
-        """Persist the cancelled investigation and its unfinished tasks."""
-        with suppress(Exception):
+        """Persist the cancelled investigation and its unfinished tasks.
+
+        Each write is attempted on its own and a failure is logged rather than
+        swallowed: the caller carries on to the reconciliation, and the log says
+        which half of the stop did not land.
+        """
+        try:
             await self._set_status(investigation_id, InvestigationStatus.CANCELLED)
-        with suppress(Exception):
+        except Exception:
+            logger.exception(
+                "could not persist the cancelled investigation status",
+                extra={"investigation_id": investigation_id},
+            )
+        try:
             async with self._database.transaction() as session:
                 await EngineTaskRepository(session).cancel_unfinished(investigation_id)
+        except Exception:
+            logger.exception(
+                "could not persist the cancelled task rows",
+                extra={"investigation_id": investigation_id},
+            )
 
     async def _persisted_progress(self, investigation_id: str) -> ProgressSnapshot:
         """Rebuild a snapshot from the database for a run that is not active."""

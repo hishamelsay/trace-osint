@@ -133,6 +133,14 @@ used on that path.
 The same reconciliation runs on shutdown, so an interrupted process records the
 same consistent picture.
 
+A reconciliation can fail - the database read is a real query. When it does, the
+failure is logged with the investigation id and the tracker is marked
+unreconciled (`ProgressTracker.reconciled` is False, with the reason kept). The
+progress endpoint then answers from the persisted rows instead of presenting
+counters nobody verified, and the terminal event carries the in-memory numbers
+with that state recorded. No code path reports that memory and the rows agree
+when the read that would prove it failed.
+
 ### Investigation status semantics
 
 `COMPLETED` means the run finished, not that every task succeeded. The rule is:
@@ -163,6 +171,22 @@ Three harnesses, each measuring one thing:
   low memory use: it can only rise, and it includes the interpreter, SQLAlchemy
   and the SQLite page cache. Allocation peaks (tracemalloc) are reported
   separately and are the figures that move with the batch size and the plan.
+
+Every workload is reported in one of four categories, and a table says which one
+it is measuring:
+
+| Category | What runs | What the numbers mean |
+| --- | --- | --- |
+| A. full lifecycle, real persistence | real worker, real task rows and findings, loopback transport | what the engine costs end to end with the per-task writes |
+| B. dispatch only, stubbed persistence | real scheduler, real queue and consumers, `StubWorker` (no writes) | what bounded dispatch costs; every prepared row stays `pending` |
+| C. preparation only | plan plus batched insert of the pending rows, before dispatch | what preparing a plan costs |
+| D. cancellation consistency | real persistence, cancelled 0.15 s after submission | whether the counters and the rows agree after a stop |
+
+A category B number is never described as execution: the real worker did not run
+and no row reached a terminal state. The stress script writes that distinction
+into every result (`workload.real_worker_execute`,
+`workload.every_task_terminal`), and it refuses `--no-persist` for any size other
+than the 50,000 dispatch-only case.
 
 ## Concurrency
 
@@ -241,11 +265,32 @@ with a hard ceiling of `max_response_bytes`; exceeding it raises
 
 `POST /cancel` cancels the run's single task. The scheduler's consumers are
 cancelled, the in-flight request is aborted, permits are released, unfinished
-task rows become `cancelled`, the investigation becomes `cancelled`, and
-subscribers receive a final event and their stream closes.
+task rows become `cancelled`, the investigation becomes `cancelled`, the counters
+are reconciled from the rows, and subscribers receive exactly one terminal event
+before their stream closes.
 
-Engine shutdown does the same for every active run with
-`engine_shutdown_grace_seconds` to drain, then closes the HTTP session.
+Engine shutdown follows an explicit policy (decision U). It refuses new work,
+cancels every run once, and waits for all of them against **one shared deadline**
+of `engine_shutdown_grace_seconds`, so shutdown is bounded by two windows at most
+and not by the number of active investigations:
+
+| Run state after the window | What shutdown does |
+| --- | --- |
+| stopped | persists the cancellation, reconciles from the rows, publishes one `done`, drops the run from the registry |
+| still alive | cancels it again and waits a second window |
+| alive after both | leaves it running and registered, logs an error, reconciles nothing, keeps its stream and the transport open |
+
+The transport is closed only when no run is left alive, and only once. A run that
+survives both windows is not repaired behind its own back: its investigation stays
+`running` and its rows stay unfinished, so the next start's recovery closes them
+as `interrupted`. That is a deliberate choice of an honest unfinished state over a
+fabricated consistent one.
+
+Tests: `tests/test_engine_shutdown.py` covers a run that stops inside the window,
+a run that ignores it, a task committed before the shutdown cancellation, a
+cancellation inside a transaction, a worker cancelled before its write, two active
+investigations, the absence of writes after shutdown returns, and the transport
+closing only after every engine task has stopped.
 
 ## Startup recovery
 
@@ -280,7 +325,10 @@ count as completed (they are terminal) without being counted as successful.
 * `snapshot` - the current progress as the first event;
 * `progress` - one event per task transition, with real counters;
 * `heartbeat` - when the run is quiet for `sse_heartbeat_seconds`;
-* `done` - the terminal state, after which the stream ends.
+* `done` - the terminal state, after which the stream ends. Exactly one `done`
+is published per run (decision V): the run records that it went out, so the
+caller that cancels and the run's own `finally` cannot both send one, and shutdown
+sends one for every run it stops.
 
 Each subscriber has a bounded queue (`sse_queue_size`). A subscriber that cannot
 keep up loses its oldest events and the drop is counted; the queue never grows
@@ -299,6 +347,27 @@ concurrent streams per investigation.
 | blocked destination, oversized body, redirect loop | failed | `ERROR` |
 
 A transport failure is never reported as a negative finding about the target.
+
+### Findings of a failed task
+
+A task that fails still records what happened, and that record is an **error
+finding**, not a result about the target. Four things are kept apart:
+
+| Notion | What it means | Where it appears |
+| --- | --- | --- |
+| successful finding | the check reached the source and produced a state | task row `completed`, finding state `UNKNOWN` in this phase |
+| error finding | the check did not reach an answer (timeout, refusal, 5xx, rate limit) | task row `failed`, finding state `ERROR` or `RATE_LIMITED` |
+| finding usable for analysis | a state a later phase may interpret (`FOUND`, `NOT_FOUND`, or `UNKNOWN` with its evidence) | `is_definitive_finding`, `is_infrastructure_failure` |
+| absence of a successful result | no row with a usable state for that target and source | `successful_tasks == 0`, investigation `FAILED` |
+
+Error findings are stored, not suppressed: the row is the evidence that the check
+was attempted, it carries the reason, and a reader can tell "the source failed"
+from "we never looked". An investigation whose every task failed keeps its
+`ERROR` findings, reports `successful_tasks == 0`, and is `FAILED` - which is a
+statement about the run, not about the targets. Tests:
+`test_partial_findings_survive_a_failing_task`,
+`test_status_is_failed_when_every_task_fails`,
+`test_all_tasks_failed_leaves_error_findings_and_no_successful_result`.
 
 ## Known limitations
 

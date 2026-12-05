@@ -24,6 +24,8 @@ class ProgressTracker:
             total_tasks=total_tasks,
             started_at=utcnow(),
         )
+        self._reconciled = True
+        self._unreconciled_reason: str | None = None
 
     def started(self, source: str) -> ProgressSnapshot:
         """Record that a task against ``source`` is now running."""
@@ -31,6 +33,27 @@ class ProgressTracker:
         self._snapshot.current_source = source
         self._snapshot.last_update = utcnow()
         return self.snapshot()
+
+    @property
+    def reconciled(self) -> bool:
+        """Whether the counters are known to match the persisted task rows.
+
+        True while every counter came from a real outcome in this process. It
+        turns False when a reconciliation read fails, because at that moment
+        nobody has proved that memory and the rows agree, and it turns True again
+        on the next successful :meth:`reconcile`.
+        """
+        return self._reconciled
+
+    @property
+    def unreconciled_reason(self) -> str | None:
+        """Why the counters stopped being trustworthy, when they did."""
+        return self._unreconciled_reason
+
+    def mark_unreconciled(self, *, reason: str) -> None:
+        """Record that a reconciliation attempt failed."""
+        self._reconciled = False
+        self._unreconciled_reason = reason
 
     def finished(self, outcome: TaskOutcome) -> ProgressSnapshot:
         """Record one finished task and return the updated snapshot."""
@@ -66,6 +89,8 @@ class ProgressTracker:
         self._snapshot.interrupted_tasks = interrupted
         self._snapshot.completed_tasks = successful + failed + cancelled + interrupted
         self._snapshot.last_update = utcnow()
+        self._reconciled = True
+        self._unreconciled_reason = None
         return self.snapshot()
 
     def cancelled_remaining(self) -> ProgressSnapshot:

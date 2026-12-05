@@ -535,7 +535,12 @@ async def test_a_failed_preparation_batch_keeps_the_committed_batches(
 
 # ------------------------------------------ cancellation accounting (2.1.1r)
 async def assert_cancelled_accounting(env: SimpleNamespace, investigation_id: str, snapshot) -> None:
-    """One terminal state per task, and the same numbers in progress and rows."""
+    """One terminal state per task, and every counter equal to the rows.
+
+    Every status is compared, not just the cancelled one: ``interrupted`` has its
+    own counter, and a row left ``pending`` or ``running`` after a stop would be a
+    state nobody accounted for.
+    """
     rows = await read_tasks(env, investigation_id)
     by_status: dict[str, int] = {}
     for row in rows:
@@ -546,9 +551,17 @@ async def assert_cancelled_accounting(env: SimpleNamespace, investigation_id: st
     assert snapshot.successful_tasks == by_status.get("completed", 0)
     assert snapshot.failed_tasks == by_status.get("failed", 0)
     assert snapshot.cancelled_tasks == by_status.get("cancelled", 0)
+    assert snapshot.interrupted_tasks == by_status.get("interrupted", 0)
+    assert by_status.get("pending", 0) == 0
+    assert by_status.get("running", 0) == 0
     # completed_tasks is the terminal total, not the database's "completed" status.
     assert snapshot.completed_tasks == snapshot.total_tasks
-    assert snapshot.completed_tasks == sum(by_status.values())
+    assert snapshot.completed_tasks == (
+        snapshot.successful_tasks
+        + snapshot.failed_tasks
+        + snapshot.cancelled_tasks
+        + snapshot.interrupted_tasks
+    )
     assert await read_status(env, investigation_id) == "cancelled"
     leftovers = [task for task in asyncio.all_tasks() if task.get_name().startswith("trace-")]
     assert leftovers == []
@@ -591,19 +604,11 @@ async def test_cancel_while_workers_are_executing(env: SimpleNamespace) -> None:
         await engine.shutdown()
 
 
-async def test_cancel_immediately_after_a_task_is_persisted(env: SimpleNamespace) -> None:
-    """The narrow window: a row persisted just before the coroutine is cancelled."""
-    engine = await make_engine(env, [source(env, "/ok")], concurrency=1)
-    try:
-        investigation_id = await make_investigation(env, ("alice",))
-        await engine.submit(investigation_id)
-        await asyncio.sleep(0.01)
-        snapshot = await engine.cancel(investigation_id)
-        await assert_cancelled_accounting(env, investigation_id, snapshot)
-        # Whichever way the race fell, the row and the counters agree.
-        assert snapshot.successful_tasks + snapshot.cancelled_tasks == 1
-    finally:
-        await engine.shutdown()
+# The timing-based version of the "persisted just before the cancellation" case
+# lived here. It slept for 10 ms and then cancelled, which never proved that the
+# window was reached. The deterministic replacement - a worker paused after its
+# commit and before the scheduler records the outcome - is
+# tests/test_engine_shutdown.py::test_the_race_window_is_reached_and_the_counters_follow_the_rows.
 
 
 async def test_cancel_with_a_partially_filled_queue(env: SimpleNamespace) -> None:
