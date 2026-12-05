@@ -1,0 +1,159 @@
+# $ ./.venv/bin/python scripts/import_graph.py
+42 modules under app/
+
+app
+    -> (no internal imports)
+app.api
+    -> (no internal imports)
+app.api.deps
+    -> app.core.config
+    -> app.db.repositories
+    -> app.db.session
+    -> app.engine.manager
+app.api.middleware
+    -> app.core.logging
+app.api.routers
+    -> (no internal imports)
+app.api.routers.health
+    -> app.api.deps
+    -> app.api.schemas
+    -> app.core.errors
+    -> app.db.session
+app.api.routers.investigations
+    -> app.api.deps
+    -> app.api.schemas
+    -> app.api.validation
+    -> app.core.errors
+    -> app.core.logging
+    -> app.engine.exceptions
+app.api.schemas
+    -> app.core.states
+    -> app.db.models
+app.api.validation
+    -> app.api.schemas
+    -> app.core.config
+    -> app.core.errors
+    -> app.core.identifiers
+    -> app.db.repositories
+app.core
+    -> (no internal imports)
+app.core.config
+    -> (no internal imports)
+app.core.errors
+    -> app.core.logging
+app.core.identifiers
+    -> (no internal imports)
+app.core.logging
+    -> app.core.config
+app.core.states
+    -> (no internal imports)
+app.db
+    -> (no internal imports)
+app.db.base
+    -> (no internal imports)
+app.db.migrations
+    -> (no internal imports)
+app.db.models
+    -> app.core.states
+    -> app.db.base
+app.db.repositories
+    -> app.db.repositories.findings
+    -> app.db.repositories.investigations
+app.db.repositories.engine_tasks
+    -> app.db.base
+    -> app.db.models
+    -> app.engine.models
+app.db.repositories.findings
+    -> app.core.states
+    -> app.db.base
+    -> app.db.models
+app.db.repositories.investigations
+    -> app.core.states
+    -> app.db.base
+    -> app.db.models
+app.db.schema_guard
+    -> app.db.schema_head
+    -> app.db.session
+app.db.schema_head
+    -> (no internal imports)
+app.db.session
+    -> app.core.logging
+    -> app.db.base
+app.engine
+    -> app.engine.manager
+    -> app.engine.models
+app.engine.concurrency
+    -> (no internal imports)
+app.engine.events
+    -> app.engine.exceptions
+app.engine.exceptions
+    -> (no internal imports)
+app.engine.init
+    -> app.db.session
+    -> app.engine.manager
+    -> app.engine.models
+app.engine.manager
+    -> app.core.logging
+    -> app.core.states
+    -> app.db.models
+    -> app.db.repositories.engine_tasks
+    -> app.db.repositories.findings
+    -> app.db.repositories.investigations
+    -> app.db.session
+    -> app.engine.events
+    -> app.engine.exceptions
+    -> app.engine.models
+    -> app.engine.progress
+    -> app.engine.request_manager
+    -> app.engine.scheduler
+    -> app.engine.worker
+app.engine.models
+    -> app.core.states
+app.engine.network
+    -> app.engine.exceptions
+app.engine.progress
+    -> app.engine.models
+app.engine.rate_limiter
+    -> (no internal imports)
+app.engine.request_manager
+    -> app.core.logging
+    -> app.engine.concurrency
+    -> app.engine.exceptions
+    -> app.engine.models
+    -> app.engine.network
+    -> app.engine.rate_limiter
+    -> app.engine.retry
+    -> app.engine.timeout
+app.engine.retry
+    -> (no internal imports)
+app.engine.scheduler
+    -> app.core.logging
+    -> app.core.states
+    -> app.engine.exceptions
+    -> app.engine.models
+    -> app.engine.progress
+    -> app.engine.worker
+app.engine.timeout
+    -> app.engine.exceptions
+app.engine.worker
+    -> app.core.logging
+    -> app.core.states
+    -> app.db.repositories.engine_tasks
+    -> app.db.repositories.findings
+    -> app.db.session
+    -> app.engine.exceptions
+    -> app.engine.models
+    -> app.engine.request_manager
+app.main
+    -> app
+    -> app.api.middleware
+    -> app.api.routers
+    -> app.core.config
+    -> app.core.errors
+    -> app.core.logging
+    -> app.db.schema_guard
+    -> app.db.session
+    -> app.engine.init
+
+no import cycles in the application package
+request-layer modules importing routers: none

@@ -1,0 +1,47 @@
+# the security tests, one line each
+# $ ./.venv/bin/python -m pytest tests/test_engine_network.py -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /downloads/trace-osint/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /downloads/trace-osint
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 28 items
+
+tests/test_engine_network.py::test_http_and_https_are_allowed PASSED     [  3%]
+tests/test_engine_network.py::test_other_schemes_are_refused[file:///etc/passwd] PASSED [  7%]
+tests/test_engine_network.py::test_other_schemes_are_refused[ftp://example.com/x] PASSED [ 10%]
+tests/test_engine_network.py::test_other_schemes_are_refused[gopher://example.com/1] PASSED [ 14%]
+tests/test_engine_network.py::test_credentials_in_the_url_are_refused PASSED [ 17%]
+tests/test_engine_network.py::test_an_unregistered_host_is_refused_before_any_socket_opens PASSED [ 21%]
+tests/test_engine_network.py::test_a_lookalike_domain_is_not_covered_by_an_approved_host PASSED [ 25%]
+tests/test_engine_network.py::test_a_subdomain_of_an_approved_host_is_allowed PASSED [ 28%]
+tests/test_engine_network.py::test_a_non_standard_port_is_refused PASSED [ 32%]
+tests/test_engine_network.py::test_loopback_is_refused_without_the_injected_flag PASSED [ 35%]
+tests/test_engine_network.py::test_metadata_hostnames_are_refused PASSED [ 39%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[169.254.169.254] PASSED [ 42%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[169.254.170.2] PASSED [ 46%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[100.100.100.200] PASSED [ 50%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[10.0.0.5] PASSED [ 53%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[172.16.4.2] PASSED [ 57%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[192.168.1.10] PASSED [ 60%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[127.0.0.1] PASSED [ 64%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[0.0.0.0] PASSED [ 67%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[::1] PASSED [ 71%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[fd00::1] PASSED [ 75%]
+tests/test_engine_network.py::test_private_loopback_and_metadata_addresses_are_refused[fe80::1] PASSED [ 78%]
+tests/test_engine_network.py::test_a_public_address_is_accepted PASSED   [ 82%]
+tests/test_engine_network.py::test_loopback_is_accepted_only_when_the_policy_allows_it PASSED [ 85%]
+tests/test_engine_network.py::test_a_name_resolving_to_a_private_address_is_refused PASSED [ 89%]
+tests/test_engine_network.py::test_one_bad_address_in_the_answer_blocks_the_request PASSED [ 92%]
+tests/test_engine_network.py::test_a_name_that_resolves_nowhere_is_a_transport_failure PASSED [ 96%]
+tests/test_engine_network.py::test_a_public_destination_is_accepted PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /downloads/trace-osint/.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 28 passed, 1 warning in 0.02s =========================

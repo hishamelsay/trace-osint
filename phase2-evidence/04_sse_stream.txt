@@ -1,0 +1,32 @@
+# $ ./.venv/bin/python scripts/engine_benchmark.py sse
+GET /api/investigations/a1429cee44b84e6ea78a39106969af49/events
+HTTP 200 text/event-stream; charset=utf-8
+
+event: snapshot
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "pending", "total_tasks": 3, "completed_tasks": 0, "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": null, "progress_percent": 0, "last_update": "2026-12-05T03:50:54.035966+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: progress
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "running", "total_tasks": 3, "completed_tasks": 0, "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": "sse", "progress_percent": 0, "last_update": "2026-12-05T03:50:54.055747+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: progress
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "running", "total_tasks": 3, "completed_tasks": 0, "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": "sse", "progress_percent": 0, "last_update": "2026-12-05T03:50:54.055845+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: progress
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "running", "total_tasks": 3, "completed_tasks": 0, "successful_tasks": 0, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": "sse", "progress_percent": 0, "last_update": "2026-12-05T03:50:54.056004+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: progress
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "running", "total_tasks": 3, "completed_tasks": 1, "successful_tasks": 1, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": "sse", "progress_percent": 33, "last_update": "2026-12-05T03:50:54.118937+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: progress
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "running", "total_tasks": 3, "completed_tasks": 1, "successful_tasks": 1, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": "sse", "progress_percent": 33, "last_update": "2026-12-05T03:50:54.118969+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: progress
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "running", "total_tasks": 3, "completed_tasks": 2, "successful_tasks": 2, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": "sse", "progress_percent": 67, "last_update": "2026-12-05T03:50:54.121302+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: progress
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "running", "total_tasks": 3, "completed_tasks": 3, "successful_tasks": 3, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": "sse", "progress_percent": 100, "last_update": "2026-12-05T03:50:54.176968+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+event: done
+data: {"investigation_id": "a1429cee44b84e6ea78a39106969af49", "status": "completed", "total_tasks": 3, "completed_tasks": 3, "successful_tasks": 3, "failed_tasks": 0, "cancelled_tasks": 0, "current_source": null, "progress_percent": 100, "last_update": "2026-12-05T03:50:54.181891+00:00", "started_at": "2026-12-05T03:50:54.035961+00:00"}
+
+

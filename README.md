@@ -82,7 +82,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          129 tests across 13 modules
+tests/          129 tests across 14 modules
 migrations/     Alembic environment and versions
 docs/           architecture, API reference, decisions
 scripts/        dev server, evidence capture, schema head generator, dev schema utility

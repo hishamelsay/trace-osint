@@ -1,0 +1,20 @@
+# $ ./.venv/bin/python scripts/engine_benchmark.py bench
+engine benchmark - controlled local server, 50 ms per request
+workload: 24 targets x 1 source = 24 requests per run
+
+global  per-host  wall (s)   req/s  peak in flight
+----------------------------------------------------
+     1         1     1.453    16.5               1
+     4         4     0.436    55.1               4
+     8         8     0.253    94.7               8
+     8         2     0.668    35.9               2
+
+per-host independence - 24 targets x 2 hosts (127.0.0.1 and localhost),
+global limit 8, per-host limit 2
+
+        host  requests  peak in flight
+----------------------------------------
+   127.0.0.1        12               2
+   localhost        12               2
+----------------------------------------
+wall 0.357s, tasks 24, status completed

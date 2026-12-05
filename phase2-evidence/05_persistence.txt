@@ -1,0 +1,26 @@
+# $ ./.venv/bin/python scripts/engine_benchmark.py persist
+progress after the run:
+{
+  "investigation_id": "d4b793d6493f49b8808ccd2bca716385",
+  "status": "completed",
+  "total_tasks": 2,
+  "completed_tasks": 2,
+  "successful_tasks": 2,
+  "failed_tasks": 0,
+  "cancelled_tasks": 0,
+  "current_source": null,
+  "progress_percent": 100,
+  "last_update": "2026-12-05T03:50:55.640131+00:00",
+  "started_at": "2026-12-05T03:50:55.497539+00:00"
+}
+
+engine_tasks:
+  (1, 'd4b793d6493f49b8808ccd2bca716385', 1, 1, 'completed', 1, 200, 'UNKNOWN', None)
+  (2, 'd4b793d6493f49b8808ccd2bca716385', 2, 1, 'completed', 1, 200, 'UNKNOWN', None)
+
+findings:
+  (1, 1, 1, 'UNKNOWN', 'inconclusive', 'HTTP 200 from persist in 0.073s, 2 bytes, 1 attempt(s). The transport reached the source; ')
+  (2, 2, 1, 'UNKNOWN', 'inconclusive', 'HTTP 200 from persist in 0.086s, 2 bytes, 1 attempt(s). The transport reached the source; ')
+
+investigations:
+  ('d4b793d6493f49b8808ccd2bca716385', 'completed', '2026-12-05 03:50:55.499323', '2026-12-05 03:50:55.627098')
