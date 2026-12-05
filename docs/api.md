@@ -246,3 +246,41 @@ the observation history follows.
 
 Errors: `422` with code `same_investigation` when both ids name the same run, and
 `404` for an unknown or deleted id.
+
+## Checks of one run (2026-12-05)
+
+### GET /api/investigations/{id}/tasks
+
+One row per target and platform: what the engine recorded for that check, including
+the HTTP status and the error when there was one. A page uses it to name the platform
+that failed rather than only counting failures.
+
+```console
+$ curl -s http://127.0.0.1:8000/api/investigations/inv_a/tasks
+{"items": [{"target": {"kind": "username", "value": "octocat"}, "source": "github",
+            "status": "completed", "http_status": 200, "error": null,
+            "finding_state": "FOUND", "attempts": 1}], "total": 1}
+```
+
+`status` is the engine's own vocabulary: `pending`, `running`, `completed`, `failed`,
+`cancelled`, `interrupted`. A run that never started has no rows, and `404` means the
+investigation itself does not exist.
+
+## Registered platforms (2026-12-05)
+
+### GET /api/sources
+
+Every registered source row, with whether the engine will contact it and which target
+kinds it can answer for.
+
+```console
+$ curl -s http://127.0.0.1:8000/api/sources | jq '{registered, admitted, first: .items[0]}'
+{"registered": 12, "admitted": 12,
+ "first": {"id": 1, "name": "github", "category": "code_hosting", "enabled": true, "kinds": ["username"]}}
+```
+
+`registered` counts the rows; `admitted` counts the ones the engine will contact. A
+page that shows "how many sites" must show `admitted` from this route: a number in a
+template would be a claim the code cannot support the moment a platform is added,
+disabled or held. A platform the catalog holds back is not registered at all, so it
+does not appear here.

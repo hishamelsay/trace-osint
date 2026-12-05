@@ -780,3 +780,23 @@ class TaskListOut(BaseModel):
 
     items: list[TaskRowOut]
     total: int
+
+
+class SourceEntryOut(BaseModel):
+    """One registered platform, as a page or a form needs it."""
+
+    id: int
+    name: str
+    category: str
+    enabled: bool = Field(description="whether the engine will contact this platform")
+    kinds: list[str] = Field(
+        default_factory=list, description="target kinds this platform can answer for"
+    )
+
+
+class SourceListOut(BaseModel):
+    """Every registered platform, with the counts a page shows instead of a constant."""
+
+    items: list[SourceEntryOut]
+    registered: int = Field(description="how many source rows exist")
+    admitted: int = Field(description="how many of them the engine will contact")
