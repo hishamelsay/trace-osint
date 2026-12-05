@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from app import __version__
 from app.api.middleware import RequestContextMiddleware
 from app.api.routers import health, investigations
+from app.collectors.bootstrap import register_catalog_sources
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
@@ -79,6 +80,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             raise
         app.state.schema_revision = revision
+        # The catalog is registered after the revision check, for the same
+        # reason recovery runs there: nothing may write through a schema this
+        # code does not expect. Registration is idempotent and never touches a
+        # row an operator already decided on.
+        app.state.catalog_sources = (
+            await register_catalog_sources(database) if resolved.register_catalog_sources else ()
+        )
         engine = create_engine(settings=resolved, database=database)
         app.state.engine = engine
         # Recovery runs here and only here: after the revision check above, so a
@@ -91,6 +99,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "environment": resolved.environment,
                 "database_dialect": database.dialect,
                 "schema_revision": revision,
+                "catalog_sources": list(app.state.catalog_sources),
                 "version": resolved.app_version,
             },
         )

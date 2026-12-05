@@ -57,6 +57,35 @@ class InvestigationCreate(BaseModel):
 
     targets: list[TargetIn] = Field(min_length=1, max_length=20)
     label: str | None = Field(default=None, max_length=120)
+    sources: list[str] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=20,
+        description=(
+            "Optional list of registered source names to check. Omit it to check every "
+            "registered source. A name that is not registered, or is registered but "
+            "disabled, is rejected with 422 rather than silently skipped."
+        ),
+    )
+
+    @field_validator("sources")
+    @classmethod
+    def _clean_sources(cls, value: list[str] | None) -> list[str] | None:
+        """Reject blank names and duplicates; keep the caller's order."""
+        if value is None:
+            return None
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for name in value:
+            candidate = name.strip()
+            if not candidate:
+                raise ValueError("a source name cannot be blank")
+            key = candidate.casefold()
+            if key in seen:
+                raise ValueError(f"duplicate source: {candidate}")
+            seen.add(key)
+            cleaned.append(candidate)
+        return cleaned
 
     @field_validator("label")
     @classmethod
@@ -134,6 +163,10 @@ class InvestigationOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     targets: list[TargetOut] = Field(default_factory=list)
+    selected_sources: list[str] | None = Field(
+        default=None,
+        description="The sources this investigation asked for; null means every registered source.",
+    )
 
     @field_validator("created_at", "updated_at", mode="before")
     @classmethod
@@ -151,6 +184,11 @@ class InvestigationOut(BaseModel):
             created_at=investigation.created_at,
             updated_at=investigation.updated_at,
             targets=[TargetOut.model_validate(target) for target in investigation.targets],
+            selected_sources=(
+                list(investigation.selected_sources)
+                if investigation.selected_sources is not None
+                else None
+            ),
         )
 
 

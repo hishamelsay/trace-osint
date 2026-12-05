@@ -1,4 +1,4 @@
-# Testing strategy (Phase 3.0)
+# Testing strategy (Phase 3.1)
 
 Three layers, each answering a different question, and a hard rule: no test
 contacts a real platform.
@@ -9,9 +9,14 @@ contacts a real platform.
 | --- | --- | --- | --- |
 | Detection unit tests | `tests/test_collectors.py` | Given this response, is the recorded verdict the honest one? | none: canned `FetchResult` objects |
 | Engine integration tests | `tests/test_collectors_integration.py` | Does a verdict survive the trip through a real run into the database? | a local aiohttp server |
+| Failure classification | `tests/test_collector_errors.py` | Does each failure mode get its own class and its own evidence sentence? | none |
+| Per-platform edge cases | `tests/test_collector_edge_cases.py` | Does each platform's own shape land where `EDGE_CASES.md` says? | none |
+| Evidence quality | `tests/test_collector_evidence.py` | Is the sentence complete, bounded, and free of response body content? | none |
+| Generated sweep | `tests/test_collector_properties.py` | Can any generated body produce a hit without naming the handle? | none |
+| Source selection | `tests/test_source_selection.py` | Is a selection validated, stored and planned exactly? | none |
 | Live evidence capture | `scripts/capture_platform_evidence.py` | Do the platforms still answer the way the catalog says? | the real platforms, run deliberately |
 
-The first two run in the suite (69 tests). The third is not part of the suite:
+Everything except the capture runs in the suite: 572 collector tests (67 detection, 2 integration, 102 failure classification, 81 edge cases, 47 evidence, 273 generated) and 17 selection tests. The capture is not part of the suite:
 it is a manual, repeatable capture whose output is committed as evidence, so a
 reviewer can see the state of the world the code was written against and can
 re-run it to see what changed.
@@ -69,9 +74,16 @@ condition the code under test produces.
 
 ## Re-verifying the platform claims
 
+```bash
+STAMP=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+python3 scripts/capture_platform_evidence.py > phase3-evidence/platform-probes-$STAMP.json
+python3 phase3-evidence/build_capture_diff.py \
+    phase3-evidence/platform-probes.json phase3-evidence/platform-probes-$STAMP.json
 ```
-python3 scripts/capture_platform_evidence.py > phase3-evidence/platform-probes.json
-```
+
+The capture is written to a new file, never over the previous one: the diff is
+the evidence, and it needs both sides. `build_capture_diff.py` rewrites
+`CAPTURE_DIFF.md` and `capture-diff.json` from the two files.
 
 Thirty-two public GET requests: two existing handles, one handle that cannot
 exist, and the policy page for each of the six platforms (24), plus eight probes
@@ -111,3 +123,21 @@ registration script skipping it, and creating it only under
   cannot quietly fan out.
 - No test asserts on a log line; assertions are on returned values and stored
   rows.
+
+## The generated sweep (Phase 3.1)
+
+`tests/test_collector_properties.py` has no property-testing dependency. It uses a
+seeded generator (`random.Random(f"{SEED}-{platform.name}")`) over the documented
+shapes, the documented absences, records naming someone else, and random nested
+JSON, crossed with real status codes. Every generated case asserts the same four
+invariants:
+
+1. a body that never mentions the handle cannot produce `FOUND`;
+2. the documented existing-record shape always produces `FOUND`;
+3. `NOT_FOUND` only comes from a documented absence signal;
+4. the outcome is one of the five states, carries a sentence, and names its error
+   class when it is not definitive.
+
+The seed is fixed, so a failure is reproducible, and one test asserts the sweep is
+not vacuous: all five states must occur, and every catalog platform must
+contribute cases.

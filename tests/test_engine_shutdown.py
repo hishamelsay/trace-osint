@@ -963,11 +963,17 @@ async def test_a_run_and_a_shutdown_race_release_the_transport_once(
     """One close when the run's finalization and shutdown both reach the release.
 
     The run is stopped by shutdown, so its own ``finally`` reaches the transport
-    release while shutdown is still inside its grace windows. The close is held
-    open until shutdown has cancelled the run a second time, which is the window
-    in which the two callers used to close the transport twice: the second
-    cancellation aborted the run's ``aclose()``, the flag was never set, and
-    shutdown then closed the transport again.
+    release while shutdown is still inside its grace windows. The gate below
+    holds the close open for a moment so both callers are in that window at once.
+
+    The second cancellation this test used to depend on is what the *previous*
+    implementation did: it aborted the run's ``aclose()``, the closed flag was
+    never set, and shutdown then closed the transport again. On the corrected
+    code the run settles inside the first grace window, so shutdown never issues
+    a second cancellation at all, and the transport is released exactly once.
+    The delay is therefore inert against the corrected code; it exists to
+    reproduce the old race, which is finding F-01 in
+    ``reports/PHASE_2_1_1R_FINAL_INDEPENDENT_REVIEW_2.md``.
     """
     env.settings = env.settings.model_copy(update={"engine_shutdown_grace_seconds": 0.05})
     engine = await make_engine(env, [source(env, "/never")])

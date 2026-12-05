@@ -1,4 +1,4 @@
-# Platform selection matrix (Phase 3.0)
+# Platform selection matrix (Phase 3.1)
 
 Which public platforms a username can be checked against, why each one is in or
 out, and what was actually observed when the decision was checked.
@@ -107,3 +107,12 @@ and the capture corrected it:
   script exists so the snapshot can be retaken and diffed.
 - It does not claim any check is complete coverage of a person. A handle that
   exists on five platforms is five existence facts, not one identity.
+
+## Phase 3.1 refresh
+
+The capture was repeated on 2026-12-05T16:15:09Z
+(`phase3-evidence/platform-probes-2026-12-05T16-15-09Z.json`) and diffed against
+the Phase 3.0 capture in `phase3-evidence/CAPTURE_DIFF.md`: 32 probes, 0 drifted.
+Every decision in the matrix above still rests on what the platforms answer
+today. Reddit answered `403` for both the existing and the absent handle again,
+which is why it stays disabled.

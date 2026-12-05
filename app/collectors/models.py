@@ -57,6 +57,27 @@ class Platform:
     #: Why the platform is not enabled by default. Required when
     #: ``enabled_by_default`` is False.
     disabled_reason: str = ""
+    #: Path to a platform-level status code that has to be read before the
+    #: identifier field can be trusted. Keybase answers HTTP 200 with its own
+    #: code of 205 and no record at all for an unknown username, so the code is
+    #: the absence signal and the missing record is not.
+    status_path: tuple[str, ...] = ()
+    #: Values of that code that mean "no such account".
+    absent_status_values: tuple[int, ...] = ()
+    #: Values of that code that mean "the record is here". A code outside both
+    #: sets is reported as unknown, never guessed either way.
+    present_status_values: tuple[int, ...] = ()
+    #: Extra facts to copy into ``Detection.detail``, as ``(key, path)`` pairs.
+    #: Only short, fixed-vocabulary values are copied - never free text.
+    detail_fields: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    #: Path to a list whose first element is the account record, for platforms
+    #: that wrap a single record in a list (Keybase returns ``them`` as a
+    #: one-element list). Empty means the record is the body itself.
+    record_wrapper: tuple[str, ...] = ()
+    #: For ``json_array``: scan every record (default) or only the first one.
+    #: A search endpoint that returns several records must be searched, not
+    #: sampled.
+    scan_all_records: bool = True
 
 
 @dataclass(frozen=True, slots=True)

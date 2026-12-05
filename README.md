@@ -4,11 +4,14 @@ An asynchronous, passive-OSINT investigation service for academic use. It
 accepts a username, email address or phone number, and (from Phase 3) checks
 public sources concurrently and reports what was observed.
 
-**Current status: Phase 2.1.1R complete, after final verification - the backend
-engine is implemented and Phase 3 has not started.** There is no platform scanner
-yet and the application never fabricates a finding. Alembic is the only authority
-over the database schema, and the application refuses to start a database that is
-not migrated.
+**Current status: Phase 3.1 - the collector layer is implemented and hardened.**
+Five public platforms are checked through the existing investigation workflow
+(GitHub, GitLab, Codeberg, Hacker News, Keybase), a run can be limited to chosen
+sources, and every finding carries the sentence it was derived from. Reddit is in
+the catalog but disabled: its endpoint answers 403 for an existing and for an
+unknown handle alike, so it cannot produce a trustworthy finding. The application
+never fabricates a finding. Alembic is the only authority over the database
+schema, and the application refuses to start a database that is not migrated.
 
 ## What exists today
 
@@ -27,7 +30,9 @@ not migrated.
 | SQLAlchemy 2 async models, repositories, eager loading | Implemented |
 | Alembic migrations (async engine, SQLite batch mode) | Implemented in Phase 1.1 |
 | Alembic owns the schema; startup verifies the revision and refuses to run otherwise | Implemented in Phase 1.2 |
-| Platform scanner, email/phone analysis, dashboard, reports | Phases 2-8 |
+| Username collectors for five verified platforms, with per-platform detection rules | Implemented in Phase 3.1 |
+| Source selection per investigation; the enabled catalog registers itself at startup | Implemented in Phase 3.1 |
+| Email/phone analysis, dashboard, reports | Phases 4-8 |
 
 ## Requirements
 
@@ -56,11 +61,19 @@ cp .env.example .env                   # TRACE_DATABASE_URL, TRACE_ENVIRONMENT, 
 # 3. apply the migration chain
 ./.venv/bin/alembic upgrade head
 # 4. verify the revision the database records
-./.venv/bin/alembic current            # must print 0002_findings_confidence_range (head)
-# 5. start the application
+./.venv/bin/alembic current            # must print 0004_investigation_selected_sources (head)
+# 5. (optional) register the platform catalog before the application starts
+./.venv/bin/python scripts/register_platforms.py   # idempotent; skips disabled platforms
+# 6. start the application
 ./.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 curl -s http://127.0.0.1:8000/api/health | python -m json.tool
 ```
+
+Step 5 is optional because the application registers the enabled catalog itself
+when it starts: it reads the same catalog, skips every platform marked disabled
+(Reddit), and never modifies a source row that already exists, so an operator's
+decision to disable a source survives restarts. `TRACE_REGISTER_CATALOG_SOURCES=false`
+turns that off for a deployment that registers sources by hand.
 
 If step 4 is skipped, step 5 fails instead of serving: startup logs
 `startup refused: database is not at the expected schema revision` with the
@@ -75,7 +88,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 216 tests
+./.venv/bin/python -m pytest -q            # 806 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -83,7 +96,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          216 tests across 20 modules
+tests/          806 tests across 27 modules
 scripts/        evidence harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
                 process per case), capture_evidence_221.sh

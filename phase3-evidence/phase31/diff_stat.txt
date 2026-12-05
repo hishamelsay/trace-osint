@@ -1,0 +1,24 @@
+ README.md                                |   33 +-
+ app/api/routers/investigations.py        |   20 +-
+ app/api/schemas.py                       |   38 ++
+ app/api/validation.py                    |   63 ++
+ app/collectors/detection.py              | 1069 +++++++++++++++++++++++-------
+ app/collectors/models.py                 |   21 +
+ app/collectors/platforms.py              |    7 +-
+ app/core/config.py                       |    6 +
+ app/db/models.py                         |    5 +
+ app/db/repositories/investigations.py    |   15 +-
+ app/db/schema_head.py                    |    4 +-
+ app/engine/manager.py                    |   15 +-
+ app/main.py                              |    9 +
+ docs/api.md                              |   25 +
+ docs/architecture.md                     |   17 +
+ docs/collectors/DETECTION_RELIABILITY.md |   30 +-
+ docs/collectors/PHASE_3_1_PLAN.md        |   16 +-
+ docs/collectors/PLATFORM_MATRIX.md       |   11 +-
+ docs/collectors/README.md                |   15 +-
+ docs/collectors/RESULT_SCHEMA.md         |    6 +-
+ docs/collectors/TESTING.md               |   38 +-
+ tests/test_collectors.py                 |    7 +-
+ tests/test_engine_shutdown.py            |   16 +-
+ 23 files changed, 1197 insertions(+), 289 deletions(-)

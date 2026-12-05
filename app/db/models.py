@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Optional
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -54,6 +55,10 @@ class Investigation(Base, TimestampMixin):
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    #: The sources this investigation asked for, by name. NULL means "every
+    #: source the engine can contact", which is how a run behaved before the
+    #: selection existed, so an old row keeps its original meaning.
+    selected_sources: Mapped[Optional[list[str]]] = mapped_column(JSON, nullable=True)
 
     targets: Mapped[list["Target"]] = relationship(
         back_populates="investigation",

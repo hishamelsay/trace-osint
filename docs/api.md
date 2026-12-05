@@ -117,3 +117,28 @@ afterwards they are rebuilt from the `engine_tasks` rows.
 transition), `heartbeat` (when quiet), `done` (terminal; the stream then ends).
 A finished investigation delivers `snapshot` and `done` and closes. `429` when
 the investigation already has `sse_max_subscribers` streams.
+
+## Source selection (Phase 3.1)
+
+`POST /api/investigations` accepts an optional `sources` list:
+
+```json
+{
+  "targets": [{"kind": "username", "value": "alice"}],
+  "label": "optional",
+  "sources": ["github", "gitlab"]
+}
+```
+
+| Rule | Behaviour |
+| --- | --- |
+| Omitted | the run covers every source the engine can contact (the pre-3.1 behaviour) |
+| Names are matched case-insensitively | stored in the registry's spelling, so `GitHub` and `github` cannot become two selections |
+| Unknown name | `422`, field `sources.N`, message names the registered sources |
+| Registered but disabled (e.g. `reddit`) | `422`, field `sources.N`, message says it is disabled |
+| Registered but with no base URL | `422`, message says the engine cannot contact it |
+| Empty list, blank name or duplicate | `422`: the list is refused rather than guessed at |
+| Stored as `null` | the investigation asked for no particular set, i.e. all sources |
+
+The selection is applied when the run is planned, so a run contacts exactly the
+sources it named. `selected_sources` is returned on the investigation resource.

@@ -735,13 +735,24 @@ class InvestigationEngine:
             self._bus.close(run.investigation_id)
 
     def _plan(self, investigation: Investigation, registry: SourceRegistry) -> TaskPlan:
-        """Every (target, source) pair for one investigation, described lazily."""
+        """Every (target, source) pair for one investigation, described lazily.
+
+        An investigation that named its sources is planned over exactly those;
+        one that named none keeps the historical behaviour of covering every
+        source the engine can contact. The selection is applied here, at plan
+        time, so a run can never contact a source it did not ask for.
+        """
+        sources = tuple(registry)
+        selected = investigation.selected_sources
+        if selected is not None:
+            wanted = {name.casefold() for name in selected}
+            sources = tuple(spec for spec in sources if spec.name.casefold() in wanted)
         return TaskPlan(
             targets=tuple(
                 TargetView(id=target.id, kind=target.kind, value=target.value)
                 for target in investigation.targets
             ),
-            sources=tuple(registry),
+            sources=sources,
         )
 
     async def _load(self, investigation_id: str) -> Investigation:

@@ -1,0 +1,416 @@
+"""Per-platform detection accuracy (Phase 3.1.2).
+
+Phase 3.0 acceptance criteria covered here:
+
+* criterion 1 - each verified platform has fixtures for an existing record, a
+  clean absence, a renamed record, a non-JSON ``200``, a wrong shape, ``429``,
+  ``403``, ``5xx``, a transport failure and an invalid handle;
+* criterion 3 - each platform's written edge-case list (see
+  ``docs/collectors/EDGE_CASES.md``) is covered by a test here;
+* criterion 4 - a shape change in the documented identifier field produces
+  ``UNKNOWN`` plus a warning, never a silent misreading.
+
+Every fixture is built from the shape the platform is documented to return, and
+the shapes come from the live capture in ``phase3-evidence/platform-probes.json``
+(2026-12-05). Nothing here reaches the network.
+"""
+
+from __future__ import annotations
+
+import logging
+from contextlib import contextmanager
+from typing import Any, Iterator
+
+import pytest
+
+from app.collectors import PLATFORMS, platform_by_name
+from app.collectors.models import Platform
+from app.core.states import FindingState
+from tests.collectors_shared import collector, json_response, response
+
+VERIFIED = ("github", "gitlab", "codeberg", "hackernews", "keybase")
+
+#: The ten situations criterion 1 requires for every verified platform:
+#: ``situation -> (expected state, canned response)``.
+SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
+    "github": {
+        "existing": (FindingState.FOUND, json_response({"login": "alice", "id": 1, "type": "User"})),
+        "absence": (FindingState.NOT_FOUND, response(status=404)),
+        "renamed": (FindingState.UNKNOWN, json_response({"login": "alice-renamed", "id": 1})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"login": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=500)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="cannot connect", error_type="ClientConnectorError"),
+        ),
+    },
+    "gitlab": {
+        "existing": (FindingState.FOUND, json_response([{"username": "alice", "id": 3}])),
+        "absence": (FindingState.NOT_FOUND, json_response([])),
+        "renamed": (FindingState.UNKNOWN, json_response([{"username": "alice-renamed"}])),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response({"username": "alice"})),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=502)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ServerTimeoutError"),
+        ),
+    },
+    "codeberg": {
+        "existing": (FindingState.FOUND, json_response({"login": "alice", "id": 2})),
+        "absence": (
+            FindingState.NOT_FOUND,
+            json_response({"message": "user does not exist [id: 0]"}, status=404),
+        ),
+        "renamed": (FindingState.UNKNOWN, json_response({"login": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"login": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=503)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="reset", error_type="ClientPayloadError"),
+        ),
+    },
+    "hackernews": {
+        "existing": (FindingState.FOUND, json_response({"id": "alice", "karma": 12})),
+        "absence": (FindingState.NOT_FOUND, json_response(None)),
+        "renamed": (FindingState.UNKNOWN, json_response({"id": "alice-renamed"})),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"id": "alice"}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=500)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="dns", error_type="ClientConnectorDNSError"),
+        ),
+    },
+    "keybase": {
+        "existing": (
+            FindingState.FOUND,
+            json_response({"status": {"code": 0}, "them": [{"basics": {"username": "alice"}}]}),
+        ),
+        "absence": (FindingState.NOT_FOUND, json_response({"status": {"code": 205}, "them": None})),
+        "renamed": (
+            FindingState.UNKNOWN,
+            json_response(
+                {"status": {"code": 0}, "them": [{"basics": {"username": "alice-renamed"}}]}
+            ),
+        ),
+        "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
+        "wrong_shape": (FindingState.UNKNOWN, json_response([{"basics": {"username": "alice"}}])),
+        "rate_limited": (FindingState.RATE_LIMITED, response(status=429)),
+        "forbidden": (FindingState.ERROR, response(status=403)),
+        "server_error": (FindingState.ERROR, response(status=500)),
+        "transport_failure": (
+            FindingState.ERROR,
+            response(status=None, error="timeout", error_type="ConnectionTimeoutError"),
+        ),
+    },
+}
+
+#: A handle each platform's own pattern rejects.
+INVALID_HANDLES = {
+    "github": "bad handle",
+    "gitlab": "bad handle",
+    "codeberg": "bad handle",
+    "hackernews": "a",  # the platform's minimum is two characters
+    "keybase": "bad handle",
+}
+
+
+class Recorder:
+    """A fetcher that records calls and answers nothing."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+
+    async def fetch(self, url: str, *, label: str = "") -> Any:  # pragma: no cover - never used
+        self.calls.append((url, label))
+        raise AssertionError(f"unexpected fetch: {url}")
+
+
+@contextmanager
+def capture_warnings(logger_name: str = "app.collectors.detection") -> Iterator[list[logging.LogRecord]]:
+    """Collect the warnings one logger emits, whatever the app's logging setup is.
+
+    A handler is attached to the logger itself, so the capture does not depend on
+    propagation or on a previous test having configured logging.
+    """
+    records: list[logging.LogRecord] = []
+
+    class _Collect(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            records.append(record)
+
+    logger = logging.getLogger(logger_name)
+    handler = _Collect()
+    previous_level = logger.level
+    logger.addHandler(handler)
+    logger.setLevel(logging.WARNING)
+    try:
+        yield records
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(previous_level)
+
+
+# ------------------------------------------------- criterion 1: the ten cases
+
+
+@pytest.mark.parametrize("platform", VERIFIED)
+@pytest.mark.parametrize("situation", sorted(next(iter(SITUATIONS.values()))))
+def test_every_platform_has_the_required_fixture(platform: str, situation: str) -> None:
+    """The ten situations exist for every verified platform and land where they should."""
+    expected, canned = SITUATIONS[platform][situation]
+    detection = collector(platform).interpret("alice", canned)
+    assert detection.state is expected
+    assert detection.evidence.strip()
+
+
+@pytest.mark.parametrize("platform", VERIFIED)
+async def test_invalid_handle_never_reaches_the_network(platform: str) -> None:
+    """A handle the platform would reject is refused before any request."""
+    fetcher = Recorder()
+    detection = await collector(platform).check(INVALID_HANDLES[platform], fetcher=fetcher)
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.public_url is None
+    assert fetcher.calls == []
+    assert "Nothing was sent" in detection.evidence
+
+
+def test_every_verified_platform_is_covered() -> None:
+    """The fixture table covers the catalog, and the catalog covers the table."""
+    assert set(SITUATIONS) == set(VERIFIED)
+    assert all(platform_by_name(name) is not None for name in VERIFIED)
+
+
+# ------------------------------------------------------- criterion 3: github
+
+
+def test_github_records_the_account_type() -> None:
+    """A fixed-vocabulary field the platform returns is kept as structured detail."""
+    detection = collector("github").interpret(
+        "alice", json_response({"login": "alice", "id": 1, "type": "Organization"})
+    )
+    assert detection.state is FindingState.FOUND
+    assert detection.detail["account_type"] == "organization"
+
+
+def test_github_match_is_case_insensitive() -> None:
+    """A case-only difference is the same login, as the platform itself treats it."""
+    detection = collector("github").interpret("Alice", json_response({"login": "alice"}))
+    assert detection.state is FindingState.FOUND
+
+
+@pytest.mark.parametrize(("handle", "allowed"), [("al-ice", True), ("-alice", False), ("alice-", False)])
+def test_github_hyphen_rule(handle: str, allowed: bool) -> None:
+    """Hyphens are allowed inside a login but not at either edge."""
+    reason = collector("github").invalid_reason(handle)
+    assert (reason is None) is allowed
+
+
+def test_github_reserved_name_is_answered_by_the_platform() -> None:
+    """A reserved name is not special-cased: the platform's own answer stands."""
+    detection = collector("github").interpret("settings", response(status=404))
+    assert detection.state is FindingState.NOT_FOUND
+    assert "at the time of the check" in detection.evidence
+
+
+# ------------------------------------------------------- criterion 3: gitlab
+
+
+def test_gitlab_partial_match_is_never_a_hit() -> None:
+    """A username that merely contains the handle is a different account."""
+    detection = collector("gitlab").interpret("alice", json_response([{"username": "alice2"}]))
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "unexpected_identifier"
+    assert detection.detail["identifier_matched"] is False
+    # The other account's handle is neither quoted nor stored.
+    assert "alice2" not in detection.evidence
+    assert "alice2" not in str(detection.detail)
+
+
+def test_gitlab_searches_every_record() -> None:
+    """A match that is not the first record is still found."""
+    payload = [{"username": "someone-else"}, {"username": "alice"}]
+    detection = collector("gitlab").interpret("alice", json_response(payload))
+    assert detection.state is FindingState.FOUND
+    assert detection.detail["records_searched"] == 2
+
+
+def test_gitlab_record_without_a_username_is_inconclusive() -> None:
+    """A record that does not carry the identifier is a shape change, not an absence."""
+    detection = collector("gitlab").interpret("alice", json_response([{"id": 7}]))
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "missing_identifier"
+
+
+# ------------------------------------------------------ criterion 3: codeberg
+
+
+def test_codeberg_404_body_is_not_read_as_a_record() -> None:
+    """Gitea's error body accompanies a 404; the status is the answer, not the body."""
+    detection = collector("codeberg").interpret(
+        "alice", json_response({"message": "user does not exist [id: 0]"}, status=404)
+    )
+    assert detection.state is FindingState.NOT_FOUND
+
+
+def test_codeberg_error_body_with_200_is_inconclusive() -> None:
+    """The same body with a 200 is a shape change, never an absence."""
+    detection = collector("codeberg").interpret(
+        "alice", json_response({"message": "user does not exist [id: 0]"})
+    )
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "missing_identifier"
+
+
+# ---------------------------------------------------- criterion 3: hackernews
+
+
+def test_hackernews_empty_object_is_a_shape_change() -> None:
+    """An empty object is not the documented null, so it is not an absence."""
+    detection = collector("hackernews").interpret("alice", json_response({}))
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "missing_identifier"
+
+
+def test_hackernews_numeric_id_is_not_compared() -> None:
+    """The id is documented as text; a number is a shape change."""
+    detection = collector("hackernews").interpret("alice", json_response({"id": 42}))
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "identifier_type"
+
+
+def test_hackernews_large_record_still_matches() -> None:
+    """Extra fields do not disturb the one identifier the platform documents."""
+    payload = {"id": "alice", "karma": 9, "created": 1, "about": "x" * 500, "submitted": [1, 2, 3]}
+    detection = collector("hackernews").interpret("alice", json_response(payload))
+    assert detection.state is FindingState.FOUND
+
+
+# ------------------------------------------------------- criterion 3: keybase
+
+
+def test_keybase_record_may_be_an_object_or_a_list() -> None:
+    """Both documented shapes of ``them`` resolve to the same record."""
+    as_list = json_response(
+        {"status": {"code": 0}, "them": [{"basics": {"username": "alice"}}]}
+    )
+    as_object = json_response({"status": {"code": 0}, "them": {"basics": {"username": "alice"}}})
+    assert collector("keybase").interpret("alice", as_list).state is FindingState.FOUND
+    assert collector("keybase").interpret("alice", as_object).state is FindingState.FOUND
+
+
+def test_keybase_status_205_without_a_record_is_an_absence() -> None:
+    """The documented absence is the status code, with no record at all."""
+    detection = collector("keybase").interpret("alice", json_response({"status": {"code": 205}}))
+    assert detection.state is FindingState.NOT_FOUND
+    assert detection.detail["absence"] == "platform_status_code"
+
+
+def test_keybase_empty_record_list_is_an_absence() -> None:
+    """An empty ``them`` list is the same statement as a null one."""
+    detection = collector("keybase").interpret(
+        "alice", json_response({"status": {"code": 0}, "them": []})
+    )
+    assert detection.state is FindingState.NOT_FOUND
+
+
+def test_keybase_record_without_basics_is_inconclusive() -> None:
+    """A record that lost its identifier field is a shape change."""
+    detection = collector("keybase").interpret(
+        "alice", json_response({"status": {"code": 0}, "them": [{"id": "abc"}]})
+    )
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "missing_identifier"
+
+
+def test_keybase_missing_status_object_still_matches() -> None:
+    """If the status object disappears, the record itself still decides."""
+    detection = collector("keybase").interpret(
+        "alice", json_response({"them": [{"basics": {"username": "alice"}}]})
+    )
+    assert detection.state is FindingState.FOUND
+
+
+# ------------------------------------------- criterion 3: reddit (disabled)
+
+
+def test_reddit_nested_identifier_path() -> None:
+    """The account object lives under ``data``; the path is read, not assumed."""
+    detection = collector("reddit").interpret(
+        "alice", json_response({"kind": "t2", "data": {"name": "alice", "id": "abc"}})
+    )
+    assert detection.state is FindingState.FOUND
+
+
+def test_reddit_error_body_with_200_is_not_an_absence() -> None:
+    """Reddit's error envelope is a shape change, never 'no such account'."""
+    detection = collector("reddit").interpret(
+        "alice", json_response({"message": "Not Found", "error": 404})
+    )
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "missing_identifier"
+
+
+def test_reddit_is_still_disabled() -> None:
+    """Criterion 8: the unverified platform is catalogued, not switched on."""
+    reddit = platform_by_name("reddit")
+    assert reddit is not None
+    assert reddit.enabled_by_default is False
+    assert reddit.disabled_reason
+
+
+# ------------------------------------- criterion 4: the shape-change guard
+
+
+SHAPE_CHANGES = {
+    "github": json_response({"id": 1, "name": "Alice"}),
+    "gitlab": json_response([{"id": 3, "name": "Alice"}]),
+    "codeberg": json_response({"id": 2, "full_name": "Alice"}),
+    "hackernews": json_response({"karma": 1}),
+    "keybase": json_response({"status": {"code": 0}, "them": [{"id": "abc"}]}),
+}
+
+
+@pytest.mark.parametrize("platform", VERIFIED)
+def test_identifier_shape_change_is_unknown_and_warns(platform: str) -> None:
+    """A record that loses the identifier field is reported, never guessed at."""
+    with capture_warnings() as records:
+        detection = collector(platform).interpret("alice", SHAPE_CHANGES[platform])
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "missing_identifier"
+    assert any(record.levelno == logging.WARNING for record in records), (
+        "a shape change must be logged, so an operator sees it without reading findings"
+    )
+
+
+def test_a_known_absence_does_not_warn() -> None:
+    """The guard is for shape changes, not for answers the platform documents."""
+    with capture_warnings() as records:
+        detection = collector("hackernews").interpret("alice", json_response(None))
+    assert detection.state is FindingState.NOT_FOUND
+    assert records == []
+
+
+def test_catalog_platforms_use_only_the_documented_detection_modes() -> None:
+    """A catalog entry cannot smuggle in a shape the interpreter does not read."""
+    documented = {"json_object", "json_array", "json_null_field", "page"}
+    for platform in PLATFORMS:
+        assert platform.detection in documented
+        assert platform.identifier_field
+
+
+def test_no_catalog_platform_relies_on_page_scraping() -> None:
+    """Page mode exists for a future platform; nothing approved uses it today."""
+    assert all(platform.detection != "page" for platform in PLATFORMS)
+    assert isinstance(platform_by_name("github"), Platform)

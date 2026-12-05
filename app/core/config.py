@@ -87,6 +87,12 @@ class Settings(BaseSettings):
     sse_max_subscribers: int = Field(default=8, ge=1, le=64)
     engine_shutdown_grace_seconds: float = Field(default=5.0, ge=0, le=60)
 
+    # --- platform catalog (Phase 3.1)
+    #: Register the enabled platform catalog as sources when the application
+    #: starts. Idempotent, and it never re-enables a source an operator turned
+    #: off. A deployment that registers sources by hand can turn it off.
+    register_catalog_sources: bool = True
+
     # --- investigation input rules
     max_targets_per_investigation: int = Field(default=5, ge=1, le=20)
     default_phone_region: str = "EG"

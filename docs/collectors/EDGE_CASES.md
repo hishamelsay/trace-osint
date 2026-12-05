@@ -1,0 +1,147 @@
+# Per-platform edge cases (Phase 3.1)
+
+Every platform answers in its own shape, and each shape has its own way of
+looking like an answer when it is not one. This document is the written list
+that Phase 3.1 acceptance criterion 3 asks for: for each platform, the cases its
+own rules create, what the collector does with each, and the test that covers it.
+
+Two rules sit above every list:
+
+1. **A hit requires the platform's own record to name the handle.** Nothing else
+   is ever read as a hit: not a redirect, not an error page, not a challenge, not
+   a body that merely mentions the string.
+2. **An absence requires a documented absence signal.** A shape the collector
+   does not recognise is `UNKNOWN` plus a warning, never a negative finding.
+
+The shapes below come from the live capture in
+`phase3-evidence/platform-probes-2026-12-05T16-15-09Z.json`, diffed against the
+Phase 3.0 capture in `phase3-evidence/CAPTURE_DIFF.md` (0 drifted probes).
+
+Test files: `tests/test_collector_edge_cases.py` (the lists below),
+`tests/test_collector_errors.py` (failure classification),
+`tests/test_collector_evidence.py` (evidence rules),
+`tests/test_collector_properties.py` (the generated sweep).
+
+---
+
+## github - `json_object`, identifier `login`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[github-existing]` |
+| Case differs (`Alice` vs `alice`) | `FOUND`: the platform treats logins case-insensitively | `test_github_match_is_case_insensitive` |
+| Record names a different login | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored or repeated | `test_every_platform_has_the_required_fixture[github-renamed]`, `test_renamed_account_is_not_a_match` |
+| `type: "Organization"` | `FOUND`; the type is kept as `detail.account_type`, and only because it is a token from a fixed vocabulary (`user`, `organization`, `bot`) | `test_github_records_the_account_type` |
+| Hyphen inside the login | accepted by the handle pattern | `test_github_hyphen_rule[al-ice-True]` |
+| Hyphen at either edge | rejected before any request is sent | `test_github_hyphen_rule[-alice-False]` |
+| A reserved-looking name (`settings`) | no special case: the platform's own answer stands | `test_github_reserved_name_is_answered_by_the_platform` |
+| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_404_is_a_verified_absence` |
+| `200` without `login` | `UNKNOWN` `missing_identifier` + a warning | `test_identifier_shape_change_is_unknown_and_warns` |
+| `login` is not text | `UNKNOWN` `identifier_type`, never compared | `test_each_failure_mode_gets_its_own_class_and_state[identifier-type]` |
+| HTML body with `200` | `UNKNOWN` `not_json`, body never quoted | `test_each_failure_mode_gets_its_own_class_and_state[not-json]` |
+
+## gitlab - `json_array`, identifier `username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| One record naming the handle | `FOUND` | `test_every_platform_has_the_required_fixture[gitlab-existing]` |
+| Empty list | `NOT_FOUND`: the documented absence signal | `test_200_absence_bodies_are_verified_absences[gitlab]` |
+| A different user whose username contains the handle (`alice2`) | `UNKNOWN` `unexpected_identifier`, never a hit | `test_gitlab_partial_match_is_never_a_hit` |
+| The match is not the first record | `FOUND`; every record is searched, and `detail.records_searched` says how many | `test_gitlab_searches_every_record` |
+| Records without `username` | `UNKNOWN` `missing_identifier` + a warning | `test_gitlab_record_without_a_username_is_inconclusive` |
+| Object where a list is documented | `UNKNOWN` `shape_mismatch` | `test_every_platform_has_the_required_fixture[gitlab-wrong_shape]` |
+
+## codeberg - `json_object`, identifier `login`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND` | `test_every_platform_has_the_required_fixture[codeberg-existing]` |
+| `404` carrying Gitea's error body | `NOT_FOUND`: the status is the answer, the body is not read as a record | `test_codeberg_404_body_is_not_read_as_a_record` |
+| The same error body with `200` | `UNKNOWN` `missing_identifier`, never an absence | `test_codeberg_error_body_with_200_is_inconclusive` |
+| A `404` for a reserved instance path | `NOT_FOUND`, bounded to the moment of the check | `test_404_is_a_verified_absence` |
+
+## hackernews - `json_null_field`, identifier `id`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| Record names the handle | `FOUND` | `test_every_platform_has_the_required_fixture[hackernews-existing]` |
+| `null` body | `NOT_FOUND`: the documented absence signal | `test_200_absence_bodies_are_verified_absences[hackernews]` |
+| `{}` | `UNKNOWN` `missing_identifier`: an empty object is not the documented null | `test_hackernews_empty_object_is_a_shape_change` |
+| Numeric `id` | `UNKNOWN` `identifier_type`, never compared | `test_hackernews_numeric_id_is_not_compared` |
+| A large record with unrelated fields | `FOUND`; only `id` is read | `test_hackernews_large_record_still_matches` |
+
+## keybase - `json_null_field`, identifier `them.basics.username`
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| `them` as an object (the live shape, 2026-12-05) | `FOUND` | `test_keybase_record_may_be_an_object_or_a_list` |
+| `them` as a one-element list | `FOUND`, same record | `test_keybase_record_may_be_an_object_or_a_list` |
+| `status.code 205` with no `them` key | `NOT_FOUND`: the code is the documented absence signal | `test_keybase_status_205_without_a_record_is_an_absence` |
+| `them: null` | `NOT_FOUND` (the null record) | `test_200_absence_bodies_are_verified_absences[keybase]` |
+| `them: []` | `NOT_FOUND` (empty record list) | `test_keybase_empty_record_list_is_an_absence` |
+| A record without `basics` | `UNKNOWN` `missing_identifier` + a warning | `test_keybase_record_without_basics_is_inconclusive` |
+| No `status` object at all | the record itself decides; `FOUND` when it names the handle | `test_keybase_missing_status_object_still_matches` |
+| A code that is neither 0 nor 205 | `UNKNOWN` `unknown_platform_status`, never guessed either way | `test_unknown_platform_status_code_is_neither_absence_nor_hit` |
+
+## reddit - catalogued, disabled by default
+
+Reddit is the sixth catalog entry and it stays `enabled_by_default=False`. Its
+endpoint answered `403` for two existing accounts and for a handle that cannot
+exist, in both captures, so no setting of this collector could turn its answers
+into findings. The detection rules are still written and tested, because the
+platform may be enabled deliberately after a capture from another network shows
+a clean existing/absent pair.
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| `data.name` names the handle | `FOUND`; the identifier path is `data.name` | `test_reddit_nested_identifier_path` |
+| Error envelope (`message`/`error`) with `200` | `UNKNOWN` `missing_identifier`, never an absence | `test_reddit_error_body_with_200_is_not_an_absence` |
+| `403` (observed for every probe) | `ERROR` `client_refused`, or `policy_block` when the body is a challenge | `test_403_without_rate_limit_headers_is_an_error` |
+| Is it enabled? | no: `enabled_by_default` is false and carries a reason | `test_reddit_is_still_disabled` |
+
+---
+
+## The failure classes every platform shares
+
+`app/collectors/detection.py` carries one closed vocabulary, `ERROR_CLASSES`, and
+every non-definitive finding names its class in `detail.error_class`:
+
+| Class | Situation |
+| --- | --- |
+| `rate_limited` | `429`, or `403` with `retry-after` or a zero remaining count |
+| `client_refused` | `401`/`403` with no rate-limit or challenge evidence |
+| `policy_block` | a bot challenge in the body; no attempt is made to solve it |
+| `server_error_transient` | a `5xx` on the only attempt |
+| `server_error_persistent` | a `5xx` that survived the retry budget |
+| `redirect_unexpected` | a `3xx` that is not an existence signal |
+| `unexpected_status` | any other non-200 status |
+| `dns_failure` | name resolution failed, by exception class or message |
+| `connect_timeout` / `total_timeout` | the connect phase timed out / the whole request did |
+| `connection_reset` | the peer dropped the connection mid-response |
+| `connect_failure` | the connection could not be established |
+| `transport_failure` | an unclassified transport error |
+| `network_blocked` / `redirect_blocked` | the network policy stopped the request, or a redirect it does not approve |
+| `response_limits` / `redirect_limit` | the response was too large, or the redirect chain too long |
+| `not_json` | a `200` body that is not JSON |
+| `shape_mismatch` | a body whose type is not the documented one |
+| `missing_identifier` | a record that lost the identifier field (also logs a warning) |
+| `identifier_type` | the identifier is not text |
+| `unexpected_identifier` | the platform returned a different account |
+| `unknown_platform_status` | a platform status code the collector does not document |
+| `unknown_detection_mode` | a catalog entry whose shape the interpreter cannot read |
+
+`tests/test_collector_errors.py` asserts that every class is reachable, that no
+detection invents a class outside the list, and that no two classes share an
+evidence sentence.
+
+## No response text is ever stored
+
+A finding carries facts about a comparison, never a string the platform wrote.
+There is no exception clause: a record naming a different account leaves
+`identifier_matched: false`, `identifier_shape` (`handle` or `not-a-handle`) and
+`returned_count`, and the identifier itself is dropped. A record that matches
+leaves no identifier either - the handle is already in the request. A value
+copied out of a record is kept only when it is a token from a fixed vocabulary
+(`detail.account_type`), so no arbitrary body text can reach storage.
+`tests/test_collector_evidence.py::test_no_platform_string_is_stored_in_a_finding`
+asserts it for every catalog platform.

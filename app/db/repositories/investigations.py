@@ -34,11 +34,22 @@ class InvestigationRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def create(self, targets: Sequence[TargetSpec], label: str | None = None) -> Investigation:
-        """Persist a new investigation with its targets and return it fully loaded."""
+    async def create(
+        self,
+        targets: Sequence[TargetSpec],
+        label: str | None = None,
+        selected_sources: Sequence[str] | None = None,
+    ) -> Investigation:
+        """Persist a new investigation with its targets and return it fully loaded.
+
+        ``selected_sources`` is the validated list of source names the caller
+        asked for. ``None`` keeps the historical meaning: every source the
+        engine can contact.
+        """
         investigation = Investigation(
             label=label,
             status=InvestigationStatus.PENDING.value,
+            selected_sources=list(selected_sources) if selected_sources is not None else None,
             targets=[Target(kind=spec.kind.value, value=spec.value) for spec in targets],
         )
         self._session.add(investigation)

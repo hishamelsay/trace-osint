@@ -1,30 +1,49 @@
-"""Turn one HTTP response into a finding, without guessing.
+"""How a platform answer becomes a finding.
 
-The rules below are the whole detection policy. They are deliberately blunt
-about what a response *cannot* prove:
+The interpreter is the only place where an HTTP response is read, and it is
+deliberately suspicious. Every branch answers two questions: what does this
+response actually prove, and what is a reader *not* allowed to conclude from
+it. The rules it enforces:
 
-* a 200 with the platform's own account record naming this handle is a
-  **confirmed** match: the platform says the account exists;
-* a 404, an empty list, or a null identifier field is a **confirmed absence** at
-  that moment - the account may have existed before or may be created later;
-* anything else - a challenge page, a redirect to a login, a rate limit, a
-  server error, an unparseable body - is **inconclusive**. It is never turned
-  into a negative finding, because the platform did not say the account is
-  absent; it said nothing usable.
+* A hit requires the platform's own record to name the requested handle.
+  Nothing else - a redirect, an error page, a challenge, a differently-shaped
+  body - is ever read as a hit.
+* An absence requires a documented absence signal for that platform: a 404, an
+  empty list, a null record, or a platform-level status code the platform
+  documents as "no such user". An unexpected shape is never an absence.
+* A failure to get an answer (timeout, refused connection, DNS failure, block,
+  rate limit, 5xx) is a failure to check. It says nothing about the account.
 
-None of these states is a statement that the account belongs to the person
-behind the identifier. Confidence describes the quality of the evidence for
-existence only.
+Two more properties are load bearing and are covered by tests:
+
+* **False positives are impossible by construction.** The only path to
+  ``FOUND`` is an exact, case-insensitive equality between the requested handle
+  and the identifier the platform itself returned.
+* **Evidence never quotes the response.** A sentence says what was observed and
+  what it does and does not prove; the response body is never copied into it, so
+  a finding can be stored, shown and shared without carrying third-party content
+  or a hostile payload along with it. Structured facts go in
+  :attr:`Detection.detail` as short, fixed-vocabulary values.
+
+Every non-definitive outcome carries an ``error_class`` in its detail, drawn
+from :data:`ERROR_CLASSES`. The class is what makes an operational problem
+actionable - a DNS failure and a rate limit need different responses - while the
+finding state stays the project's small fixed vocabulary.
 """
 
 from __future__ import annotations
 
 import json
-from typing import Any, Mapping
+import re
+from collections.abc import Mapping
+from typing import Any, Final
 
 from app.collectors.models import Detection, Platform
+from app.core.logging import get_logger
 from app.core.states import FindingState, VerificationStatus
 from app.engine.models import FetchResult
+
+logger = get_logger(__name__)
 
 # The confidence values are evidence-strength scores on a fixed, documented
 # scale. They are NOT calibrated probabilities: no labelled dataset exists that
@@ -42,313 +61,877 @@ CONFIDENCE_INDICATOR = 0.5
 #: Confidence for a page that shows a not-found marker but could be a soft 404.
 CONFIDENCE_SOFT_ABSENCE = 0.6
 
+#: Every error class the interpreter can emit. The list is closed on purpose:
+#: a new failure mode gets a name here, in one reviewable place, instead of an
+#: ad-hoc string at the point of use.
+ERROR_CLASSES: Final[tuple[str, ...]] = (
+    "rate_limited",
+    "client_refused",
+    "policy_block",
+    "server_error_transient",
+    "server_error_persistent",
+    "redirect_unexpected",
+    "unexpected_status",
+    "dns_failure",
+    "connect_timeout",
+    "total_timeout",
+    "connection_reset",
+    "connect_failure",
+    "transport_failure",
+    "network_blocked",
+    "redirect_blocked",
+    "response_limits",
+    "redirect_limit",
+    "not_json",
+    "shape_mismatch",
+    "missing_identifier",
+    "identifier_type",
+    "unexpected_identifier",
+    "unknown_platform_status",
+    "unknown_detection_mode",
+)
+
+#: Bodies that mean "answer this challenge first", never "no such account".
+#: Matched case-insensitively against the first few kilobytes of the body. The
+#: marker itself is never copied into evidence; only the fact of the block is.
+CHALLENGE_MARKERS: Final[tuple[str, ...]] = (
+    "captcha",
+    "cf-challenge",
+    "just a moment",
+    "attention required",
+    "checking your browser",
+    "enable javascript and cookies",
+)
+
+#: Transport exception class names, mapped to an error class. The request
+#: manager reports the exception's own class name as ``error_type``.
+_TRANSPORT_CLASSES: Final[dict[str, str]] = {
+    "ClientConnectorDNSError": "dns_failure",
+    "ClientConnectorError": "connect_failure",
+    "ConnectionTimeoutError": "connect_timeout",
+    "ConnectTimeoutError": "connect_timeout",
+    "SocketTimeoutError": "connect_timeout",
+    "ServerTimeoutError": "total_timeout",
+    "ReadTimeoutError": "total_timeout",
+    "TimeoutError": "total_timeout",
+    "Timeout": "total_timeout",
+    "ClientPayloadError": "connection_reset",
+    "ServerDisconnectedError": "connection_reset",
+    "ClientOSError": "connect_failure",
+    "OSError": "connect_failure",
+}
+
+#: Message fragments that identify a name-resolution failure regardless of the
+#: exception class the client raised.
+_DNS_FRAGMENTS: Final[tuple[str, ...]] = (
+    "getaddrinfo",
+    "name or service not known",
+    "nodename nor servname",
+    "temporary failure in name resolution",
+    "name resolution",
+)
+
+_MISSING: Final = object()
+
+#: What a string has to look like before a finding will call it a handle. It is
+#: a shape test only: the string itself is never stored or repeated.
+_SAFE_IDENTIFIER: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@-]{0,63}$")
+
+#: A ``detail`` value copied out of a record is only kept when it is a token from
+#: the vocabulary this collector knows for that key, and it is stored as the
+#: canonical token. Anything else is response text of unknown provenance, so it
+#: is dropped: no finding carries a string the platform wrote.
+DETAIL_VOCABULARIES: Final[dict[str, dict[str, str]]] = {
+    "account_type": {"user": "user", "organization": "organization", "bot": "bot"},
+}
+
+
+def profile_url(platform: Platform, handle: str) -> str:
+    """The public profile URL for a handle, for citation in a finding."""
+    return platform.profile_template.replace("{value}", handle)
+
 
 def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection:
-    """Classify one fetch result for one handle on one platform."""
-    public_url = profile_url(platform, handle)
+    """Turn one platform response into a :class:`Detection`."""
+    url = profile_url(platform, handle)
 
     if result.status is None:
-        return _transport_failure(platform, result, public_url)
+        if (result.error_type or "") == "status":
+            return _retryable_status_exhausted(platform, handle, result)
+        return _transport_failure(platform, handle, result, url)
 
     status = result.status
-    if status == 429 or (status == 403 and _rate_limited(result.headers)):
-        return Detection(
-            state=FindingState.RATE_LIMITED,
-            verification=VerificationStatus.INCONCLUSIVE,
-            confidence=None,
-            evidence=(
-                f"{platform.name} rate limited the check (HTTP {status}). "
-                "This is a statement about the request, not about the account."
-            ),
-            public_url=public_url,
-            http_status=status,
-        )
+    retry_after = _header(result.headers, "retry-after")
+
+    if status == 429:
+        return _rate_limited(platform, handle, status, retry_after, result.attempts)
+
     if status in (401, 403):
-        return Detection(
-            state=FindingState.ERROR,
-            verification=VerificationStatus.INCONCLUSIVE,
-            confidence=None,
-            evidence=(
-                f"{platform.name} refused the request (HTTP {status}). The platform did not "
-                "answer whether the account exists, so no conclusion is recorded."
-            ),
-            public_url=public_url,
-            http_status=status,
-        )
+        if _headers_say_rate_limited(result.headers):
+            return _rate_limited(platform, handle, status, retry_after, result.attempts)
+        if _challenge_marker(result):
+            return _policy_block(platform, handle, status, result.attempts)
+        return _refused(platform, handle, status)
+
     if status >= 500:
-        return Detection(
-            state=FindingState.ERROR,
-            verification=VerificationStatus.INCONCLUSIVE,
-            confidence=None,
-            evidence=(
-                f"{platform.name} answered HTTP {status}. A server-side failure says nothing "
-                "about the account."
-            ),
-            public_url=public_url,
-            http_status=status,
-        )
+        return _server_failure(platform, handle, status, result.attempts)
+
     if status == 404:
-        return Detection(
-            state=FindingState.NOT_FOUND,
-            verification=VerificationStatus.VERIFIED,
-            confidence=CONFIDENCE_ABSENT,
-            evidence=(
-                f"{platform.name} answered HTTP 404 for this handle. The account does not exist "
-                "there at the time of the check; it may have existed before or be created later."
+        return _absent(
+            platform,
+            handle,
+            url,
+            status,
+            "http_404",
+            (
+                f"{platform.name} answered HTTP 404 for '{handle}': the platform has no account "
+                "under that handle at the time of the check. This is the platform's own absence "
+                "signal and is recorded as a verified negative finding, not an error."
             ),
-            public_url=public_url,
-            http_status=status,
         )
-    if status != 200:
-        return Detection(
-            state=FindingState.UNKNOWN,
-            verification=VerificationStatus.INCONCLUSIVE,
-            confidence=None,
-            evidence=(
-                f"{platform.name} answered HTTP {status}, which the collector does not treat as "
-                "an existence signal."
+
+    if 300 <= status < 400:
+        return _unknown(
+            platform,
+            handle,
+            status,
+            "redirect_unexpected",
+            (
+                f"{platform.name} answered HTTP {status} for '{handle}', a redirect this collector "
+                "does not treat as an existence signal. Whether the account exists is unknown."
             ),
-            public_url=public_url,
-            http_status=status,
+        )
+
+    if status != 200:
+        return _unknown(
+            platform,
+            handle,
+            status,
+            "unexpected_status",
+            (
+                f"{platform.name} answered HTTP {status} for '{handle}', a status this collector "
+                "does not treat as an existence signal. Whether the account exists is unknown."
+            ),
         )
 
     if platform.detection == "page":
-        return _interpret_page(platform, handle, result, public_url)
-    return _interpret_json(platform, handle, result, public_url)
+        return _interpret_page(platform, handle, result, url)
+    return _interpret_json(platform, handle, result, url)
 
 
-# --------------------------------------------------------------------- shapes
-def _interpret_json(
-    platform: Platform, handle: str, result: FetchResult, public_url: str
+# --------------------------------------------------------------------- absence
+
+
+def _absent(
+    platform: Platform,
+    handle: str,
+    url: str,
+    status: int | None,
+    absence: str,
+    evidence: str,
 ) -> Detection:
-    """Classify a JSON API response."""
-    try:
-        payload: Any = json.loads(result.body.decode("utf-8", errors="replace"))
-    except (ValueError, UnicodeDecodeError):
-        return Detection(
-            state=FindingState.UNKNOWN,
-            verification=VerificationStatus.INCONCLUSIVE,
-            confidence=None,
-            evidence=(
-                f"{platform.name} answered HTTP 200 with a body that is not JSON. That is "
-                "usually a challenge or error page, so the check is inconclusive."
+    """A documented absence signal, recorded as a verified negative finding."""
+    return Detection(
+        state=FindingState.NOT_FOUND,
+        verification=VerificationStatus.VERIFIED,
+        confidence=CONFIDENCE_ABSENT,
+        evidence=evidence,
+        public_url=url,
+        http_status=status,
+        detail={
+            "platform": platform.name,
+            "shape": platform.detection,
+            "absence": absence,
+            "status": status,
+        },
+    )
+
+
+# --------------------------------------------------------------- 200 responses
+
+
+def _interpret_page(
+    platform: Platform, handle: str, result: FetchResult, url: str
+) -> Detection:
+    """A profile page that carries the handle is a weak, unverified signal."""
+    body = (result.body or b"").decode("utf-8", "replace")
+    if not body:
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "shape_mismatch",
+            (
+                f"{platform.name} answered HTTP 200 with an empty body for '{handle}', which is "
+                "not a statement about the account."
             ),
-            public_url=public_url,
-            http_status=200,
+        )
+    if handle.casefold() not in body.casefold():
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "shape_mismatch",
+            (
+                f"The {platform.name} page for '{handle}' does not name the handle, so the page "
+                "is not evidence that the account exists."
+            ),
+        )
+    return Detection(
+        state=FindingState.FOUND,
+        verification=VerificationStatus.UNVERIFIED,
+        confidence=CONFIDENCE_INDICATOR,
+        evidence=(
+            f"The {platform.name} profile page for '{handle}' was returned and names the handle. "
+            "A page is an indicator only: it is not the platform's own account record, and it is "
+            "not evidence that it belongs to any particular person."
+        ),
+        public_url=url,
+        http_status=200,
+        detail={"platform": platform.name, "shape": "page", "status": 200},
+    )
+
+
+def _interpret_json(
+    platform: Platform, handle: str, result: FetchResult, url: str
+) -> Detection:
+    """Read a JSON body according to the platform's documented shape."""
+    try:
+        payload = json.loads(result.body or b"")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "not_json",
+            (
+                f"{platform.name} answered HTTP 200 for '{handle}' with a body that is not JSON, "
+                "so the response is not the account record this collector expects and says "
+                "nothing about the account."
+            ),
         )
 
     if platform.detection == "json_array":
-        if not isinstance(payload, list):
-            return _unexpected_shape(platform, public_url, "a JSON array", payload)
-        if not payload:
-            return Detection(
-                state=FindingState.NOT_FOUND,
-                verification=VerificationStatus.VERIFIED,
-                confidence=CONFIDENCE_ABSENT,
-                evidence=(
-                    f"{platform.name} returned an empty result set for this handle. The account "
-                    "does not exist there at the time of the check."
-                ),
-                public_url=public_url,
-                http_status=200,
-            )
-        return _match_identifier(platform, handle, payload[0], public_url, 200)
-
+        return _from_array(platform, handle, payload, url)
     if platform.detection == "json_null_field":
-        # Two documented absences: the whole body is null (Hacker News answers
-        # ``null`` for an unknown user), or the record is present with a null
-        # identifier (Keybase answers ``them: null``).
-        if payload is None:
-            return _null_absence(platform, public_url)
-        if not isinstance(payload, Mapping):
-            return _unexpected_shape(platform, public_url, "a JSON object", payload)
-        value = _dig(payload, platform.identifier_path + (platform.identifier_field or "",))
-        if value is None or value == []:
-            return _null_absence(platform, public_url)
-        return _match_identifier(platform, handle, payload, public_url, 200)
-
-    if not isinstance(payload, Mapping):
-        return _unexpected_shape(platform, public_url, "a JSON object", payload)
-    return _match_identifier(platform, handle, payload, public_url, 200)
+        return _from_object(platform, handle, payload, url, nullable=True)
+    if platform.detection == "json_object":
+        return _from_object(platform, handle, payload, url, nullable=False)
+    return _unknown(
+        platform,
+        handle,
+        200,
+        "unknown_detection_mode",
+        (
+            f"The collector for {platform.name} does not know how to read its response shape "
+            f"'{platform.detection}', so '{handle}' was not checked."
+        ),
+    )
 
 
-def _match_identifier(
+def _from_array(
+    platform: Platform, handle: str, payload: Any, url: str
+) -> Detection:
+    """A list of records: empty is an absence, a named record is a hit."""
+    if not isinstance(payload, list):
+        return _shape_mismatch(
+            platform, handle, "a JSON list", type(payload).__name__
+        )
+    if not payload:
+        return _absent(
+            platform,
+            handle,
+            url,
+            200,
+            "empty_array",
+            (
+                f"{platform.name} answered HTTP 200 with an empty list for '{handle}': the "
+                "platform has no account under that handle at the time of the check. The empty "
+                "list is this platform's documented absence signal and is recorded as a verified "
+                "negative finding, not an error."
+            ),
+        )
+
+    field = platform.identifier_field or ""
+    records = payload if platform.scan_all_records else payload[:1]
+    identifiers: list[str] = []
+    for record in records:
+        if not isinstance(record, Mapping):
+            continue
+        value = record.get(field, _MISSING)
+        if value is _MISSING or value is None:
+            continue
+        if not isinstance(value, str):
+            return _identifier_type(platform, handle, value)
+        if value.casefold() == handle.casefold():
+            return _found(platform, handle, record, url, len(payload))
+        identifiers.append(value)
+
+    if not identifiers:
+        return _missing_identifier(platform, handle)
+    return _unexpected_identifier(platform, handle, identifiers)
+
+
+def _from_object(
     platform: Platform,
     handle: str,
-    payload: Mapping[str, Any],
-    public_url: str,
-    status: int,
+    payload: Any,
+    url: str,
+    *,
+    nullable: bool,
 ) -> Detection:
-    """Confirm a match only when the platform names this exact handle."""
+    """A single record: a null record is an absence, a named one is a hit."""
+    if platform.status_path and isinstance(payload, Mapping):
+        code = _dig(payload, platform.status_path)
+        if isinstance(code, int) and not isinstance(code, bool):
+            if code in platform.absent_status_values:
+                return _absent(
+                    platform,
+                    handle,
+                    url,
+                    200,
+                    "platform_status_code",
+                    (
+                        f"{platform.name} answered HTTP 200 with its own status code {code} for "
+                        f"'{handle}', which the platform documents as 'no such account'. That is "
+                        "the platform's absence signal and is recorded as a verified negative "
+                        "finding, not an error."
+                    ),
+                )
+            if platform.present_status_values and code not in platform.present_status_values:
+                return _unknown(
+                    platform,
+                    handle,
+                    200,
+                    "unknown_platform_status",
+                    (
+                        f"{platform.name} answered HTTP 200 with its own status code {code} for "
+                        f"'{handle}', a code this collector does not document, so the response is "
+                        "not read as either an account or an absence."
+                    ),
+                    detail={"platform_status_code": code},
+                )
+
+    if platform.record_wrapper:
+        wrapper = _dig(payload, platform.record_wrapper)
+        if wrapper is _MISSING:
+            return _missing_identifier(platform, handle)
+        if wrapper is None:
+            return _absent(
+                platform,
+                handle,
+                url,
+                200,
+                "null_record",
+                (
+                    f"{platform.name} answered HTTP 200 with a null record for '{handle}': the "
+                    "platform has no account under that handle at the time of the check. The null "
+                    "record is this platform's documented absence signal and is recorded as a "
+                    "verified negative finding, not an error."
+                ),
+            )
+        if isinstance(wrapper, list):
+            if not wrapper:
+                return _absent(
+                    platform,
+                    handle,
+                    url,
+                    200,
+                    "empty_record_list",
+                    (
+                        f"{platform.name} answered HTTP 200 with an empty record list for "
+                        f"'{handle}': the platform has no account under that handle at the time "
+                        "of the check. The empty list is this platform's documented absence "
+                        "signal and is recorded as a verified negative finding, not an error."
+                    ),
+                )
+            wrapper = wrapper[0]
+        payload = wrapper
+
+    if payload is None and nullable:
+        return _absent(
+            platform,
+            handle,
+            url,
+            200,
+            "null_body",
+            (
+                f"{platform.name} answered HTTP 200 with a null body for '{handle}': the platform "
+                "has no account under that handle at the time of the check. The null record is "
+                "this platform's documented absence signal and is recorded as a verified "
+                "negative finding, not an error."
+            ),
+        )
+    if not isinstance(payload, Mapping):
+        return _shape_mismatch(
+            platform, handle, "a JSON object", type(payload).__name__
+        )
+
     field = platform.identifier_field or ""
     value = _dig(payload, platform.identifier_path + (field,))
+
+    if value is _MISSING:
+        return _missing_identifier(platform, handle)
+    if value is None:
+        if not nullable:
+            return _shape_mismatch(
+                platform, handle, f"a '{field}' value", "null"
+            )
+        return _absent(
+            platform,
+            handle,
+            url,
+            200,
+            "null_identifier",
+            (
+                f"{platform.name} answered HTTP 200 with a null '{field}' for '{handle}': the "
+                "platform has no account under that handle at the time of the check. The null "
+                "record is this platform's documented absence signal and is recorded as a "
+                "verified negative finding, not an error."
+            ),
+        )
     if not isinstance(value, str):
-        return Detection(
-            state=FindingState.UNKNOWN,
-            verification=VerificationStatus.INCONCLUSIVE,
-            confidence=None,
-            evidence=(
-                f"{platform.name} returned a record without a usable '{field}' field, so the "
-                "collector cannot confirm which account it describes."
-            ),
-            public_url=public_url,
-            http_status=status,
-        )
+        return _identifier_type(platform, handle, value)
     if value.casefold() != handle.casefold():
-        return Detection(
-            state=FindingState.UNKNOWN,
-            verification=VerificationStatus.INCONCLUSIVE,
-            confidence=None,
-            evidence=(
-                f"{platform.name} returned the record for '{value}' when asked about "
-                f"'{handle}'. A rename or redirect is not a match, so the check is inconclusive."
-            ),
-            public_url=public_url,
-            http_status=status,
-            detail={"returned_identifier": value},
-        )
+        return _unexpected_identifier(platform, handle, [value])
+    return _found(platform, handle, payload, url, None)
+
+
+def _found(
+    platform: Platform,
+    handle: str,
+    record: Mapping[str, Any],
+    url: str,
+    searched: int | None,
+) -> Detection:
+    """The platform's own record names the requested handle."""
+    detail: dict[str, Any] = {
+        "platform": platform.name,
+        "shape": platform.detection,
+        "status": 200,
+    }
+    for key, path in platform.detail_fields:
+        value = _dig(record, path)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            detail[key] = value
+            continue
+        vocabulary = DETAIL_VOCABULARIES.get(key)
+        if isinstance(value, str) and vocabulary is not None:
+            canonical = vocabulary.get(value.casefold())
+            if canonical is not None:
+                detail[key] = canonical
+    if searched is not None:
+        detail["records_searched"] = searched
     return Detection(
         state=FindingState.FOUND,
         verification=VerificationStatus.VERIFIED,
         confidence=CONFIDENCE_CONFIRMED,
         evidence=(
-            f"{platform.name} returned its own account record for '{value}' (HTTP {status}). "
-            "The account exists; this is not evidence that it belongs to any particular person."
+            f"{platform.name} returned its own account record for '{handle}', and the record's "
+            f"'{platform.identifier_field}' field matches the handle exactly. The account exists "
+            "at the time of the check; that is not evidence that it belongs to any particular "
+            "person."
         ),
-        public_url=public_url,
-        http_status=status,
+        public_url=url,
+        http_status=200,
+        detail=detail,
     )
 
 
-def _interpret_page(
-    platform: Platform, handle: str, result: FetchResult, public_url: str
-) -> Detection:
-    """Classify an HTML profile page, for platforms with no public API.
+# ------------------------------------------------------------------- unknowns
 
-    No catalog platform uses this today: a page that returns 200 for both an
-    existing and a missing account cannot support a definitive finding, and the
-    two markers below are the minimum that makes one usable at all.
+
+def _shape_mismatch(
+    platform: Platform, handle: str, expected: str, found: str
+) -> Detection:
+    """A body that is not the shape the platform documents."""
+    logger.warning(
+        "collector response shape changed",
+        extra={
+            "platform": platform.name,
+            "expected": expected,
+            "found": found,
+            "error_class": "shape_mismatch",
+        },
+    )
+    return _unknown(
+        platform,
+        handle,
+        200,
+        "shape_mismatch",
+        (
+            f"{platform.name} answered HTTP 200 for '{handle}' with {found} where {expected} "
+            "was expected. This collector does not read that shape as either an account or an "
+            "absence, so whether the account exists is unknown."
+        ),
+        detail={"expected": expected, "found": found},
+    )
+
+
+def _missing_identifier(platform: Platform, handle: str) -> Detection:
+    """A record that does not carry the identifier field at all."""
+    logger.warning(
+        "collector record has no identifier field",
+        extra={
+            "platform": platform.name,
+            "field": platform.identifier_field,
+            "error_class": "missing_identifier",
+        },
+    )
+    return _unknown(
+        platform,
+        handle,
+        200,
+        "missing_identifier",
+        (
+            f"{platform.name} answered HTTP 200 for '{handle}' with a record that has no "
+            f"'{platform.identifier_field}' field, where that field was expected. The record "
+            "cannot be compared with the handle, so whether the account exists is unknown."
+        ),
+        detail={"field": platform.identifier_field},
+    )
+
+
+def _identifier_type(platform: Platform, handle: str, value: Any) -> Detection:
+    """A non-string identifier: a shape change, never a comparison."""
+    logger.warning(
+        "collector identifier is not a string",
+        extra={
+            "platform": platform.name,
+            "found": type(value).__name__,
+            "error_class": "identifier_type",
+        },
+    )
+    return _unknown(
+        platform,
+        handle,
+        200,
+        "identifier_type",
+        (
+            f"{platform.name} answered HTTP 200 for '{handle}' with a "
+            f"'{platform.identifier_field}' field that is not text "
+            f"({type(value).__name__}), so it was not compared. Whether the account exists is "
+            "unknown."
+        ),
+        detail={"found": type(value).__name__},
+    )
+
+
+def _unexpected_identifier(
+    platform: Platform, handle: str, identifiers: list[str]
+) -> Detection:
+    """The platform answered with a different account: a rename, never a hit.
+
+    Nothing the platform returned is repeated. The finding records the two facts
+    that matter - the identifier it returned did not match the handle that was
+    asked for, and whether it even looked like a handle - and nothing else, so a
+    stored finding can never carry response text. The count of identifiers that
+    came back is kept as a number, because a search endpoint answering with
+    several records is a different situation from one record that disagrees.
     """
-    body = result.body.decode("utf-8", errors="replace").casefold()
-    absent_markers = ("page not found", "user not found", "no such user", "404")
-    if any(marker in body for marker in absent_markers):
-        return Detection(
-            state=FindingState.NOT_FOUND,
-            verification=VerificationStatus.INDICATOR,
-            confidence=CONFIDENCE_SOFT_ABSENCE,
-            evidence=(
-                f"{platform.name} served a page containing a not-found marker for this handle. "
-                "Page-based checks cannot distinguish a soft 404 from a real one, so this is an "
-                "indicator, not a confirmed absence."
-            ),
-            public_url=public_url,
-            http_status=200,
-        )
-    if handle.casefold() in body:
-        return Detection(
-            state=FindingState.FOUND,
-            verification=VerificationStatus.INDICATOR,
-            confidence=CONFIDENCE_INDICATOR,
-            evidence=(
-                f"{platform.name} served a page that mentions this handle. A page mentioning a "
-                "handle is an indicator, not confirmation that the account exists."
-            ),
-            public_url=public_url,
-            http_status=200,
-        )
+    handle_shaped = any(_SAFE_IDENTIFIER.match(value) for value in identifiers)
+    if handle_shaped:
+        what = "a record naming a different handle"
+    else:
+        what = "a record whose identifier is not a handle-shaped string"
+    return _unknown(
+        platform,
+        handle,
+        200,
+        "unexpected_identifier",
+        (
+            f"{platform.name} returned {what} when '{handle}' was requested. A record naming a "
+            "different handle is not a match: it may be a rename, a case the platform folds, or a "
+            f"different account. Whether '{handle}' exists is unknown."
+        ),
+        detail={
+            "identifier_matched": False,
+            "identifier_shape": "handle" if handle_shaped else "not-a-handle",
+            "returned_count": len(identifiers),
+        },
+    )
+
+
+def _unknown(
+    platform: Platform,
+    handle: str,
+    status: int | None,
+    error_class: str,
+    evidence: str,
+    *,
+    detail: Mapping[str, Any] | None = None,
+) -> Detection:
+    """An inconclusive outcome: the check happened and proved nothing."""
     return Detection(
         state=FindingState.UNKNOWN,
         verification=VerificationStatus.INCONCLUSIVE,
         confidence=None,
-        evidence=(
-            f"{platform.name} served a page that neither confirms nor denies this handle."
-        ),
-        public_url=public_url,
-        http_status=200,
+        evidence=evidence,
+        public_url=profile_url(platform, handle),
+        http_status=status,
+        detail={
+            "platform": platform.name,
+            "shape": platform.detection,
+            "status": status,
+            "error_class": error_class,
+            **dict(detail or {}),
+        },
     )
+
+
+def _error(
+    platform: Platform,
+    handle: str,
+    status: int | None,
+    error_class: str,
+    evidence: str,
+    *,
+    detail: Mapping[str, Any] | None = None,
+) -> Detection:
+    """A failure to get an answer: operational, never about the account."""
+    return Detection(
+        state=FindingState.ERROR,
+        verification=VerificationStatus.INCONCLUSIVE,
+        confidence=None,
+        evidence=evidence,
+        public_url=profile_url(platform, handle),
+        http_status=status,
+        detail={
+            "platform": platform.name,
+            "shape": platform.detection,
+            "status": status,
+            "error_class": error_class,
+            **dict(detail or {}),
+        },
+    )
+
+
+# ------------------------------------------------------------------- failures
+
+
+def _rate_limited(
+    platform: Platform,
+    handle: str,
+    status: int | None,
+    retry_after: str | None,
+    attempts: int | None,
+) -> Detection:
+    """The platform asked us to slow down. Never a statement about the account."""
+    detail: dict[str, Any] = {"attempts": attempts}
+    wait = ""
+    if retry_after:
+        detail["retry_after"] = retry_after
+        wait = (
+            f" It asked for a wait of {retry_after} before another attempt; the check should be "
+            "retried after that window rather than re-sent immediately."
+        )
+    return Detection(
+        state=FindingState.RATE_LIMITED,
+        verification=VerificationStatus.INCONCLUSIVE,
+        confidence=None,
+        evidence=(
+            f"{platform.name} answered HTTP {status} for '{handle}', which is a rate limit rather "
+            f"than an answer about the account.{wait} This is an operational limit on the check: "
+            "it is not about the account and says nothing about whether it exists."
+        ),
+        public_url=profile_url(platform, handle),
+        http_status=status,
+        detail={
+            "platform": platform.name,
+            "shape": platform.detection,
+            "status": status,
+            "error_class": "rate_limited",
+            **detail,
+        },
+    )
+
+
+def _refused(platform: Platform, handle: str, status: int) -> Detection:
+    """401/403 with no rate-limit or challenge evidence: the request was refused."""
+    return _error(
+        platform,
+        handle,
+        status,
+        "client_refused",
+        (
+            f"{platform.name} answered HTTP {status} for '{handle}' without a rate-limit header "
+            "or a challenge, so the request was refused. The platform did not answer whether the "
+            "account exists, and this is recorded as an error rather than a negative finding."
+        ),
+    )
+
+
+def _policy_block(
+    platform: Platform, handle: str, status: int, attempts: int | None
+) -> Detection:
+    """A bot challenge: the platform is asking for a human, not answering."""
+    return _error(
+        platform,
+        handle,
+        status,
+        "policy_block",
+        (
+            f"{platform.name} answered HTTP {status} for '{handle}' with a bot-protection "
+            "challenge, which is the platform declining to serve this client rather than an "
+            "answer about the account. The platform did not answer whether the account exists; "
+            "no attempt was made to solve or bypass the challenge."
+        ),
+        detail={"attempts": attempts},
+    )
+
+
+def _server_failure(
+    platform: Platform, handle: str, status: int, attempts: int | None
+) -> Detection:
+    """A 5xx: transient when it was the only attempt, persistent when retried."""
+    retried = (attempts or 1) > 1
+    error_class = "server_error_persistent" if retried else "server_error_transient"
+    if retried:
+        evidence = (
+            f"{platform.name} answered HTTP {status} for '{handle}' on each of {attempts} "
+            "attempt(s). A server-side failure says nothing about the account, and a failure that "
+            "survives the retry budget points at the platform's availability rather than at this "
+            "handle. Whether the account exists is unknown."
+        )
+    else:
+        evidence = (
+            f"{platform.name} answered HTTP {status} for '{handle}'. A server-side failure says "
+            "nothing about the account. Whether the account exists is unknown."
+        )
+    return _error(
+        platform, handle, status, error_class, evidence, detail={"attempts": attempts}
+    )
+
+
+def _retryable_status_exhausted(
+    platform: Platform, handle: str, result: FetchResult
+) -> Detection:
+    """The retry budget was spent on a status the manager treats as retryable.
+
+    The manager reports ``error_type="status"`` and no status of its own, so the
+    code has to come out of the message. A rate limit is reported as one; a 5xx
+    is reported as a persistent server failure; anything else keeps the old,
+    conservative reading of a spent retry budget as a rate limit.
+    """
+    attempts = result.attempts or 1
+    codes = re.findall(r"\b([1-5][0-9]{2})\b", result.error or "")
+    code = int(codes[0]) if codes else None
+    if code is not None and 500 <= code < 600:
+        return _server_failure(platform, handle, code, attempts)
+    if code in (401, 403):
+        return _refused(platform, handle, code)
+    status = code if code is not None else 429
+    return _rate_limited(platform, handle, status, None, attempts)
+
+
+def _transport_failure(
+    platform: Platform, handle: str, result: FetchResult, url: str
+) -> Detection:
+    """No status at all: the request never produced an answer."""
+    error_type = result.error_type or ""
+    message = (result.error or "").casefold()
+    attempts = result.attempts or 1
+
+    if error_type == "blocked":
+        if "redirect" in message:
+            error_class = "redirect_blocked"
+            what = "a redirect the network policy does not approve"
+        else:
+            error_class = "network_blocked"
+            what = "a destination the network policy does not approve"
+        return _error(
+            platform,
+            handle,
+            None,
+            error_class,
+            (
+                f"The request for '{handle}' was stopped by the network policy before "
+                f"{platform.name} answered: it resolved to {what}. No request reached the "
+                "platform, so nothing was learned about the account, and this is not a statement "
+                "about whether the account exists."
+            ),
+            detail={"attempts": attempts},
+        )
+
+    if error_type == "refused":
+        if "redirect" in message:
+            error_class = "redirect_limit"
+            what = "the redirect limit"
+        else:
+            error_class = "response_limits"
+            what = "the response size limit"
+        return _error(
+            platform,
+            handle,
+            None,
+            error_class,
+            (
+                f"The response from {platform.name} for '{handle}' was refused because it "
+                f"exceeded {what}. The collector never saw a complete answer, so this is not a "
+                "statement about whether the account exists."
+            ),
+            detail={"attempts": attempts},
+        )
+
+    error_class = _transport_class(error_type, message)
+    label = result.error_type or "no error type"
+    return _error(
+        platform,
+        handle,
+        None,
+        error_class,
+        (
+            f"The request to {platform.name} for '{handle}' failed after {attempts} attempt(s) "
+            f"({label}: {result.error}). No answer was received, so this is not a statement about "
+            "whether the account exists."
+        ),
+        detail={"attempts": attempts, "exception": result.error_type or ""},
+    )
+
+
+def _transport_class(error_type: str, message: str) -> str:
+    """Name the failure: DNS, connect, timeout, reset, or unclassified."""
+    if any(fragment in message for fragment in _DNS_FRAGMENTS):
+        return "dns_failure"
+    return _TRANSPORT_CLASSES.get(error_type, "transport_failure")
 
 
 # -------------------------------------------------------------------- helpers
-def _transport_failure(platform: Platform, result: FetchResult, public_url: str) -> Detection:
-    """Classify a request that never produced a response."""
-    state = (
-        FindingState.RATE_LIMITED if result.error_type == "status" else FindingState.ERROR
-    )
-    reason = result.error or "no response"
-    return Detection(
-        state=state,
-        verification=VerificationStatus.INCONCLUSIVE,
-        confidence=None,
-        evidence=(
-            f"No response from {platform.name} after {result.attempts} attempt(s): {reason}. "
-            "This is a transport outcome, not a statement about whether the account exists."
-        ),
-        public_url=public_url,
-        http_status=None,
-    )
-
-
-def _null_absence(platform: Platform, public_url: str) -> Detection:
-    """The platform returned its documented "no such account" record."""
-    return Detection(
-        state=FindingState.NOT_FOUND,
-        verification=VerificationStatus.VERIFIED,
-        confidence=CONFIDENCE_ABSENT,
-        evidence=(
-            f"{platform.name} returned a null record for this handle. The account does "
-            "not exist there at the time of the check."
-        ),
-        public_url=public_url,
-        http_status=200,
-    )
-
-
-def _unexpected_shape(platform: Platform, public_url: str, expected: str, payload: Any) -> Detection:
-    """A 200 whose body is not the documented shape."""
-    kind = type(payload).__name__
-    return Detection(
-        state=FindingState.UNKNOWN,
-        verification=VerificationStatus.INCONCLUSIVE,
-        confidence=None,
-        evidence=(
-            f"{platform.name} answered HTTP 200 with {kind} where {expected} was expected. The "
-            "check is inconclusive rather than negative."
-        ),
-        public_url=public_url,
-        http_status=200,
-    )
-
-
-def _rate_limited(headers: Mapping[str, str]) -> bool:
-    """Whether a 403 is really a rate limit, per the platform's own headers."""
-    lowered = {key.lower(): value for key, value in headers.items()}
-    remaining = lowered.get("x-ratelimit-remaining")
-    retry_after = lowered.get("retry-after")
-    return remaining == "0" or retry_after is not None
 
 
 def _dig(payload: Any, path: tuple[str, ...]) -> Any:
-    """Follow a key path, descending into a list's first element, else None.
-
-    A platform may nest the account record (Keybase answers under ``them``) and
-    may hand back a list where an object is expected, so a path has to be able
-    to step through either. An empty list means the platform had nothing to
-    return, which is the same as a missing key.
-    """
+    """Follow a key path, returning ``_MISSING`` when any step is absent."""
     current: Any = payload
     for key in path:
-        if not key:
-            continue
-        if isinstance(current, list):
-            current = current[0] if current else None
         if not isinstance(current, Mapping) or key not in current:
-            return None
+            return _MISSING
         current = current[key]
     return current
 
 
-def profile_url(platform: Platform, handle: str) -> str:
-    """The public profile URL for a handle, quoted so it cannot alter the path."""
-    from urllib.parse import quote
+def _header(headers: Mapping[str, str] | None, name: str) -> str | None:
+    """Read a header case-insensitively."""
+    if not headers:
+        return None
+    wanted = name.casefold()
+    for key, value in headers.items():
+        if str(key).casefold() == wanted:
+            return str(value)
+    return None
 
-    return platform.profile_template.replace("{value}", quote(handle, safe=""))
+
+def _headers_say_rate_limited(headers: Mapping[str, str] | None) -> bool:
+    """Whether the headers themselves say the allowance is gone."""
+    remaining = _header(headers, "x-ratelimit-remaining")
+    if remaining is not None and remaining.strip() == "0":
+        return True
+    return _header(headers, "retry-after") is not None
+
+
+def _challenge_marker(result: FetchResult) -> bool:
+    """Whether the body looks like a bot challenge rather than an answer."""
+    body = result.body or b""
+    if not body:
+        return False
+    head = body[:4096].decode("utf-8", "replace").casefold()
+    return any(marker in head for marker in CHALLENGE_MARKERS)

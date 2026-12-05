@@ -1,8 +1,16 @@
 # Phase 3.1 plan - hardening the verified collectors
 
-Status: **proposed, not started.** The scope, the interface and the platform set
-below were signed off on 2026-12-05; the acceptance criteria are the proposal
-that still needs agreement.
+> **Status: executed.** Every subphase below (3.1.1 - 3.1.6) is implemented in the
+> working tree, and the nine acceptance criteria are verified in
+> `phase3-evidence/PHASE_3_1_VERIFICATION.md` with the run captured under
+> `phase3-evidence/phase31/`. The execution report is
+> `reports/PHASE_3_1_EXECUTION_REPORT.md`. The plan text is left as written, so the
+> intent and the result can be compared.
+
+
+Status: **executed.** The scope, the interface and the platform set below were
+signed off on 2026-12-05 and are implemented in the working tree; the acceptance
+criteria are verified in `phase3-evidence/PHASE_3_1_VERIFICATION.md`.
 
 ## Decisions this plan follows
 
@@ -87,7 +95,7 @@ tell "the platform refused us" from "the network failed".
 
 - Every detection's evidence names the platform, the status and the identifier
   observed, in a fixed shape that a test can assert for every state.
-- `detail` carries the structured facts (`returned_identifier`, `retry_after`,
+- `detail` carries the structured facts (`identifier_matched`/`identifier_shape`, `retry_after`,
   `shape`) so nothing important lives only in prose.
 - No response body text is ever copied into evidence.
 

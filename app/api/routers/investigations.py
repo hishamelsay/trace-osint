@@ -13,7 +13,7 @@ import json
 from fastapi import APIRouter, Query, status
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import EngineDep, InvestigationRepoDep, SettingsDep
+from app.api.deps import EngineDep, InvestigationRepoDep, SettingsDep, SourceRepoDep
 from app.api.schemas import (
     InvestigationCreate,
     InvestigationDetailOut,
@@ -21,7 +21,7 @@ from app.api.schemas import (
     InvestigationOut,
     ProgressOut,
 )
-from app.api.validation import normalise_targets
+from app.api.validation import normalise_source_selection, normalise_targets
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateLimitedError
 from app.core.logging import get_logger
 from app.engine.exceptions import (
@@ -43,12 +43,15 @@ router = APIRouter(prefix="/investigations", tags=["investigations"])
     summary="Create an investigation",
     description=(
         "Validates each target (username, email or phone), normalises it, and persists "
-        "the investigation with its targets. Returns the stored record including its id."
+        "the investigation with its targets. An optional 'sources' list limits the run to "
+        "those registered sources; omitting it checks every registered source. Returns the "
+        "stored record including its id."
     ),
 )
 async def create_investigation(
     payload: InvestigationCreate,
     repository: InvestigationRepoDep,
+    sources: SourceRepoDep,
     settings: SettingsDep,
 ) -> InvestigationDetailOut:
     """Persist a new investigation."""
@@ -58,10 +61,17 @@ async def create_investigation(
             details={"max_targets": settings.max_targets_per_investigation},
         )
     specs = normalise_targets(payload.targets, settings)
-    investigation = await repository.create(specs, label=payload.label)
+    selected = normalise_source_selection(payload.sources, await sources.list())
+    investigation = await repository.create(
+        specs, label=payload.label, selected_sources=selected
+    )
     logger.info(
         "investigation created",
-        extra={"investigation_id": investigation.id, "targets": len(specs)},
+        extra={
+            "investigation_id": investigation.id,
+            "targets": len(specs),
+            "selected_sources": selected,
+        },
     )
     return InvestigationDetailOut.from_model(investigation)
 

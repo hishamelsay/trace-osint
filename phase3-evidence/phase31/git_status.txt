@@ -1,0 +1,71 @@
+ M README.md
+ M app/api/routers/investigations.py
+ M app/api/schemas.py
+ M app/api/validation.py
+ M app/collectors/detection.py
+ M app/collectors/models.py
+ M app/collectors/platforms.py
+ M app/core/config.py
+ M app/db/models.py
+ M app/db/repositories/investigations.py
+ M app/db/schema_head.py
+ M app/engine/manager.py
+ M app/main.py
+ M docs/api.md
+ M docs/architecture.md
+ M docs/collectors/DETECTION_RELIABILITY.md
+ M docs/collectors/PHASE_3_1_PLAN.md
+ M docs/collectors/PLATFORM_MATRIX.md
+ M docs/collectors/README.md
+ M docs/collectors/RESULT_SCHEMA.md
+ M docs/collectors/TESTING.md
+ M tests/test_collectors.py
+ M tests/test_engine_shutdown.py
+?? app/collectors/bootstrap.py
+?? docs/audit/
+?? docs/collectors/EDGE_CASES.md
+?? migrations/versions/0004_investigation_selected_sources.py
+?? phase211r-adversarial-audit-evidence/
+?? phase211r-resolution-evidence/00_repository_state.txt
+?? phase211r-resolution-evidence/01_shutdown_source_review.txt
+?? phase211r-resolution-evidence/02_shutdown_lifecycle_test.txt
+?? phase211r-resolution-evidence/03_shutdown_regression_tests.txt
+?? phase211r-resolution-evidence/04_full_lifecycle_benchmarks.txt
+?? phase211r-resolution-evidence/05_dispatch_only_benchmark.txt
+?? phase211r-resolution-evidence/06_preparation_benchmark.txt
+?? phase211r-resolution-evidence/07_cancellation_benchmark.txt
+?? phase211r-resolution-evidence/08_planning_memory_benchmark.txt
+?? phase211r-resolution-evidence/10_progress_accounting_tests.txt
+?? phase211r-resolution-evidence/11_findings_semantics_tests.txt
+?? phase211r-resolution-evidence/12_sse_terminal_event_tests.txt
+?? phase211r-resolution-evidence/14_full_regression_suite.txt
+?? phase211r-resolution-evidence/15_security_and_migrations.txt
+?? phase211r-resolution-evidence/16_final_diff.txt
+?? phase211r-resolution-evidence/MANIFEST.md
+?? phase211r-resolution-evidence/build_final_verification_report.py
+?? phase211r-resolution-evidence/make_source_review.py
+?? phase3-evidence/CAPTURE_DIFF.md
+?? phase3-evidence/PHASE_3_1_VERIFICATION.md
+?? phase3-evidence/build_capture_diff.py
+?? phase3-evidence/build_phase31_verification.py
+?? phase3-evidence/capture-diff.json
+?? phase3-evidence/phase31/
+?? phase3-evidence/platform-probes-2026-12-05T16-15-09Z.json
+?? reports/FULL_PROJECT_EXECUTION_HANDOVER_REPORT.md
+?? reports/PHASE_2_1_1R_ADVERSARIAL_AUDIT_REPORT.md
+?? reports/PHASE_2_1_1R_ADVERSARIAL_AUDIT_REPORT.pdf
+?? reports/PHASE_2_1_1R_FINAL_CORRECTIONS_REPORT.md
+?? reports/PHASE_2_1_1R_FINAL_INDEPENDENT_REVIEW.md
+?? reports/PHASE_2_1_1R_FINAL_INDEPENDENT_REVIEW_2.md
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.md
+?? reports/PHASE_2_1_1R_FINAL_VERIFICATION_REPORT.pdf
+?? reports/PHASE_2_1_1R_INDEPENDENT_PRE_COMMIT_REVIEW.md
+?? reports/PHASE_2_1_1R_NR01_CORRECTION_REPORT.md
+?? reports/PHASE_3_1_EXECUTION_REPORT.md
+?? scripts/capture_evidence_31.sh
+?? tests/collectors_shared.py
+?? tests/test_collector_edge_cases.py
+?? tests/test_collector_errors.py
+?? tests/test_collector_evidence.py
+?? tests/test_collector_properties.py
+?? tests/test_source_selection.py

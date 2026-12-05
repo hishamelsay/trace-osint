@@ -224,3 +224,20 @@ counters cannot be incremented only in memory: after a stop, the manager persist
 the cancellation and then reconciles the progress counters from the persisted
 counts. The database is the record; progress is a projection of it.
 
+## Phase 3.1: source selection and catalog registration
+
+* **`investigations.selected_sources`** (migration
+  `0004_investigation_selected_sources`, nullable JSON). `NULL` means "every
+  source the engine can contact", which is what a run did before the column
+  existed, so old rows keep their meaning. A non-null list is applied in
+  `InvestigationEngine._plan`: a run is planned over exactly the sources the
+  investigation named, and a selection that names a source which has since been
+  removed plans zero tasks rather than silently widening to everything.
+* **Startup registration.** After the schema revision is verified, the
+  application copies the enabled platform catalog into the `sources` table
+  (`app/collectors/bootstrap.py`). It skips every platform marked
+  `enabled_by_default=False` (Reddit) and never modifies an existing row, so an
+  operator's decision to disable a source survives restarts. The behaviour is
+  controlled by `register_catalog_sources` (`TRACE_REGISTER_CATALOG_SOURCES`,
+  default true); `scripts/register_platforms.py` remains for a deployment that
+  prefers to register before the application starts.

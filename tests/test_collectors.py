@@ -332,7 +332,12 @@ def test_renamed_account_is_not_a_match() -> None:
     assert detection.state is FindingState.UNKNOWN
     assert detection.verification is VerificationStatus.INCONCLUSIVE
     assert detection.confidence is None
-    assert detection.detail == {"returned_identifier": "alice-renamed"}
+    assert detection.detail["error_class"] == "unexpected_identifier"
+    assert detection.detail["identifier_matched"] is False
+    assert detection.detail["identifier_shape"] == "handle"
+    # Nothing the platform returned is stored or repeated.
+    assert "alice-renamed" not in detection.evidence
+    assert "alice-renamed" not in json.dumps(detection.detail)
 
 
 def test_non_json_200_is_inconclusive() -> None:

@@ -1,4 +1,4 @@
-# Detection reliability assessment (Phase 3.0)
+# Detection reliability assessment (Phase 3.1)
 
 What the collector is allowed to conclude from a response, how strong that
 conclusion is, and where it can still be wrong.
@@ -137,3 +137,31 @@ definite answer was possible.
   answer.
 - No claim is made that a `FOUND` identifies a person. It identifies an account
   that exists at the time of the check.
+
+## Failure classification (Phase 3.1)
+
+The five states are the project's fixed vocabulary, so the *reason* a check
+produced no answer lives beside them: every non-definitive detection carries
+`detail.error_class` from one closed list in `app/collectors/detection.py`
+(`ERROR_CLASSES`). It separates the cases that need different responses from an
+operator - a DNS failure from a rate limit, a connect timeout from a total one, a
+transient `5xx` from one that survived the retry budget, a network-policy block
+from a redirect the policy refuses - while the stored state stays small.
+
+Two rules go with it:
+
+* **No two classes share an evidence sentence.** A reader can tell the situations
+  apart from the finding text alone; `tests/test_collector_errors.py` asserts it,
+  and asserts that every class is reachable and that none is invented at a call
+  site.
+* **No response text is stored, with no exception clause.** A sentence says what
+  was observed and what it does not prove. Structured facts go in `detail` as
+  short, fixed-vocabulary values: a record naming a different account leaves
+  whether the identifier matched, whether it was handle-shaped and how many came
+  back - never the identifier. A value copied from a record is kept only when it
+  is a token from a known vocabulary, so a body cannot smuggle text into a
+  finding.
+
+The per-platform lists are in `EDGE_CASES.md`; the shape-change guard (a record
+that loses its identifier field is `UNKNOWN` plus a warning, never an absence) is
+covered there and in `tests/test_collector_edge_cases.py`.

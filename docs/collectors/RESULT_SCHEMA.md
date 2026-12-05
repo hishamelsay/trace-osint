@@ -16,7 +16,7 @@ Produced by `app/collectors/detection.py` for every response, including failures
 | `evidence` | `str` | One sentence a reviewer can read, naming the platform and what it answered |
 | `public_url` | `str \| None` | The public profile URL for the handle, never the API URL |
 | `http_status` | `int \| None` | The status the platform answered, `None` when no response arrived |
-| `detail` | `Mapping[str, Any]` | Structured extras, e.g. `{"returned_identifier": "alice-renamed"}` |
+| `detail` | `Mapping[str, Any]` | Structured extras, e.g. `{"identifier_matched": false, "identifier_shape": "handle", "returned_count": 1}` |
 
 `Detection.is_definitive` is true only for `FOUND` and `NOT_FOUND`: those are
 statements about the target. The other three states describe the check.
@@ -110,9 +110,9 @@ A rename (github answering a different login):
   "state": "UNKNOWN",
   "verification_status": "inconclusive",
   "confidence": null,
-  "evidence_summary": "github returned the record for 'alice-renamed' when asked about 'alice'. A rename or redirect is not a match, so the check is inconclusive.",
+  "evidence_summary": "github returned a record naming a different handle when 'alice' was requested. A record naming a different handle is not a match: it may be a rename, a case the platform folds, or a different account. Whether 'alice' exists is unknown.",
   "public_url": "https://github.com/alice",
-  "detail": {"returned_identifier": "alice-renamed"}
+  "detail": {"identifier_matched": false, "identifier_shape": "handle", "returned_count": 1}
 }
 ```
 
