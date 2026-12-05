@@ -24,7 +24,12 @@ def alembic_config(database_url: str):
 
     config = Config(str(PROJECT_ROOT / "alembic.ini"))
     config.set_main_option("script_location", str(PROJECT_ROOT / "migrations"))
-    config.set_main_option("sqlalchemy.url", database_url)
+    # Alembic stores this option through configparser, where a bare ``%`` starts an
+    # interpolation. SQLAlchemy renders a unix-socket host or a password containing
+    # special characters as ``%2F``-style escapes, so an unescaped PostgreSQL URL
+    # failed here with "invalid interpolation syntax" before any connection was
+    # attempted. SQLite URLs carry no ``%``, which is why this never showed up.
+    config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
     return config
 
 

@@ -103,6 +103,15 @@ async def _run_async_migrations() -> None:
     )
     async with connectable.connect() as connection:
         await connection.run_sync(_run_migrations)
+        # SQLAlchemy 2 begins a transaction on the connection as soon as the first
+        # statement runs, and closing without committing rolls it back. On SQLite
+        # that cost nothing, because SQLite's DDL is non-transactional and each
+        # statement had already taken effect. On PostgreSQL, where Alembic assumes
+        # transactional DDL, the whole chain - every table and the version row - was
+        # rolled back at the end of a run that printed success, leaving an empty
+        # database that the startup check then refused. This commit is what makes a
+        # PostgreSQL migration survive the process.
+        await connection.commit()
     await connectable.dispose()
 
 
