@@ -1,0 +1,21 @@
+ README.md                                          |   4 +-
+ app/collectors/detection.py                        | 131 ++++--
+ app/collectors/models.py                           |  24 +-
+ app/collectors/platforms.py                        |  51 ++-
+ docs/collectors/DETECTION_RELIABILITY.md           |  46 ++-
+ docs/collectors/EDGE_CASES.md                      |  33 +-
+ docs/collectors/PLATFORM_MATRIX.md                 |   5 +
+ docs/collectors/TESTING.md                         |   3 +-
+ phase3-evidence/phase322/diff_stat.txt             |  20 +
+ phase3-evidence/phase322/git_status_precommit.txt  |  21 +
+ .../phase323/ABSENT_SHAPE_STRICTNESS.md            |  23 ++
+ .../phase323/absent-shape-strictness.json          | 452 +++++++++++++++++++++
+ phase3-evidence/phase323/parent_commit.txt         |   1 +
+ phase3-evidence/phase323/pytest_full.txt           |  33 ++
+ phase3-evidence/phase323/pytest_unit.txt           |  32 ++
+ phase3-evidence/phase323/test_counts.txt           |   3 +
+ scripts/build_absent_shape_strictness.py           | 200 +++++++++
+ tests/test_absent_shape_rule.py                    | 280 +++++++++++++
+ tests/test_capture_contract.py                     |   2 +-
+ tests/test_collectors_integration.py               |  12 +-
+ 20 files changed, 1284 insertions(+), 92 deletions(-)

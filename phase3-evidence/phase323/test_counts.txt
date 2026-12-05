@@ -1,0 +1,3 @@
+before (2c5c41a): 1358 passed, 4 skipped (full); 1303 passed, 4 skipped, 55 deselected (not integration)
+after  (3.2.3):   1439 passed, 4 skipped (full); 1384 passed, 4 skipped, 55 deselected (not integration)
+delta: +81 tests in tests/test_absent_shape_rule.py; one fixture strengthened (tests/test_collectors_integration.py serves github's recorded absent body); one assertion tightened (tests/test_capture_contract.py now requires documented_404_body, no text fallback)

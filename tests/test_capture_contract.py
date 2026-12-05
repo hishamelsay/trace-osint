@@ -97,7 +97,7 @@ def test_the_recorded_absent_body_is_a_verified_absence(platform) -> None:  # ty
 
     assert detection.state is FindingState.NOT_FOUND
     assert detection.verification.value == "verified"
-    assert detection.detail["absence"] in {"documented_404_body", "documented_404_text"}
+    assert detection.detail["absence"] == "documented_404_body"
 
 
 @pytest.mark.parametrize(

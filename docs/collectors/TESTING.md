@@ -11,12 +11,13 @@ contacts a real platform.
 | Engine integration tests | `tests/test_collectors_integration.py` | Does a verdict survive the trip through a real run into the database? | a local aiohttp server |
 | Failure classification | `tests/test_collector_errors.py` | Does each failure mode get its own class and its own evidence sentence? | none |
 | Per-platform edge cases | `tests/test_collector_edge_cases.py` | Does each platform's own shape land where `EDGE_CASES.md` says? | none |
+| Absent-shape rule | `tests/test_absent_shape_rule.py` | Can a gateway, proxy or block page ever produce a verified absence? | none |
 | Evidence quality | `tests/test_collector_evidence.py` | Is the sentence complete, bounded, and free of response body content? | none |
 | Generated sweep | `tests/test_collector_properties.py` | Can any generated body produce a hit without naming the handle? | none |
 | Source selection | `tests/test_source_selection.py` | Is a selection validated, stored and planned exactly? | none |
 | Live evidence capture | `scripts/capture_platform_evidence.py` | Do the platforms still answer the way the catalog says? | the real platforms, run deliberately |
 
-Everything except the capture runs in the suite: 572 collector tests (67 detection, 2 integration, 102 failure classification, 81 edge cases, 47 evidence, 273 generated) and 17 selection tests. The capture is not part of the suite:
+Everything except the capture runs in the suite: 572 collector tests (67 detection, 2 integration, 102 failure classification, 81 edge cases, 47 evidence, 273 generated) and 17 selection tests, plus 81 absent-shape tests in `tests/test_absent_shape_rule.py` (Phase 3.2.3). The capture is not part of the suite:
 it is a manual, repeatable capture whose output is committed as evidence, so a
 reviewer can see the state of the world the code was written against and can
 re-run it to see what changed.

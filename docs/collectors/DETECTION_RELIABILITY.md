@@ -180,12 +180,13 @@ lemmy probe all answered 404 for handles that exist.
 **The rule now.** A 404 is a negative finding only when the response is the
 platform's own absent-account shape, declared per platform in the catalog:
 
-* the content type has to be one the platform uses for that response
-  (`absent_content_types`),
-* the body has to be JSON carrying the platform's absent keys
-  (`absent_body_keys`),
-* and it has to match the platform's wording (`absent_body_pattern`), matched
-  case-insensitively and never stored.
+* the media type, parsed to the part before the `;`, has to equal one the
+  platform uses for that response (`absent_content_types`),
+* the body has to parse as JSON whose set of leaf paths equals the captured set
+  exactly (`absent_body_fields`) - an extra key is a different shape, not a
+  match,
+* and each declared value has to fullmatch its pattern from end to end, matched
+  case-insensitively at most and never stored.
 
 Every other 404 - bare, HTML, JSON from a proxy, or the right keys with the wrong
 wording - is `UNKNOWN` with `error_class = absent_shape_unverified`, and the
@@ -198,12 +199,41 @@ evidence is the same, what changed is that it is now actually checked.
 thirteen catalog entries, computed from the catalog and the capture by
 `scripts/build_absent_shape_matrix.py`.
 
+### Phase 3.2.3: the rule is structural, and that was the whole defect
+
+The review of `5908919` read the code instead of the tests and found that all
+three checks were textual, so the rule was weaker than its own docstring:
+
+* the wording was `re.search`ed over the whole body, so a gateway body saying
+  "not found" anywhere passed;
+* only the presence of the declared keys was tested, so a backend error body with
+  one overlapping key passed;
+* the non-JSON branch accepted the wording with no key requirement at all, so an
+  HTML block page with a lying `application/json` header passed;
+* the content type was a substring test, so `text/html; application/json` passed;
+* `Retry-After` used `str.isdigit`, which is true for `²` and for Arabic-Indic
+  digits, and `int` then raised out of the interpreter;
+* reddit declared an absent shape although its probe was a 403 with an HTML body,
+  which is a guessed signal in a catalog that forbids them.
+
+What changed: the rule now parses the media type and compares it for equality;
+requires the body to parse as JSON; compares the body's leaf paths with the
+declared paths for equality; and fullmatches each declared value from end to end.
+There is no text fallback. Reddit declares no absent shape until its absence is
+captured. `Retry-After` accepts `^[0-9]{1,6}$` and nothing else.
+
+Every bypass above is a test in `tests/test_absent_shape_rule.py`, written with
+the words a real gateway, proxy or backend error uses rather than a fixture that
+happens to avoid them. The per-platform measurement is
+`phase3-evidence/phase323/ABSENT_SHAPE_STRICTNESS.md`.
+
 Three smaller defects were fixed in the same pass, all of them variants of the
 same rule (no platform-written text in a finding, no guessed label):
 
 * **`Retry-After`** was stored verbatim, in the evidence and in
-  `detail["retry_after"]`. It is now parsed into `retry_after_seconds`, or
-  recorded as the fixed label `"unreadable"`. The header value is never kept.
+  `detail["retry_after"]`. It is now parsed into `retry_after_seconds` (ASCII
+  digits only, `^[0-9]{1,6}$`), or recorded as the fixed label `"unreadable"`.
+  The header value is never kept.
 * **Transport failures** copied the client's error message into the evidence.
   They now record the failure class and a fixed sentence per class
   (`TRANSPORT_REASONS`); the message is used only to classify, never stored.

@@ -72,7 +72,17 @@ class GithubLikeServer:
 
     async def _missing(self, request: web.Request) -> web.StreamResponse:
         self.paths.append(request.path)
-        return web.json_response({"message": "Not Found"}, status=404)
+        # The shape GitHub actually answered for an absent handle in the capture:
+        # a 404 alone is not an absence (Phase 3.2.3), so the stand-in serves the
+        # platform's own body rather than a convenient one.
+        return web.json_response(
+            {
+                "message": "Not Found",
+                "documentation_url": "https://docs.github.com/rest",
+                "status": "404",
+            },
+            status=404,
+        )
 
 
 @pytest_asyncio.fixture

@@ -1,0 +1,20 @@
+ README.md                                  |   4 +-
+ app/collectors/base.py                     |  12 +-
+ app/collectors/registry.py                 |  14 +
+ app/engine/manager.py                      |  22 +-
+ app/engine/plan.py                         | 122 ++++++--
+ app/engine/worker.py                       |  37 ++-
+ docs/collectors/EDGE_CASES.md              |  21 ++
+ docs/collectors/SECURITY_PRIVACY.md        |  12 +-
+ docs/engine.md                             |  17 +-
+ phase3-evidence/phase322/KIND_MATRIX.md    |  37 +++
+ phase3-evidence/phase322/kind-matrix.json  | 435 +++++++++++++++++++++++++++++
+ phase3-evidence/phase322/parent_commit.txt |   1 +
+ phase3-evidence/phase322/pytest_full.txt   |  31 ++
+ phase3-evidence/phase322/pytest_unit.txt   |  31 ++
+ phase3-evidence/phase322/test_counts.txt   |   3 +
+ reports/PHASE_3_2_2_EXECUTION_REPORT.md    | 111 ++++++++
+ scripts/build_kind_matrix.py               | 177 ++++++++++++
+ tests/test_engine_plan.py                  |  25 +-
+ tests/test_target_kind_planning.py         | 292 +++++++++++++++++++
+ 19 files changed, 1366 insertions(+), 38 deletions(-)

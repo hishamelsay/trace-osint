@@ -1,0 +1,452 @@
+{
+  "rows": [
+    {
+      "platform": "github",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "message",
+        "documentation_url",
+        "status"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "gitlab",
+      "skipped": "no declared 404 absence shape, so every 404 stays UNKNOWN"
+    },
+    {
+      "platform": "codeberg",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "message",
+        "url"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "reddit",
+      "skipped": "no declared 404 absence shape, so every 404 stays UNKNOWN"
+    },
+    {
+      "platform": "hackernews",
+      "skipped": "no declared 404 absence shape, so every 404 stays UNKNOWN"
+    },
+    {
+      "platform": "keybase",
+      "skipped": "no declared 404 absence shape, so every 404 stays UNKNOWN"
+    },
+    {
+      "platform": "devto",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "error",
+        "status"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "dockerhub",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "errinfo.username",
+        "message"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "mastodon",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "error"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "chesscom",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "code",
+        "message"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "lichess",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "error"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "mixcloud",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "text/javascript"
+      ],
+      "declared_leaf_paths": [
+        "error.type",
+        "error.message"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    },
+    {
+      "platform": "gitea",
+      "enabled_by_default": true,
+      "declared_media_types": [
+        "application/json"
+      ],
+      "declared_leaf_paths": [
+        "message",
+        "url"
+      ],
+      "results": {
+        "recorded_absent_body": {
+          "state": "NOT_FOUND",
+          "verification": "verified",
+          "confidence": 0.9,
+          "error_class": null,
+          "absence": "documented_404_body"
+        },
+        "extra_key": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "wording_buried_in_a_longer_string": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "html_body_with_a_json_media_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        },
+        "mixed_content_type": {
+          "state": "UNKNOWN",
+          "verification": "inconclusive",
+          "confidence": null,
+          "error_class": "absent_shape_unverified",
+          "absence": null
+        }
+      }
+    }
+  ],
+  "failures": []
+}

@@ -66,6 +66,11 @@ run therefore cannot check it by accident. Its detection is not described as
 operational anywhere, and it will not be until a capture from the deployment
 network shows a clean existing/absent pair.
 
+Phase 3.2.3 also removed the absent shape reddit used to declare. A shape that
+was never observed is a guess, and a guessed absence signal is the one thing
+this catalog does not carry; until a capture shows reddit's own absent body, any
+404 from reddit is `UNKNOWN`.
+
 The collector is not removed: disabling is a default, not a deletion. An
 operator who has verified the endpoint from their own network can register it
 deliberately with `--include-disabled`, and the collector will record `ERROR`

@@ -261,13 +261,14 @@ def _absent_404(
     infrastructure block into "this account does not exist, verified", which is
     the worst kind of wrong answer this project can store.
 
-    So the platform has to say what its own absence looks like - a content type,
-    a key in the body, and a pattern the body matches - and anything else stays
-    UNKNOWN with the observation recorded. The check is deliberately strict: a
-    platform that rewords its absence response stops producing negative findings
-    until someone looks, which is the safe direction.
+    So the platform has to say what its own absence looks like - an exact media
+    type, the exact set of leaf paths in the body, and a pattern each declared
+    value must fullmatch from end to end - and anything else stays UNKNOWN with
+    the observation recorded. The check is deliberately strict: a platform that
+    rewords its absence response stops producing negative findings until someone
+    looks, which is the safe direction.
     """
-    if not platform.absent_content_types or not platform.absent_body_keys:
+    if not platform.absent_content_types or not platform.absent_body_fields:
         return _unknown(
             platform,
             handle,
@@ -280,8 +281,8 @@ def _absent_404(
             ),
         )
 
-    content_type = (_header(result.headers, "content-type") or "").casefold()
-    if not any(token in content_type for token in platform.absent_content_types):
+    media_type = _media_type(_header(result.headers, "content-type"))
+    if media_type not in {declared.casefold() for declared in platform.absent_content_types}:
         return _unknown(
             platform,
             handle,
@@ -293,17 +294,15 @@ def _absent_404(
                 "block page, a proxy error page or a CDN 404 looks like this, so it is not read "
                 "as an absence."
             ),
-            detail={"content_type": _fixed_content_type(content_type)},
+            detail={"content_type": _fixed_content_type(media_type)},
         )
 
     body = (result.body or b"").decode("utf-8", "replace")
     try:
         payload = json.loads(body)
     except (json.JSONDecodeError, UnicodeDecodeError):
-        if platform.absent_body_pattern and re.search(
-            platform.absent_body_pattern, body, re.IGNORECASE
-        ):
-            return _absent_404_record(platform, handle, url, "documented_404_text")
+        # No text fallback: a platform whose absent body does not parse as JSON is
+        # a shape this collector does not know, not an absence.
         return _unknown(
             platform,
             handle,
@@ -316,35 +315,34 @@ def _absent_404(
             ),
         )
 
-    if not isinstance(payload, Mapping) or not any(
-        key in payload for key in platform.absent_body_keys
-    ):
+    leaves = _json_leaves(payload)
+    declared = dict(platform.absent_body_fields)
+    if set(leaves) != set(declared):
         return _unknown(
             platform,
             handle,
             404,
             "absent_shape_unverified",
             (
-                f"{platform.name} answered HTTP 404 for '{handle}' with a body that does not "
-                "carry the keys the platform uses for an absent account, so the status alone is "
-                "not read as an absence."
+                f"{platform.name} answered HTTP 404 for '{handle}' with a body whose keys are "
+                "not the keys the platform uses for an absent account, so the status alone is "
+                "not read as an absence. A different shape is not an absence."
             ),
         )
 
-    if platform.absent_body_pattern and not re.search(
-        platform.absent_body_pattern, body, re.IGNORECASE
-    ):
-        return _unknown(
-            platform,
-            handle,
-            404,
-            "absent_shape_unverified",
-            (
-                f"{platform.name} answered HTTP 404 for '{handle}' with a body that carries the "
-                "platform's absent-account keys but not its wording, which is a shape change "
-                "rather than an absence."
-            ),
-        )
+    for path, pattern in platform.absent_body_fields:
+        if re.fullmatch(pattern, leaves[path], re.IGNORECASE) is None:
+            return _unknown(
+                platform,
+                handle,
+                404,
+                "absent_shape_unverified",
+                (
+                    f"{platform.name} answered HTTP 404 for '{handle}' with a body that carries "
+                    "the platform's absent-account keys but not its wording, which is a shape "
+                    "change rather than an absence."
+                ),
+            )
 
     return _absent_404_record(platform, handle, url, "documented_404_body")
 
@@ -367,12 +365,53 @@ def _absent_404_record(
     )
 
 
-def _fixed_content_type(content_type: str) -> str:
-    """Reduce a content type to a fixed token, so no header text is stored."""
-    for token in ("application/json", "text/javascript", "text/html", "application/xml"):
-        if token in content_type:
-            return token
-    return "other" if content_type else "absent"
+def _media_type(content_type: str | None) -> str:
+    """The media type of a Content-Type header: everything before the first ';'.
+
+    Parsed rather than searched: ``text/html; application/json`` is a text/html
+    response, and a substring test would read it as the platform's JSON shape.
+    """
+    if not content_type:
+        return ""
+    return content_type.split(";", 1)[0].strip().casefold()
+
+
+def _json_leaves(payload: object, prefix: str = "") -> dict[str, str]:
+    """Every leaf of a JSON value, as a dotted path mapped to the value's text.
+
+    The absent-shape rule compares these paths with the declared paths for
+    equality, so an extra key is a different shape rather than a match, and each
+    declared value is fullmatched against its pattern. A leaf is a scalar, an
+    empty container or a list; a scalar's text is what the platform wrote, which
+    is compared and never stored.
+    """
+    leaves: dict[str, str] = {}
+    name = prefix or "."
+    if isinstance(payload, Mapping):
+        if not payload:
+            leaves[name] = "{}"
+            return leaves
+        for key, value in payload.items():
+            child = f"{prefix}.{key}" if prefix else str(key)
+            leaves.update(_json_leaves(value, child))
+        return leaves
+    if isinstance(payload, list):
+        leaves[name] = "[]" if not payload else json.dumps(payload, sort_keys=True)
+        return leaves
+    if payload is None:
+        leaves[name] = "null"
+    elif isinstance(payload, bool):
+        leaves[name] = "true" if payload else "false"
+    else:
+        leaves[name] = str(payload)
+    return leaves
+
+
+def _fixed_content_type(media_type: str) -> str:
+    """Reduce a media type to a fixed token, so no header text is stored."""
+    if media_type in {"application/json", "text/javascript", "text/html", "application/xml"}:
+        return media_type
+    return "other" if media_type else "absent"
 
 
 # --------------------------------------------------------------- 200 responses
@@ -1059,17 +1098,23 @@ def _dig(payload: Any, path: tuple[str, ...]) -> Any:
     return current
 
 
+_ASCII_SECONDS = re.compile(r"[0-9]{1,6}")
+
+
 def _retry_after_seconds(value: str | None) -> int | None:
     """Read a Retry-After header as a number of seconds, or nothing.
 
-    The header can be a number of seconds or an HTTP date; only the number is
-    used, and only within a sane bound. Anything else is unreadable rather than
-    guessed at, and the raw value is never stored.
+    The header can be a number of seconds or an HTTP date; only a plain ASCII
+    integer is used, and only within a sane bound. ``str.isdigit`` is not enough
+    here: it is True for superscripts and for Arabic-Indic digits, and ``int``
+    then raises out of the interpreter, so the text is matched against ASCII
+    digits only. Anything else is unreadable rather than guessed at, and the raw
+    value is never stored.
     """
     if not value:
         return None
     text = value.strip()
-    if not text.isdigit():
+    if _ASCII_SECONDS.fullmatch(text) is None:
         return None
     seconds = int(text)
     if seconds < 0 or seconds > 86_400:
