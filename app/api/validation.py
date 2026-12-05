@@ -88,6 +88,24 @@ def normalise_operator(value: str | None) -> str:
     candidate = " ".join(value.split())
     if not candidate:
         return UNATTRIBUTED_OPERATOR
+    if candidate.strip().lower() == "system":
+        # "system" is how the log would describe an action the application took by
+        # itself. Accepting it as an operator name would let a caller write an
+        # entry that reads as the application's own, so it is refused rather than
+        # recorded. "unattributed" stays accepted: the migration produces it, and
+        # it says the opposite of a claim.
+        raise ValidationFailedError(
+            [
+                {
+                    "field": "operator",
+                    "message": (
+                        "Value error, 'system' cannot be used as an operator name; it is how the "
+                        "log describes the application itself"
+                    ),
+                    "type": "value_error",
+                }
+            ],
+        )
     if not OPERATOR_PATTERN.match(candidate):
         raise ValidationFailedError(
             [

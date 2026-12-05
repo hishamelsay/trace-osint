@@ -27,7 +27,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy import func, select
 
-from app.audit import record_run_cancelled, record_run_started
+from app.audit import record_run_cancelled, record_run_finished, record_run_started
 from app.collectors.platforms import platform_by_name
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
@@ -205,7 +205,22 @@ class InvestigationEngine:
                     )
                     or 0
                 )
+                counts = await tasks.count_by_status(investigation.id)
                 await investigations.set_status(investigation.id, InvestigationStatus.FAILED)
+                await record_run_finished(
+                    AuditRepository(session),
+                    investigation_id=investigation.id,
+                    outcome="failed",
+                    total_tasks=sum(counts.values()),
+                    completed_tasks=counts.get("completed", 0),
+                    failed_tasks=counts.get("failed", 0),
+                    interrupted_tasks=len(unfinished),
+                    operator=investigation.operator,
+                    cause=(
+                        "The process stopped while the run was in flight; startup recovery "
+                        f"closed it at schema revision {revision}."
+                    ),
+                )
                 recovered += 1
                 interrupted += len(unfinished)
                 logger.warning(
@@ -536,6 +551,27 @@ class InvestigationEngine:
                 tracker=tracker,
                 operator=investigation.operator,
             )
+            # The start entry, with the plan it describes, is written here, in the
+            # same transaction that moves the run to running, and before the run is
+            # registered or its task exists. A cancel therefore cannot get in front
+            # of it: there is nothing to cancel until this has committed. Written
+            # later, inside the run coroutine, a cancel that landed first left the
+            # log with no record of the plan at all, and the target the plan could
+            # not ask about disappeared from every record.
+            await self._set_status(
+                investigation_id,
+                InvestigationStatus.RUNNING,
+                audit=lambda audit: record_run_started(
+                    audit,
+                    investigation_id=investigation_id,
+                    total_tasks=len(plan),
+                    operator=investigation.operator,
+                    skipped_pairs=plan.skipped_pairs,
+                    not_asked=[
+                        (target.kind, target.value) for target in plan.unplannable_targets
+                    ],
+                ),
+            )
             self._runs[investigation_id] = run
             # The task is created under the lock as well: a shutdown that takes its
             # snapshot after the registry write must not see a run it cannot cancel.
@@ -583,20 +619,6 @@ class InvestigationEngine:
         tracker = run.tracker
         final = "failed"
         try:
-            await self._set_status(
-                investigation_id,
-                InvestigationStatus.RUNNING,
-                audit=lambda audit: record_run_started(
-                    audit,
-                    investigation_id=investigation_id,
-                    total_tasks=len(plan),
-                    operator=run.operator,
-                    skipped_pairs=plan.skipped_pairs,
-                    not_asked=[
-                        (target.kind, target.value) for target in plan.unplannable_targets
-                    ],
-                ),
-            )
             self._publish(investigation_id, tracker.started(plan.first_source or "engine"))
             worker = self._worker()
             scheduler = TaskScheduler(
@@ -616,7 +638,21 @@ class InvestigationEngine:
                 self._last_scheduler_stats = stats.to_dict()
             if stats is None or stats.tasks_total == 0 or stats.successful > 0:
                 final = "completed"
-            await self._set_status(investigation_id, InvestigationStatus(final))
+            counts = tracker.snapshot()
+            await self._set_status(
+                investigation_id,
+                InvestigationStatus(final),
+                audit=lambda audit: record_run_finished(
+                    audit,
+                    investigation_id=investigation_id,
+                    outcome=final,
+                    total_tasks=counts.total_tasks,
+                    completed_tasks=counts.completed_tasks,
+                    failed_tasks=counts.failed_tasks,
+                    interrupted_tasks=counts.interrupted_tasks,
+                    operator=run.operator,
+                ),
+            )
         except asyncio.CancelledError:
             final = "cancelled"
             # Persist the stop, then take the counters from the rows rather than
@@ -628,8 +664,23 @@ class InvestigationEngine:
         except Exception:
             final = "failed"
             logger.exception("investigation run failed", extra={"investigation_id": investigation_id})
+            counts = tracker.snapshot()
             with suppress(Exception):
-                await self._set_status(investigation_id, InvestigationStatus.FAILED)
+                await self._set_status(
+                    investigation_id,
+                    InvestigationStatus.FAILED,
+                    audit=lambda audit: record_run_finished(
+                        audit,
+                        investigation_id=investigation_id,
+                        outcome="failed",
+                        total_tasks=counts.total_tasks,
+                        completed_tasks=counts.completed_tasks,
+                        failed_tasks=counts.failed_tasks,
+                        interrupted_tasks=counts.interrupted_tasks,
+                        operator=run.operator,
+                        cause="The run raised an error before its plan was answered.",
+                    ),
+                )
         finally:
             try:
                 snapshot = tracker.finish(final)

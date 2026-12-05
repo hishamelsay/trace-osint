@@ -27,6 +27,8 @@ from app.db.repositories.audit import AuditRepository
 AUDIT_ACTIONS: Final[tuple[str, ...]] = (
     "investigation.created",
     "investigation.run_started",
+    "investigation.completed",
+    "investigation.failed",
     "investigation.cancelled",
     "investigation.deleted",
     "probe.recorded",
@@ -38,6 +40,10 @@ AUDIT_ACTIONS: Final[tuple[str, ...]] = (
 ACTION_DESCRIPTIONS: Final[dict[str, str]] = {
     "investigation.created": "An investigation was created and its identifiers were stored.",
     "investigation.run_started": "A run was started: every selected source is checked against every target.",
+    "investigation.completed": "A run finished and every check in its plan was answered.",
+    "investigation.failed": (
+        "A run ended without finishing, because of an error or because the process stopped."
+    ),
     "investigation.cancelled": "A running investigation was cancelled before it finished.",
     "investigation.deleted": "An investigation and everything derived from it were deleted.",
     "probe.recorded": "One identifier was checked against one platform and the answer was stored.",
@@ -144,6 +150,65 @@ async def record_run_started(
             "total_tasks": total_tasks,
             "skipped_pairs": skipped_pairs,
             "not_asked": [{"kind": kind, "value": value} for kind, value in not_asked],
+        },
+    )
+
+
+async def record_run_finished(
+    audit: AuditRepository,
+    *,
+    investigation_id: str,
+    outcome: str,
+    total_tasks: int,
+    completed_tasks: int,
+    failed_tasks: int,
+    interrupted_tasks: int = 0,
+    operator: str = UNATTRIBUTED_OPERATOR,
+    cause: str | None = None,
+) -> AuditEntry:
+    """Log how a run ended, with the counts it ended on.
+
+    Without this entry the log says a run started and never says what became of
+    it: a reader could not tell a finished run from one whose process died, and a
+    recovery that marked eleven checks interrupted left no trace at all. The
+    counts are the ones the rows hold, so the sentence and the task table agree.
+
+    ``outcome`` is ``completed`` or ``failed``. A cancellation has its own entry,
+    written where the stop is persisted.
+    """
+    if outcome not in {"completed", "failed"}:
+        raise ValueError(f"unknown run outcome: {outcome}")
+    if outcome == "completed":
+        opening = who(operator, "finished", f"the run of investigation {investigation_id}")
+        summary = (
+            f"{opening}: {completed_tasks} of {total_tasks} check(s) answered"
+            + (f", {failed_tasks} failed." if failed_tasks else ", none failed.")
+        )
+        action = "investigation.completed"
+    else:
+        opening = who(operator, "could not finish", f"the run of investigation {investigation_id}")
+        parts = [f"{completed_tasks} of {total_tasks} check(s) answered"]
+        if failed_tasks:
+            parts.append(f"{failed_tasks} failed")
+        if interrupted_tasks:
+            parts.append(f"{interrupted_tasks} were interrupted and are not answers")
+        summary = f"{opening}: " + ", ".join(parts) + "."
+        if cause:
+            summary += f" {cause[0].upper()}{cause[1:]}"
+        action = "investigation.failed"
+    return await audit.append(
+        action=action,
+        investigation_id=investigation_id,
+        actor=operator,
+        summary=summary,
+        detail={
+            "operator": operator,
+            "outcome": outcome,
+            "total_tasks": total_tasks,
+            "completed_tasks": completed_tasks,
+            "failed_tasks": failed_tasks,
+            "interrupted_tasks": interrupted_tasks,
+            "cause": cause,
         },
     )
 

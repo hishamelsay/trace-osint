@@ -131,8 +131,16 @@ class AuditRepository:
         """Clear the content of every entry of one investigation.
 
         Keeps the row, its action, its actor, its timestamps and the
-        investigation id, so a reviewer can still see that the actions happened
-        and when. Returns the number of entries redacted.
+        investigation id, so a reviewer can still see that the actions happened,
+        when, and who asked for them. Returns the number of entries redacted.
+
+        The actor survives on purpose, and so does the deletion entry. A deletion
+        has to be attributable: an entry that says content was removed and cannot
+        say who removed it is the one entry in the log a reader must be able to
+        trust. The operator is the researcher who asked for the investigation, not
+        a subject of it, so keeping the name is not a disclosure about anyone the
+        investigation was about. What must not survive is the target and the
+        evidence, and those are what redaction clears.
         """
         if reason not in REDACTION_REASONS:
             raise ValueError(f"unknown redaction reason: {reason}")
