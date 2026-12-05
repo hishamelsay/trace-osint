@@ -1,0 +1,117 @@
+"""Typed application configuration.
+
+Every module reads configuration through :func:`get_settings`; nothing reads
+``os.environ`` directly. Values are validated when the settings object is
+built, so a bad limit or timeout fails at startup instead of during a request.
+
+Credentials never live in source: they belong in a git-ignored ``.env`` file
+(see ``.env.example``) and are loaded here.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+LogFormat = Literal["json", "text"]
+Environment = Literal["development", "test", "production"]
+
+
+class Settings(BaseSettings):
+    """Application settings sourced from environment variables.
+
+    Environment variables use the ``TRACE_`` prefix, for example
+    ``TRACE_DATABASE_URL`` or ``TRACE_MAX_CONCURRENT_REQUESTS``.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="TRACE_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        frozen=True,
+    )
+
+    # --- identity
+    app_name: str = "TRACE OSINT"
+    app_version: str = "0.1.0"
+    environment: Environment = "development"
+    debug: bool = False
+    api_prefix: str = "/api"
+
+    # --- persistence
+    database_url: str = "sqlite+aiosqlite:///./trace_osint.db"
+    database_echo: bool = False
+
+    # --- logging
+    log_level: LogLevel = "INFO"
+    log_format: LogFormat = "json"
+
+    # --- asynchronous engine limits (consumed by the engine in Phase 2)
+    max_concurrent_requests: int = Field(default=10, ge=1, le=25)
+    per_host_max_concurrent: int = Field(default=2, ge=1, le=10)
+    request_timeout_seconds: float = Field(default=12.0, gt=0, le=60)
+    connect_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+    max_response_bytes: int = Field(default=524_288, ge=1024)
+    user_agent: str = "TraceOSINT/0.1 (academic research project)"
+
+    # --- retry policy (consumed by the engine in Phase 2)
+    retry_max_attempts: int = Field(default=2, ge=0, le=5)
+    retry_base_backoff_seconds: float = Field(default=0.5, ge=0)
+    retry_max_backoff_seconds: float = Field(default=8.0, ge=0)
+    retry_statuses: list[int] = Field(default_factory=lambda: [429, 500, 502, 503, 504])
+
+    # --- investigation input rules
+    max_targets_per_investigation: int = Field(default=5, ge=1, le=20)
+    default_phone_region: str = "EG"
+    request_id_header: str = "X-Request-ID"
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _normalise_log_level(cls, value: object) -> object:
+        """Accept ``info`` as well as ``INFO`` from the environment."""
+        return str(value).upper()
+
+    @field_validator("database_url")
+    @classmethod
+    def _require_async_driver(cls, value: str) -> str:
+        """Reject synchronous DSNs, which cannot work with the async engine."""
+        allowed = ("sqlite+aiosqlite://", "postgresql+asyncpg://")
+        if not value.startswith(allowed):
+            raise ValueError(
+                f"database_url must use an async driver, one of {allowed}; got {value!r}"
+            )
+        return value
+
+    @field_validator("default_phone_region")
+    @classmethod
+    def _validate_region(cls, value: str) -> str:
+        """Phone region codes are two upper-case letters (ISO 3166-1 alpha-2)."""
+        region = value.strip().upper()
+        if len(region) != 2 or not region.isalpha():
+            raise ValueError(f"default_phone_region must be a two-letter country code, got {value!r}")
+        return region
+
+    @model_validator(mode="after")
+    def _check_consistency(self) -> "Settings":
+        """Cross-field rules that would otherwise fail silently at runtime."""
+        if self.retry_max_backoff_seconds < self.retry_base_backoff_seconds:
+            raise ValueError("retry_max_backoff_seconds must be >= retry_base_backoff_seconds")
+        if self.per_host_max_concurrent > self.max_concurrent_requests:
+            raise ValueError("per_host_max_concurrent cannot exceed max_concurrent_requests")
+        return self
+
+    @property
+    def is_sqlite(self) -> bool:
+        """Whether the configured database is SQLite."""
+        return self.database_url.startswith("sqlite")
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return the process-wide settings object (cached)."""
+    return Settings()

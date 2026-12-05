@@ -1,0 +1,266 @@
+{
+  "total_requests": 20,
+  "wall_seconds": 2.57,
+  "results": [
+    {
+      "platform": "GitHub",
+      "user": "torvalds",
+      "status": 200,
+      "final_url": "https://github.com/torvalds",
+      "bytes": 170888,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.3
+    },
+    {
+      "platform": "GitLab",
+      "user": "torvalds",
+      "status": 200,
+      "final_url": "https://gitlab.com/torvalds",
+      "bytes": 28212,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.42
+    },
+    {
+      "platform": "Reddit",
+      "user": "torvalds",
+      "status": 403,
+      "final_url": "https://www.reddit.com/user/torvalds/",
+      "bytes": 190238,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.11
+    },
+    {
+      "platform": "Instagram",
+      "user": "torvalds",
+      "status": 200,
+      "final_url": "https://www.instagram.com/accounts/login/?next=https://www.instagram.com/torvalds/&is_from_rle",
+      "bytes": 615359,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.36
+    },
+    {
+      "platform": "Pinterest",
+      "user": "torvalds",
+      "status": 200,
+      "final_url": "https://www.pinterest.com/torvalds/",
+      "bytes": 1445498,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.55
+    },
+    {
+      "platform": "Medium",
+      "user": "torvalds",
+      "status": 403,
+      "final_url": "https://medium.com/@torvalds",
+      "bytes": 5070,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.04
+    },
+    {
+      "platform": "TikTok",
+      "user": "torvalds",
+      "status": 200,
+      "final_url": "https://www.tiktok.com/@torvalds",
+      "bytes": 379962,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": true,
+        "has_user_token": true
+      },
+      "seconds": 1.51
+    },
+    {
+      "platform": "Twitch",
+      "user": "torvalds",
+      "status": 200,
+      "final_url": "https://www.twitch.tv/torvalds",
+      "bytes": 221840,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.07
+    },
+    {
+      "platform": "SoundCloud",
+      "user": "torvalds",
+      "status": 200,
+      "final_url": "https://soundcloud.com/torvalds",
+      "bytes": 124821,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.25
+    },
+    {
+      "platform": "YouTube",
+      "user": "torvalds",
+      "status": 404,
+      "final_url": "https://www.youtube.com/@torvalds",
+      "bytes": 755,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.11
+    },
+    {
+      "platform": "GitHub",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 404,
+      "final_url": "https://github.com/zzqnjqzgjoueosaew",
+      "bytes": 9,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.14
+    },
+    {
+      "platform": "GitLab",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 403,
+      "final_url": "https://gitlab.com/users/sign_in",
+      "bytes": 5098,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.32
+    },
+    {
+      "platform": "Reddit",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 403,
+      "final_url": "https://www.reddit.com/user/zzqnjqzgjoueosaew/",
+      "bytes": 190238,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.18
+    },
+    {
+      "platform": "Instagram",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 200,
+      "final_url": "https://www.instagram.com/accounts/login/?next=https://www.instagram.com/zzqnjqzgjoueosaew/&is_from_rle",
+      "bytes": 615370,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.43
+    },
+    {
+      "platform": "Pinterest",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 200,
+      "final_url": "https://www.pinterest.com/zzqnjqzgjoueosaew/",
+      "bytes": 1282545,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": true,
+        "has_user_token": true
+      },
+      "seconds": 0.58
+    },
+    {
+      "platform": "Medium",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 403,
+      "final_url": "https://medium.com/@zzqnjqzgjoueosaew",
+      "bytes": 5111,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": true
+      },
+      "seconds": 0.21
+    },
+    {
+      "platform": "TikTok",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 200,
+      "final_url": "https://www.tiktok.com/@zzqnjqzgjoueosaew",
+      "bytes": 379479,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": true,
+        "has_user_token": true
+      },
+      "seconds": 2.56
+    },
+    {
+      "platform": "Twitch",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 200,
+      "final_url": "https://www.twitch.tv/zzqnjqzgjoueosaew",
+      "bytes": 216719,
+      "markers": {
+        "login_wall": true,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.27
+    },
+    {
+      "platform": "SoundCloud",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 404,
+      "final_url": "https://soundcloud.com/zzqnjqzgjoueosaew",
+      "bytes": 81217,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.58
+    },
+    {
+      "platform": "YouTube",
+      "user": "zzqnjqzgjoueosaew",
+      "status": 404,
+      "final_url": "https://www.youtube.com/@zzqnjqzgjoueosaew",
+      "bytes": 755,
+      "markers": {
+        "login_wall": false,
+        "not_found_phrase": false,
+        "has_user_token": false
+      },
+      "seconds": 0.38
+    }
+  ]
+}

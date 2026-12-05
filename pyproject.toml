@@ -1,0 +1,16 @@
+[project]
+name = "trace-osint"
+version = "0.1.0"
+description = "TRACE OSINT - Digital Footprint Intelligence Platform (academic project)"
+requires-python = ">=3.11"
+license = { text = "Academic project" }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["integration: exercises the HTTP layer end to end"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

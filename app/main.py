@@ -1,0 +1,88 @@
+"""Application factory and process lifecycle.
+
+``create_app`` builds a fully wired FastAPI application from a settings
+object, which is what makes the app testable: a test passes its own settings
+pointing at a temporary database and gets an independent application.
+"""
+
+from __future__ import annotations
+
+import time
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+
+from fastapi import FastAPI
+
+from app import __version__
+from app.api.middleware import RequestContextMiddleware
+from app.api.routers import health, investigations
+from app.core.config import Settings, get_settings
+from app.core.errors import register_exception_handlers
+from app.core.logging import configure_logging, get_logger
+from app.db.session import Database
+
+DESCRIPTION = """
+TRACE OSINT is an asynchronous, passive-OSINT investigation service.
+
+Phase 1 provides the backend foundation: validated investigation intake, an
+asynchronous SQLite persistence layer, typed errors and structured logging.
+Platform scanning, email/phone analysis and reporting are delivered in later
+phases and are not simulated here.
+"""
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Build the application."""
+    resolved = settings or get_settings()
+    configure_logging(resolved.log_level, resolved.log_format)
+    logger = get_logger("app.main")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        """Create the schema on startup and dispose the engine on shutdown."""
+        database = Database(resolved.database_url, echo=resolved.database_echo)
+        app.state.db = database
+        app.state.started_at = time.monotonic()
+        await database.create_schema()
+        logger.info(
+            "application started",
+            extra={
+                "environment": resolved.environment,
+                "database_dialect": database.dialect,
+                "version": resolved.app_version,
+            },
+        )
+        try:
+            yield
+        finally:
+            await database.dispose()
+            logger.info("application stopped")
+
+    app = FastAPI(
+        title=resolved.app_name,
+        version=resolved.app_version or __version__,
+        description=DESCRIPTION,
+        lifespan=lifespan,
+        docs_url="/docs",
+        redoc_url=None,
+        openapi_url="/openapi.json",
+    )
+    app.add_middleware(RequestContextMiddleware, header_name=resolved.request_id_header)
+    register_exception_handlers(app)
+    app.include_router(health.router, prefix=resolved.api_prefix)
+    app.include_router(investigations.router, prefix=resolved.api_prefix)
+
+    @app.get("/", include_in_schema=False)
+    async def index() -> dict[str, str]:
+        """Tiny landing payload pointing at the API and its documentation."""
+        return {
+            "app": resolved.app_name,
+            "version": resolved.app_version,
+            "api": resolved.api_prefix,
+            "docs": "/docs",
+        }
+
+    return app
+
+
+app = create_app()

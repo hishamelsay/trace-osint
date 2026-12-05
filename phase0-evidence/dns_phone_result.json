@@ -1,0 +1,101 @@
+{
+  "dns": {
+    "gmail.com": {
+      "MX": {
+        "ok": true,
+        "count": 5,
+        "sample": [
+          "30 alt3.gmail-smtp-in.l.google.com.",
+          "40 alt4.gmail-smtp-in.l.google.com.",
+          "20 alt2.gmail-smtp-in.l.google.com."
+        ],
+        "seconds": 0.01
+      },
+      "TXT": {
+        "ok": true,
+        "count": 5,
+        "sample": [
+          "\"yahoo-verification-key=+eZwIPSgRxkAUzDtqT8Qhk+j4A1JF6V/wtGoyGTkELY=\"",
+          "\"v=spf1 redirect=_spf.google.com\"",
+          "\"yahoo-verification-key=dKYwfVbaxatmcXiXy6LDAxMRirqpOq5tj98iJv9qWVk=\""
+        ],
+        "seconds": 0.01
+      }
+    },
+    "proton.me": {
+      "MX": {
+        "ok": true,
+        "count": 2,
+        "sample": [
+          "10 mail.protonmail.ch.",
+          "20 mailsec.protonmail.ch."
+        ],
+        "seconds": 0.01
+      },
+      "TXT": {
+        "ok": true,
+        "count": 10,
+        "sample": [
+          "\"yandex-verification: 95a7888a0f987e6a\"",
+          "\"v=spf1 include:_spf.protonmail.ch ~all\"",
+          "\"linkedin-site-verification=01e79150-bf68-4e0c-ad04-822dc1015b3b\""
+        ],
+        "seconds": 0.07
+      }
+    },
+    "this-domain-should-not-exist-trace-xyz.invalid": {
+      "MX": {
+        "ok": false,
+        "error": "NXDOMAIN",
+        "seconds": 0.01
+      },
+      "TXT": {
+        "ok": false,
+        "error": "NXDOMAIN",
+        "seconds": 0.0
+      }
+    }
+  },
+  "phone": {
+    "+14155552671|None": {
+      "valid": true,
+      "possible": true,
+      "e164": "+14155552671",
+      "region": "US",
+      "carrier": "",
+      "geo": "San Francisco, CA",
+      "tz": [
+        "America/Los_Angeles"
+      ],
+      "line_type": "2"
+    },
+    "+201001234567|None": {
+      "valid": true,
+      "possible": true,
+      "e164": "+201001234567",
+      "region": "EG",
+      "carrier": "Vodafone",
+      "geo": "Egypt",
+      "tz": [
+        "Africa/Cairo"
+      ],
+      "line_type": "1"
+    },
+    "01001234567|EG": {
+      "valid": true,
+      "possible": true,
+      "e164": "+201001234567",
+      "region": "EG",
+      "carrier": "Vodafone",
+      "geo": "Egypt",
+      "tz": [
+        "Africa/Cairo"
+      ],
+      "line_type": "1"
+    },
+    "12|None": {
+      "error": "NumberParseException",
+      "detail": "(0) Missing or invalid default region."
+    }
+  }
+}
