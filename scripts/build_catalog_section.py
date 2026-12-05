@@ -33,11 +33,171 @@ OUT = ROOT / "phase3-evidence/phase36/catalog-section.md"
 
 TERMS = ROOT / "phase3-evidence/phase36/inputs/terms-findings.json"
 
-#: The recorded classification of each platform's terms. The class decides whether a
-#: platform is admitted, so it is data in the repository rather than a constant in this
-#: script: a reviewer can change one row and regenerate, and the counts follow.
-HELD_CLASSES = ("prohibits_outright", "credentialed_only", "heading_only")
-ADMITTED_CLASSES = ("no_clause_found", "restricts_excess_only")
+READS = ROOT / "phase3-evidence/phase36/inputs/clause-reads.json"
+
+#: The recorded classification of each platform's terms. The class says what the quoted
+#: clause does, so it is data in the repository rather than a constant in this script: a
+#: reviewer can change one row and regenerate, and the section follows. The hold on the
+#: platforms the user's terms question covers is recorded separately, in the same file,
+#: because the hold does not move when a class does.
+#:
+#: Words that make a quoted clause read as a volume or excess limit rather than an
+#: outright prohibition of automated access.
+VOLUME_WORDS = (
+    "excessive",
+    "excess",
+    "bulk",
+    "more request messages",
+    "than a human",
+    "rate limit",
+    "rate-limit",
+    "requests per",
+    "per hour",
+    "per day",
+    "quota",
+)
+#: Words that make a quoted clause read as a prohibition of automated access.
+AUTOMATION_WORDS = (
+    "automated",
+    "automatic",
+    "scrap",
+    "spider",
+    "crawl",
+    "robot",
+    "bot",
+    "harvest",
+    "data mining",
+    "data-mining",
+)
+#: Words that attach a condition to a prohibition, so the clause is not an outright one.
+CARVE_WORDS = (
+    "except",
+    "without",
+    "other than",
+    "unless",
+    "consent",
+    "permission",
+    "approval",
+)
+#: Classes that say the clause forbids the access this check would make. Only these may
+#: carry settles_access_question = true.
+SETTLING_CLASSES = (
+    "prohibits_automated_access",
+    "prohibits_without_permission",
+    "prohibits_automated_access_except_api",
+)
+
+
+def clause_text(quote: str) -> str:
+    """The quoted clause as one lowercased string, for the marker checks below."""
+    return " ".join(quote.lower().split())
+
+
+def has(text: str, words: tuple[str, ...]) -> bool:
+    return any(word in text for word in words)
+
+
+#: What each class claims about a quoted clause, as a check the generator can run. A class
+#: whose check fails is allowed only when the row carries a reviewer note saying why the
+#: text does not have that shape, so a class cannot be changed without someone writing the
+#: reason down. `does_not_govern` and `no_clause_found` are checked separately, because no
+#: marker list can establish them.
+RULES = {
+    "prohibits_automated_access": lambda t: has(t, AUTOMATION_WORDS)
+    and not has(t, VOLUME_WORDS)
+    and not has(t, CARVE_WORDS),
+    "prohibits_without_permission": lambda t: has(t, AUTOMATION_WORDS)
+    and has(t, CARVE_WORDS)
+    and not has(t, VOLUME_WORDS),
+    "prohibits_automated_access_except_api": lambda t: has(t, AUTOMATION_WORDS)
+    and has(t, ("except", "other than"))
+    and has(t, ("api", "interface")),
+    "restricts_to_published_interfaces": lambda t: has(t, ("interface", "api")),
+    "restricts_copying_and_use": lambda t: has(t, ("copying", "downloading", "storing")),
+    "requires_written_consent": lambda t: has(t, ("consent", "written permission")),
+    "restricts_volume": lambda t: has(t, VOLUME_WORDS),
+    "restricts_data_collection": lambda t: has(t, ("harvest", "collect")),
+    "restricts_purpose": lambda t: has(t, ("purpose",)),
+}
+
+
+def quote_for(name: str, row: dict, docs: dict, reads: dict) -> str:
+    """The clause quoted for a row, from the live read when there is one."""
+    if row.get("clause_source") == "live_read":
+        return " ".join((reads.get(name) or {}).get("quotes") or [])
+    if row.get("clause_source") == "capture":
+        return (docs[name].get("tos") or {}).get("quote") or ""
+    return ""
+
+
+def check_classification(
+    classified: dict[str, dict],
+    classes: dict[str, str],
+    docs: dict[str, dict],
+    reads: dict[str, dict],
+    hold: tuple[str, ...],
+) -> None:
+    """Refuse a classification the quoted clauses cannot support.
+
+    A regenerate-and-diff test catches a changed file, not a wrong one, so the class of
+    every row is checked against its own quoted sentence here. Where a marker check can
+    decide, it refuses the row outright; where it cannot, the row must carry a reviewer
+    note saying why, so a class cannot change without someone writing the reason down.
+    """
+    unknown_hold = sorted(set(hold) - set(classified))
+    if unknown_hold:
+        raise SystemExit(
+            "the hold list names platforms with no classification: " + ", ".join(unknown_hold)
+        )
+    # A class has to be something the quoted clause can support. Where a marker check can
+    # decide that, it runs here and refuses the row; where it cannot, the row has to carry
+    # a reviewer note, so a class can never change without someone writing down why. The
+    # test that compares the generated section to the committed one catches a changed file,
+    # not a wrong one, so this is the guard that has to hold.
+    for name, row in classified.items():
+        kind = row["class"]
+        note = (row.get("reviewer_note") or "").strip()
+        source = row.get("clause_source")
+        quote = quote_for(name, row, docs, reads)
+        if source not in (None, "live_read", "capture"):
+            raise SystemExit(f"{name}: unknown clause_source {source!r}")
+        if kind == "no_clause_found":
+            if source is not None or quote:
+                raise SystemExit(
+                    f"{name}: class no_clause_found but a clause is quoted; a row with a "
+                    "quoted clause cannot be classed as having found none"
+                )
+            continue
+        if not quote:
+            raise SystemExit(f"{name}: class {kind} but no clause is quoted for it")
+        text = clause_text(quote)
+        if has(text, VOLUME_WORDS) and kind in SETTLING_CLASSES:
+            raise SystemExit(
+                f"{name}: the quoted clause reads as a volume or excess limit, so it cannot "
+                f"be classed {kind}"
+            )
+        rule = RULES.get(kind)
+        if rule is not None and not rule(text) and not note:
+            raise SystemExit(
+                f"{name}: the quoted clause does not have the shape {kind} claims, and no "
+                "reviewer_note records why the class was chosen anyway"
+            )
+        if kind == "does_not_govern" and not note:
+            raise SystemExit(
+                f"{name}: class does_not_govern is a judgment about what the clause "
+                "addresses and needs a reviewer_note"
+            )
+        if row.get("settles_access_question") is None:
+            raise SystemExit(f"{name}: settles_access_question is not recorded")
+        if row["settles_access_question"] and kind not in SETTLING_CLASSES:
+            raise SystemExit(
+                f"{name}: class {kind} cannot settle whether this check is permitted"
+            )
+        if not row["settles_access_question"] and not note:
+            raise SystemExit(
+                f"{name}: the clause does not settle whether this check is permitted and no "
+                "reviewer_note says what it does say"
+            )
 
 
 def cell(text: object) -> str:
@@ -141,14 +301,18 @@ def main() -> None:
         if row["class"] not in classes:
             raise SystemExit(f"{name}: unknown class {row['class']!r}")
 
-    held = [v for v in verdicts if classified[v["platform"]]["class"] in HELD_CLASSES]
-    clean = [v for v in verdicts if classified[v["platform"]]["class"] in ADMITTED_CLASSES]
+    reads = load(READS)["rows"]
+    hold = tuple(terms.get("hold", {}).get("platforms") or ())
+    if not hold:
+        raise SystemExit("terms-findings.json records no hold list")
+    check_classification(classified, classes, docs, reads, hold)
+
+    held = [v for v in verdicts if v["platform"] in hold]
+    clean = [v for v in verdicts if v["platform"] not in hold]
     admitted = [v for v in clean if v["tier"] in ("A", "B")]
     held_on_shape = [v for v in clean if v["tier"] == "C"]
     excess_only = sorted(
-        v["platform"]
-        for v in verdicts
-        if classified[v["platform"]]["class"] == "restricts_excess_only"
+        v["platform"] for v in verdicts if classified[v["platform"]]["class"] == "restricts_volume"
     )
 
     lines: list[str] = []
@@ -169,7 +333,7 @@ def main() -> None:
     add("")
     add(
         f"Of the {len(verdicts)} platforms this wave documented, **{len(admitted)} are admitted**, "
-        f"{len(held)} are held out because their terms restrict automated access, and "
+        f"{len(held)} are held out pending the user's terms decision, and "
         f"{len(held_on_shape)} are held out on shape. The admitted count is what the rules leave "
         "standing, not a target."
     )
@@ -209,7 +373,7 @@ def main() -> None:
             rule = "**none published**: no charset or length rule was found"
         profile = (doc.get("profile_url") or {}).get("template")
         tos = doc.get("tos") or {}
-        terms = f"{tos.get('url')} - no automation clause found"
+        terms = f"{tos.get('url')} - {classes[classified[v['platform']]['class']]}"
         gaps = ", ".join(doc.get("gaps") or []) or "none"
         add(f"| {cell(v['platform'])} | {cell(rule)} | {cell(profile)} | {cell(terms)} | {cell(gaps)} |")
     add("")
@@ -225,78 +389,73 @@ def main() -> None:
         "their gaps named."
     )
     add("")
-    add("### Held out until the user answers: terms restrict automated access")
+    add("### Held out until the user answers: what each terms clause actually says")
     add("")
-    outright = [
-        v["platform"]
-        for v in held
-        if classified[v["platform"]]["class"] == "prohibits_outright"
-    ]
-    heading_only = [
-        v["platform"]
-        for v in held
-        if classified[v["platform"]]["class"] == "heading_only"
-    ]
-    credentialed = [
-        v["platform"]
-        for v in held
-        if classified[v["platform"]]["class"] == "credentialed_only"
-    ]
+    by_class: dict[str, list[str]] = {}
+    for v in held:
+        by_class.setdefault(classified[v["platform"]]["class"], []).append(v["platform"])
     clean_on_shape = len([v for v in held if v["tier"] in ("A", "B")])
+    tally = "; ".join(
+        f"{kind} {len(names)} ({', '.join(sorted(names))})"
+        for kind, names in ((k, by_class[k]) for k in classes if k in by_class)
+    )
+    settling = sum(len(by_class.get(kind, [])) for kind in SETTLING_CLASSES)
     add(
-        f"These {len(held)} platforms each publish a clause that restricts automated access; "
-        f"{clean_on_shape} of them also answered cleanly enough to be admitted on shape. "
-        f"**{len(outright)} prohibit automated access outright, {len(credentialed)} permit it only "
-        "through a credentialed official API with conditions a default run does not meet"
-        + (
-            f", and {len(heading_only)} is held out on a recorded section heading whose clause has "
-            "not been read."
-            if heading_only
-            else "."
-        )
-        + "** None of them is admitted until the user decides. The clause is quoted from the "
-        "recorded capture, with the page it came from; anything the capture elided is marked "
-        "outside the quotation, and the four carve-out documents that were read by hand are "
-        "recorded as a reading, not as a quotation."
+        f"These {len(held)} platforms are held out until the user answers, and the hold does not "
+        f"depend on the class: it was set by the user's open question, not by what the clauses "
+        f"say. {clean_on_shape} of them also answered cleanly enough that the terms are the only "
+        "thing holding them out. "
+        "The classes below were derived one row at a time from that row's own sentence, and only "
+        "a class a quoted clause can support is used. **"
+        f"{tally}.**"
+    )
+    add("")
+    add(
+        f"Only {settling} of the {len(held)} clauses prohibit the access this check would make. "
+        "The rest restrict something else - volume, copying, purpose, collection - or were read "
+        "and do not settle the question, and each of those rows records what its clause does say "
+        "instead. Nothing here is a legal opinion: it records the sentence and who read it."
     )
     add("")
     for v in sorted(held, key=lambda row: row["platform"]):
         name = v["platform"]
         doc = docs[name]
         tos = doc.get("tos") or {}
-        quote = tos.get("quote") or ""
-        parts = fragments(quote)
-        ref = clause_reference(quote)
+        row = classified[name]
+        kind = row["class"]
+        quote = quote_for(name, row, docs, reads)
         add(f"**{name}** (tier {v['tier']}) - {tos.get('url')}")
         add("")
-        kind = classified[name]["class"]
-        if kind == "heading_only":
-            heading = quote.split(";")[0]
-            heading = re.sub(r"^\d+\.\s*", "", heading)
-            heading = re.sub(r"\s*\(section heading\)$", "", heading)
-            add(
-                f"- The capture records a section heading, **\"{heading}\"**, and no operative "
-                "sentence. It is held out on the heading alone; the clause itself has not been "
-                "read."
-            )
-        else:
-            for part in parts:
-                # A fragment that already opens with a quotation mark keeps its own
-                # quoting; wrapping it again would show two marks that are not in the page.
+        if row.get("clause_source") == "live_read":
+            read_on = (reads.get(name) or {}).get("_read_on") or "2026-12-05"
+            add(f"- Read from the live page on {read_on}, quoted verbatim:")
+            for part in (reads.get(name) or {}).get("quotes") or []:
                 shown = part if part.startswith('"') else f'"{part}"'
-                add(f"- {shown}")
+                add(f"    - {shown}")
+        else:
+            add("- Quoted from the recorded capture (the live page could not be read in this pass):")
+            for part in fragments(quote):
+                shown = part if part.startswith('"') else f'"{part}"'
+                add(f"    - {shown}")
             if "..." in quote:
                 add(
-                    "- The recorded capture elides part of this sentence with \"...\"; only the "
-                    "text above was captured."
+                    "    - The capture elides part of this sentence with \"...\"; only the text "
+                    "above was captured."
                 )
+        ref = clause_reference(quote)
         if ref:
             add(f"- Recorded clause reference: {ref}.")
-        if kind != "heading_only":
-            add(f"- Held out: {classes[kind]}.")
-        if classified[name].get("note"):
-            add(f"- {classified[name]['note']}")
-        finding = classified[name].get("reviewer_reading")
+        add(f"- Class: `{kind}` - {classes[kind]}.")
+        if row["settles_access_question"]:
+            add(
+                "- Does the clause settle whether this check is permitted? Yes: it forbids the "
+                "access this check would make."
+            )
+        else:
+            add("- Does the clause settle whether this check is permitted? No.")
+        if row.get("reviewer_note"):
+            add(f"- Reviewer note: {row['reviewer_note']}")
+        finding = row.get("reviewer_reading")
         if finding:
             add(
                 f"- Read on 2026-12-05: {finding['documents']} (the reviewer's reading, not a "
@@ -305,24 +464,26 @@ def main() -> None:
             for item in finding["reading"]:
                 add(f"    - {item}")
             add(f"- The reading's verdict: {finding['verdict']}.")
+        read_note = (reads.get(name) or {}).get("_note")
+        if read_note and row.get("clause_source") == "live_read":
+            add(f"- Note on the read: {read_note}.")
         add("")
     add(
-        "A credentialed API path is possible later for the Stack Exchange sites in particular: "
-        "their terms set no restriction on purpose and impose no academic or commercial condition, "
-        "so a keyed client that attributes the network and honours the throttle would be a "
-        "different proposition from a keyless check. Nothing in this catalog uses it yet, and none "
-        "of the above is a legal opinion: it records what the pages say and who read them."
+        "A keyed client would be a different proposition for the Stack Exchange sites in "
+        "particular: their API terms set no restriction on purpose and impose no academic or "
+        "commercial condition, which is why their row is classed as a copying restriction rather "
+        "than a prohibition. Nothing in this catalog uses such a client yet."
     )
     add("")
     add("### Held out on shape: the bogus route answers the same as a missing account")
     add("")
     add(
-        "These three publish no automation clause, but a bogus route under the same API prefix "
-        "returns the same body as a missing account, so the shape cannot tell an absence from a "
-        "wrong URL. crates.io is here rather than in the terms list because its recorded clause "
-        "restricts excessive bulk activity, not automated access; its class is recorded as "
-        "`restricts_excess_only` in `terms-findings.json` and the script reads it from there."
-        if excess_only == ["crates.io"]
+        "These platforms are held out on shape, not on terms: a bogus route under the same API "
+        "prefix returns the same body as a missing account, so the shape cannot tell an absence "
+        "from a wrong URL. crates.io is here rather than in the terms list because its recorded "
+        "clause restricts excessive bulk activity rather than automated access; its class is "
+        "`restricts_volume` in `terms-findings.json` and the script reads it from there."
+        if "crates.io" in excess_only
         else "These platforms publish no automation clause but cannot tell an absence from a wrong "
         "URL."
     )
@@ -367,9 +528,8 @@ def main() -> None:
     OUT.write_text("\n".join(lines))
     print(
         f"admitted={len(admitted)} held={len(held)} "
-        f"(outright={len(outright)}, credentialed={len(credentialed)}, "
-        f"heading_only={len(heading_only)}) "
-        f"held_on_shape={len(held_on_shape)} excess_only={excess_only}"
+        + " ".join(f"{kind}={len(names)}" for kind, names in sorted(by_class.items()))
+        + f" held_on_shape={len(held_on_shape)} volume={excess_only}"
     )
     print(f"wrote {OUT} ({len(lines)} lines)")
 

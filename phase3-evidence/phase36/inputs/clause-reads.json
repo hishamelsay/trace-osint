@@ -1,0 +1,138 @@
+{
+  "_read_on": "2026-12-05",
+  "_note": "Clause text read from each platform's own terms page on 2026-12-05 with a plain HTTP fetch, captured verbatim. soundcloud is absent because its page answered with a browser-compatibility notice instead of the terms, so its clause stays as the earlier capture recorded it. A quote that came from the capture rather than this read is marked source=capture in terms-findings.json.",
+  "rows": {
+    "bitbucket": {
+      "file": "f3",
+      "url": "https://www.atlassian.com/legal/acceptable-use-policy",
+      "quotes": [
+        "Accessing or searching any part of our services by any means other than our publicly supported interfaces (for example, \u201cscraping\u201d)"
+      ],
+      "also": [
+        "Using our services to violate the privacy of others, including publishing or posting other people's private and confidential information without their express permission, collecting or gathering other people\u2019s personal information (including account names or information) from our services"
+      ]
+    },
+    "codewars": {
+      "file": "f8",
+      "url": "https://www.codewars.com/about/terms",
+      "quotes": [
+        "\u201cCrawls,\u201d \u201cscrapes,\u201d or \u201cspiders\u201d any page, data or portion of or relating to the Services or Content, including, for example, through the use of any robot, spider or other automatic device, process or means to access the Services for monitoring or copying any of the Content made available through the Services or for any other purpose;"
+      ]
+    },
+    "crates.io": {
+      "file": "f4",
+      "url": "https://crates.io/policies",
+      "quotes": [
+        "is using our servers for any form of excessive automated bulk activity, to place undue burden on our servers through automated means"
+      ],
+      "_note": "the page read stopped mid-sentence after this point, so the quotation stops here"
+    },
+    "dailymotion": {
+      "file": "f8",
+      "url": "https://www.dailymotion.com/legal/terms",
+      "quotes": [
+        "Access by means of automated processes is expressly prohibited without a prior written approval of Dailymotion."
+      ],
+      "also": [
+        "Access by means of automated processes (e.g. robots, botnets, scrapers, etc.) endangers the proper functioning of our Service, limits legitimate end-users\u2019 access to its features, causes financial prejudice and constitutes a security threat to various categories of our end-users."
+      ]
+    },
+    "deviantart": {
+      "file": "f8",
+      "url": "https://www.deviantart.com/about/policy/service/",
+      "quotes": [
+        "When a DeviantArt user does not consent to third party use of their Content for Artificial Intelligence Purposes, other users of the Service and third parties accessing the Site are prohibited from using such Content (labeled as \"noai\" and/or \"noimageai\") (i) to train an artificial intelligence system, (ii) as input into any previously trained artificial intelligence system, or (iii) to make available any derivative copy unless usage of that copy is subject to conditions at least as restrictive as those set out here.",
+        "Users acknowledge that by uploading Content to DeviantArt, third-parties may scrape or otherwise use their works without permission."
+      ],
+      "heading": "24. Data Scraping & Machine Learning Activities"
+    },
+    "dribbble": {
+      "file": "f4",
+      "url": "https://dribbble.com/terms",
+      "quotes": [
+        "Using any automated system, including without limitation \"robots,\" \"spiders,\" \"offline readers,\" etc., to access the Website or any Services in a manner that sends more request messages to the Dribbble servers than a human can reasonably produce in the same period of time by using a conventional online web browser (except that Dribbble grants the operators of public search engines revocable permission to use spiders to copy materials from our websites for the sole purpose of and solely to the extent necessary for creating publicly available searchable indices of the materials, but not caches or archives of such materials).",
+        "Collecting or harvesting any personally identifiable information or User information, including account names and emails, from the Website or any Services."
+      ],
+      "_note": "items 1, 2 and 7 of the prohibited-activities list; item 1 also forbids copying or scraping in any medium"
+    },
+    "flickr": {
+      "file": "f2",
+      "url": "https://www.flickr.com/help/terms",
+      "quotes": [
+        "scraping or otherwise using any data mining, robots or similar data gathering or extraction methods on or in connection with the Services;"
+      ]
+    },
+    "goodreads": {
+      "file": "f4",
+      "url": "https://www.goodreads.com/api/terms",
+      "quotes": [
+        "Not use the API to harvest or index Goodreads data without our explicit written consent."
+      ]
+    },
+    "itch.io": {
+      "file": "f2",
+      "url": "https://itch.io/docs/legal/terms",
+      "quotes": [
+        "Soliciting, harvesting or collecting information about others;"
+      ]
+    },
+    "kaggle": {
+      "file": "f2",
+      "url": "https://www.kaggle.com/terms",
+      "quotes": [
+        "\u201cCrawls,\u201d \u201cscrapes,\u201d or \u201cspiders\u201d any page, data, or portion of or relating to the Services or Content (through use of manual or automated means);"
+      ]
+    },
+    "serverfault": {
+      "file": "f3",
+      "url": "https://stackoverflow.com/legal/terms-of-service/public",
+      "quotes": [
+        "Any other downloading, copying, or storing of any public Network Content (other than Subscriber Content or content made available via the Stack Overflow API) for other than personal, noncommercial use is expressly prohibited without prior written permission from Stack Overflow or from the copyright holder identified in the copyright notice per the Creative Commons License."
+      ]
+    },
+    "spotify": {
+      "file": "f2",
+      "url": "https://developer.spotify.com/terms",
+      "quotes": [
+        "using any robot, spider, site search/retrieval application, or other tool to retrieve, duplicate, or index any portion of the Spotify Service or Spotify Content (which includes playlist data) or collect information about Spotify users for any unauthorized purpose;"
+      ]
+    },
+    "stackoverflow": {
+      "file": "f3",
+      "url": "https://stackoverflow.com/legal/terms-of-service/public",
+      "quotes": [
+        "Any other downloading, copying, or storing of any public Network Content (other than Subscriber Content or content made available via the Stack Overflow API) for other than personal, noncommercial use is expressly prohibited without prior written permission from Stack Overflow or from the copyright holder identified in the copyright notice per the Creative Commons License."
+      ]
+    },
+    "superuser": {
+      "file": "f3",
+      "url": "https://stackoverflow.com/legal/terms-of-service/public",
+      "quotes": [
+        "Any other downloading, copying, or storing of any public Network Content (other than Subscriber Content or content made available via the Stack Overflow API) for other than personal, noncommercial use is expressly prohibited without prior written permission from Stack Overflow or from the copyright holder identified in the copyright notice per the Creative Commons License."
+      ]
+    },
+    "tumblr": {
+      "file": "f3",
+      "url": "https://www.tumblr.com/policy/en/terms-of-service",
+      "quotes": [
+        "You may not, without express prior written permission, do any of the following while accessing or using the Services:",
+        "(c) access or search or attempt to access or search the Services by any means (automated or otherwise) other than through our currently available, published interfaces that are provided by Tumblr (and only pursuant to those terms and conditions) or unless permitted by Tumblr's robots.txt file or other robot exclusion mechanisms;",
+        "(d) scrape the Services, and particularly scrape Content (as defined below) from the Services;"
+      ]
+    },
+    "vimeo": {
+      "file": "f3",
+      "url": "https://vimeo.com/terms",
+      "quotes": [
+        "Access the Services using any automated means (such as robots, botnets, or scrapers) except (1) using our APIs, in accordance with our API License Addendum and the related documentation, (2) in the case of public search engines, in accordance with our robots.txt file; or (3) with our prior written permission;"
+      ]
+    },
+    "youtube": {
+      "file": "f3",
+      "url": "https://www.youtube.com/t/terms",
+      "quotes": [
+        "access the Service using any automated means (such as robots, botnets or scrapers) except (a) in the case of public search engines, in accordance with YouTube\u2019s robots.txt file; or (b) with YouTube\u2019s prior written permission;"
+      ]
+    }
+  }
+}

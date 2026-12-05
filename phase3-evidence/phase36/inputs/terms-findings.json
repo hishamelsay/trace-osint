@@ -1,140 +1,196 @@
 {
   "_recorded": "2026-12-05",
-  "_note": "How each platform's terms were classified, one row per platform in platform_docs-b3f6458a.json. The clause text itself is not copied here: the generator reads it from that file and checks that this row's terms_url matches it. 'reviewer_reading' is a summary of the documents named in it, written on 2026-12-05, and is not a quotation except where text is in quotes.",
+  "_note": "One row per platform in platform_docs-b3f6458a.json. The class says what the quoted clause does, and only a class a quoted clause can support is used. The quote itself is in clause-reads.json (read from the live page on 2026-12-05) or, where that page could not be read, in the documentation capture. reviewer_note is required wherever the clause does not settle whether this check is permitted, or wherever the class needed a judgment the text does not force.",
   "classes": {
-    "prohibits_outright": "the clause prohibits automated access outright",
-    "credentialed_only": "automated access is permitted only through a credentialed official API",
-    "heading_only": "the capture holds a section heading, not the operative clause",
-    "restricts_excess_only": "the clause restricts excessive bulk activity, not automated access",
+    "prohibits_automated_access": "the clause prohibits automated access, with no carve-out",
+    "prohibits_without_permission": "the clause prohibits automated access unless the platform has given prior written permission",
+    "prohibits_automated_access_except_api": "the clause prohibits automated access except through the platform's own APIs",
+    "restricts_to_published_interfaces": "the clause limits access to the platform's published interfaces",
+    "restricts_copying_and_use": "the clause restricts copying, downloading or storing public content rather than access",
+    "requires_written_consent": "the clause requires explicit written consent before the data may be harvested",
+    "restricts_volume": "the clause restricts excessive volume rather than automated access",
+    "restricts_data_collection": "the clause prohibits collecting information about people",
+    "restricts_purpose": "the clause restricts the purpose the data may be used for",
+    "does_not_govern": "the clause was read and addresses something other than this check",
     "no_clause_found": "no clause restricting automated access was found on the recorded terms page"
   },
   "rows": [
     {
       "platform": "bitbucket",
-      "class": "credentialed_only",
+      "class": "restricts_to_published_interfaces",
       "terms_url": "https://www.atlassian.com/legal/acceptable-use-policy",
       "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "The clause limits access to publicly supported interfaces and does not say whether an unauthenticated API call is one. A separate bullet also prohibits collecting other people's personal information, including account names.",
       "reviewer_reading": {
         "documents": "Bitbucket REST reference, Acceptable Use Policy",
         "reading": [
           "The REST reference publishes GET /2.0/users/{selected_user} and the anonymous rate limit is 60 requests per hour.",
-          "Nothing states that unauthenticated use is a publicly supported interface.",
-          "A separate acceptable-use bullet prohibits \"collecting or gathering other people's personal information (including account names or information)\"."
+          "Nothing states that unauthenticated use is a publicly supported interface."
         ],
-        "verdict": "ambiguous: an endpoint exists, but the permission is not stated"
+        "verdict": "the clause does not settle whether a keyless call counts as a publicly supported interface"
       }
     },
     {
       "platform": "bluesky",
       "class": "no_clause_found",
       "terms_url": "https://bsky.social/about/support/tos",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "codeforces",
       "class": "no_clause_found",
       "terms_url": "https://codeforces.com/terms",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "codewars",
-      "class": "prohibits_outright",
+      "class": "prohibits_automated_access",
       "terms_url": "https://www.codewars.com/about/terms",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": true,
+      "reviewer_note": "The earlier record dropped the quotation marks around each verb and cut the sentence at \"process or means\", which removed the part saying what is prohibited. The sentence was read from the live page on 2026-12-05 and is quoted in full."
     },
     {
       "platform": "crates.io",
-      "class": "restricts_excess_only",
+      "class": "restricts_volume",
       "terms_url": "https://crates.io/policies",
       "terms_status": "quote",
-      "note": "The recorded clause restricts excessive automated bulk activity, not automated access, so it does not put the platform out."
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "The clause restricts excessive automated bulk activity, not automated access, so it does not put the platform out."
     },
     {
       "platform": "dailymotion",
-      "class": "prohibits_outright",
+      "class": "prohibits_without_permission",
       "terms_url": "https://www.dailymotion.com/legal/terms",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": true,
+      "reviewer_note": "The earlier record quoted the preceding sentence, which says automated access endangers the service but prohibits nothing. The operative sentence is the next one, quoted here."
     },
     {
       "platform": "deviantart",
-      "class": "heading_only",
+      "class": "does_not_govern",
       "terms_url": "https://www.deviantart.com/about/policy/service/",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "Section 24 is about using Content labelled noai or noimageai to train AI systems, and it acknowledges that third parties may scrape; it does not address whether a username exists. Held on shape, not on terms."
     },
     {
       "platform": "dribbble",
-      "class": "prohibits_outright",
+      "class": "restricts_data_collection",
       "terms_url": "https://dribbble.com/terms",
       "terms_status": "quote",
-      "note": "The recorded clause is qualified by volume (more requests than a human can reasonably produce); it is held out as written."
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "The prohibited-activities list has three items that bear on this. Item 1 forbids copying, distributing or disclosing any part of the site in any medium, by automated or non-automated scraping. Item 2 is the volume limit - more request messages than a human can reasonably produce. Item 7 forbids collecting or harvesting user information, including account names and emails. The class follows item 7, because an existence check reads an account name; the list is not a volume limit alone."
     },
     {
       "platform": "exercism",
       "class": "no_clause_found",
       "terms_url": "N/A",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false,
+      "reviewer_note": "No terms page was recorded for exercism, so no clause could be read."
     },
     {
       "platform": "flickr",
-      "class": "prohibits_outright",
+      "class": "prohibits_automated_access",
       "terms_url": "https://www.flickr.com/help/terms",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": true
     },
     {
       "platform": "gitee",
       "class": "no_clause_found",
       "terms_url": "https://gitee.com/terms",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "goodreads",
-      "class": "credentialed_only",
+      "class": "requires_written_consent",
       "terms_url": "https://www.goodreads.com/api/terms",
       "terms_status": "quote",
-      "note": "The recorded clause is the API terms: harvesting or indexing requires explicit written consent."
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "The API terms require explicit written consent to harvest or index, and the API no longer issues keys, so that consent is not obtainable through it.",
+      "reviewer_reading": {
+        "documents": "Goodreads API terms",
+        "reading": [
+          "The API no longer issues new keys."
+        ],
+        "verdict": "the written consent the clause requires is not obtainable through the API"
+      }
     },
     {
       "platform": "hackerrank",
       "class": "no_clause_found",
       "terms_url": "https://www.hackerrank.com/terms-of-service",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "huggingface",
       "class": "no_clause_found",
       "terms_url": "https://huggingface.co/terms-of-service",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "itch.io",
-      "class": "prohibits_outright",
+      "class": "restricts_data_collection",
       "terms_url": "https://itch.io/docs/legal/terms",
       "terms_status": "quote",
-      "note": "The recorded text is one item of a prohibited-conduct list."
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "The clause prohibits soliciting, harvesting or collecting information about others. It says nothing about automated access, so it does not settle whether this check is permitted."
     },
     {
       "platform": "kaggle",
-      "class": "prohibits_outright",
+      "class": "prohibits_automated_access",
       "terms_url": "https://www.kaggle.com/terms",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": true
     },
     {
       "platform": "packagist",
       "class": "no_clause_found",
       "terms_url": "https://packagist.org/apidoc",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "rubygems",
       "class": "no_clause_found",
       "terms_url": "https://rubygems.org/policies/terms-of-service",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "serverfault",
-      "class": "credentialed_only",
+      "class": "restricts_copying_and_use",
       "terms_url": "https://stackoverflow.com/legal/terms-of-service/public",
       "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "Same clause as Stack Overflow: it restricts copying and use, not access.",
       "reviewer_reading": {
         "documents": "Stack Exchange API Terms of Use, Public Network Terms, throttle page",
         "reading": [
@@ -142,32 +198,43 @@
           "They require visual attribution to the Stack Exchange Network and incorporation of the Public Network Terms.",
           "The throttle page sets 30 requests per second per IP and a shared 10,000-per-day quota without an access_token."
         ],
-        "verdict": "no keyless existence lookup; a credentialed API path is possible later"
+        "verdict": "a keyless API call is throttled but not forbidden by these terms; a credentialed client is the documented route"
       }
     },
     {
       "platform": "soundcloud",
-      "class": "prohibits_outright",
+      "class": "prohibits_automated_access",
       "terms_url": "https://soundcloud.com/terms-of-use",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "capture",
+      "settles_access_question": true,
+      "reviewer_note": "The live page answered with a browser-compatibility notice instead of the terms on 2026-12-05, so this quote is the earlier capture's."
     },
     {
       "platform": "sourceforge",
       "class": "no_clause_found",
       "terms_url": "https://slashdotmedia.com/terms-of-use/",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "spotify",
-      "class": "prohibits_outright",
+      "class": "restricts_purpose",
       "terms_url": "https://developer.spotify.com/terms",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "The sentence is item 1 under \"Improper use\" in the Developer Terms and is qualified by \"for any unauthorized purpose\". It does not prohibit automated access by itself; what counts as authorized is set by the developer terms."
     },
     {
       "platform": "stackoverflow",
-      "class": "credentialed_only",
+      "class": "restricts_copying_and_use",
       "terms_url": "https://stackoverflow.com/legal/terms-of-service/public",
       "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "The clause restricts downloading, copying or storing public content outside the API and outside personal noncommercial use. It does not say whether an unauthenticated API call is permitted.",
       "reviewer_reading": {
         "documents": "Stack Exchange API Terms of Use, Public Network Terms, throttle page",
         "reading": [
@@ -175,14 +242,17 @@
           "They require visual attribution to the Stack Exchange Network and incorporation of the Public Network Terms.",
           "The throttle page sets 30 requests per second per IP and a shared 10,000-per-day quota without an access_token."
         ],
-        "verdict": "no keyless existence lookup; a credentialed API path is possible later"
+        "verdict": "a keyless API call is throttled but not forbidden by these terms; a credentialed client is the documented route"
       }
     },
     {
       "platform": "superuser",
-      "class": "credentialed_only",
+      "class": "restricts_copying_and_use",
       "terms_url": "https://stackoverflow.com/legal/terms-of-service/public",
       "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": false,
+      "reviewer_note": "Same clause as Stack Overflow: it restricts copying and use, not access.",
       "reviewer_reading": {
         "documents": "Stack Exchange API Terms of Use, Public Network Terms, throttle page",
         "reading": [
@@ -190,49 +260,81 @@
           "They require visual attribution to the Stack Exchange Network and incorporation of the Public Network Terms.",
           "The throttle page sets 30 requests per second per IP and a shared 10,000-per-day quota without an access_token."
         ],
-        "verdict": "no keyless existence lookup; a credentialed API path is possible later"
+        "verdict": "a keyless API call is throttled but not forbidden by these terms; a credentialed client is the documented route"
       }
     },
     {
       "platform": "tumblr",
-      "class": "credentialed_only",
+      "class": "prohibits_without_permission",
       "terms_url": "https://www.tumblr.com/policy/en/terms-of-service",
       "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": true,
+      "reviewer_note": "Clause (d) prohibits scraping under a \"without express prior written permission\" preamble, and clause (c) limits access to the published interfaces.",
       "reviewer_reading": {
-        "documents": "Tumblr API agreement, Terms of Service",
+        "documents": "Tumblr API License Agreement",
         "reading": [
           "The API agreement requires an API key.",
-          "Clause (d) prohibits scraping with no carve-out.",
           "API agreement section 9 bars enabling anyone to \"investigate, track, monitor, surveil, profile\" users."
         ],
-        "verdict": "no keyless existence lookup"
+        "verdict": "the interface carve-out needs an API key"
       }
     },
     {
       "platform": "vimeo",
-      "class": "credentialed_only",
+      "class": "prohibits_automated_access_except_api",
       "terms_url": "https://vimeo.com/terms",
       "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": true,
+      "reviewer_note": "The carve-out is its own APIs under the API License Addendum, which the addendum ties to an eligible account and credentials.",
       "reviewer_reading": {
-        "documents": "Vimeo Developer Addendum",
+        "documents": "Vimeo API License Addendum",
         "reading": [
-          "The Developer Addendum requires an eligible account and credentials.",
+          "The Addendum requires an eligible account and credentials.",
           "Addendum 4.1 forbids using the data for profiling or data mining."
         ],
-        "verdict": "no keyless existence lookup"
+        "verdict": "the API carve-out is real but needs credentials and conditions this run does not meet"
       }
     },
     {
       "platform": "write.as",
       "class": "no_clause_found",
       "terms_url": "https://write.as/guidelines",
-      "terms_status": "no_automation_clause_found"
+      "terms_status": "no_automation_clause_found",
+      "clause_source": null,
+      "settles_access_question": false
     },
     {
       "platform": "youtube",
-      "class": "prohibits_outright",
+      "class": "prohibits_without_permission",
       "terms_url": "https://www.youtube.com/t/terms",
-      "terms_status": "quote"
+      "terms_status": "quote",
+      "clause_source": "live_read",
+      "settles_access_question": true,
+      "reviewer_note": "The carve-outs are public search engines and YouTube's prior written permission; this sentence has no API carve-out."
     }
-  ]
+  ],
+  "hold": {
+    "_note": "The platforms the user's terms question covers. The hold is recorded here rather than derived from the class, because the hold was set by the user's open question and does not move when a class does.",
+    "platforms": [
+      "bitbucket",
+      "codewars",
+      "dailymotion",
+      "deviantart",
+      "dribbble",
+      "flickr",
+      "goodreads",
+      "itch.io",
+      "kaggle",
+      "serverfault",
+      "soundcloud",
+      "spotify",
+      "stackoverflow",
+      "superuser",
+      "tumblr",
+      "vimeo",
+      "youtube"
+    ]
+  }
 }
