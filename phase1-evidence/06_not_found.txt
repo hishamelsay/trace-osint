@@ -1,0 +1,8 @@
+HTTP/1.1 404 Not Found
+date: Sat, 05 Dec 2026 01:08:19 GMT
+server: uvicorn
+content-length: 175
+content-type: application/json
+x-request-id: c6bce438bc6f4f9f9e575022b4776ef4
+
+{"error":{"code":"not_found","message":"investigation 'does-not-exist' was not found.","request_id":"c6bce438bc6f4f9f9e575022b4776ef4","details":{"resource":"investigation"}}}

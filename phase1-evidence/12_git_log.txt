@@ -1,0 +1,64 @@
+58dc2c3 Phase 1: backend foundation
+ .env.example                               |  36 +++
+ .gitignore                                 |  13 +
+ README.md                                  |  84 ++++++
+ app/__init__.py                            |   8 +
+ app/api/__init__.py                        |   1 +
+ app/api/deps.py                            |  52 ++++
+ app/api/middleware.py                      |  58 ++++
+ app/api/routers/__init__.py                |   1 +
+ app/api/routers/health.py                  |  53 ++++
+ app/api/routers/investigations.py          |  96 +++++++
+ app/api/schemas.py                         | 240 ++++++++++++++++
+ app/core/__init__.py                       |   1 +
+ app/core/config.py                         | 117 ++++++++
+ app/core/errors.py                         | 158 +++++++++++
+ app/core/identifiers.py                    | 120 ++++++++
+ app/core/logging.py                        | 127 +++++++++
+ app/core/states.py                         |  94 +++++++
+ app/db/__init__.py                         |   1 +
+ app/db/base.py                             |  40 +++
+ app/db/models.py                           | 177 ++++++++++++
+ app/db/repositories/__init__.py            |   6 +
+ app/db/repositories/findings.py            | 115 ++++++++
+ app/db/repositories/investigations.py      |  92 ++++++
+ app/db/session.py                          |  95 +++++++
+ app/main.py                                |  88 ++++++
+ docs/api.md                                |  73 +++++
+ docs/architecture.md                       |  66 +++++
+ docs/decisions.md                          |  42 +++
+ phase0-evidence/async_username_result.json | 266 ++++++++++++++++++
+ phase0-evidence/build_report.py            |  66 +++++
+ phase0-evidence/dns_phone_result.json      | 101 +++++++
+ phase0-evidence/probe_async_username.py    |  49 ++++
+ phase0-evidence/probe_browser.png          | Bin 0 -> 14549 bytes
+ phase0-evidence/probe_browser.py           |  21 ++
+ phase0-evidence/probe_db.py                |  40 +++
+ phase0-evidence/probe_dns_phone.py         |  37 +++
+ phase0-evidence/probe_report.html          |   8 +
+ phase0-evidence/probe_report.pdf           |  99 +++++++
+ phase0-evidence/probe_report_p1-1.png      | Bin 0 -> 32321 bytes
+ phase0-evidence/probe_reporting.py         |  50 ++++
+ phase0-evidence/probe_web_app.py           |  23 ++
+ phase0-evidence/rpt_common.py              | 224 +++++++++++++++
+ phase0-evidence/rpt_part1.py               | 147 ++++++++++
+ phase0-evidence/rpt_part2.py               | 337 ++++++++++++++++++++++
+ phase0-evidence/rpt_part3.py               | 208 ++++++++++++++
+ phase0-evidence/rpt_part4.py               | 207 ++++++++++++++
+ phase0-evidence/rpt_part5.py               | 104 +++++++
+ phase0-evidence/uvicorn.log                |   0
+ pyproject.toml                             |  16 ++
+ reports/TRACE_OSINT_Phase0_Report.pdf      | 438 +++++++++++++++++++++++++++++
+ reports/TRACE_OSINT_phase0_snapshot.tar.gz | Bin 0 -> 208819 bytes
+ requirements-dev.txt                       |   5 +
+ requirements.txt                           |  15 +
+ scripts/dev.sh                             |   6 +
+ tests/__init__.py                          |   1 +
+ tests/conftest.py                          |  65 +++++
+ tests/test_errors.py                       |  69 +++++
+ tests/test_health.py                       |  50 ++++
+ tests/test_investigations.py               |  89 ++++++
+ tests/test_repositories.py                 | 138 +++++++++
+ tests/test_states.py                       |  50 ++++
+ tests/test_target_validation.py            | 117 ++++++++
+ 62 files changed, 5100 insertions(+)

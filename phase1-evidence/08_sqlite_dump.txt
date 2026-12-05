@@ -1,0 +1,41 @@
+tables: findings, investigations, sources, targets
+
+-- investigations: 1 row(s)
+  [1]
+      id                 = 6a1cf9431eac4726b4f04d2770f42d41
+      label              = phase-1 acceptance
+      status             = pending
+      started_at         = 
+      completed_at       = 
+      notes              = 
+      created_at         = 2026-12-05 01:08:19.644894
+      updated_at         = 2026-12-05 01:08:19.644900
+
+-- targets: 3 row(s)
+  [1]
+      id                 = 1
+      investigation_id   = 6a1cf9431eac4726b4f04d2770f42d41
+      kind               = username
+      value              = Torvalds
+      created_at         = 2026-12-05 01:08:19.646313
+      updated_at         = 2026-12-05 01:08:19.646317
+  [2]
+      id                 = 2
+      investigation_id   = 6a1cf9431eac4726b4f04d2770f42d41
+      kind               = email
+      value              = person@example.com
+      created_at         = 2026-12-05 01:08:19.646318
+      updated_at         = 2026-12-05 01:08:19.646318
+  [3]
+      id                 = 3
+      investigation_id   = 6a1cf9431eac4726b4f04d2770f42d41
+      kind               = phone
+      value              = +201001234567
+      created_at         = 2026-12-05 01:08:19.646318
+      updated_at         = 2026-12-05 01:08:19.646319
+
+-- sources: 0 row(s)
+
+-- findings: 0 row(s)
+
+note: this dump uses its own sqlite3 connection, whose foreign_keys pragma is off by default; the application engine enables it per connection (see 10_foreign_keys.txt).

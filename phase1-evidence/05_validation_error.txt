@@ -1,0 +1,8 @@
+HTTP/1.1 422 Unprocessable Entity
+date: Sat, 05 Dec 2026 01:08:19 GMT
+server: uvicorn
+content-length: 372
+content-type: application/json
+x-request-id: 76673ab95698431292705e4a2b7c0d84
+
+{"error":{"code":"validation_error","message":"One or more fields are invalid.","request_id":"76673ab95698431292705e4a2b7c0d84","details":[{"field":"targets.0.value","message":"Value error, username must be between 3 and 32 characters","type":"value_error"},{"field":"targets.1.value","message":"Value error, An email address must have an @-sign.","type":"value_error"}]}}
