@@ -284,3 +284,46 @@ page that shows "how many sites" must show `admitted` from this route: a number 
 template would be a claim the code cannot support the moment a platform is added,
 disabled or held. A platform the catalog holds back is not registered at all, so it
 does not appear here.
+
+## Scan adapter (2026-12-05)
+
+The incoming frontend was built against a different backend: one target per request,
+its own field names, its own error body. `POST /api/scan` and `GET /api/scan/{id}`
+map that contract onto this one. They own no rules: a scan is an investigation, and
+every number is read from the same rows the rest of the API reports.
+
+```console
+$ curl -s -X POST http://127.0.0.1:8000/api/scan -H 'content-type: application/json' -d '{"target": "octocat"}'
+{"id": "inv_...", "kind": "username"}          # 202
+```
+
+- `state` is `running`, `done` or `error`. A cancelled or failed run is `error` with a
+  sentence in `error`, because `done` would be a lie and `running` would hang the
+  screen. `found` and the per-result `level` are computed server-side.
+- `results[].status` is `found`, `not_found` or `unknown`. A rate limit or a transport
+  error is `unknown` with the reason in `note`, never `not_found`.
+- `phone` is present only for a phone scan, and carries libphonenumber offline
+  metadata with its `disclaimer` (Decision B). It is reference data, not a live check.
+- `also_local` and `internetdb` are refused with a 400 sentence when true: this build
+  has neither, and ignoring a switch the user turned on would be worse than refusing.
+- `consent` is accepted and not recorded. The gate needs the interface's own refusal
+  sentence and a defined field before anything is stored.
+- Absent on purpose, not null and not zero: `score`, `identity`, `email`,
+  `phone_external`, `derived_username`. See Decision AA.
+
+### Streaming events, for the frontend
+
+The live stream is Server-Sent Events at `GET /api/investigations/{id}/events`. It is
+advisory: the queue is bounded and events can be dropped, so a client must re-read the
+progress route after `done` and on reconnect.
+
+| event | payload |
+| --- | --- |
+| `snapshot` | the full `ProgressOut` at subscribe time |
+| `progress` | the same shape, updated counters, `current_source` |
+| `done` | the terminal `ProgressOut`; the stream then closes |
+| `heartbeat` | keep-alive comment |
+
+There is no per-result event yet: the counters are authoritative and the named rows
+come from `GET /api/investigations/{id}/tasks` or `GET /api/scan/{id}`. A WebSocket is
+not provided and is not planned; the frontend should consume SSE.

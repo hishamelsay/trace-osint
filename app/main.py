@@ -17,7 +17,7 @@ from fastapi import FastAPI
 
 from app import __version__
 from app.api.middleware import RequestContextMiddleware
-from app.api.routers import audit, health, investigations, observations, sources
+from app.api.routers import audit, health, investigations, observations, scan, sources
 from app.collectors.bootstrap import register_catalog_sources
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
@@ -132,6 +132,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(observations.router, prefix=resolved.api_prefix)
     app.include_router(investigations.router, prefix=resolved.api_prefix)
     app.include_router(sources.router, prefix=resolved.api_prefix)
+    app.include_router(scan.router, prefix=resolved.api_prefix)
 
     # The server-rendered pages and their one stylesheet. They read the same
     # repositories as the API, so a page cannot show what the API would not report.

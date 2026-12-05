@@ -143,6 +143,7 @@ class EngineTaskRepository:
                 Target.kind,
                 Target.value,
                 Source.name,
+                Source.category,
                 EngineTask.status,
                 EngineTask.http_status,
                 EngineTask.error,
@@ -158,13 +159,15 @@ class EngineTaskRepository:
             {
                 "target": {"kind": kind, "value": value},
                 "source": name,
+                "category": category,
                 "status": status,
                 "http_status": http_status,
                 "error": error,
                 "finding_state": finding_state,
                 "attempts": attempts,
             }
-            for kind, value, name, status, http_status, error, finding_state, attempts in rows.all()
+            for kind, value, name, category, status, http_status, error, finding_state, attempts
+            in rows.all()
         ]
 
     async def insert_pending(

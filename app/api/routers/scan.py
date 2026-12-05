@@ -1,0 +1,211 @@
+"""A compatibility adapter for the frontend's scan contract (2026-12-05).
+
+The incoming design was built against a different backend: one target per request,
+its own field names, and its own error body. Rather than bend this API to an older
+contract or make the frontend relearn ours, this module maps one onto the other. It
+owns no state and no rules: a scan is an investigation, and every number here is
+read from the same rows the rest of the API reports.
+
+What this adapter deliberately does not carry: an exposure score, an identity block,
+email-group findings, breach data, subdomains and internetdb. Those are declined or
+deferred in Decision AA, and they are absent from the response rather than null or
+zero, because a zero is an answer this system cannot give.
+
+Two open items, both recorded rather than guessed:
+* ``consent`` is accepted and not recorded. The gate needs the exact sentence the
+  interface shows when consent is refused, and the field needs defining before
+  anything is stored. Until then this adapter does not claim a consent it did not
+  check.
+* ``also_local`` and ``internetdb`` are refused explicitly when true. This build has
+  no local checks and no internetdb lookup, and silently ignoring a switch the user
+  turned on would be the worst of the three options.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from app.api.deps import (
+    EngineDep,
+    EngineTaskRepoDep,
+    InvestigationRepoDep,
+    SettingsDep,
+    SourceRepoDep,
+)
+from app.api.schemas import TargetIn
+from app.api.validation import normalise_targets
+from app.core.errors import AppError, NotFoundError
+from app.core.identifiers import describe_number
+from app.core.states import FindingState, InvestigationStatus
+
+router = APIRouter(prefix="/scan", tags=["scan"])
+
+#: Finding state -> the level the interface colours a row with. The state itself is
+#: still sent: the level only reinforces it, and a projector washes colour out.
+LEVELS = {
+    FindingState.FOUND: "ok",
+    FindingState.NOT_FOUND: "info",
+    FindingState.UNKNOWN: "warn",
+    FindingState.RATE_LIMITED: "bad",
+    FindingState.ERROR: "bad",
+}
+
+#: Our lifecycle -> his three words. Anything unfinished is "running", which is what
+#: his client treats as "not finished"; a failure or a stop is an error with a
+#: sentence, because "done" would be a lie and "running" would hang the screen.
+STATES = {
+    InvestigationStatus.PENDING.value: "running",
+    InvestigationStatus.RUNNING.value: "running",
+    InvestigationStatus.COMPLETED.value: "done",
+    InvestigationStatus.FAILED.value: "error",
+    InvestigationStatus.CANCELLED.value: "error",
+}
+
+FINISHED_TASK_STATUSES = {"completed", "failed", "cancelled", "interrupted"}
+
+
+class ScanStartIn(BaseModel):
+    """One target, in the shape the interface posts."""
+
+    target: str = Field(min_length=1)
+    consent: bool | None = Field(
+        default=None,
+        description=(
+            "Accepted and not recorded yet: the consent gate needs the interface's own "
+            "refusal sentence and a defined field before anything is stored."
+        ),
+    )
+    also_local: bool = False
+    internetdb: bool = False
+
+
+class ScanStartOut(BaseModel):
+    """What the interface needs to open its progress screen."""
+
+    id: str
+    kind: str
+
+
+def _refuse(sentence: str, status_code: int = 400) -> JSONResponse:
+    """His error shape: one plain sentence, no envelope."""
+    return JSONResponse(status_code=status_code, content={"error": sentence})
+
+
+def infer_kind(target: str) -> str:
+    """Guess the kind of one identifier the way a person reading it would."""
+    text = target.strip()
+    if "@" in text:
+        return "email"
+    digits = sum(character.isdigit() for character in text)
+    if text.startswith("+") or digits >= 7:
+        return "phone"
+    return "username"
+
+
+@router.post("", status_code=202, response_model=ScanStartOut)
+async def start_scan(
+    body: ScanStartIn,
+    repository: InvestigationRepoDep,
+    sources: SourceRepoDep,
+    settings: SettingsDep,
+) -> Any:
+    """Start a scan of one identifier against every admitted platform."""
+    if body.also_local:
+        return _refuse(
+            "This build has no local checks, so also_local cannot be honoured. "
+            "Run the scan without it."
+        )
+    if body.internetdb:
+        return _refuse(
+            "This build has no internetdb lookup, so internetdb cannot be honoured. "
+            "Run the scan without it."
+        )
+    kind = infer_kind(body.target)
+    try:
+        targets = normalise_targets([TargetIn(kind=kind, value=body.target)], settings)
+    except AppError as error:
+        return _refuse(error.message)
+
+    investigation = await repository.create(targets)
+    return JSONResponse(
+        status_code=202, content={"id": investigation.id, "kind": targets[0].kind.value}
+    )
+
+
+@router.get("/{scan_id}")
+async def read_scan(
+    scan_id: str,
+    repository: InvestigationRepoDep,
+    tasks: EngineTaskRepoDep,
+    engine: EngineDep,
+    sources: SourceRepoDep,
+) -> Any:
+    """One scan in the shape the interface renders, or a 404 sentence."""
+    investigation = await repository.get(scan_id)
+    if investigation is None:
+        return _refuse("That scan does not exist, or it has expired.", status_code=404)
+
+    rows = await tasks.list_with_names(scan_id)
+    findings = {
+        (finding.source.name, finding.target.value): finding
+        for finding in investigation.findings
+        if finding.source is not None
+    }
+    try:
+        progress = (await engine.progress(scan_id)).to_dict()
+    except Exception:  # noqa: BLE001 - the scan view must answer even if the engine cannot
+        progress = None
+
+    results = []
+    for row in rows:
+        finding = findings.get((row["source"], row["target"]["value"]))
+        state = FindingState(finding.state) if finding is not None else None
+        status_word = (
+            {FindingState.FOUND: "found", FindingState.NOT_FOUND: "not_found"}.get(state, "unknown")
+            if state is not None
+            else "unknown"
+        )
+        results.append(
+            {
+                "name": row["source"],
+                "cat": row["category"],
+                "status": status_word,
+                "url": finding.public_url if finding is not None else None,
+                "note": (finding.evidence_summary if finding is not None else row["error"]) or "",
+                "origin": row["target"]["kind"],
+                "level": LEVELS.get(state, "warn") if state is not None else "warn",
+            }
+        )
+
+    state_word = STATES.get(investigation.status, "running")
+    payload: dict[str, Any] = {
+        "id": investigation.id,
+        "kind": investigation.targets[0].kind if investigation.targets else "username",
+        "target": investigation.targets[0].value if investigation.targets else "",
+        "state": state_word,
+        "total": len(rows),
+        "done": sum(1 for row in rows if row["status"] in FINISHED_TASK_STATUSES),
+        "results": results,
+        "found": sum(1 for result in results if result["status"] == "found"),
+        "error": None,
+    }
+    if state_word == "error":
+        payload["error"] = (
+            "The run was cancelled before it finished, so these results are a lower bound."
+            if investigation.status == InvestigationStatus.CANCELLED.value
+            else "The run failed before it finished, so these results are a lower bound."
+        )
+    if progress is not None:
+        # The engine's own counts travel too: his client must not have to recompute a
+        # total from a list it may have received in pieces.
+        payload["skipped_pairs"] = progress.get("skipped_pairs")
+        payload["not_asked"] = progress.get("not_asked_targets")
+
+    if payload["kind"] == "phone" and payload["target"]:
+        payload["phone"] = describe_number(payload["target"])
+
+    return JSONResponse(status_code=200, content=payload)
