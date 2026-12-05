@@ -1,0 +1,744 @@
+{
+ "collected": "2026-12-05",
+ "rows": [
+  {
+   "platform": "bitbucket",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://support.atlassian.com/bitbucket-cloud/docs/change-a-workspace-id/",
+    "rule": "Workspace ID can only contain lowercase letters with no spaces or special characters (page wording; legacy usernames may differ)",
+    "length": null,
+    "charset": "lowercase letters"
+   },
+   "keyed_by": "workspace ID (slug); API also exposes uuid/account_id",
+   "tos": {
+    "url": "https://www.atlassian.com/legal/acceptable-use-policy",
+    "quote": "Accessing or searching any part of our services by any means other than our publicly supported interfaces (for example, \"scraping\")",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "bitbucket.org/<workspace_ID>/ (shown for repo paths; no profile page template stated)",
+    "doc_url": "https://developer.atlassian.com/cloud/bitbucket/rest/intro/",
+    "status": "partial"
+   },
+   "note": "Same AUP also says: no robots/spiders sending more requests than a human could. Length bounds not published.",
+   "coverage": "partial",
+   "gaps": [
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "bluesky",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://atproto.com/specs/handle",
+    "rule": "DNS-hostname form; ASCII a-z 0-9 hyphen per label, labels separated by dots, no leading/trailing dot; handles are mutable",
+    "length": "max 253 total, each label 1-63",
+    "charset": "a-z 0-9 - ."
+   },
+   "keyed_by": "DID (handle is mutable alias)",
+   "tos": {
+    "url": "https://bsky.social/about/support/tos",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "ToS read in full fetch: no statement on automated requests or scraping. docs.bsky.app rate-limit page fetch failed (empty). Provider may impose shorter limits.",
+   "coverage": "partial",
+   "gaps": [
+    "tos_quote",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "codeforces",
+   "handle": {
+    "status": "partial",
+    "doc_url": null,
+    "rule": "No charset/length rule published; register page says handle is the username and can be changed once in first 7 days",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "handle",
+   "tos": {
+    "url": "https://codeforces.com/terms",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": "codeforces.com/profile/<handle>",
+    "doc_url": "https://mirror.codeforces.com/blog/entry/12520 (example link seen in a search result, not a spec)",
+    "status": "documented"
+   },
+   "note": "ToS restrictions list only generic harm/access-impact items. API doc https://codeforces.com/apiHelp: 'API may be requested at most 1 time per two seconds'.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "tos_quote"
+   ]
+  },
+  {
+   "platform": "codewars",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username (API accepts username or id)",
+   "tos": {
+    "url": "https://www.codewars.com/about/terms",
+    "quote": "Crawls, scrapes, or spiders any page, data or portion of or relating to the Services or Content, including, for example, through the use of any robot, spider or other automatic device, process or means",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "codewars.com/users/<username>",
+    "doc_url": "https://dev.codewars.com/ (example http://www.codewars.com/users/xDranik)",
+    "status": "documented"
+   },
+   "note": "No handle rule published in pages read.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule"
+   ]
+  },
+  {
+   "platform": "dailymotion",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://faq.dailymotion.com/hc/en-us/articles/5762974862098-Create-and-manage-your-username",
+    "rule": "Start with an alphanumeric character; authorized characters are lowercase letters and numbers; changing username changes profile URL; one change per 7 days",
+    "length": "3-27",
+    "charset": "a-z 0-9"
+   },
+   "keyed_by": "username in URL; API uses unique profile id",
+   "tos": {
+    "url": "https://www.dailymotion.com/legal/terms",
+    "quote": "Access by means of automated processes (e.g. robots, botnets, scrapers, etc.) endangers the proper functioning of our Service ... (clause 2.6)",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Profile URL changes with username per the FAQ, but the exact template is not printed.",
+   "coverage": "partial",
+   "gaps": [
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "gitee",
+   "handle": {
+    "status": "partial",
+    "doc_url": "https://help.gitee.com/account/personal-namespace-settings",
+    "rule": "Personal space address (URL slug) is unique, changeable once. No charset/length stated on that page.",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "personal space address (slug)",
+   "tos": {
+    "url": "https://gitee.com/terms",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": "https://gitee.com/XXX",
+    "doc_url": "https://help.gitee.com/account/personal-namespace-settings",
+    "status": "documented"
+   },
+   "note": "Chinese ToS read: no scraping or automated-access clause found. Repo-name rule (2-191 chars) exists but is not a user rule.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "tos_quote"
+   ]
+  },
+  {
+   "platform": "huggingface",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username (case-insensitive per forum thread, not official doc)",
+   "tos": {
+    "url": "https://huggingface.co/terms-of-service",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "No handle rule found in official docs. ToS read in fetch: no automated-access or scraping clause found.",
+   "coverage": "none",
+   "gaps": [
+    "handle_rule",
+    "tos_quote",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "rubygems",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "handle",
+   "tos": {
+    "url": "https://rubygems.org/policies/terms-of-service",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": "rubygems.org/profiles/<handle>",
+    "doc_url": "https://rubygems.org/profiles/qrush (live page seen in search result)",
+    "status": "documented"
+   },
+   "note": "ToS: no automated-access clause found. API guide https://guides.rubygems.org/rubygems-org-api/ read, no handle rule.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "tos_quote"
+   ]
+  },
+  {
+   "platform": "stackoverflow",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://meta.stackoverflow.com/questions/309146/why-are-user-links-stackoverflow-com-users-id-username",
+    "rule": "Profile keyed by numeric user id; trailing name segment is cosmetic. Display-name charset/length not read.",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "numeric user id",
+   "tos": {
+    "url": "https://stackoverflow.com/legal/terms-of-service/public",
+    "quote": "Any other downloading, copying, or storing of any public Network Content (other than Subscriber Content or content made available via the Stack Overflow API) for other than personal, noncommercial use is expressly prohibited without prior written permission from Stack Overflow or from the copyright holder",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "stackoverflow.com/users/<user_id>/<user_name>",
+    "doc_url": "https://meta.stackoverflow.com/questions/309146/why-are-user-links-stackoverflow-com-users-id-username (search-result excerpt)",
+    "status": "documented"
+   },
+   "note": "Polling at a rate faster than once a minute (for semantically identical requests) is considered abusive. (api.stackexchange.com/docs)",
+   "coverage": "full",
+   "gaps": []
+  },
+  {
+   "platform": "superuser",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://meta.stackoverflow.com/questions/309146/why-are-user-links-stackoverflow-com-users-id-username",
+    "rule": "Stack Exchange network: numeric user id per site; same URL shape as Stack Overflow (inferred from network, only SO page read)",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "numeric user id",
+   "tos": {
+    "url": "https://stackoverflow.com/legal/terms-of-service/public",
+    "quote": "Any other downloading, copying, or storing of any public Network Content (other than Subscriber Content or content made available via the Stack Overflow API) for other than personal, noncommercial use is expressly prohibited without prior written permission from Stack Overflow or from the copyright holder",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Network-wide terms; superuser.com host not separately read. Polling at a rate faster than once a minute (for semantically identical requests) is considered abusive. (api.stackexchange.com/docs)",
+   "coverage": "partial",
+   "gaps": [
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "serverfault",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://meta.stackoverflow.com/questions/309146/why-are-user-links-stackoverflow-com-users-id-username",
+    "rule": "Stack Exchange network: numeric user id per site; same URL shape as Stack Overflow (inferred from network, only SO page read)",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "numeric user id",
+   "tos": {
+    "url": "https://stackoverflow.com/legal/terms-of-service/public",
+    "quote": "Any other downloading, copying, or storing of any public Network Content (other than Subscriber Content or content made available via the Stack Overflow API) for other than personal, noncommercial use is expressly prohibited without prior written permission from Stack Overflow or from the copyright holder",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Network-wide terms; serverfault.com host not separately read. Polling at a rate faster than once a minute (for semantically identical requests) is considered abusive. (api.stackexchange.com/docs)",
+   "coverage": "partial",
+   "gaps": [
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "flickr",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://www.flickr.com/services/api/misc.urls.html",
+    "rule": "Profile pages use NSID (digits@N00) or the user's custom URL (path alias); NSID always works. Alias charset/length not published in page read.",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "NSID or custom path alias",
+   "tos": {
+    "url": "https://www.flickr.com/help/terms",
+    "quote": "scraping or otherwise using any data mining, robots or similar data gathering or extraction methods on or in connection with the Services",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "https://www.flickr.com/people/{user-id}/ and https://www.flickr.com/photos/{user-id}/",
+    "doc_url": "https://www.flickr.com/services/api/misc.urls.html",
+    "status": "documented"
+   },
+   "note": "API terms https://www.flickr.com/services/api/tos/ read, no scraping-specific line found.",
+   "coverage": "full",
+   "gaps": []
+  },
+  {
+   "platform": "itch.io",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username (subdomain)",
+   "tos": {
+    "url": "https://itch.io/docs/legal/terms",
+    "quote": "Soliciting, harvesting or collecting information about others;",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Weak match: clause is under prohibited conduct, not specific to automated requests. No handle rule, no template in docs read (docs/api/overview is a stub).",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "kaggle",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username ('Kaggle User ID' in ToS)",
+   "tos": {
+    "url": "https://www.kaggle.com/terms",
+    "quote": "\"Crawls,\" \"scrapes,\" or \"spiders\" any page, data, or portion of or relating to the Services or Content (through use of manual or automated means);",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "ToS names the field 'Kaggle User ID'; no charset/length published.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "packagist",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username (vendor name)",
+   "tos": {
+    "url": "https://packagist.org/apidoc",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "No ToS page found on packagist.org (packagist.com pages cover the paid product only). apidoc asks for a User-Agent with mailto contact: 'If not you can leave us with no choice but to block IPs'. This is an API courtesy rule, not a ToS.",
+   "coverage": "none",
+   "gaps": [
+    "handle_rule",
+    "tos_quote",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "soundcloud",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://help.soundcloud.com/hc/en-us/articles/115003561828-Display-Name-and-Profile-URL-Requirements",
+    "rule": "Profile URL only numbers, small letters, underscores, hyphens; 'SoundCloud' not allowed in URL",
+    "length": "3-25",
+    "charset": "a-z 0-9 _ -"
+   },
+   "keyed_by": "profile URL slug (permalink); API uses numeric id",
+   "tos": {
+    "url": "https://soundcloud.com/terms-of-use",
+    "quote": "You must not employ scraping or similar techniques to aggregate, repurpose, republish or otherwise make use of any Content.",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "API terms https://developers.soundcloud.com/docs/api/terms-of-use also bans scraping. Template not printed.",
+   "coverage": "partial",
+   "gaps": [
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "sourceforge",
+   "handle": {
+    "status": "none",
+    "doc_url": "https://sourceforge.net/p/forge/documentation/User%20Accounts/",
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username",
+   "tos": {
+    "url": "https://slashdotmedia.com/terms-of-use/",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "First ToS URL (sourceforge.net/p/forge/documentation/Terms of Use/) failed to fetch; Slashdot Media terms read, no automated-access clause found. 3-30 char rule found is for project URL names, not users.",
+   "coverage": "none",
+   "gaps": [
+    "handle_rule",
+    "tos_quote",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "spotify",
+   "handle": {
+    "status": "partial",
+    "doc_url": "https://developer.spotify.com/documentation/web-api/reference/get-users-profile",
+    "rule": "Only described as 'The Spotify user ID'; no format published",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "user id (opaque string)",
+   "tos": {
+    "url": "https://developer.spotify.com/terms",
+    "quote": "using any robot, spider, site search/retrieval application, or other tool to retrieve, duplicate, or index any portion of the Spotify Service or Spotify Content (which includes playlist data) or collect information about Spotify users for any unauthorized purpose",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Template not shown on page read.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "tumblr",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://help.tumblr.com/knowledge-base/changing-your-username-url/",
+    "rule": "Letters, numbers, hyphens; hyphen not first or last; cannot contain 'Tumblr'",
+    "length": "up to 32",
+    "charset": "letters digits -"
+   },
+   "keyed_by": "blog name (subdomain)",
+   "tos": {
+    "url": "https://www.tumblr.com/policy/en/terms-of-service",
+    "quote": "access or search or attempt to access or search the Services by any means (automated or otherwise) other than through our currently available, published interfaces (clause under 'Limitations on Automated Use')",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Template not printed in pages read. API agreement: https://www.tumblr.com/docs/en/api_agreement",
+   "coverage": "partial",
+   "gaps": [
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "vimeo",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://help.vimeo.com/hc/en-us/articles/12425669540113-About-managing-your-Vimeo-profile-page",
+    "rule": "Custom URL can only include letters and numbers; custom URL needs a paid plan, otherwise profile is numeric",
+    "length": null,
+    "charset": "letters digits"
+   },
+   "keyed_by": "custom URL slug or numeric id",
+   "tos": {
+    "url": "https://vimeo.com/terms",
+    "quote": "Access the Services using any automated means (such as robots, botnets, or scrapers) except (1) using our APIs ... (2) in the case of public search engines, in accordance with our robots.txt file; or (3) with our prior written permission",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Length not published. Example vimeo.com/staff appears in German help page.",
+   "coverage": "partial",
+   "gaps": [
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "write.as",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://howto.write.as/creating-a-blog",
+    "rule": "Blog alias is a unique, unchangeable slug taken from the blog name (example 'Blog for Writing' becomes blog-for-writing); each user has a collection matching their username (API docs)",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "collection alias",
+   "tos": {
+    "url": "https://write.as/guidelines",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": "write.as/<alias>",
+    "doc_url": "https://howto.write.as/creating-a-blog",
+    "status": "documented"
+   },
+   "note": "write.as/terms failed to fetch. Guidelines only say detected automated publishing is removed: not a rule on read requests.",
+   "coverage": "partial",
+   "gaps": [
+    "tos_quote"
+   ]
+  },
+  {
+   "platform": "youtube",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://support.google.com/youtube/answer/11585688",
+    "rule": "Letters/numbers from supported languages; may include _ - . and Latin middle dot but not at start or end; case-insensitive; not URL-like or phone-like",
+    "length": "3-30 (Han/Hangul 1-10; Ethiopic/Hiragana/Katakana 2-20)",
+    "charset": "letters digits _ - . ·"
+   },
+   "keyed_by": "handle (@) ; channels have internal channel id (UC...)",
+   "tos": {
+    "url": "https://www.youtube.com/t/terms",
+    "quote": "access the Service using any automated means (such as robots, botnets or scrapers) except (a) in the case of public search engines, in accordance with YouTube's robots.txt file; or (b) with YouTube's prior written permission",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "youtube.com/@<handle>",
+    "doc_url": "https://support.google.com/youtube/answer/11585688",
+    "status": "documented"
+   },
+   "note": "API ToS read: https://developers.google.com/youtube/terms/api-services-terms-of-service",
+   "coverage": "full",
+   "gaps": []
+  },
+  {
+   "platform": "crates.io",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "GitHub login (sign-in is GitHub only per crates.io/me; no rule page read)",
+   "tos": {
+    "url": "https://crates.io/policies",
+    "quote": "is using our servers for any form of excessive automated bulk activity, to place undue burden on our servers through automated means",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "N/A",
+    "doc_url": null,
+    "status": "documented"
+   },
+   "note": "Data access policy https://crates.io/data-access: API limited to 1 request per second plus identifying User-Agent. No profile template documented in pages read.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule"
+   ]
+  },
+  {
+   "platform": "deviantart",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username (case-insensitive)",
+   "tos": {
+    "url": "https://www.deviantart.com/about/policy/service/",
+    "quote": "24. Data Scraping & Machine Learning Activities (section heading); DeviantArt provides no guarantees that third parties will not scrape works",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "Section 24 is about content scraping for AI training, not a clear ban on profile requests. Username rule not found; join page is login-walled. Developer docs https://www.deviantart.com/developers/ list username lookups.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "dribbble",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "username; API v2 uses numeric id",
+   "tos": {
+    "url": "https://dribbble.com/terms",
+    "quote": "Using any automated system, including without limitation \"robots,\" \"spiders,\" \"offline readers,\" etc., to access the Website or any Services in a manner that sends more request messages to the Dribbble servers than a human can reasonably produce",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "N/A",
+    "doc_url": null,
+    "status": "documented"
+   },
+   "note": "Also bans 'Collecting or harvesting any personally identifiable information or User information, including account names'. No handle rule found.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule"
+   ]
+  },
+  {
+   "platform": "exercism",
+   "handle": {
+    "status": "none",
+    "doc_url": null,
+    "rule": null,
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "handle",
+   "tos": {
+    "url": "N/A",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": null,
+    "doc_url": null,
+    "status": "not_documented"
+   },
+   "note": "exercism.org/terms failed to fetch (not found) and forum.exercism.org/tos timed out. No handle rule or template in official docs found. Handle change is allowed in settings per forum thread.",
+   "coverage": "none",
+   "gaps": [
+    "handle_rule",
+    "tos_quote",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "goodreads",
+   "handle": {
+    "status": "partial",
+    "doc_url": null,
+    "rule": "Profiles are keyed by numeric user id (forum posts say the id appears in the profile URL)",
+    "length": null,
+    "charset": null
+   },
+   "keyed_by": "numeric user id",
+   "tos": {
+    "url": "https://www.goodreads.com/api/terms",
+    "quote": "Not use the API to harvest or index Goodreads data without our explicit written consent.",
+    "status": "quote"
+   },
+   "profile_url": {
+    "template": "goodreads.com/user/show/<id>",
+    "doc_url": "https://help.goodreads.com/s/article/Where-can-I-find-my-Goodreads-profile-URL (excerpt truncated)",
+    "status": "partial"
+   },
+   "note": "Site terms https://www.goodreads.com/about/terms: personal non-commercial license only, no explicit scraping line found in text read.",
+   "coverage": "partial",
+   "gaps": [
+    "handle_rule",
+    "profile_url"
+   ]
+  },
+  {
+   "platform": "hackerrank",
+   "handle": {
+    "status": "documented",
+    "doc_url": "https://help.hackerrank.com/articles/2553429617-change-username",
+    "rule": "Username must be 5-16 characters; changeable up to two times; charset not stated",
+    "length": "5-16",
+    "charset": null
+   },
+   "keyed_by": "username",
+   "tos": {
+    "url": "https://www.hackerrank.com/terms-of-service",
+    "quote": null,
+    "status": "no_automation_clause_found"
+   },
+   "profile_url": {
+    "template": "hackerrank.com/profile/<username>",
+    "doc_url": "https://help.hackerrank.com/articles/2553429617-change-username",
+    "status": "documented"
+   },
+   "note": "ToS read: no scraping or automated-access clause found in text (monitoring clause only).",
+   "coverage": "partial",
+   "gaps": [
+    "tos_quote"
+   ]
+  }
+ ]
+}

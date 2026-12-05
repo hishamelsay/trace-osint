@@ -79,13 +79,13 @@ the point.
 - Migration `0006_audit_guard_and_change_provenance` was edited in place after it had
   been committed (`a02405a`), to add the insert guard and the tombstone conditions
   below. Alembic records only the revision name, so a database built by the earlier
-  version of that file would claim 0006 and lack the guards. Before the edit was kept,
-  every SQLite file on the machine that holds a revision table was read: none is at
-  0006 from the earlier build. The only files that claim 0006 without the
-  `audit_log_no_replace` trigger are adoption fixtures that a test *stamps* rather
-  than migrates, inside pytest's temporary directories. No deployment database exists,
-  so no 0007 was added. If a database from the earlier 0006 ever turns up, it needs
-  that trigger added by hand, not a revision bump.
+  version of that file claims 0006 and keeps the old guard: the edit fixes a fresh
+  database and does nothing for one that already ran it. `0007_audit_guard_upgrade` is
+  the revision that reaches those databases - it installs the insert guard, the
+  deletion registry and the tombstone conditions on a database already at 0006, and the
+  upgrade path from a database built at 0006 is tested. Before the in-place edit was
+  kept, every SQLite file on the machine that holds a revision table was read: none was
+  at 0006 from the earlier build, and no deployment database exists.
 
 ## The audit-log guard, and what it does not cover
 
@@ -94,11 +94,16 @@ The database refuses these, on any connection, with or without the
 
 - an `INSERT` that reuses an existing entry id, which is how `REPLACE INTO` would
   otherwise get around the update guard;
+- an `investigation.deleted` entry for an investigation the database never saw
+  deleted - `investigation_deletions` is written by an `AFTER DELETE` trigger on
+  `investigations`, never by application code;
 - every `DELETE`;
 - every `UPDATE` except the one redaction that turns an entry into a tombstone, and
-  that redaction only when the investigation row is gone *and* the log already records
-  that investigation as deleted, and only with both timestamps inside the window
-  between the row's own last update and the transaction clock.
+  that redaction only when the investigation row is gone *and* the registry holds that
+  investigation, and only with both timestamps inside the window between the row's own
+  last update and the transaction clock. The condition is wrapped in `COALESCE(..., 1)`,
+  so a comparison that comes out NULL (a NULL `redacted_reason`, say) refuses the update
+  instead of passing it.
 
 What it cannot do:
 
@@ -107,11 +112,12 @@ What it cannot do:
   the entry's last update and now; it cannot backdate an entry or date it forward.
   PostgreSQL writes both from `now()`, and that branch has still never been run
   against a PostgreSQL server.
-- A connection that appends its own `investigation.deleted` entry and then redacts is
-  not distinguishable from the application doing it: the log is append-only, and an
-  append is what the application does too. The guard raises the cost of a mistake or a
-  single forged statement; it does not defend the file from someone who can write to
-  it directly.
+- A connection that writes the file directly can insert its own row into
+  `investigation_deletions` and then the rest follows. No trigger can tell an append it
+  did not make from one it did. What the guard guarantees is that the *application*
+  cannot tombstone an entry for an investigation that was not deleted, and that the
+  two-statement path a reviewer used to reopen it no longer works; it does not defend
+  the file from someone who can write to it.
 - A `FindingObservation` kept because another investigation still reports it is
   rewritten at deletion time: its `observation_count` and `first_observed_at` describe
   only the runs that remain, because the deleted run's contribution is no longer

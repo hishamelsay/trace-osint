@@ -1,0 +1,238 @@
+{
+  "_recorded": "2026-12-05",
+  "_note": "How each platform's terms were classified, one row per platform in platform_docs-b3f6458a.json. The clause text itself is not copied here: the generator reads it from that file and checks that this row's terms_url matches it. 'reviewer_reading' is a summary of the documents named in it, written on 2026-12-05, and is not a quotation except where text is in quotes.",
+  "classes": {
+    "prohibits_outright": "the clause prohibits automated access outright",
+    "credentialed_only": "automated access is permitted only through a credentialed official API",
+    "heading_only": "the capture holds a section heading, not the operative clause",
+    "restricts_excess_only": "the clause restricts excessive bulk activity, not automated access",
+    "no_clause_found": "no clause restricting automated access was found on the recorded terms page"
+  },
+  "rows": [
+    {
+      "platform": "bitbucket",
+      "class": "credentialed_only",
+      "terms_url": "https://www.atlassian.com/legal/acceptable-use-policy",
+      "terms_status": "quote",
+      "reviewer_reading": {
+        "documents": "Bitbucket REST reference, Acceptable Use Policy",
+        "reading": [
+          "The REST reference publishes GET /2.0/users/{selected_user} and the anonymous rate limit is 60 requests per hour.",
+          "Nothing states that unauthenticated use is a publicly supported interface.",
+          "A separate acceptable-use bullet prohibits \"collecting or gathering other people's personal information (including account names or information)\"."
+        ],
+        "verdict": "ambiguous: an endpoint exists, but the permission is not stated"
+      }
+    },
+    {
+      "platform": "bluesky",
+      "class": "no_clause_found",
+      "terms_url": "https://bsky.social/about/support/tos",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "codeforces",
+      "class": "no_clause_found",
+      "terms_url": "https://codeforces.com/terms",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "codewars",
+      "class": "prohibits_outright",
+      "terms_url": "https://www.codewars.com/about/terms",
+      "terms_status": "quote"
+    },
+    {
+      "platform": "crates.io",
+      "class": "restricts_excess_only",
+      "terms_url": "https://crates.io/policies",
+      "terms_status": "quote",
+      "note": "The recorded clause restricts excessive automated bulk activity, not automated access, so it does not put the platform out."
+    },
+    {
+      "platform": "dailymotion",
+      "class": "prohibits_outright",
+      "terms_url": "https://www.dailymotion.com/legal/terms",
+      "terms_status": "quote"
+    },
+    {
+      "platform": "deviantart",
+      "class": "heading_only",
+      "terms_url": "https://www.deviantart.com/about/policy/service/",
+      "terms_status": "quote"
+    },
+    {
+      "platform": "dribbble",
+      "class": "prohibits_outright",
+      "terms_url": "https://dribbble.com/terms",
+      "terms_status": "quote",
+      "note": "The recorded clause is qualified by volume (more requests than a human can reasonably produce); it is held out as written."
+    },
+    {
+      "platform": "exercism",
+      "class": "no_clause_found",
+      "terms_url": "N/A",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "flickr",
+      "class": "prohibits_outright",
+      "terms_url": "https://www.flickr.com/help/terms",
+      "terms_status": "quote"
+    },
+    {
+      "platform": "gitee",
+      "class": "no_clause_found",
+      "terms_url": "https://gitee.com/terms",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "goodreads",
+      "class": "credentialed_only",
+      "terms_url": "https://www.goodreads.com/api/terms",
+      "terms_status": "quote",
+      "note": "The recorded clause is the API terms: harvesting or indexing requires explicit written consent."
+    },
+    {
+      "platform": "hackerrank",
+      "class": "no_clause_found",
+      "terms_url": "https://www.hackerrank.com/terms-of-service",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "huggingface",
+      "class": "no_clause_found",
+      "terms_url": "https://huggingface.co/terms-of-service",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "itch.io",
+      "class": "prohibits_outright",
+      "terms_url": "https://itch.io/docs/legal/terms",
+      "terms_status": "quote",
+      "note": "The recorded text is one item of a prohibited-conduct list."
+    },
+    {
+      "platform": "kaggle",
+      "class": "prohibits_outright",
+      "terms_url": "https://www.kaggle.com/terms",
+      "terms_status": "quote"
+    },
+    {
+      "platform": "packagist",
+      "class": "no_clause_found",
+      "terms_url": "https://packagist.org/apidoc",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "rubygems",
+      "class": "no_clause_found",
+      "terms_url": "https://rubygems.org/policies/terms-of-service",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "serverfault",
+      "class": "credentialed_only",
+      "terms_url": "https://stackoverflow.com/legal/terms-of-service/public",
+      "terms_status": "quote",
+      "reviewer_reading": {
+        "documents": "Stack Exchange API Terms of Use, Public Network Terms, throttle page",
+        "reading": [
+          "The API Terms of Use put no restriction on purpose and impose no academic or commercial condition.",
+          "They require visual attribution to the Stack Exchange Network and incorporation of the Public Network Terms.",
+          "The throttle page sets 30 requests per second per IP and a shared 10,000-per-day quota without an access_token."
+        ],
+        "verdict": "no keyless existence lookup; a credentialed API path is possible later"
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "class": "prohibits_outright",
+      "terms_url": "https://soundcloud.com/terms-of-use",
+      "terms_status": "quote"
+    },
+    {
+      "platform": "sourceforge",
+      "class": "no_clause_found",
+      "terms_url": "https://slashdotmedia.com/terms-of-use/",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "spotify",
+      "class": "prohibits_outright",
+      "terms_url": "https://developer.spotify.com/terms",
+      "terms_status": "quote"
+    },
+    {
+      "platform": "stackoverflow",
+      "class": "credentialed_only",
+      "terms_url": "https://stackoverflow.com/legal/terms-of-service/public",
+      "terms_status": "quote",
+      "reviewer_reading": {
+        "documents": "Stack Exchange API Terms of Use, Public Network Terms, throttle page",
+        "reading": [
+          "The API Terms of Use put no restriction on purpose and impose no academic or commercial condition.",
+          "They require visual attribution to the Stack Exchange Network and incorporation of the Public Network Terms.",
+          "The throttle page sets 30 requests per second per IP and a shared 10,000-per-day quota without an access_token."
+        ],
+        "verdict": "no keyless existence lookup; a credentialed API path is possible later"
+      }
+    },
+    {
+      "platform": "superuser",
+      "class": "credentialed_only",
+      "terms_url": "https://stackoverflow.com/legal/terms-of-service/public",
+      "terms_status": "quote",
+      "reviewer_reading": {
+        "documents": "Stack Exchange API Terms of Use, Public Network Terms, throttle page",
+        "reading": [
+          "The API Terms of Use put no restriction on purpose and impose no academic or commercial condition.",
+          "They require visual attribution to the Stack Exchange Network and incorporation of the Public Network Terms.",
+          "The throttle page sets 30 requests per second per IP and a shared 10,000-per-day quota without an access_token."
+        ],
+        "verdict": "no keyless existence lookup; a credentialed API path is possible later"
+      }
+    },
+    {
+      "platform": "tumblr",
+      "class": "credentialed_only",
+      "terms_url": "https://www.tumblr.com/policy/en/terms-of-service",
+      "terms_status": "quote",
+      "reviewer_reading": {
+        "documents": "Tumblr API agreement, Terms of Service",
+        "reading": [
+          "The API agreement requires an API key.",
+          "Clause (d) prohibits scraping with no carve-out.",
+          "API agreement section 9 bars enabling anyone to \"investigate, track, monitor, surveil, profile\" users."
+        ],
+        "verdict": "no keyless existence lookup"
+      }
+    },
+    {
+      "platform": "vimeo",
+      "class": "credentialed_only",
+      "terms_url": "https://vimeo.com/terms",
+      "terms_status": "quote",
+      "reviewer_reading": {
+        "documents": "Vimeo Developer Addendum",
+        "reading": [
+          "The Developer Addendum requires an eligible account and credentials.",
+          "Addendum 4.1 forbids using the data for profiling or data mining."
+        ],
+        "verdict": "no keyless existence lookup"
+      }
+    },
+    {
+      "platform": "write.as",
+      "class": "no_clause_found",
+      "terms_url": "https://write.as/guidelines",
+      "terms_status": "no_automation_clause_found"
+    },
+    {
+      "platform": "youtube",
+      "class": "prohibits_outright",
+      "terms_url": "https://www.youtube.com/t/terms",
+      "terms_status": "quote"
+    }
+  ]
+}
