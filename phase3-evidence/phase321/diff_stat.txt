@@ -1,0 +1,15 @@
+ README.md                                |   4 +-
+ app/collectors/detection.py              | 212 +++++++++++++++++++++++++++----
+ app/collectors/models.py                 |  11 ++
+ app/collectors/platforms.py              |  37 ++++++
+ docs/collectors/DETECTION_RELIABILITY.md |  44 +++++++
+ docs/collectors/EDGE_CASES.md            |  39 ++++--
+ docs/collectors/PLATFORM_MATRIX.md       |  28 ++++
+ docs/collectors/TESTING.md               |  16 +++
+ phase3-evidence/phase32/git_status.txt   |  48 +------
+ phase3-evidence/phase32/head_commit.txt  |   6 +-
+ tests/test_collector_edge_cases.py       |  32 +++--
+ tests/test_collector_errors.py           |  60 ++++++++-
+ tests/test_collector_evidence.py         |   7 +-
+ tests/test_collectors.py                 |  36 +++++-
+ 14 files changed, 479 insertions(+), 101 deletions(-)

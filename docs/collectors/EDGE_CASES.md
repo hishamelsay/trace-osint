@@ -35,7 +35,7 @@ Test files: `tests/test_collector_edge_cases.py` (the lists below),
 | Hyphen inside the login | accepted by the handle pattern | `test_github_hyphen_rule[al-ice-True]` |
 | Hyphen at either edge | rejected before any request is sent | `test_github_hyphen_rule[-alice-False]` |
 | A reserved-looking name (`settings`) | no special case: the platform's own answer stands | `test_github_reserved_name_is_answered_by_the_platform` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_404_is_a_verified_absence` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_404_is_a_verified_absence` |
 | `200` without `login` | `UNKNOWN` `missing_identifier` + a warning | `test_identifier_shape_change_is_unknown_and_warns` |
 | `login` is not text | `UNKNOWN` `identifier_type`, never compared | `test_each_failure_mode_gets_its_own_class_and_state[identifier-type]` |
 | HTML body with `200` | `UNKNOWN` `not_json`, body never quoted | `test_each_failure_mode_gets_its_own_class_and_state[not-json]` |
@@ -163,7 +163,7 @@ verified platforms, so every row below runs against a fixture.
 | --- | --- | --- |
 | Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[devto-existing]` |
 | Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[devto-renamed]` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[devto-absence]` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[devto-absence]` |
 | `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[devto-non_json]` |
 | `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[devto-wrong_shape]` |
 | Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[devto]` |
@@ -180,7 +180,7 @@ verified platforms, so every row below runs against a fixture.
 | --- | --- | --- |
 | Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[dockerhub-existing]` |
 | Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[dockerhub-renamed]` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[dockerhub-absence]` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[dockerhub-absence]` |
 | `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[dockerhub-non_json]` |
 | `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[dockerhub-wrong_shape]` |
 | Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[dockerhub]` |
@@ -197,7 +197,7 @@ verified platforms, so every row below runs against a fixture.
 | --- | --- | --- |
 | Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[mastodon-existing]` |
 | Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[mastodon-renamed]` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[mastodon-absence]` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[mastodon-absence]` |
 | `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[mastodon-non_json]` |
 | `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[mastodon-wrong_shape]` |
 | Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[mastodon]` |
@@ -214,7 +214,7 @@ verified platforms, so every row below runs against a fixture.
 | --- | --- | --- |
 | Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[chesscom-existing]` |
 | Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[chesscom-renamed]` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[chesscom-absence]` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[chesscom-absence]` |
 | `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[chesscom-non_json]` |
 | `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[chesscom-wrong_shape]` |
 | Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[chesscom]` |
@@ -231,7 +231,7 @@ verified platforms, so every row below runs against a fixture.
 | --- | --- | --- |
 | Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[lichess-existing]` |
 | Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[lichess-renamed]` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[lichess-absence]` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[lichess-absence]` |
 | `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[lichess-non_json]` |
 | `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[lichess-wrong_shape]` |
 | Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[lichess]` |
@@ -248,7 +248,7 @@ verified platforms, so every row below runs against a fixture.
 | --- | --- | --- |
 | Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[mixcloud-existing]` |
 | Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[mixcloud-renamed]` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[mixcloud-absence]` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[mixcloud-absence]` |
 | `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[mixcloud-non_json]` |
 | `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[mixcloud-wrong_shape]` |
 | Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[mixcloud]` |
@@ -265,7 +265,7 @@ verified platforms, so every row below runs against a fixture.
 | --- | --- | --- |
 | Record names the handle | `FOUND`, verified, confidence 0.95 | `test_every_platform_has_the_required_fixture[gitea-existing]` |
 | Record names a different handle | `UNKNOWN` `unexpected_identifier`; `detail` records that the identifier did not match and whether it was handle-shaped, and the returned text itself is not stored | `test_every_platform_has_the_required_fixture[gitea-renamed]` |
-| `404` | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[gitea-absence]` |
+| `404` in the platform's own absent shape | `NOT_FOUND`, verified, confidence 0.9, "at the time of the check" | `test_every_platform_has_the_required_fixture[gitea-absence]` |
 | `200` with a non-JSON body | `UNKNOWN`, never a hit | `test_every_platform_has_the_required_fixture[gitea-non_json]` |
 | `200` with the wrong container (a list where an object is expected) | `UNKNOWN` `wrong_shape` | `test_every_platform_has_the_required_fixture[gitea-wrong_shape]` |
 | Record loses the identifier field | `UNKNOWN` `missing_identifier` plus a warning | `test_identifier_shape_change_is_unknown_and_warns[gitea]` |
@@ -275,3 +275,26 @@ verified platforms, so every row below runs against a fixture.
 | Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[gitea-transport_failure]` |
 | Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[gitea]` |
 | `404` body carries a swagger URL | the status decides the absence; nothing in the body is read as a record | `test_every_platform_has_the_required_fixture[gitea-absence]` |
+
+---
+
+# The 404 rule (Phase 3.2.1)
+
+Every row above that mentions a `404` means a 404 **in the platform's own absent
+shape**: the content type, the keys in the body and the wording all have to match
+what the capture recorded. That rule applies to every platform in this document,
+and it is the same for all of them.
+
+| Edge case | What the collector does | Test |
+| --- | --- | --- |
+| `404` with an HTML body (nginx, a proxy, a CDN error page) | `UNKNOWN` `absent_shape_unverified`; the observation is recorded, the account is not called absent | `test_a_404_that_is_not_the_platforms_shape_is_unknown[html-proxy-page-*]` |
+| `404` carrying a bot challenge | `UNKNOWN` `absent_shape_unverified`, never a negative finding | `test_a_404_that_is_not_the_platforms_shape_is_unknown[bot-challenge-*]` |
+| `404` with JSON that is not the platform's absent body | `UNKNOWN` `absent_shape_unverified` | `test_a_404_that_is_not_the_platforms_shape_is_unknown[foreign-json-*]` |
+| `404` with the platform's absent keys but different wording | `UNKNOWN` `absent_shape_unverified`: a shape change, not an absence | `test_a_404_that_is_not_the_platforms_shape_is_unknown[reworded-absence-*]` |
+| `404` in the recorded shape | `NOT_FOUND`, verified, 0.9 | `test_the_recorded_absent_body_is_a_verified_absence` |
+| The platform's absent body text | never stored: matched only | `test_nothing_the_platform_wrote_reaches_the_finding` |
+
+Why: the Phase 3.2 capture itself shows that a 404 is not an existence signal.
+bitbucket, hackerone and the lemmy probe answered 404 for handles that exist, and
+a proxy or WAF answers 404 for anything. The per-platform matrix of what a 404
+now produces is `phase3-evidence/phase321/ABSENT_SHAPE_MATRIX.md`.

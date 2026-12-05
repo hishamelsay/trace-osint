@@ -165,3 +165,47 @@ Two rules go with it:
 The per-platform lists are in `EDGE_CASES.md`; the shape-change guard (a record
 that loses its identifier field is `UNKNOWN` plus a warning, never an absence) is
 covered there and in `tests/test_collector_edge_cases.py`.
+
+## Phase 3.2.1: a 404 is not an absence signal
+
+The independent review of `cd8b870` found the defect that matters most in this
+layer: any HTTP 404 was stored as `NOT_FOUND`, verified, confidence 0.9, with no
+check of the body, the content type or the shape. A WAF page, a CDN error, an
+nginx "upstream gone" page and a Cloudflare challenge all come back as 404, and
+all of them were being stored as "this account does not exist, verified".
+
+The project's own capture shows why that is wrong: bitbucket, hackerone and the
+lemmy probe all answered 404 for handles that exist.
+
+**The rule now.** A 404 is a negative finding only when the response is the
+platform's own absent-account shape, declared per platform in the catalog:
+
+* the content type has to be one the platform uses for that response
+  (`absent_content_types`),
+* the body has to be JSON carrying the platform's absent keys
+  (`absent_body_keys`),
+* and it has to match the platform's wording (`absent_body_pattern`), matched
+  case-insensitively and never stored.
+
+Every other 404 - bare, HTML, JSON from a proxy, or the right keys with the wrong
+wording - is `UNKNOWN` with `error_class = absent_shape_unverified`, and the
+observation is recorded so an operator can see the shape changed. A platform that
+declares no absent shape at all can never produce a negative finding from a 404.
+
+The evidence score for a shape-verified absence is unchanged at 0.9: the class of
+evidence is the same, what changed is that it is now actually checked.
+`phase3-evidence/phase321/ABSENT_SHAPE_MATRIX.md` shows the result for all
+thirteen catalog entries, computed from the catalog and the capture by
+`scripts/build_absent_shape_matrix.py`.
+
+Three smaller defects were fixed in the same pass, all of them variants of the
+same rule (no platform-written text in a finding, no guessed label):
+
+* **`Retry-After`** was stored verbatim, in the evidence and in
+  `detail["retry_after"]`. It is now parsed into `retry_after_seconds`, or
+  recorded as the fixed label `"unreadable"`. The header value is never kept.
+* **Transport failures** copied the client's error message into the evidence.
+  They now record the failure class and a fixed sentence per class
+  (`TRANSPORT_REASONS`); the message is used only to classify, never stored.
+* **A spent retry budget with no parseable status** was labelled `RATE_LIMITED`.
+  It is now `UNKNOWN`: a rate limit is recorded only when a 429 was observed.

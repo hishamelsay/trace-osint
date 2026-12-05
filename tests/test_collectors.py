@@ -28,6 +28,7 @@ from app.collectors import (
     platform_by_name,
 )
 from app.collectors.detection import CONFIDENCE_ABSENT, CONFIDENCE_CONFIRMED
+from tests.capture_fixtures import OBSERVED, has, observed
 from app.core.states import FindingState, VerificationStatus
 from app.engine.models import (
     FetchResult,
@@ -318,8 +319,39 @@ def test_match_is_case_insensitive_on_the_identifier() -> None:
 
 
 @pytest.mark.parametrize("platform", PLATFORMS, ids=lambda platform: platform.name)
-def test_404_is_a_verified_absence(platform: Any) -> None:
+def test_a_bare_404_is_never_a_verified_absence(platform: Any) -> None:
+    """A 404 with no body is a proxy or a block, not the platform saying "no account".
+
+    Phase 3.2.1: the status alone used to be enough, which turned a WAF page into
+    a verified negative finding. It is now UNKNOWN for every platform.
+    """
     detection = UsernameCollector(platform).interpret("alice", response(status=404))
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.verification is VerificationStatus.INCONCLUSIVE
+    assert detection.confidence is None
+    assert detection.detail["error_class"] == "absent_shape_unverified"
+
+
+@pytest.mark.parametrize("platform", PLATFORMS, ids=lambda platform: platform.name)
+def test_a_404_in_the_platforms_own_shape_is_a_verified_absence(platform: Any) -> None:
+    """The recorded absent-account response is still a verified negative finding.
+
+    Every platform that documents a 404 absence has that exact response in the
+    capture, and this test drives the interpreter with it. A platform whose
+    absence is not a 404 (gitlab, hackernews, keybase) keeps its own test.
+    """
+    if not platform.absent_content_types:
+        pytest.skip(f"{platform.name} documents no 404 absence shape")
+    if not has(platform.name, "absent"):
+        pytest.skip(f"{platform.name} has no recorded absent probe")
+    if OBSERVED[(platform.name, "absent")]["status"] != 404:
+        pytest.skip(
+            f"{platform.name} did not answer 404 for an absent handle in the capture "
+            "(that is why it is not enabled)"
+        )
+    detection = UsernameCollector(platform).interpret(
+        "alice", observed(platform.name, "absent")
+    )
     assert detection.state is FindingState.NOT_FOUND
     assert detection.verification is VerificationStatus.VERIFIED
     assert detection.confidence == CONFIDENCE_ABSENT
@@ -546,7 +578,7 @@ def test_worker_records_the_collectors_verdict_for_a_catalog_source() -> None:
 
 def test_worker_records_a_verified_absence_for_a_catalog_source() -> None:
     outcome = worker(CollectorRegistry.default())._classify(
-        task_for("github"), response(status=404), 0.1
+        task_for("github"), observed("github", "absent"), 0.1
     )
     assert outcome.status is TaskStatus.COMPLETED
     assert outcome.state is FindingState.NOT_FOUND

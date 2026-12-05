@@ -51,6 +51,21 @@ CASES: dict[str, tuple[object, FindingState, str]] = {
         FindingState.RATE_LIMITED,
         "rate_limited",
     ),
+    "retry-budget-without-a-status": (
+        response(status=None, error="gave up", error_type="status", attempts=3),
+        FindingState.UNKNOWN,
+        "unexpected_status",
+    ),
+    # --- a 404 that is not the platform's own absent shape
+    "absent-shape-unverified": (
+        response(
+            status=404,
+            body=b"<html><body>nginx 404 upstream gone</body></html>",
+            headers={"content-type": "text/html"},
+        ),
+        FindingState.UNKNOWN,
+        "absent_shape_unverified",
+    ),
     # --- refusals and blocks
     "refused-401": (response(status=401), FindingState.ERROR, "client_refused"),
     "refused-403": (response(status=403), FindingState.ERROR, "client_refused"),
@@ -215,8 +230,8 @@ def test_rate_limit_sentences_differ_when_a_wait_is_stated() -> None:
     assert plain.state is waiting.state is FindingState.RATE_LIMITED
     assert plain.detail["error_class"] == waiting.detail["error_class"]
     assert plain.evidence != waiting.evidence
-    assert "retry_after" not in plain.detail
-    assert waiting.detail["retry_after"] == "120"
+    assert "retry_after_seconds" not in plain.detail
+    assert waiting.detail["retry_after_seconds"] == 120
 
 
 @pytest.mark.parametrize(
@@ -248,7 +263,7 @@ def test_rate_limit_with_a_stated_wait_names_the_wait() -> None:
         "alice", response(status=429, headers={"Retry-After": "120"})
     )
     assert "120" in detection.evidence
-    assert detection.detail["retry_after"] == "120"
+    assert detection.detail["retry_after_seconds"] == 120
 
 
 def test_rate_limit_without_a_stated_wait_does_not_invent_one() -> None:
@@ -303,3 +318,42 @@ def test_policy_block_is_never_reported_as_an_absence() -> None:
     )
     assert detection.state is FindingState.ERROR
     assert detection.state is not FindingState.NOT_FOUND
+
+
+def test_an_unreadable_retry_after_is_never_stored() -> None:
+    """The header is platform-written text; only a parsed number may be kept."""
+    detection = collector(GITHUB).interpret(
+        "alice", response(status=429, headers={"Retry-After": "EVIL-PLATFORM-TEXT"})
+    )
+
+    assert detection.state is FindingState.RATE_LIMITED
+    assert detection.detail["retry_after"] == "unreadable"
+    assert "EVIL-PLATFORM-TEXT" not in str(detection.detail)
+    assert "EVIL-PLATFORM-TEXT" not in detection.evidence
+    assert "could not read as a number of seconds" in detection.evidence
+
+
+def test_a_spent_retry_budget_is_not_labelled_a_rate_limit() -> None:
+    """Without an observed 429 the class is not guessed; the check is unknown."""
+    detection = collector(GITHUB).interpret(
+        "alice", response(status=None, error="gave up", error_type="status", attempts=3)
+    )
+
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "unexpected_status"
+    assert detection.detail["error_class"] != "rate_limited"
+    assert "HTTP 429" not in detection.evidence
+    assert "not labelled a rate limit" in detection.evidence
+
+
+def test_a_server_supplied_message_never_reaches_a_finding() -> None:
+    """A transport failure stores its class, never the message the peer wrote."""
+    detection = collector(GITHUB).interpret(
+        "alice",
+        response(status=None, error="EVIL-SERVER-TEXT", error_type="ClientConnectorError"),
+    )
+
+    assert detection.state is FindingState.ERROR
+    assert "EVIL-SERVER-TEXT" not in detection.evidence
+    assert "EVIL-SERVER-TEXT" not in str(detection.detail)
+    assert detection.detail["exception"] == "ClientConnectorError"

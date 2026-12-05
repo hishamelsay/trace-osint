@@ -196,3 +196,31 @@ platform-written string is stored in a finding, the per-platform fixtures, the
 FastAPI and request-manager path, and reddit's disabled state are all unchanged.
 No schema change was needed: platforms are rows registered from data, and the
 capture is evidence, not a table.
+
+## Phase 3.2.1: what an absence has to look like
+
+The 3.2 expansion admitted platforms on a clean existing/absent pair, and the
+independent review of that commit found the pair was being read too loosely: any
+404 counted as an absence. The catalog now carries the absent shape of every
+platform that documents one - content type, body keys and wording - and the
+interpreter requires all three before it records a negative finding.
+
+| Platform | Absent response (recorded) | Shape the catalog now requires |
+| --- | --- | --- |
+| github | `404` `{"message":"Not Found"}` | JSON, key `message`, wording "not found" |
+| codeberg | `404` `{"message":"user does not exist [id: 0]"}` | JSON, key `message`, wording "does not exist" |
+| devto | `404` `{"error":"not found","status":404}` | JSON, keys `error`/`status`, wording "not found" |
+| dockerhub | `404` `{"errinfo":…,"message":"User not found"}` | JSON, key `message`, wording "not found" |
+| mastodon | `404` `{"error":"Record not found"}` | JSON, key `error`, wording "record not found" |
+| chesscom | `404` `{"code":0,"message":"User … not found."}` | JSON, keys `code`/`message`, wording "not found" |
+| lichess | `404` `{"error":"Not found"}` | JSON, key `error`, wording "not found" |
+| mixcloud | `404` `{"error":{…"User does not exist."}}` | `text/javascript` or JSON, key `error`, wording "does not exist" |
+| gitea | `404` `{"message":"user not found",…}` | JSON, key `message`, wording "user not found" |
+| gitlab | `200` `[]` | unchanged: an empty list is the absence |
+| hackernews | `200` `null` | unchanged: a null record is the absence |
+| keybase | `200` `status.code: 205` | unchanged: the platform's own code is the absence |
+| reddit | `403` for both probes | unchanged, and still disabled |
+
+Anything else a platform answers with a 404 is `UNKNOWN` with
+`absent_shape_unverified`. The computed per-platform result, including a foreign
+404 for comparison, is `phase3-evidence/phase321/ABSENT_SHAPE_MATRIX.md`.

@@ -78,6 +78,17 @@ class Platform:
     #: A search endpoint that returns several records must be searched, not
     #: sampled.
     scan_all_records: bool = True
+    #: Content types this platform uses for its own absent-account response. An
+    #: empty tuple means the platform has no documented 404 absence shape, so a
+    #: 404 from it is never read as an absence - which is the honest reading,
+    #: because a proxy, a CDN or a WAF answers 404 in exactly that situation.
+    absent_content_types: tuple[str, ...] = ()
+    #: Keys the platform's absent-account body carries. The body must be JSON and
+    #: must contain at least one of them.
+    absent_body_keys: tuple[str, ...] = ()
+    #: A regular expression the raw absent-account body must match, matched
+    #: case-insensitively. Matched, never stored: the body text is not kept.
+    absent_body_pattern: str = ""
 
 
 @dataclass(frozen=True, slots=True)

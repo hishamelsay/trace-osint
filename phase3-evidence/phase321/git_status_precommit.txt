@@ -1,0 +1,19 @@
+ M README.md
+ M app/collectors/detection.py
+ M app/collectors/models.py
+ M app/collectors/platforms.py
+ M docs/collectors/DETECTION_RELIABILITY.md
+ M docs/collectors/EDGE_CASES.md
+ M docs/collectors/PLATFORM_MATRIX.md
+ M docs/collectors/TESTING.md
+ M phase3-evidence/phase32/git_status.txt
+ M phase3-evidence/phase32/head_commit.txt
+ M tests/test_collector_edge_cases.py
+ M tests/test_collector_errors.py
+ M tests/test_collector_evidence.py
+ M tests/test_collectors.py
+?? phase3-evidence/phase321/
+?? reports/PHASE_3_2_1_EXECUTION_REPORT.md
+?? scripts/build_absent_shape_matrix.py
+?? tests/capture_fixtures.py
+?? tests/test_capture_contract.py

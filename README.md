@@ -88,7 +88,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 1247 tests
+./.venv/bin/python -m pytest -q            # 1345 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -96,7 +96,7 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package (api, core, db)
-tests/          1247 tests across 27 modules
+tests/          1345 tests across 28 modules
 scripts/        evidence harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
                 process per case), capture_evidence_221.sh

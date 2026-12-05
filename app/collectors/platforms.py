@@ -15,6 +15,13 @@ Selection criteria, applied to every platform in this file:
 4. **No scraping of personal data beyond the account's public existence.** The
    collector records whether the handle exists, not the profile's contents.
 
+A 404 is an absence only when the response is the platform's own absent-account
+shape: the content type, the keys in the body and its wording all have to match
+what the platform was observed to send. Every other 404 - a proxy page, a CDN
+error, a WAF challenge - is recorded as ``UNKNOWN``, because a 404 alone is not
+evidence that an account is absent (bitbucket, hackerone and the lemmy probe all
+answered 404 for handles that exist).
+
 Platforms deliberately **not** implemented are listed in
 :data:`EXCLUDED_PLATFORMS` with the reason. Adding one later means adding data
 here plus a test, not a new code path.
@@ -50,6 +57,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://api.github.com",
         detection="json_object",
         identifier_field="login",
+        absent_content_types=("application/json",),
+        absent_body_keys=("message",),
+        absent_body_pattern=r"not found",
         handle_pattern=r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
         policy_url="https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
         policy_note=(
@@ -82,6 +92,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://codeberg.org",
         detection="json_object",
         identifier_field="login",
+        absent_content_types=("application/json",),
+        absent_body_keys=("message",),
+        absent_body_pattern=r"does not exist",
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
         policy_url="https://codeberg.org/Codeberg-e-V/Codeberg-Policies/src/branch/main/README.md",
         policy_note="Gitea-compatible public API; the instance is a non-profit public forge.",
@@ -96,6 +109,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://www.reddit.com",
         detection="json_object",
         identifier_field="name",
+        absent_content_types=("application/json",),
+        absent_body_keys=("message", "reason", "error"),
+        absent_body_pattern=r"not found",
         identifier_path=("data",),
         handle_pattern=r"^[A-Za-z0-9_-]{3,20}$",
         policy_url="https://www.redditinc.com/policies/data-api-terms",
@@ -162,6 +178,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://dev.to",
         detection="json_object",
         identifier_field="username",
+        absent_content_types=("application/json",),
+        absent_body_keys=("error", "status"),
+        absent_body_pattern=r"not found",
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,29}$",
         policy_url="https://dev.to/terms",
         policy_note="Public users API, no key and no login; one record per handle, no content listing.",
@@ -179,6 +198,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://hub.docker.com",
         detection="json_object",
         identifier_field="username",
+        absent_content_types=("application/json",),
+        absent_body_keys=("message",),
+        absent_body_pattern=r"not found",
         handle_pattern=r"^[a-z0-9][a-z0-9_-]{3,29}$",
         policy_url="https://www.docker.com/legal/docker-terms-service/",
         policy_note="Public v2 users endpoint for one account record; no repositories are listed.",
@@ -196,6 +218,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://mastodon.social",
         detection="json_object",
         identifier_field="username",
+        absent_content_types=("application/json",),
+        absent_body_keys=("error",),
+        absent_body_pattern=r"record not found",
         handle_pattern=r"^[A-Za-z0-9_]{1,30}$",
         policy_url="https://mastodon.social/terms",
         policy_note="Documented public account lookup on the mastodon.social instance; no timeline is read.",
@@ -214,6 +239,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://api.chess.com",
         detection="json_object",
         identifier_field="username",
+        absent_content_types=("application/json",),
+        absent_body_keys=("code", "message"),
+        absent_body_pattern=r"not found",
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,24}$",
         policy_url="https://www.chess.com/legal/user-agreement",
         policy_note="Public player profile endpoint; only the account record is requested.",
@@ -231,6 +259,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://lichess.org",
         detection="json_object",
         identifier_field="username",
+        absent_content_types=("application/json",),
+        absent_body_keys=("error",),
+        absent_body_pattern=r"not found",
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$",
         policy_url="https://lichess.org/terms-of-service",
         policy_note="Documented public user API; no games or messages are read.",
@@ -248,6 +279,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://api.mixcloud.com",
         detection="json_object",
         identifier_field="username",
+        absent_content_types=("text/javascript", "application/json"),
+        absent_body_keys=("error",),
+        absent_body_pattern=r"does not exist",
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{1,29}$",
         policy_url="https://www.mixcloud.com/terms/",
         policy_note="Public JSON profile endpoint; no uploads are listed.",
@@ -266,6 +300,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://gitea.com",
         detection="json_object",
         identifier_field="login",
+        absent_content_types=("application/json",),
+        absent_body_keys=("message",),
+        absent_body_pattern=r"user not found",
         handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
         policy_url="https://gitea.com/api/swagger",
         policy_note="Documented public API of the gitea.com instance; the same Gitea shape as codeberg.",

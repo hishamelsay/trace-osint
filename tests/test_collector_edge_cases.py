@@ -26,6 +26,7 @@ import pytest
 from app.collectors import PLATFORMS, platform_by_name
 from app.collectors.models import Platform
 from app.core.states import FindingState
+from tests.capture_fixtures import observed
 from tests.collectors_shared import collector, json_response, response
 
 VERIFIED = (
@@ -48,7 +49,7 @@ VERIFIED = (
 SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     "github": {
         "existing": (FindingState.FOUND, json_response({"login": "alice", "id": 1, "type": "User"})),
-        "absence": (FindingState.NOT_FOUND, response(status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("github", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"login": "alice-renamed", "id": 1})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"login": "alice"}])),
@@ -76,10 +77,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "codeberg": {
         "existing": (FindingState.FOUND, json_response({"login": "alice", "id": 2})),
-        "absence": (
-            FindingState.NOT_FOUND,
-            json_response({"message": "user does not exist [id: 0]"}, status=404),
-        ),
+        "absence": (FindingState.NOT_FOUND, observed("codeberg", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"login": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"login": "alice"}])),
@@ -129,7 +127,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "devto": {
         "existing": (FindingState.FOUND, json_response({"type_of": "user", "id": 1, "username": "alice"})),
-        "absence": (FindingState.NOT_FOUND, json_response({"error": "not found", "status": 404}, status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("devto", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
@@ -143,7 +141,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "dockerhub": {
         "existing": (FindingState.FOUND, json_response({"id": "abc", "username": "alice"})),
-        "absence": (FindingState.NOT_FOUND, json_response({"errinfo": {"username": "zzqtraceprobe9f3k2"}, "message": "User not found"}, status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("dockerhub", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
@@ -157,7 +155,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "mastodon": {
         "existing": (FindingState.FOUND, json_response({"id": "1", "username": "alice", "acct": "alice"})),
-        "absence": (FindingState.NOT_FOUND, json_response({"error": "Record not found"}, status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("mastodon", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
@@ -171,7 +169,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "chesscom": {
         "existing": (FindingState.FOUND, json_response({"player_id": 15448422, "username": "alice"})),
-        "absence": (FindingState.NOT_FOUND, json_response({"code": 0, "message": "User \"zzqtraceprobe9f3k2\" not found."}, status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("chesscom", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
@@ -185,7 +183,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "lichess": {
         "existing": (FindingState.FOUND, json_response({"id": "alice", "username": "alice", "perfs": {}})),
-        "absence": (FindingState.NOT_FOUND, json_response({"error": "Not found"}, status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("lichess", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
@@ -199,7 +197,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "mixcloud": {
         "existing": (FindingState.FOUND, json_response({"key": "/alice/", "username": "alice"})),
-        "absence": (FindingState.NOT_FOUND, json_response({"error": {"type": "ResourceNotFoundException", "message": "User does not exist."}}, status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("mixcloud", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"username": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"username": "alice"}])),
@@ -213,7 +211,7 @@ SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     },
     "gitea": {
         "existing": (FindingState.FOUND, json_response({"id": 3, "login": "alice"})),
-        "absence": (FindingState.NOT_FOUND, json_response({"message": "user not found", "url": "https://gitea.com/api/swagger"}, status=404)),
+        "absence": (FindingState.NOT_FOUND, observed("gitea", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"login": "alice-renamed"})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
         "wrong_shape": (FindingState.UNKNOWN, json_response([{"login": "alice"}])),
@@ -337,7 +335,7 @@ def test_github_hyphen_rule(handle: str, allowed: bool) -> None:
 
 def test_github_reserved_name_is_answered_by_the_platform() -> None:
     """A reserved name is not special-cased: the platform's own answer stands."""
-    detection = collector("github").interpret("settings", response(status=404))
+    detection = collector("github").interpret("settings", observed("github", "absent"))
     assert detection.state is FindingState.NOT_FOUND
     assert "at the time of the check" in detection.evidence
 
@@ -375,11 +373,11 @@ def test_gitlab_record_without_a_username_is_inconclusive() -> None:
 
 
 def test_codeberg_404_body_is_not_read_as_a_record() -> None:
-    """Gitea's error body accompanies a 404; the status is the answer, not the body."""
-    detection = collector("codeberg").interpret(
-        "alice", json_response({"message": "user does not exist [id: 0]"}, status=404)
-    )
+    """Gitea's absent-account body is the recorded one, and it is not read as a record."""
+    detection = collector("codeberg").interpret("alice", observed("codeberg", "absent"))
     assert detection.state is FindingState.NOT_FOUND
+    # The body carries a message; nothing from it reaches the evidence or detail.
+    assert "does not exist" not in detection.evidence
 
 
 def test_codeberg_error_body_with_200_is_inconclusive() -> None:

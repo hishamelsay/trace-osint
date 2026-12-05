@@ -72,6 +72,7 @@ ERROR_CLASSES: Final[tuple[str, ...]] = (
     "server_error_persistent",
     "redirect_unexpected",
     "unexpected_status",
+    "absent_shape_unverified",
     "dns_failure",
     "connect_timeout",
     "total_timeout",
@@ -119,6 +120,18 @@ _TRANSPORT_CLASSES: Final[dict[str, str]] = {
     "ServerDisconnectedError": "connection_reset",
     "ClientOSError": "connect_failure",
     "OSError": "connect_failure",
+}
+
+#: A fixed sentence per transport failure class. The client's own message can
+#: carry a server-supplied string, so the message itself is never stored; the
+#: class and this sentence are.
+TRANSPORT_REASONS: Final[dict[str, str]] = {
+    "dns_failure": "the name did not resolve",
+    "connect_failure": "the connection could not be established",
+    "connect_timeout": "the connection timed out",
+    "total_timeout": "the request timed out before an answer arrived",
+    "connection_reset": "the connection was reset before an answer arrived",
+    "transport_failure": "the request failed at the transport layer",
 }
 
 #: Message fragments that identify a name-resolution failure regardless of the
@@ -177,18 +190,7 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
         return _server_failure(platform, handle, status, result.attempts)
 
     if status == 404:
-        return _absent(
-            platform,
-            handle,
-            url,
-            status,
-            "http_404",
-            (
-                f"{platform.name} answered HTTP 404 for '{handle}': the platform has no account "
-                "under that handle at the time of the check. This is the platform's own absence "
-                "signal and is recorded as a verified negative finding, not an error."
-            ),
-        )
+        return _absent_404(platform, handle, url, result)
 
     if 300 <= status < 400:
         return _unknown(
@@ -245,6 +247,132 @@ def _absent(
             "status": status,
         },
     )
+
+
+def _absent_404(
+    platform: Platform, handle: str, url: str, result: FetchResult
+) -> Detection:
+    """A 404 is an absence only when the response is the platform's absent shape.
+
+    A 404 is not an absence signal by itself. A WAF, a CDN, a load balancer or a
+    reverse proxy answers 404 for an account that exists, and the Phase 3.2
+    capture shows it: bitbucket, hackerone and the lemmy probe all answered 404
+    for handles that exist. Reading the status alone therefore turns an
+    infrastructure block into "this account does not exist, verified", which is
+    the worst kind of wrong answer this project can store.
+
+    So the platform has to say what its own absence looks like - a content type,
+    a key in the body, and a pattern the body matches - and anything else stays
+    UNKNOWN with the observation recorded. The check is deliberately strict: a
+    platform that rewords its absence response stops producing negative findings
+    until someone looks, which is the safe direction.
+    """
+    if not platform.absent_content_types or not platform.absent_body_keys:
+        return _unknown(
+            platform,
+            handle,
+            404,
+            "absent_shape_unverified",
+            (
+                f"{platform.name} answered HTTP 404 for '{handle}', but this collector has no "
+                "documented absent-account shape for the platform, so the status alone is not "
+                "read as an absence. A proxy or a block page answers 404 too."
+            ),
+        )
+
+    content_type = (_header(result.headers, "content-type") or "").casefold()
+    if not any(token in content_type for token in platform.absent_content_types):
+        return _unknown(
+            platform,
+            handle,
+            404,
+            "absent_shape_unverified",
+            (
+                f"{platform.name} answered HTTP 404 for '{handle}' with a content type this "
+                "collector does not recognise as the platform's own absent-account response. A "
+                "block page, a proxy error page or a CDN 404 looks like this, so it is not read "
+                "as an absence."
+            ),
+            detail={"content_type": _fixed_content_type(content_type)},
+        )
+
+    body = (result.body or b"").decode("utf-8", "replace")
+    try:
+        payload = json.loads(body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        if platform.absent_body_pattern and re.search(
+            platform.absent_body_pattern, body, re.IGNORECASE
+        ):
+            return _absent_404_record(platform, handle, url, "documented_404_text")
+        return _unknown(
+            platform,
+            handle,
+            404,
+            "absent_shape_unverified",
+            (
+                f"{platform.name} answered HTTP 404 for '{handle}' with a body that is not the "
+                "platform's documented absent-account shape, so the status alone is not read as "
+                "an absence."
+            ),
+        )
+
+    if not isinstance(payload, Mapping) or not any(
+        key in payload for key in platform.absent_body_keys
+    ):
+        return _unknown(
+            platform,
+            handle,
+            404,
+            "absent_shape_unverified",
+            (
+                f"{platform.name} answered HTTP 404 for '{handle}' with a body that does not "
+                "carry the keys the platform uses for an absent account, so the status alone is "
+                "not read as an absence."
+            ),
+        )
+
+    if platform.absent_body_pattern and not re.search(
+        platform.absent_body_pattern, body, re.IGNORECASE
+    ):
+        return _unknown(
+            platform,
+            handle,
+            404,
+            "absent_shape_unverified",
+            (
+                f"{platform.name} answered HTTP 404 for '{handle}' with a body that carries the "
+                "platform's absent-account keys but not its wording, which is a shape change "
+                "rather than an absence."
+            ),
+        )
+
+    return _absent_404_record(platform, handle, url, "documented_404_body")
+
+
+def _absent_404_record(
+    platform: Platform, handle: str, url: str, absence: str
+) -> Detection:
+    """The shape-verified 404: the platform's own absence, as a negative finding."""
+    return _absent(
+        platform,
+        handle,
+        url,
+        404,
+        absence,
+        (
+            f"{platform.name} answered HTTP 404 for '{handle}' with the platform's own "
+            "absent-account response, so the platform has no account under that handle at the "
+            "time of the check. This is a verified negative finding, not an error."
+        ),
+    )
+
+
+def _fixed_content_type(content_type: str) -> str:
+    """Reduce a content type to a fixed token, so no header text is stored."""
+    for token in ("application/json", "text/javascript", "text/html", "application/xml"):
+        if token in content_type:
+            return token
+    return "other" if content_type else "absent"
 
 
 # --------------------------------------------------------------- 200 responses
@@ -719,11 +847,21 @@ def _rate_limited(
     """The platform asked us to slow down. Never a statement about the account."""
     detail: dict[str, Any] = {"attempts": attempts}
     wait = ""
-    if retry_after:
-        detail["retry_after"] = retry_after
+    seconds = _retry_after_seconds(retry_after)
+    if seconds is not None:
+        detail["retry_after_seconds"] = seconds
         wait = (
-            f" It asked for a wait of {retry_after} before another attempt; the check should be "
-            "retried after that window rather than re-sent immediately."
+            f" It asked for a wait of {seconds} second(s) before another attempt; the check "
+            "should be retried after that window rather than re-sent immediately."
+        )
+    elif retry_after:
+        # The header is written by the platform, so it is never stored: a value
+        # that is not a number of seconds is recorded as the fact that it could
+        # not be read, and nothing else.
+        detail["retry_after"] = "unreadable"
+        wait = (
+            " It sent a wait hint this collector could not read as a number of seconds; the "
+            "value itself is not stored, because the header is platform-written text."
         )
     return Detection(
         state=FindingState.RATE_LIMITED,
@@ -820,8 +958,21 @@ def _retryable_status_exhausted(
         return _server_failure(platform, handle, code, attempts)
     if code in (401, 403):
         return _refused(platform, handle, code)
-    status = code if code is not None else 429
-    return _rate_limited(platform, handle, status, None, attempts)
+    if code == 429:
+        return _rate_limited(platform, handle, 429, None, attempts)
+    return _unknown(
+        platform,
+        handle,
+        code,
+        "unexpected_status",
+        (
+            f"The retry budget for '{handle}' on {platform.name} was spent without a status this "
+            "collector can name: no 429, 4xx or 5xx was observed in the report. A spent retry "
+            "budget is a failure to check, so it is not labelled a rate limit and says nothing "
+            "about whether the account exists."
+        ),
+        detail={"attempts": attempts},
+    )
 
 
 def _transport_failure(
@@ -874,16 +1025,15 @@ def _transport_failure(
         )
 
     error_class = _transport_class(error_type, message)
-    label = result.error_type or "no error type"
     return _error(
         platform,
         handle,
         None,
         error_class,
         (
-            f"The request to {platform.name} for '{handle}' failed after {attempts} attempt(s) "
-            f"({label}: {result.error}). No answer was received, so this is not a statement about "
-            "whether the account exists."
+            f"The request to {platform.name} for '{handle}' failed after {attempts} attempt(s): "
+            f"{TRANSPORT_REASONS[error_class]}. No answer was received, so this is not a statement "
+            "about whether the account exists."
         ),
         detail={"attempts": attempts, "exception": result.error_type or ""},
     )
@@ -907,6 +1057,24 @@ def _dig(payload: Any, path: tuple[str, ...]) -> Any:
             return _MISSING
         current = current[key]
     return current
+
+
+def _retry_after_seconds(value: str | None) -> int | None:
+    """Read a Retry-After header as a number of seconds, or nothing.
+
+    The header can be a number of seconds or an HTTP date; only the number is
+    used, and only within a sane bound. Anything else is unreadable rather than
+    guessed at, and the raw value is never stored.
+    """
+    if not value:
+        return None
+    text = value.strip()
+    if not text.isdigit():
+        return None
+    seconds = int(text)
+    if seconds < 0 or seconds > 86_400:
+        return None
+    return seconds
 
 
 def _header(headers: Mapping[str, str] | None, name: str) -> str | None:

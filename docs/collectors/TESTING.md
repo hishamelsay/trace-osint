@@ -162,3 +162,19 @@ The edge-case suite follows the catalog: `tests/test_collector_edge_cases.py`
 runs every situation in its `SITUATIONS` table against every platform in
 `VERIFIED`, so admitting a platform without adding its fixtures fails the suite
 (`test_every_verified_platform_is_covered`).
+
+## Phase 3.2.1: fixtures come from the capture
+
+Two things changed about the collector tests:
+
+* `tests/capture_fixtures.py` loads the recorded probes under `phase3-evidence/`
+  and hands a test the exact status, headers and body a platform returned. The
+  absent-account fixtures in `tests/test_collector_edge_cases.py` are now those
+  recorded responses, not hand-written JSON, so a platform that changes its
+  answer fails a test instead of quietly changing what a finding means.
+* `tests/test_capture_contract.py` holds the rules that were only claimed
+  before: every enabled catalog entry has an existing and an absent probe
+  recorded, the absent probe's status matches what the platform documents, a
+  404 in the platform's own shape is a verified absence, every other 404
+  (proxy page, bot challenge, foreign JSON, reworded body) is `UNKNOWN`, and no
+  text the platform wrote reaches a finding.

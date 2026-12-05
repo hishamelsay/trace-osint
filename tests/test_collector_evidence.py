@@ -19,6 +19,7 @@ import pytest
 from app.collectors import PLATFORMS
 from app.collectors.detection import ERROR_CLASSES
 from app.core.states import FindingState, VerificationStatus
+from tests.capture_fixtures import observed
 from tests.collectors_shared import (
     BODY_MARKER,
     collector,
@@ -30,7 +31,7 @@ from tests.collectors_shared import (
 #: One canned response per state, for the platform-neutral assertions.
 STATE_CASES: dict[str, object] = {
     "found": json_response({"login": "alice", "id": 1, "type": "User"}),
-    "not_found": response(status=404),
+    "not_found": observed("github", "absent"),
     "unknown": json_response({"login": "alice-renamed"}),
     "rate_limited": response(status=429, headers={"Retry-After": "60"}),
     "error": response(status=500, attempts=2),
@@ -50,6 +51,8 @@ DETAIL_KEYS = {
     "records_searched",
     "account_type",
     "retry_after",
+    "retry_after_seconds",
+    "content_type",
     "attempts",
     "exception",
     "expected",
@@ -131,7 +134,7 @@ def test_non_definitive_states_name_their_error_class(case: str) -> None:
 
 def test_absence_says_it_is_a_statement_about_a_moment() -> None:
     """A negative finding is bounded in time, and says so."""
-    detection = collector("github").interpret("alice", response(status=404))
+    detection = collector("github").interpret("alice", observed("github", "absent"))
     assert detection.state is FindingState.NOT_FOUND
     assert "at the time of the check" in detection.evidence
     assert "verified negative finding" in detection.evidence

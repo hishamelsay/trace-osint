@@ -1,0 +1,236 @@
+[
+  {
+    "platform": "github",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "gitlab",
+    "enabled_by_default": true,
+    "documented_404_shape": false,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "empty_array",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "codeberg",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "reddit",
+    "enabled_by_default": false,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "RATE_LIMITED",
+      "verification": "inconclusive",
+      "confidence": null,
+      "absence": null,
+      "error_class": "rate_limited"
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "hackernews",
+    "enabled_by_default": true,
+    "documented_404_shape": false,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "null_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "keybase",
+    "enabled_by_default": true,
+    "documented_404_shape": false,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "platform_status_code",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "devto",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "dockerhub",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "mastodon",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "chesscom",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "lichess",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "mixcloud",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  },
+  {
+    "platform": "gitea",
+    "enabled_by_default": true,
+    "documented_404_shape": true,
+    "observed_absent": {
+      "state": "NOT_FOUND",
+      "verification": "verified",
+      "confidence": 0.9,
+      "absence": "documented_404_body",
+      "error_class": null
+    },
+    "foreign_404": {
+      "state": "UNKNOWN",
+      "verification": "inconclusive",
+      "confidence": null,
+      "error_class": "absent_shape_unverified"
+    }
+  }
+]
