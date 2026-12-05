@@ -104,3 +104,29 @@ def test_the_catalog_evidence_admits_every_platform_it_claims() -> None:
         names, path = module._names_identifier(bodies[candidate["platform"]]["body"], identifier)
         assert names, f"{candidate['platform']} was admitted without naming its identifier"
         assert path in reason, candidate["platform"]
+
+
+def test_an_unanswered_earlier_objection_holds_a_platform() -> None:
+    """bitbucket's probes look clean; the objection behind it was never answered."""
+    module = _script()
+    bodies = {"bitbucket": {"body": '{"type": "workspace", "name": "atlassian", "slug": "atlassian"}'}}
+    candidate = {
+        "platform": "bitbucket",
+        "distinguishes": True,
+        "route_matches_absent": False,
+        "absent_shape": {
+            "content_type_family": "application/json",
+            "http_status": 404,
+            "leaf_paths": {"$.type": "error"},
+        },
+        "existing_probe": {"url": "https://api.bitbucket.org/2.0/workspaces/atlassian", "status": 200,
+                           "content_type": "application/json"},
+        "absent_probe": {"url": "https://api.bitbucket.org/2.0/workspaces/zq7xk3vw9trp2mhd",
+                         "status": 404, "content_type": "application/json"},
+        "route_probe": {"url": "https://api.bitbucket.org/2.0/workspaces/atlassian/zz"},
+    }
+
+    tier, reason = module.classify(candidate, bodies, {})
+
+    assert tier == "excluded"
+    assert "workspaces endpoint" in reason

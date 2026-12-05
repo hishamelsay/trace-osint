@@ -461,6 +461,17 @@ def main() -> None:
         "because the snippets in `candidates.json` stop at 2000 bytes."
     )
     add("")
+    carried = [verdict for verdict in verdicts if verdict.get("carried_objection")]
+    if carried:
+        add(
+            "Two platforms had already been held before this wave, and a class change with "
+            "no recorded reason is how a catalog drifts. Each one's earlier objection and "
+            "the answer to it, if there is one:"
+        )
+        add("")
+        for verdict in carried:
+            add(f"- **{verdict['platform']}** ({verdict['tier']}): {verdict['carried_objection']}")
+        add("")
     add(
         f"Of the {len(verdicts)} platforms this wave documented, **{len(admitted)} are admitted**, "
         f"{len(held)} are held out pending the user's terms decision, and "

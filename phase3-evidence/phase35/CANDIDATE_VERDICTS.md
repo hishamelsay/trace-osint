@@ -18,16 +18,15 @@ on 2026-12-05: the snippets in `candidates.json` stop at 2000 bytes, which is no
 always enough to reach the field that names the account.
 
 - probed: 62
-- tier A: 18 (10 new)
+- tier A: 17 (9 new)
 - tier B: 9 (9 new)
 - tier C: 9 (9 new)
-- excluded: 26
+- excluded: 27
 
 ## Admitted tiers
 
 | platform | tier | in catalog | identifier the probe asked about | note |
 | --- | --- | --- | --- | --- |
-| bitbucket | A | new | atlassian - $.name = 'atlassian' (identifier read from /workspaces/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.name = 'atlassian' (identifier read from /workspaces/) |
 | bluesky | A | new | bsky.app - $.handle = 'bsky.app' (identifier read from ?actor=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.handle = 'bsky.app' (identifier read from ?actor=) |
 | chess.com | A | yes | hikaru - $.username = 'hikaru' (identifier read from /player/) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.username = 'hikaru' (identifier read from /player/) |
 | codeforces | A | new | tourist - $.result[0].handle = 'tourist' (identifier read from ?handles=) | the absent body is a pinnable JSON shape, the bogus route differs, and the existing record names the identifier at $.result[0].handle = 'tourist' (identifier read from ?handles=) |
@@ -64,12 +63,19 @@ always enough to reach the field that names the account.
 | kaggle | C | new | jhoward - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
 | packagist | C | new | fabpot - not applicable: this tier does not claim a named record | a bogus route under the same API prefix answers the same body as a missing account, so the shape cannot tell an absence from a wrong URL (re-captured with the documented construction: the existing path plus 'zz-no-such-route-48129', query dropped (route-probes.json)) |
 
+## Earlier objections, and whether wave 2 answered them
+
+- **codeforces** (A): Phase 3.2 held this because an absent handle is answered with HTTP 400 and status FAILED, so absence could not be separated from a malformed request. Wave 2 answers it: the 400 body carries $.comment = 'handles: User with handle <handle> not found', which names the handle that was asked about and is not the comment a malformed request gets. The detection rests on that comment string, so any other 400 answer is UNKNOWN, never an absence.
+- **bitbucket** (excluded): Phase 3.2 held this because the known-account probe did not resolve, leaving the endpoint unverified. Wave 2 verified the workspaces endpoint, which answers about workspace slugs, not about user accounts; the users endpoint answers 404 with only the identifier echoed for both a real slug and an absent one, so no positive control was available for a username (captured 2026-12-05). The objection is not answered: the class change had no evidence behind it, so the platform is held.
+
+
 ## Excluded, with the observed response
 
 | platform | observed absent response | why it cannot be used |
 | --- | --- | --- |
 | bandcamp | 200 text/html; charset=utf-8 | HTTP 200 JS 'Client Challenge' page for both handles |
 | behance | 403 text/html; charset=utf-8 | HTTP 403 bot wall for both |
+| bitbucket | 404 application/json; charset=utf-8 | Phase 3.2 held this because the known-account probe did not resolve, leaving the endpoint unverified. Wave 2 verified the workspaces endpoint, which answers about workspace slugs, not about user accounts; the users endpoint answers 404 with only the identifier echoed for both a real slug and an absent one, so no positive control was available for a username (captured 2026-12-05). The objection is not answered: the class change had no evidence behind it, so the platform is held. |
 | boardgamegeek | 401 text/plain | HTTP 401 for both: XML API now requires a token (auth, out of scope) |
 | codepen | 403 text/html; charset=UTF-8 | both 403 Cloudflare 'Just a moment' challenge; not attempted around |
 | discord | 401 application/json | HTTP 401 for both: no unauthenticated public profile endpoint (user lookup requires a token) |

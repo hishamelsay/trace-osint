@@ -415,3 +415,19 @@ catalog directly. The application factory passes no registry, which is why the r
 path is the one production takes; a test now pins that, because the original defect
 survived precisely because every test injected its own registry and never read a
 row.
+
+## Decision Z - a platform does not change class without an answer on the record
+
+Two platforms were held in Phase 3.2 and came back tier A in wave 2 with the same
+endpoint and no entry saying what had changed. That is how a catalog drifts: an
+objection disappears because the document that recorded it stopped being read.
+
+`build_wave_verdicts.py` now carries the earlier objection for each of them beside
+the answer, and a platform whose objection is unanswered is held whatever its probes
+say. codeforces is answered: its absent answer is a 400 whose comment names the
+handle that was asked about, which is not the comment a malformed request gets, so
+the detection rests on that string and any other 400 is UNKNOWN. bitbucket is not
+answered: wave 2 verified the workspaces endpoint, which answers about workspace
+slugs rather than user accounts, and the users endpoint answers 404 with only the
+identifier echoed for both a real slug and an absent one, so no positive control
+for a username existed. It is held, and the reason says so.

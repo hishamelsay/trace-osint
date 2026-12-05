@@ -87,6 +87,32 @@ IN_CATALOG = {
 #: the pack's own label says.
 TITLE_OR_REDIRECT_ONLY = {"substack", "threads", "telegram", "roblox", "steam"}
 
+#: Objections recorded when a platform was excluded before wave 2, and the answer
+#: wave 2 has for each. A platform whose objection is not answered here is held,
+#: whatever its probes say: a class change with no recorded reason is the thing this
+#: table exists to prevent.
+CARRIED_OBJECTIONS: dict[str, str] = {
+    "codeforces": (
+        "Phase 3.2 held this because an absent handle is answered with HTTP 400 and "
+        "status FAILED, so absence could not be separated from a malformed request. Wave 2 "
+        "answers it: the 400 body carries $.comment = 'handles: User with handle <handle> "
+        "not found', which names the handle that was asked about and is not the comment a "
+        "malformed request gets. The detection rests on that comment string, so any other "
+        "400 answer is UNKNOWN, never an absence."
+    ),
+    "bitbucket": (
+        "Phase 3.2 held this because the known-account probe did not resolve, leaving the "
+        "endpoint unverified. Wave 2 verified the workspaces endpoint, which answers about "
+        "workspace slugs, not about user accounts; the users endpoint answers 404 with only "
+        "the identifier echoed for both a real slug and an absent one, so no positive "
+        "control was available for a username (captured 2026-12-05). The objection is not "
+        "answered: the class change had no evidence behind it, so the platform is held."
+    ),
+}
+
+#: Objections that wave 2 does not answer. These are held regardless of their probes.
+UNANSWERED_OBJECTIONS: frozenset[str] = frozenset({"bitbucket"})
+
 #: Keyed by a numeric id rather than a handle: admitting one means the catalog has to
 #: declare the numeric kind, and the planning layer has to route only numeric targets
 #: to it.
@@ -291,6 +317,8 @@ def classify(
             row.get("pack_reason")
             or "the existing and the absent probe are not distinguishable"
         )
+    if name in UNANSWERED_OBJECTIONS:
+        return "excluded", CARRIED_OBJECTIONS[name]
     if name in TITLE_OR_REDIRECT_ONLY:
         return "excluded", (
             "the only signal is a page title or a redirect; that is not an existence signal"
@@ -350,6 +378,7 @@ def main() -> int:
                 "reason": reason,
                 "in_catalog": row["platform"] in IN_CATALOG,
                 "numeric_id": row["platform"] in NUMERIC_ID,
+                "carried_objection": CARRIED_OBJECTIONS.get(row["platform"]),
                 "existing_identifier": identifier,
                 "existing_identifier_source": identifier_source,
                 "existing_names_identifier": names,
@@ -429,6 +458,12 @@ def main() -> int:
             f"| {v['platform']} | {v['tier']} | {'yes' if v['in_catalog'] else 'new'} | "
             f"{identifier} - {where} | {v['reason']} |"
         )
+    carried = [v for v in verdicts if v.get("carried_objection")]
+    if carried:
+        lines += ["", "## Earlier objections, and whether wave 2 answered them", ""]
+        for v in carried:
+            lines.append(f"- **{v['platform']}** ({v['tier']}): {v['carried_objection']}")
+        lines.append("")
     lines += ["", "## Excluded, with the observed response", ""]
     lines += ["| platform | observed absent response | why it cannot be used |", "| --- | --- | --- |"]
     for v in verdicts:
