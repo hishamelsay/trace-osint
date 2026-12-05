@@ -1,15 +1,16 @@
-# Runtime dependencies, pinned to the versions verified in Phase 1.
 # Install with: .venv/bin/python -m pip install -r requirements.txt
-fastapi==0.165.1
-uvicorn[standard]==0.55.0
+# Runtime dependencies, pinned to the versions verified in Phase 1.
 aiohttp==3.14.5
-pydantic[email]==2.14.4
-pydantic-settings==2.16.4
-sqlalchemy[asyncio]==2.1.10
 aiosqlite==0.22.1
-jinja2==3.1.6
-reportlab==5.1.3
 dnspython==2.9.2
+fastapi==0.165.1
+jinja2==3.1.6
 phonenumbers==9.0.45
+pydantic-settings==2.16.4
+pydantic[email]==2.14.4
 python-dotenv==1.2.4
+python-multipart==0.0.34
+reportlab==5.1.3
+sqlalchemy[asyncio]==2.1.10
+uvicorn[standard]==0.55.0
 uvloop==0.23.0

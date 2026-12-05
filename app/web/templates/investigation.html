@@ -1,0 +1,164 @@
+{#- SCREEN 2: one investigation.
+    Context:
+      inv       InvestigationDetailOut (targets, findings with source and confidence_explanation)
+      progress  ProgressOut or None  (counts: total/successful/failed/cancelled/interrupted tasks,
+                skipped_pairs, not_asked_targets). None if the engine cannot report.
+      plan      dict or None: the "detail" of the audit entry with action "investigation.run_started"
+                (from GET /api/investigations/{id}/audit). Keys used: skipped_pairs (int),
+                not_asked (list of {kind, value}). None when never run, or redacted/missing:
+                the page then says the plan is not recorded rather than implying nothing was skipped.
+      tasks     OPTIONAL list of engine task rows (target, source, status, http_status, error).
+                NO ROUTE RETURNS THESE YET (the spec adds GET /api/investigations/{id}/tasks).
+                Pass None until it exists; the page says failed checks are not listed.
+      registered_sources OPTIONAL list of SourceOut for every enabled source. No route returns
+                this either. Needed only to name the platforms an unselected run did not ask.
+    Findings are matched to targets by finding.target_id == target.id. -#}
+{% extends "base.html" %}
+{% from "_macros.html" import ts, state, conf, status_word, band %}
+{% set s = inv.status|string|lower %}
+{% set partial = s in ('cancelled','failed','running','pending') or (progress and (progress.failed_tasks or progress.cancelled_tasks or progress.interrupted_tasks)) %}
+{% block title %}{{ inv.label or inv.id }}{% endblock %}
+
+{% block banner %}
+{% if s == 'pending' %}
+  {% call band('incomplete') %}<strong>Never run.</strong> Nothing was contacted. There are no findings, and an empty list here is not a negative result.{% endcall %}
+{% elif s == 'running' %}
+  {% call band('incomplete') %}<strong>Still running.</strong> The findings below are what has finished so far. <a href="/investigations/{{ inv.id }}/live">Watch live</a>.{% endcall %}
+{% elif s == 'cancelled' %}
+  {% call band('incomplete') %}<strong>Cancelled before it finished.</strong> Checks that had not run are missing, not negative. Do not read any gap below as "not found".{% endcall %}
+{% elif s == 'failed' %}
+  {% call band('incomplete') %}<strong>The run failed.</strong> Findings below are partial. Do not read any gap as "not found".{% endcall %}
+{% elif progress and (progress.failed_tasks or progress.interrupted_tasks or progress.cancelled_tasks) %}
+  {% call band('incomplete') %}<strong>Completed with {{ progress.failed_tasks + progress.interrupted_tasks + progress.cancelled_tasks }} check{{ '' if (progress.failed_tasks + progress.interrupted_tasks + progress.cancelled_tasks) == 1 else 's' }} that gave no answer</strong>
+    ({{ progress.failed_tasks }} failed, {{ progress.interrupted_tasks }} interrupted, {{ progress.cancelled_tasks }} cancelled). Those platforms were asked and did not answer. They are marked below.{% endcall %}
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="/">Investigations</a> / <span class="mono">{{ inv.id }}</span></p>
+<h1>{{ inv.label or 'Untitled investigation' }} {{ status_word(inv.status) }}</h1>
+
+<dl class="facts">
+  <div><dt>Asked by</dt><dd>{{ inv.operator }} <span class="hint">self-declared, not authenticated</span></dd></div>
+  <div><dt>Created</dt><dd>{{ ts(inv.created_at) }}</dd></div>
+  <div><dt>Last update</dt><dd>{{ ts(inv.updated_at) }}</dd></div>
+  <div><dt>Platforms requested</dt><dd>{% if inv.selected_sources is none %}every registered platform{% else %}{{ inv.selected_sources|join(', ') }}{% endif %}</dd></div>
+  <div><dt>Targets</dt><dd>{{ inv.targets|length }}</dd></div>
+  <div><dt>Findings stored</dt><dd>{{ inv.findings|length }}</dd></div>
+</dl>
+
+<section class="coverage" aria-labelledby="cov">
+  <h2 id="cov">What this run covered</h2>
+  {% if progress %}
+  <table class="grid tight">
+    <tbody>
+      <tr><th scope="row">Checks queued</th><td class="num">{{ progress.total_tasks }}</td><td class="sub">one per target and platform that can answer for that kind of identifier</td></tr>
+      <tr><th scope="row">Answered</th><td class="num">{{ progress.successful_tasks }}</td><td class="sub">the platform returned a usable response, which is not the same as FOUND</td></tr>
+      <tr class="{{ 'row-open' if progress.failed_tasks }}"><th scope="row">Failed</th><td class="num">{{ progress.failed_tasks }}</td><td class="sub">transport error or rate limit. No statement about the person.</td></tr>
+      <tr class="{{ 'row-open' if progress.interrupted_tasks }}"><th scope="row">Interrupted</th><td class="num">{{ progress.interrupted_tasks }}</td><td class="sub">stopped by a restart or shutdown before an answer</td></tr>
+      <tr class="{{ 'row-open' if progress.cancelled_tasks }}"><th scope="row">Cancelled</th><td class="num">{{ progress.cancelled_tasks }}</td><td class="sub">never sent, because the run was cancelled</td></tr>
+      <tr><th scope="row">Pairs left out of the plan</th><td class="num">{{ progress.skipped_pairs }}</td><td class="sub">the platform cannot answer for that kind of identifier, so it was never asked</td></tr>
+      <tr class="{{ 'row-open' if progress.not_asked_targets }}"><th scope="row">Targets asked nowhere</th><td class="num">{{ progress.not_asked_targets }}</td><td class="sub">no approved platform can check them at all</td></tr>
+    </tbody>
+  </table>
+  {% else %}
+  <p class="warn">Progress counts are not available from the engine. The coverage numbers cannot be shown, so do not assume the run covered everything.</p>
+  {% endif %}
+</section>
+
+<h2>Findings</h2>
+<p class="lede">Each row is one target on one platform. Confidence is the strength of that single piece of evidence. Under every row, the page says what the evidence does not cover.</p>
+
+{% if not inv.findings %}
+  <p class="empty">No findings are stored for this investigation. {% if s != 'completed' %}The run is not complete, so this is not a negative result.{% else %}See "Not checked" below to tell a search that found nothing from a search that never asked.{% endif %}</p>
+{% endif %}
+
+{% for t in inv.targets %}
+  {% set fs = inv.findings|selectattr('target_id', 'equalto', t.id)|list %}
+  <section class="target">
+    <h3><span class="kind">{{ t.kind }}</span> <span class="mono">{{ t.value }}</span> <span class="count">{{ fs|length }} finding{{ '' if fs|length == 1 else 's' }}</span></h3>
+    {% if fs %}
+    <table class="grid findings">
+      <thead><tr><th>Platform</th><th>State</th><th>Verification</th><th class="r">Confidence</th><th>Collected</th></tr></thead>
+      <tbody>
+      {% for f in fs|sort(attribute='state') %}
+        {% set fstate = f.state|string|replace('FindingState.','') %}
+        <tr class="frow {{ 'nd' if fstate not in ('FOUND','NOT_FOUND') }}">
+          <td>{{ f.source.name if f.source else 'unknown platform' }}</td>
+          <td>{{ state(f.state) }}</td>
+          <td>{{ f.verification_status|string|replace('VerificationStatus.','') }}</td>
+          <td class="r">{{ conf(f.confidence) }}</td>
+          <td>{{ ts(f.collected_at) }}</td>
+        </tr>
+        <tr class="expl {{ 'nd' if fstate not in ('FOUND','NOT_FOUND') }}">
+          <td colspan="5">
+            {% if fstate not in ('FOUND','NOT_FOUND') %}<p class="hint strong">The check did not settle this. It describes the check, not the person.</p>{% endif %}
+            {% if f.public_url %}<p><span class="lbl">Profile</span> <a class="mono" href="{{ f.public_url }}" rel="noreferrer noopener" target="_blank">{{ f.public_url }}</a></p>{% endif %}
+            {% if f.confidence_explanation %}
+              {% set ce = f.confidence_explanation %}
+              <p><span class="lbl">Why this confidence</span> {{ ce.summary }}</p>
+              {% if ce.evidence %}<p><span class="lbl">Evidence, verbatim</span> <span class="mono quote">{{ ce.evidence }}</span></p>{% endif %}
+              {% if ce.missing %}<div><span class="lbl">Does not cover</span><ul class="missing">{% for m in ce.missing %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+            {% else %}
+              <p class="warn">No confidence explanation was returned for this finding.</p>
+            {% endif %}
+            {% if f.observation_count and f.observation_count > 1 %}<p class="sub">Observed {{ f.observation_count }} times in total across runs. </p>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">No finding stored for this target. See "Not checked".</p>
+    {% endif %}
+  </section>
+{% endfor %}
+
+<section class="notchecked" id="not-checked" aria-labelledby="nc">
+  <h2 id="nc">Not checked</h2>
+  <p class="lede">This is what the run did not ask or did not finish. It is as much part of the result as the findings above.</p>
+
+  <h3>Targets no platform could check</h3>
+  {% if plan is none %}
+    <p class="warn">The plan record for this run is not available (never run, or its audit entry was removed with a deleted run). The list of targets that were not asked cannot be shown.{% if progress %} The engine reports {{ progress.not_asked_targets }} such target{{ '' if progress.not_asked_targets == 1 else 's' }}.{% endif %}</p>
+  {% elif plan.not_asked %}
+    <ul class="plain">{% for n in plan.not_asked %}<li><span class="kind">{{ n.kind }}</span> <span class="mono">{{ n.value }}</span> <span class="hint">asked nowhere: no approved platform can check this kind of identifier</span></li>{% endfor %}</ul>
+  {% else %}
+    <p>None. Every target was asked on at least one platform.</p>
+  {% endif %}
+
+  <h3>Pairs left out of the plan</h3>
+  {% set sp = (plan.skipped_pairs if plan is not none else (progress.skipped_pairs if progress else none)) %}
+  {% if sp is none %}<p class="warn">Not recorded.</p>
+  {% elif sp == 0 %}<p>None.</p>
+  {% else %}<p><span class="num">{{ sp }}</span> target-and-platform pair{{ '' if sp == 1 else 's' }} were never sent, because the platform cannot answer for that kind of identifier. They are absent from the findings. Absent is not NOT FOUND.</p>
+    <p class="hint">The API returns only the count. Naming the pairs needs a backend change.</p>{% endif %}
+
+  <h3>Platforms this run did not request</h3>
+  {% if inv.selected_sources is none %}<p>None. The run requested every registered platform.</p>
+  {% else %}
+    <p>The run was limited to <span class="mono">{{ inv.selected_sources|join(', ') }}</span>. Every other platform was not asked and has no finding.</p>
+    {% if registered_sources %}
+      {% set asked = inv.selected_sources|map('lower')|list %}
+      <ul class="plain">{% for src in registered_sources if src.name|lower not in asked %}<li class="mono">{{ src.name }}</li>{% endfor %}</ul>
+    {% else %}<p class="hint">Naming them needs the list of registered platforms, which no route returns yet.</p>{% endif %}
+  {% endif %}
+
+  <h3>Checks that were asked and gave no answer</h3>
+  {% if tasks is none %}
+    <p class="warn">Per-check detail is not available from the API yet. {% if progress and (progress.failed_tasks or progress.interrupted_tasks or progress.cancelled_tasks) %}The engine counts {{ progress.failed_tasks }} failed, {{ progress.interrupted_tasks }} interrupted and {{ progress.cancelled_tasks }} cancelled, but cannot say which platforms.{% endif %}</p>
+  {% else %}
+    {% set bad = tasks|rejectattr('status', 'equalto', 'completed')|list %}
+    {% if not bad %}<p>None. Every queued check completed.</p>
+    {% else %}
+    <table class="grid tight"><thead><tr><th>Target</th><th>Platform</th><th>Status</th><th class="r">HTTP</th><th>Error</th></tr></thead><tbody>
+      {% for k in bad %}<tr class="row-open"><td><span class="kind">{{ k.target.kind }}</span> <span class="mono">{{ k.target.value }}</span></td><td>{{ k.source }}</td><td>{{ k.status|upper }}</td><td class="r num">{{ k.http_status if k.http_status else '-' }}</td><td>{{ k.error or '' }}</td></tr>{% endfor %}
+    </tbody></table>{% endif %}
+  {% endif %}
+</section>
+
+<p class="actions">
+  
+  {% if s == 'running' %}<a href="/investigations/{{ inv.id }}/live">Live progress</a>{% endif %}
+</p>
+{% endblock %}

@@ -32,8 +32,10 @@ async def test_supplied_request_id_is_echoed(client) -> None:  # type: ignore[no
     assert response.headers["X-Request-ID"] == "trace-me-123"
 
 
-async def test_root_points_at_api_and_docs(client) -> None:  # type: ignore[no-untyped-def]
-    response = await client.get("/")
+async def test_the_api_index_points_at_api_and_docs(client) -> None:  # type: ignore[no-untyped-def]
+    # "/" is the server-rendered investigation list now; the JSON API says where it
+    # starts at its own prefix, which is what a caller looking for JSON needs.
+    response = await client.get("/api")
 
     assert response.status_code == 200
     assert response.json()["api"] == "/api"

@@ -761,3 +761,22 @@ class RunDiffOut(BaseModel):
     )
     summary: dict[str, int] = Field(description="How many rows of each class")
     rows: list[DiffRowOut]
+
+
+class TaskRowOut(BaseModel):
+    """One (target, platform) check as the engine recorded it."""
+
+    target: dict[str, str] = Field(description="kind and value of the identifier")
+    source: str = Field(description="the platform the check was sent to")
+    status: str = Field(description="pending, running, completed, failed, cancelled or interrupted")
+    http_status: int | None = None
+    error: str | None = None
+    finding_state: str | None = None
+    attempts: int = 0
+
+
+class TaskListOut(BaseModel):
+    """Every check of one run, in the order the plan created them."""
+
+    items: list[TaskRowOut]
+    total: int

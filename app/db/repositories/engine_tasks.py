@@ -131,6 +131,42 @@ class EngineTaskRepository:
         )
         return [(kind, value, name, status) for kind, value, name, status in rows.all()]
 
+    async def list_with_names(self, investigation_id: str) -> list[dict[str, object]]:
+        """Every task row of one run, with the target and platform named.
+
+        A page can then say which platform failed instead of only how many did:
+        the counts in the progress snapshot are the right numbers for a summary and
+        the wrong ones for a reader asking what happened.
+        """
+        rows = await self._session.execute(
+            select(
+                Target.kind,
+                Target.value,
+                Source.name,
+                EngineTask.status,
+                EngineTask.http_status,
+                EngineTask.error,
+                EngineTask.finding_state,
+                EngineTask.attempts,
+            )
+            .join(Target, Target.id == EngineTask.target_id)
+            .join(Source, Source.id == EngineTask.source_id)
+            .where(EngineTask.investigation_id == investigation_id)
+            .order_by(EngineTask.id)
+        )
+        return [
+            {
+                "target": {"kind": kind, "value": value},
+                "source": name,
+                "status": status,
+                "http_status": http_status,
+                "error": error,
+                "finding_state": finding_state,
+                "attempts": attempts,
+            }
+            for kind, value, name, status, http_status, error, finding_state, attempts in rows.all()
+        ]
+
     async def insert_pending(
         self, investigation_id: str, rows: Sequence[dict[str, object]]
     ) -> int:

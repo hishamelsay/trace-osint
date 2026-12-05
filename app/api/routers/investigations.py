@@ -35,6 +35,8 @@ from app.api.schemas import (
     InvestigationOut,
     ProgressOut,
     RunDiffOut,
+    TaskListOut,
+    TaskRowOut,
 )
 from app.api.validation import normalise_operator, normalise_source_selection, normalise_targets
 from app.audit import record_deletion, record_investigation_created
@@ -472,3 +474,27 @@ async def get_run_diff(
             for row in result.rows
         ],
     )
+
+
+@router.get(
+    "/{investigation_id}/tasks",
+    response_model=TaskListOut,
+    summary="List the checks of one run",
+    description=(
+        "One row per target and platform, with the status the engine recorded and the HTTP "
+        "status when there was one. This is what lets a page name the platform that failed "
+        "instead of only counting failures. A run that never started has no rows."
+    ),
+    responses={404: {"description": "No investigation with that id"}},
+)
+async def list_tasks(
+    investigation_id: str,
+    repository: InvestigationRepoDep,
+    tasks: EngineTaskRepoDep,
+) -> TaskListOut:
+    """Every check of one run, named."""
+    investigation = await repository.get(investigation_id)
+    if investigation is None:
+        raise NotFoundError("investigation", investigation_id)
+    rows = await tasks.list_with_names(investigation_id)
+    return TaskListOut(items=[TaskRowOut(**row) for row in rows], total=len(rows))

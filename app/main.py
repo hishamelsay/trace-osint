@@ -7,6 +7,8 @@ pointing at a temporary database and gets an independent application.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import time
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
@@ -130,15 +132,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(observations.router, prefix=resolved.api_prefix)
     app.include_router(investigations.router, prefix=resolved.api_prefix)
 
-    @app.get("/", include_in_schema=False)
-    async def index() -> dict[str, str]:
-        """Tiny landing payload pointing at the API and its documentation."""
+    # The server-rendered pages and their one stylesheet. They read the same
+    # repositories as the API, so a page cannot show what the API would not report.
+    from fastapi.staticfiles import StaticFiles
+
+    from app.web import pages
+
+    app.include_router(pages.router)
+    @app.get(resolved.api_prefix, include_in_schema=False)
+    async def api_index() -> dict[str, str]:
+        """Where the JSON API starts, for a caller that landed on the host root."""
         return {
             "app": resolved.app_name,
             "version": resolved.app_version,
             "api": resolved.api_prefix,
             "docs": "/docs",
         }
+
+    app.mount(
+        "/static",
+        StaticFiles(directory=str(Path(__file__).resolve().parent / "web" / "static")),
+        name="static",
+    )
 
     return app
 

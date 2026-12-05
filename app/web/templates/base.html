@@ -1,0 +1,27 @@
+{#- Base layout. Every page extends this.
+    Context every page route should pass: app_version (str), api_prefix (str, default "/api").
+    Blocks: title, banner (full-width, ABOVE the page heading: put incompleteness here), content, scripts. -#}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TRACE{% endblock %} - TRACE</title>
+  <link rel="stylesheet" href="{{ static_url|default('/static') }}/trace.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/">TRACE</a>
+    <nav>
+      <a href="/" {% if nav|default('') == 'list' %}aria-current="page"{% endif %}>Investigations</a>
+    </nav>
+    <span class="bar-note">Public-source checks only. Operator names are self-declared, not authenticated.</span>
+  </header>
+  {% block banner %}{% endblock %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">TRACE {{ app_version|default('') }}. Confidence describes the quality of the evidence behind one finding. It is never the probability that two accounts belong to the same person.</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

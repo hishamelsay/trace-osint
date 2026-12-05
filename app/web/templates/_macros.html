@@ -1,0 +1,29 @@
+{#- Shared macros. Import with: {% from "_macros.html" import state, conf, ts, status_word, incomplete_banner with context %}
+    State is always a TEXT label plus a symbol; colour is only reinforcement (projectors wash colour out). -#}
+
+{% macro ts(value) -%}
+  {%- if value -%}<time datetime="{{ value }}">{{ (value|string)[:19]|replace('T',' ') }} UTC</time>{%- else -%}<span class="none">not recorded</span>{%- endif -%}
+{%- endmacro %}
+
+{#- state: FindingState value as a string, e.g. "FOUND". -#}
+{% macro state(value) -%}
+  {%- set v = value|string -%}
+  {%- set v = v.split('.')[-1] -%}
+  {%- set sym = {'FOUND':'●','NOT_FOUND':'○','UNKNOWN':'?','RATE_LIMITED':'⏸','ERROR':'✕'} -%}
+  <span class="st st-{{ v|lower|replace('_','-') }}"><span class="sym" aria-hidden="true">{{ sym.get(v, '?') }}</span>{{ v|replace('_',' ') }}</span>
+{%- endmacro %}
+
+{% macro conf(value) -%}
+  {%- if value is none -%}<span class="none">none recorded</span>{%- else -%}<span class="num">{{ '%.2f'|format(value) }}</span>{%- endif -%}
+{%- endmacro %}
+
+{#- Run status as a word. Anything but "completed" is flagged as incomplete in text. -#}
+{% macro status_word(value) -%}
+  {%- set v = value|string -%}{%- set v = v.split('.')[-1]|lower -%}
+  <span class="rs rs-{{ v }}">{{ v|upper }}</span>
+{%- endmacro %}
+
+{#- Full-width band for the banner block. kind: "incomplete" | "notice". Put the reason in the caller body. -#}
+{% macro band(kind) -%}
+  <div class="band band-{{ kind }}" role="status"><div class="band-in">{{ caller() }}</div></div>
+{%- endmacro %}
