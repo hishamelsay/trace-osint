@@ -17,9 +17,9 @@ from app.api.schemas import (
     InvestigationListOut,
     InvestigationOut,
 )
+from app.api.validation import normalise_targets
 from app.core.errors import BadRequestError, NotFoundError
 from app.core.logging import get_logger
-from app.db.repositories import TargetSpec
 
 logger = get_logger(__name__)
 
@@ -47,7 +47,7 @@ async def create_investigation(
             f"at most {settings.max_targets_per_investigation} targets are allowed per investigation",
             details={"max_targets": settings.max_targets_per_investigation},
         )
-    specs = [TargetSpec(kind=target.kind, value=target.value) for target in payload.targets]
+    specs = normalise_targets(payload.targets, settings)
     investigation = await repository.create(specs, label=payload.label)
     logger.info(
         "investigation created",

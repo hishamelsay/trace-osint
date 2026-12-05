@@ -1,8 +1,14 @@
 """Typed application configuration.
 
-Every module reads configuration through :func:`get_settings`; nothing reads
-``os.environ`` directly. Values are validated when the settings object is
-built, so a bad limit or timeout fails at startup instead of during a request.
+Values are validated when the settings object is built, so a bad limit or
+timeout fails at startup instead of during a request. Nothing reads
+``os.environ`` directly.
+
+:func:`get_settings` is the composition root's loader: it runs once, when the
+process default application is built. Request handling never calls it. A
+request receives the settings object of the application instance serving it,
+through ``app.state.settings`` (see :mod:`app.api.deps`), so two applications
+with different settings stay independent inside one process.
 
 Credentials never live in source: they belong in a git-ignored ``.env`` file
 (see ``.env.example``) and are loaded here.
@@ -113,5 +119,10 @@ class Settings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Return the process-wide settings object (cached)."""
+    """Return the process-wide settings object (cached).
+
+    Composition root only. Anything that runs per request must use the settings
+    of its own application instance instead, so that tests and multi-instance
+    processes cannot inherit a stale global.
+    """
     return Settings()

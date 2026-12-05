@@ -1,0 +1,25 @@
+$ python scripts/dump_schema.py /tmp/phase11_stamped.db
+tables: findings, investigations, sources, targets
+indexes: ix_findings_investigation_id on findings, ix_findings_investigation_state on findings, ix_findings_source_id on findings, ix_findings_state on findings, ix_findings_target_id on findings, ix_investigations_status on investigations, ix_targets_investigation_id on targets, ix_targets_value_kind on targets
+indexes: 
+indexes: 
+alembic revision: (no alembic_version table)
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase11_stamped.db stamp head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running stamp_revision  -> 0002_findings_confidence_range
+
+$ alembic -x url=sqlite+aiosqlite:////tmp/phase11_stamped.db upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+
+$ python scripts/dump_schema.py /tmp/phase11_stamped.db
+tables: alembic_version, findings, investigations, sources, targets
+indexes: ix_findings_investigation_id on findings, ix_findings_investigation_state on findings, ix_findings_source_id on findings, ix_findings_state on findings, ix_findings_target_id on findings, ix_investigations_status on investigations, ix_targets_investigation_id on targets, ix_targets_value_kind on targets
+indexes: 
+indexes: 
+alembic revision: 0002_findings_confidence_range
+
+$ rows kept by the adopted database
+  investigations: ('e835335da1944783be4bfe6bc2b2019a', 'written before alembic', 'pending')

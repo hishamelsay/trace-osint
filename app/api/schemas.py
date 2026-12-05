@@ -1,8 +1,10 @@
 """Request and response models for the HTTP API.
 
-Input validation is deliberately strict and centralised here: a malformed
-username, email or phone number is rejected with a field-level message before
-any database work happens.
+These models describe the *shape* of a request: types, lengths, allowed kinds
+and unknown-field rejection. They deliberately contain no configuration-dependent
+logic, so they validate identically for every application instance. Normalisation
+that depends on settings - the default phone region in particular - happens in
+:mod:`app.api.validation`, against the settings of the running application.
 """
 
 from __future__ import annotations
@@ -10,10 +12,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.core.config import get_settings
-from app.core.identifiers import normalise_for_kind
 from app.core.states import (
     CONFIDENCE_SEMANTICS,
     FindingState,
@@ -37,26 +37,17 @@ def _as_utc(value: datetime) -> datetime:
 
 
 class TargetIn(BaseModel):
-    """One identifier submitted for investigation."""
+    """One identifier submitted for investigation.
+
+    The value is kept as sent. Canonicalisation needs the application's
+    configured phone region, so it happens in :func:`app.api.validation.normalise_targets`
+    rather than in a validator here.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     kind: TargetKind = Field(description="username, email or phone")
     value: str = Field(min_length=1, max_length=254, description="The raw identifier")
-
-    @field_validator("value", mode="after")
-    @classmethod
-    def _normalise(cls, value: str, info: ValidationInfo) -> str:
-        """Replace the raw value with its canonical form.
-
-        Validation lives on the field, not the model, so the reported error
-        points at ``targets[i].value`` instead of the whole target object.
-        """
-        kind = info.data.get("kind")
-        if kind is None:  # kind itself failed validation; its error is reported
-            return value
-        settings = get_settings()
-        return normalise_for_kind(kind.value, value, settings.default_phone_region)
 
 
 class InvestigationCreate(BaseModel):
@@ -75,18 +66,6 @@ class InvestigationCreate(BaseModel):
             return None
         cleaned = value.strip()
         return cleaned or None
-
-    @field_validator("targets", mode="after")
-    @classmethod
-    def _reject_duplicates(cls, targets: list[TargetIn]) -> list[TargetIn]:
-        """The same identifier twice in one request is a mistake, not a target."""
-        seen: set[tuple[str, str]] = set()
-        for target in targets:
-            key = (target.kind.value, target.value)
-            if key in seen:
-                raise ValueError(f"duplicate target: {target.kind.value} {target.value}")
-            seen.add(key)
-        return targets
 
 
 class TargetOut(BaseModel):

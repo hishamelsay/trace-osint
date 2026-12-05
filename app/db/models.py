@@ -15,6 +15,7 @@ from typing import Optional
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
@@ -142,6 +143,13 @@ class Finding(Base, TimestampMixin):
     __table_args__ = (
         UniqueConstraint("target_id", "source_id", name="uq_findings_target_source"),
         Index("ix_findings_investigation_state", "investigation_id", "state"),
+        # The repository rejects an out-of-range score first; this constraint is
+        # the same rule at the storage layer, so no future writer - a script, a
+        # migration, a second service - can store 1.4 by accident.
+        CheckConstraint(
+            "confidence IS NULL OR (confidence >= 0.0 AND confidence <= 1.0)",
+            name="confidence_range",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

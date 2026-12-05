@@ -12,7 +12,7 @@ from typing import Annotated, AsyncIterator
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings
 from app.db.repositories import FindingRepository, InvestigationRepository, SourceRepository
 from app.db.session import Database
 
@@ -22,14 +22,29 @@ def get_db(request: Request) -> Database:
     return request.app.state.db
 
 
+def get_app_settings(request: Request) -> Settings:
+    """Settings belonging to the application instance serving this request.
+
+    Reading from ``app.state`` instead of the process-wide cache is what keeps
+    two applications in one process independent: each carries the settings it
+    was built with.
+    """
+    return request.app.state.settings
+
+
 async def get_session(db: Annotated[Database, Depends(get_db)]) -> AsyncIterator[AsyncSession]:
-    """Yield a session inside a transaction, committing on success."""
+    """Yield a session inside a transaction, committing on success.
+
+    ``scope="function"`` makes the teardown - and with it the commit - run
+    before the response is sent. Without it a commit failure would happen after
+    the client already had its 201, which would be a lie about what was stored.
+    """
     async with db.transaction() as session:
         yield session
 
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
-SettingsDep = Annotated[Settings, Depends(get_settings)]
+SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
+SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 
 
 def get_investigation_repository(session: SessionDep) -> InvestigationRepository:

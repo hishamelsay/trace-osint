@@ -1,0 +1,36 @@
+Rev: 0002_findings_confidence_range (head)
+Parent: 72b110d04877
+Path: /downloads/trace-osint/migrations/versions/0002_findings_confidence_range.py
+
+    Enforce the confidence score range in the database.
+    
+    Revision ID: 0002_findings_confidence_range
+    Revises: 72b110d04877
+    Create Date: 2026-12-05
+    
+    The repository already refuses a score outside 0..1. This adds the same rule to
+    the storage layer, so a writer that bypasses the repository - a maintenance
+    script, a later service, a hand-run statement - cannot store 1.4.
+    
+    SQLite cannot add a constraint in place, so batch mode rebuilds the table: create
+    a new one with the constraint, copy every row, drop the old table, rename. No row
+    is lost and the database file is never deleted. ``downgrade`` removes the
+    constraint the same way.
+
+Rev: 72b110d04877
+Parent: <base>
+Path: /downloads/trace-osint/migrations/versions/72b110d04877_initial_schema.py
+
+    Initial schema: investigations, targets, sources and findings.
+    
+    This is the Phase 1 baseline, generated with ``alembic revision --autogenerate``
+    from ``app.db.base.Base.metadata`` and then reviewed by hand. It creates exactly
+    the four tables the ORM models declare, with the same named constraints, so a
+    database built by ``alembic upgrade head`` and one built by
+    ``Base.metadata.create_all`` are equivalent. ``tests/test_migrations.py`` asserts
+    that equivalence on every test run, which is what stops the two paths drifting.
+    
+    Revision ID: 72b110d04877
+    Revises:
+    Create Date: 2026-12-05 01:34:23.584033+00:00
+

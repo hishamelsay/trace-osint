@@ -101,6 +101,22 @@ class ConfigurationError(AppError):
     message = "The application is not configured correctly."
 
 
+class ValidationFailedError(AppError):
+    """One or more fields are invalid.
+
+    Used by validation that needs the running application's settings, such as
+    phone normalisation with a configured region. It produces the same envelope
+    as a framework validation error, so a caller cannot tell the two apart.
+    """
+
+    status_code = HTTP_422
+    code = "validation_error"
+    message = "One or more fields are invalid."
+
+    def __init__(self, details: list[dict[str, str]]) -> None:
+        super().__init__(self.message, details=details)
+
+
 def error_payload(code: str, message: str, details: Any = None) -> dict[str, Any]:
     """Build the canonical error body."""
     body: dict[str, Any] = {"code": code, "message": message}

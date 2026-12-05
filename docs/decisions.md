@@ -40,3 +40,34 @@ per-platform access policy in Phase 3.
 No authentication bypass, CAPTCHA circumvention, private-account discovery or
 leaked-database search is implemented anywhere in the project. Requests that
 would require any of those produce `UNKNOWN`, not a guessed result.
+
+## F. Configuration belongs to the application instance (Phase 1.1)
+
+Request handling must never read the process-wide settings cache. An
+application built with `create_app(settings)` stores that object on
+`app.state.settings`, dependencies hand it to the handler, and settings-dependent
+validation receives it as an argument. The rule exists because the Phase 1 code
+read the global cache inside a Pydantic validator and in the settings
+dependency: an application created with `max_targets_per_investigation=2` still
+enforced 5, and a phone number was always parsed with the process default
+region. Enforced by `app/api/deps.get_app_settings`, `app/api/validation.py` and
+`tests/test_settings_isolation.py`, which replaces the global loader with a
+function that raises and still exercises every endpoint.
+
+## G. A response is only sent after the transaction commits (Phase 1.1)
+
+The session dependency is declared `scope="function"`, so its teardown - and the
+commit inside it - runs before the response is written. With the default request
+scope a failing commit happened after the client already had its 201, which is a
+false claim about what was stored. Enforced by `app/api/deps.get_session` and
+`tests/test_transactions.py`, which simulates a failing commit and asserts a 500
+with nothing stored.
+
+## H. Schema changes go through Alembic, never through a dropped database
+(Phase 1.1)
+
+The schema is versioned with Alembic on the async engine, with batch mode for
+SQLite. No migration and no script deletes a database file or a row; an existing
+database is adopted with `alembic stamp` and upgraded in place. The migrated
+schema is compared against the ORM metadata on every test run so the two cannot
+drift. Enforced by `migrations/`, `alembic.ini` and `tests/test_migrations.py`.

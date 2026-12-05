@@ -1,0 +1,13 @@
+$ grep -rn "get_settings" app/ --include="*.py"
+app/core/config.py:7::func:`get_settings` is the composition root's loader: it runs once, when the
+app/core/config.py:121:def get_settings() -> Settings:
+app/main.py:19:from app.core.config import Settings, get_settings
+app/main.py:41:    resolved = settings or get_settings()
+
+$ grep -rn "get_settings" app/api/ --include="*.py"   # request layer: only the dependency name
+  (no match)
+
+$ grep -rn "app.state.settings" app/ --include="*.py"
+app/core/config.py:10:through ``app.state.settings`` (see :mod:`app.api.deps`), so two applications
+app/api/deps.py:32:    return request.app.state.settings
+app/main.py:79:    app.state.settings = resolved

@@ -32,7 +32,12 @@ phases and are not simulated here.
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the application."""
+    """Build the application.
+
+    ``settings`` is the single source of configuration for the instance being
+    built. When it is omitted the process default is loaded once, at this
+    composition root; nothing downstream reads that global again.
+    """
     resolved = settings or get_settings()
     configure_logging(resolved.log_level, resolved.log_format)
     logger = get_logger("app.main")
@@ -68,6 +73,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json",
     )
     app.add_middleware(RequestContextMiddleware, header_name=resolved.request_id_header)
+    # The settings object travels with the application instance. Dependencies and
+    # request-time validation read it from here, never from the process cache, so
+    # two applications built with different settings cannot see each other's.
+    app.state.settings = resolved
     register_exception_handlers(app)
     app.include_router(health.router, prefix=resolved.api_prefix)
     app.include_router(investigations.router, prefix=resolved.api_prefix)

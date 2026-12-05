@@ -1,0 +1,59 @@
+$ curl -i http://127.0.0.1:8011/api/health
+HTTP/1.1 200 OK
+date: Sat, 05 Dec 2026 01:38:14 GMT
+server: uvicorn
+content-length: 143
+content-type: application/json
+x-request-id: af4eb122d14646a58f1be12fbf3737a3
+
+{"status":"ok","app":"TRACE OSINT","version":"0.1.0","environment":"test","uptime_seconds":0.242,"database":{"status":"ok","dialect":"sqlite"}}
+
+$ curl -i -X POST http://127.0.0.1:8011/api/investigations   (three targets, default cap 5)
+HTTP/1.1 201 Created
+date: Sat, 05 Dec 2026 01:38:14 GMT
+server: uvicorn
+content-length: 345
+content-type: application/json
+x-request-id: f80241ffcb9e4bafba1fa0241abef6d5
+
+{"id":"a87453857ee545fe913db9a30cedefa7","status":"pending","label":"phase-1.1 smoke","created_at":"2026-12-05T01:38:14.383618Z","updated_at":"2026-12-05T01:38:14.383622Z","targets":[{"id":1,"kind":"username","value":"Torvalds"},{"id":2,"kind":"email","value":"person@example.com"},{"id":3,"kind":"phone","value":"+201001234567"}],"findings":[]}
+
+$ curl -i -X POST http://127.0.0.1:8011/api/investigations   (six targets, above the default cap)
+HTTP/1.1 400 Bad Request
+date: Sat, 05 Dec 2026 01:38:14 GMT
+server: uvicorn
+content-length: 168
+content-type: application/json
+x-request-id: 4ed3851e3deb4ea8b696a3b871d728ac
+
+{"error":{"code":"bad_request","message":"at most 5 targets are allowed per investigation","request_id":"4ed3851e3deb4ea8b696a3b871d728ac","details":{"max_targets":5}}}
+
+$ curl -i -X POST http://127.0.0.1:8011/api/investigations   (invalid username and email)
+HTTP/1.1 422 Unprocessable Entity
+date: Sat, 05 Dec 2026 01:38:14 GMT
+server: uvicorn
+content-length: 372
+content-type: application/json
+x-request-id: db27978ea10542dc91e8c8b7290168d6
+
+{"error":{"code":"validation_error","message":"One or more fields are invalid.","request_id":"db27978ea10542dc91e8c8b7290168d6","details":[{"field":"targets.0.value","message":"Value error, username must be between 3 and 32 characters","type":"value_error"},{"field":"targets.1.value","message":"Value error, An email address must have an @-sign.","type":"value_error"}]}}
+
+$ curl -i http://127.0.0.1:8011/api/investigations
+HTTP/1.1 200 OK
+date: Sat, 05 Dec 2026 01:38:14 GMT
+server: uvicorn
+content-length: 375
+content-type: application/json
+x-request-id: b9f3b62c9b0241e9b6d53b9bbb124141
+
+{"items":[{"id":"a87453857ee545fe913db9a30cedefa7","status":"pending","label":"phase-1.1 smoke","created_at":"2026-12-05T01:38:14.383618Z","updated_at":"2026-12-05T01:38:14.383622Z","targets":[{"id":1,"kind":"username","value":"Torvalds"},{"id":2,"kind":"email","value":"person@example.com"},{"id":3,"kind":"phone","value":"+201001234567"}]}],"total":1,"limit":50,"offset":0}
+
+$ curl -i http://127.0.0.1:8011/openapi.json | head -c 400
+HTTP/1.1 200 OK
+date: Sat, 05 Dec 2026 01:38:14 GMT
+server: uvicorn
+content-length: 9710
+content-type: application/json
+x-request-id: 2656d8e1e08a470a8b68c94523a65a17
+
+{"openapi":"3.1.0","info":{"title":"TRACE OSINT","description":"\nTRACE OSINT is an asynchronous, passive-OSINT investigation service.\n\nPhase 1 provides the backend foundation: validated investigation intake, an\nasynchrono

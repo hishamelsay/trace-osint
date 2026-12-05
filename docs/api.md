@@ -1,4 +1,4 @@
-# API reference (Phase 1)
+# API reference (Phase 1.1)
 
 Base path: `/api`. Interactive documentation: `/docs`, schema: `/openapi.json`.
 
@@ -31,14 +31,23 @@ returns `503` with `code: "database_unavailable"`.
 }
 ```
 
-Rules: 1-5 targets per request (configurable), no duplicates, unknown fields
-rejected. Values are normalised before storage:
+Rules: 1-5 targets per request (the cap comes from the running application's
+`max_targets_per_investigation`, so it is 400 `bad_request` rather than 422 when
+exceeded), no duplicates after normalisation, unknown fields rejected. The
+default phone region also comes from the running application. Values are
+normalised before storage:
 
 | Kind | Normalisation | Example |
 | --- | --- | --- |
 | username | strips a leading `@`, keeps case, 3-32 chars | `@Hisham.Elsayed` -> `Hisham.Elsayed` |
 | email | validated, lower-cased | `A@Example.COM` -> `a@example.com` |
 | phone | parsed with the configured default region, stored as E.164 | `01001234567` -> `+201001234567` |
+
+Validation happens in two stages that answer with the same envelope: the shape
+of the request is checked by Pydantic, and meaning - whether the identifier is
+valid, whether two of them are the same after normalisation, which region a
+national phone number belongs to - is checked against the application's own
+settings.
 
 `201 Created` returns the stored investigation, its targets and an empty
 findings list. A new investigation is `pending`; nothing is scanned in Phase 1.

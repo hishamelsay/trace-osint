@@ -1,0 +1,6 @@
+process defaults          : max_targets=5 region=EG (object 0x7f7c3387e710)
+strict  application settings : max_targets=2 region=US (object 0x7f7c2f383570)
+relaxed application settings : max_targets=5 region=EG (object 0x7f7c2f383700)
+
+strict : 3 targets -> 400 bad_request  | US phone 4152678901 -> 201 +14152678901
+relaxed: 3 targets -> 201 created      | US phone 4152678901 -> 422 -
