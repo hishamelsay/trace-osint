@@ -45,6 +45,7 @@ from app.audit import record_investigation_created
 from app.api.validation import normalise_targets
 from app.core.errors import AppError, NotFoundError
 from app.core.identifiers import describe_number
+from app.results.domain import check_domain, fetch_rdap
 from app.core.states import FindingState, InvestigationStatus
 
 router = APIRouter(prefix="/scan", tags=["scan"])
@@ -233,3 +234,35 @@ async def read_scan(
         payload["phone"] = describe_number(payload["target"])
 
     return JSONResponse(status_code=200, content=payload)
+
+
+@router.get("/{scan_id}/domain")
+async def read_scan_domain(
+    scan_id: str,
+    repository: InvestigationRepoDep,
+    settings: SettingsDep,
+) -> Any:
+    """The domain panel: one RDAP question about the domain of an email scan.
+
+    A read, and it says so: it asks the registry's RDAP service once, at the moment it
+    is called, and returns what came back. It is not part of the scan's own rows and it
+    does not change them, so a client that never calls it sees the same scan.
+    """
+    investigation = await repository.get(scan_id)
+    if investigation is None:
+        return _refuse("That scan does not exist, or it has expired.", status_code=404)
+    if not investigation.targets or investigation.targets[0].kind != "email":
+        return _refuse(
+            "The domain panel answers for an email scan, and this scan's target is not "
+            "an email address."
+        )
+
+    async def fetch(url: str) -> tuple[int, str]:
+        return await fetch_rdap(
+            url,
+            timeout=settings.request_timeout_seconds,
+            user_agent=settings.user_agent,
+        )
+
+    check = await check_domain(investigation.targets[0].value.split("@", 1)[-1], fetch=fetch)
+    return JSONResponse(status_code=200, content=check.to_dict())

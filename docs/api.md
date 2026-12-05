@@ -318,6 +318,39 @@ $ curl -s -X POST http://127.0.0.1:8000/api/scan -H 'content-type: application/j
 - Absent on purpose, not null and not zero: `score`, `identity`, `email`,
   `phone_external`, `derived_username`. See Decision AA.
 
+### The domain panel
+
+For an email scan, one registry question about the address's domain:
+
+```console
+$ curl -s http://127.0.0.1:8000/api/scan/inv_.../domain
+{"name": "rdap", "cat": "domain", "status": "found", "domain": "example.com",
+ "url": "https://rdap.verisign.com/com/v1/domain/example.com", "http_status": 200,
+ "note": "The RDAP service at rdap.verisign.com answered 200 for example.com. ...",
+ "record": {"handle": "2336799_DOMAIN_COM-VRSN", "statuses": [...], "dates": {...},
+            "nameservers": [...], "registrar": "..."},
+ "disclaimer": "RDAP is the registration data a registry publishes. It does not say who
+                owns a domain, and a record here is not a finding about the person who
+                registered it.", ...}
+```
+
+- `status` is `found`, `not_found` or `unknown`, in the same vocabulary as the scan's
+  own rows, and the row shape is the same, so the interface can render it as a result.
+- The URL is built from `app/data/rdap_bootstrap.json`, the IANA bootstrap file
+  (https://data.iana.org/rdap/dns.json, publication date carried in the payload as
+  `bootstrap_publication`). Only https bases are used. A TLD the bootstrap does not
+  name is refused with a sentence and **no request is made**; a TLD that publishes
+  only plain http is refused the same way.
+- Redirects are not followed: `rdap.org` answers `302` for a `.com` name, and following
+  it would mean trusting a destination the bootstrap never named. A 3xx is `unknown`
+  with the status in the sentence.
+- A 404 is the registry saying it holds no record of the name. A 429 or a 5xx is
+  `unknown` with its status, never `not_found`. A body that will not parse is `unknown`.
+- `record` is what the registry published, field for field. It is not a score, it is
+  not ownership, and the `disclaimer` says so.
+- The route is a read that asks the network once when called. It writes nothing and
+  changes no row.
+
 ### Streaming events, for the frontend
 
 The live stream is Server-Sent Events at `GET /api/investigations/{id}/events`. It is
