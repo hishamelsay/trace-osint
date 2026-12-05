@@ -17,7 +17,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import utcnow
-from app.db.models import EngineTask
+from app.db.models import EngineTask, Source, Target
 from app.engine.models import TaskStatus
 
 #: The columns the unique constraint covers; a duplicate insert is ignored.
@@ -115,6 +115,21 @@ class EngineTaskRepository:
             .order_by(EngineTask.id)
         )
         return result.all()
+
+    async def plan_rows(self, investigation_id: str) -> list[tuple[str, str, str, str]]:
+        """(target kind, target value, source name, task status) for the planned pairs.
+
+        The diff reads this to explain a pair one run has no finding for: a row
+        here proves the check was planned, and its status says how it ended.
+        """
+        rows = await self._session.execute(
+            select(Target.kind, Target.value, Source.name, EngineTask.status)
+            .join(Target, Target.id == EngineTask.target_id)
+            .join(Source, Source.id == EngineTask.source_id)
+            .where(EngineTask.investigation_id == investigation_id)
+            .order_by(EngineTask.id)
+        )
+        return [(kind, value, name, status) for kind, value, name, status in rows.all()]
 
     async def insert_pending(
         self, investigation_id: str, rows: Sequence[dict[str, object]]

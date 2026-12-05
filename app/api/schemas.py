@@ -700,3 +700,64 @@ class ObservationOut(BaseModel):
             confidence_explanation=ConfidenceExplanationOut.from_explanation(explanation),
             changes=[ObservationChangeOut.from_model(change) for change in changes],
         )
+
+
+class DiffSideOut(BaseModel):
+    """One run in a comparison header."""
+
+    id: str
+    label: str | None = Field(default=None, description="The label the run was created with")
+    operator: str = Field(description="The name the caller gave for this run")
+    status: str = Field(description="pending, running, completed, failed or cancelled")
+    started_at: datetime | None = None
+
+
+class DiffFindingOut(BaseModel):
+    """The compared fields of one side of a row.
+
+    Evidence text is not here: it carries durations and attempt counts, so it
+    would differ on every row and mark everything changed.
+    """
+
+    state: FindingState
+    verification_status: VerificationStatus
+    confidence: float | None = None
+    public_url: str | None = None
+
+
+class DiffRowOut(BaseModel):
+    """One (identifier, platform) pair across two runs."""
+
+    kind: str
+    value: str
+    source_id: int
+    source_name: str
+    row_class: Literal["changed", "not_comparable", "only_in_a", "only_in_b", "unchanged"]
+    a: DiffFindingOut | None = Field(default=None, description="The first run's answer, null when it has none")
+    b: DiffFindingOut | None = Field(default=None, description="The second run's answer, null when it has none")
+    fields_changed: list[str] = Field(
+        default_factory=list, description="Which compared fields moved, empty unless the row changed"
+    )
+    reason: str | None = Field(
+        default=None,
+        description=(
+            "For a pair only one run has: why the other run has no finding, read from stored "
+            "facts (its selected sources, its planned tasks, the targets it recorded as not "
+            "asked). Null for every other row."
+        ),
+    )
+
+
+class RunDiffOut(BaseModel):
+    """Two runs compared, with the header facts a reader needs to judge it."""
+
+    a: DiffSideOut
+    b: DiffSideOut
+    complete: bool = Field(
+        description=(
+            "True only when both runs finished and neither was cancelled. A false value means "
+            "a pair missing from one side is not evidence of absence."
+        )
+    )
+    summary: dict[str, int] = Field(description="How many rows of each class")
+    rows: list[DiffRowOut]

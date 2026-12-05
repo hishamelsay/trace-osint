@@ -20,6 +20,7 @@ from app.db.repositories import (
     ObservationRepository,
     SourceRepository,
 )
+from app.db.repositories.engine_tasks import EngineTaskRepository
 from app.db.session import Database
 from app.engine.manager import InvestigationEngine
 
@@ -80,6 +81,11 @@ def get_audit_repository(session: SessionDep) -> AuditRepository:
     return AuditRepository(session)
 
 
+def get_engine_task_repository(session: SessionDep) -> EngineTaskRepository:
+    """Engine task rows for one investigation."""
+    return EngineTaskRepository(session)
+
+
 def get_observation_repository(session: SessionDep) -> ObservationRepository:
     """Repository for canonical observations and their change history."""
     return ObservationRepository(session)
@@ -90,3 +96,4 @@ FindingRepoDep = Annotated[FindingRepository, Depends(get_finding_repository)]
 SourceRepoDep = Annotated[SourceRepository, Depends(get_source_repository)]
 AuditRepoDep = Annotated[AuditRepository, Depends(get_audit_repository)]
 ObservationRepoDep = Annotated[ObservationRepository, Depends(get_observation_repository)]
+EngineTaskRepoDep = Annotated[EngineTaskRepository, Depends(get_engine_task_repository)]

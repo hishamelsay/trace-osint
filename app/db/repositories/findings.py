@@ -278,6 +278,61 @@ class FindingRepository:
         result = await self._session.scalars(statement)
         return result.all()
 
+    async def snapshot_for_investigation(
+        self, investigation_id: str
+    ) -> dict[tuple[str, str, int], dict[str, object]]:
+        """Every finding of one run, keyed by (target kind, target value, source id).
+
+        This is the shape a diff needs: one row per (identifier, platform), with the
+        fields that can be compared. The evidence text is left out on purpose - it
+        carries durations and attempt counts, so comparing it would mark every row
+        as changed.
+        """
+        statement = (
+            select(
+                Target.kind,
+                Target.value,
+                Source.id,
+                Source.name,
+                Finding.state,
+                Finding.verification_status,
+                Finding.confidence,
+                Finding.public_url,
+                Finding.collected_at,
+                Finding.id,
+            )
+            .join(Target, Target.id == Finding.target_id)
+            .join(Source, Source.id == Finding.source_id)
+            .where(Finding.investigation_id == investigation_id)
+        )
+        rows = await self._session.execute(statement)
+        snapshot: dict[tuple[str, str, int], dict[str, object]] = {}
+        for (
+            kind,
+            value,
+            source_id,
+            source_name,
+            state,
+            verification_status,
+            confidence,
+            public_url,
+            collected_at,
+            finding_id,
+        ) in rows.all():
+            snapshot[(kind, value, source_id)] = {
+                "kind": kind,
+                "value": value,
+                "source_id": source_id,
+                "source_name": source_name,
+                "state": state,
+                "verification_status": verification_status,
+                "confidence": confidence,
+                "public_url": public_url,
+                "collected_at": collected_at,
+                "finding_id": finding_id,
+            }
+        return snapshot
+
     async def count_by_state(self, investigation_id: str) -> dict[str, int]:
         """Count findings per state, for progress reporting in later phases."""
         statement = (

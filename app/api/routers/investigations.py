@@ -16,6 +16,8 @@ from fastapi.responses import StreamingResponse
 from app.api.deps import (
     AuditRepoDep,
     EngineDep,
+    EngineTaskRepoDep,
+    FindingRepoDep,
     InvestigationRepoDep,
     SettingsDep,
     SourceRepoDep,
@@ -27,13 +29,18 @@ from app.api.schemas import (
     InvestigationCreate,
     InvestigationDetailOut,
     InvestigationListOut,
+    DiffFindingOut,
+    DiffRowOut,
+    DiffSideOut,
     InvestigationOut,
     ProgressOut,
+    RunDiffOut,
 )
 from app.api.validation import normalise_operator, normalise_source_selection, normalise_targets
 from app.audit import record_deletion, record_investigation_created
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateLimitedError
 from app.core.states import InvestigationStatus
+from app.results.diff import DiffResult, RunContext, RunSide, build_diff
 from app.core.logging import get_logger
 from app.engine.exceptions import (
     EngineShutdown,
@@ -350,4 +357,118 @@ async def get_investigation_audit(
         total=total,
         limit=limit,
         offset=offset,
+    )
+
+
+@router.get(
+    "/{investigation_id}/diff/{other_id}",
+    response_model=RunDiffOut,
+    summary="Compare the findings of two investigations",
+    description=(
+        "One row per identifier and platform, joined on that pair. A row is 'changed' only "
+        "when both runs reached a definitive answer and a compared field moved; when either "
+        "side is UNKNOWN, RATE_LIMITED or ERROR the row is 'not_comparable', because a failed "
+        "check is not an answer. A pair only one run has is 'only_in_a' or 'only_in_b', never "
+        "NOT_FOUND, with the reason read from that run's own record. 'complete' is false when "
+        "either run has not finished or was cancelled: a partial run is not evidence of "
+        "absence. Pass only_changes=true to drop the unchanged rows."
+    ),
+    responses={
+        404: {"description": "No investigation with one of those ids"},
+        422: {"description": "Both ids name the same run"},
+    },
+)
+async def get_run_diff(
+    investigation_id: str,
+    other_id: str,
+    repository: InvestigationRepoDep,
+    findings: FindingRepoDep,
+    tasks: EngineTaskRepoDep,
+    audit: AuditRepoDep,
+    only_changes: bool = Query(
+        default=False, description="Return only the rows that are not unchanged"
+    ),
+) -> RunDiffOut:
+    """Compare two runs, row by row, without claiming more than the answers support."""
+    if investigation_id == other_id:
+        raise BadRequestError(
+            "a run cannot be compared with itself",
+            code="same_investigation",
+            status_code=422,
+        )
+    a = await repository.get(investigation_id)
+    if a is None:
+        raise NotFoundError("investigation", investigation_id)
+    b = await repository.get(other_id)
+    if b is None:
+        raise NotFoundError("investigation", other_id)
+
+    async def context(investigation) -> RunContext:
+        planned = {
+            (kind, value, name): status
+            for kind, value, name, status in await tasks.plan_rows(investigation.id)
+        }
+        started = await audit.latest_for_action(investigation.id, "investigation.run_started")
+        detail = dict(started.detail or {}) if started is not None else {}
+        not_asked = frozenset(
+            (item.get("kind"), item.get("value")) for item in detail.get("not_asked") or []
+        )
+        return RunContext(
+            selected_sources=investigation.selected_sources,
+            planned=planned,
+            not_asked=not_asked,
+        )
+
+    result: DiffResult = build_diff(
+        await findings.snapshot_for_investigation(a.id),
+        await findings.snapshot_for_investigation(b.id),
+        a_side=RunSide(
+            id=a.id,
+            operator=a.operator,
+            status=a.status,
+            started_at=a.started_at,
+            label=a.label,
+        ),
+        b_side=RunSide(
+            id=b.id,
+            operator=b.operator,
+            status=b.status,
+            started_at=b.started_at,
+            label=b.label,
+        ),
+        a_context=await context(a),
+        b_context=await context(b),
+        only_changes=only_changes,
+    )
+    return RunDiffOut(
+        a=DiffSideOut(
+            id=result.a.id,
+            label=result.a.label,
+            operator=result.a.operator,
+            status=result.a.status,
+            started_at=result.a.started_at,
+        ),
+        b=DiffSideOut(
+            id=result.b.id,
+            label=result.b.label,
+            operator=result.b.operator,
+            status=result.b.status,
+            started_at=result.b.started_at,
+        ),
+        complete=result.complete,
+        summary=result.summary,
+        rows=[
+            DiffRowOut(
+                kind=row.kind,
+                value=row.value,
+                source_id=row.source_id,
+                source_name=row.source_name,
+                row_class=row.row_class,
+                a=DiffFindingOut(**row.a) if row.a is not None else None,
+                b=DiffFindingOut(**row.b) if row.b is not None else None,
+                fields_changed=list(row.fields_changed),
+                reason=row.reason,
+            )
+            for row in result.rows
+        ],
     )
