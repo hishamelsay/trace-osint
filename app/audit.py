@@ -31,6 +31,7 @@ AUDIT_ACTIONS: Final[tuple[str, ...]] = (
     "investigation.failed",
     "investigation.cancelled",
     "investigation.deleted",
+    "investigation.exported",
     "probe.recorded",
     "probe.changed",
 )
@@ -46,6 +47,9 @@ ACTION_DESCRIPTIONS: Final[dict[str, str]] = {
     ),
     "investigation.cancelled": "A running investigation was cancelled before it finished.",
     "investigation.deleted": "An investigation and everything derived from it were deleted.",
+    "investigation.exported": (
+        "A report of the investigation was exported, with the hash of the file's body recorded."
+    ),
     "probe.recorded": "One identifier was checked against one platform and the answer was stored.",
     "probe.changed": "A re-check answered differently from the stored answer; both were kept.",
 }
@@ -352,4 +356,32 @@ async def record_deletion(
             "audit_entries_redacted": audit_entries_redacted,
             **(detail_extra or {}),
         },
+    )
+
+
+async def record_export(
+    audit: AuditRepository,
+    *,
+    investigation_id: str,
+    fmt: str,
+    sha256: str,
+    byte_size: int,
+    operator: str = UNATTRIBUTED_OPERATOR,
+) -> AuditEntry:
+    """Log one export, before the file is handed over.
+
+    The hash is the point: it is the only thing that ties a file someone is holding to
+    the run it claims to describe. It is written first, so a file that was handed over
+    always has an entry behind it.
+    """
+    return await audit.append(
+        action="investigation.exported",
+        investigation_id=investigation_id,
+        actor=operator,
+        summary=(
+            "The investigation was exported as %s (%d bytes). The SHA-256 of the file body "
+            "is %s, and it is the hash a reader can recompute from the file itself."
+            % (fmt, byte_size, sha256)
+        ),
+        detail={"format": fmt, "sha256": sha256, "byte_size": byte_size},
     )

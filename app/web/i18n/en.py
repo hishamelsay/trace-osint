@@ -1,0 +1,43 @@
+"""English strings for the report (HTML and PDF). Pass STRINGS as `S` to report.html and use the same
+dict in the ReportLab code, so a second language is a second file with the same keys and
+lang/dir values, with no markup change. The words follow brief section 7: three outcomes only,
+no banned words, no exclamation marks."""
+LANG = "en"
+DIR = "ltr"
+STRINGS = {
+    "report_for": "Report for",
+    "found": "Found", "not_found": "Not found", "cnc": "Could not check",
+    "checks_queued": "checks queued", "operator_note": "self-declared, not authenticated",
+    "proves_username": "What this proves: confirmed accounts on the platforms checked. It says nothing about platforms that were not asked.",
+    "proves_phone": "What this proves: the number itself (country, area, line type). It does not look for accounts.",
+    "complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} checks.",
+    "partial_line": "This report covers the {n} results stored so far. The run did not finish cleanly, so the counts are a lower bound.",
+    "banner_pending": "Never run. Nothing was contacted. An empty list is not a negative result.",
+    "banner_running": "Still running. This report shows what has finished so far.",
+    "banner_cancelled": "Cancelled before it finished. Checks that had not run are missing, not negative.",
+    "banner_failed": "The run failed. Results are partial. A gap is not Not found.",
+    "banner_noanswer": "Complete, but {n} checks gave no answer. These are not negative results.",
+    "sec_found": "Profiles found", "sec_cnc": "Could not check", "sec_not_found": "Not found",
+    "col_platform": "Platform", "col_category": "Category", "col_link": "Link", "col_reason": "Reason",
+    "col_identifier": "Identifier", "col_confidence": "Confidence", "col_collected": "Collected",
+    "cnc_rate_limited": "the platform refused: too many requests",
+    "cnc_error": "the request failed",
+    "cnc_unknown": "the answer was ambiguous",
+    "not_checked": "Not checked",
+    "nc_intro": "What the run did not ask or did not finish. It is part of the result.",
+    "nc_not_asked": "Identifiers no platform could check",
+    "nc_skipped": "Pairs left out of the plan",
+    "nc_skipped_note": "never sent, because the platform cannot answer for that kind of identifier. No row means no question was sent, not Not found.",
+    "nc_unselected": "Platforms this run did not request",
+    "nc_plan_missing": "The plan record is not available, so these cannot be listed.",
+    "nc_none": "None.",
+    "action_log": "Action log",
+    "action_log_note": "Every recorded action for this investigation, oldest first. Names are self-declared, not authenticated. Entries of a deleted investigation are kept as tombstones.",
+    "col_when": "When", "col_actor": "Actor", "col_action": "Action", "col_summary": "Summary",
+    "redacted": "Content removed with a deleted investigation",
+    "method_h": "Method",
+    "method_p": "Each platform is asked directly. Answers are read as Found, Not found or Could not check. Could not check is neither a yes nor a no. Results are leads, not proof of identity. Confidence describes the evidence behind one finding, not the probability that two accounts belong to the same person. Use only on your own accounts, or with the owner's consent.",
+    "footer_hash": "SHA-256 of the JSON export body",
+    "footer_limits": "The operator name is whatever the caller typed. The hash shows this document matches its JSON export. It does not show the database was unedited. This document does not contain its own export entry.",
+    "theme": "Switch colour theme",
+}
