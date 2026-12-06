@@ -70,7 +70,7 @@ STRINGS = {
     "none": "None.",
 
     # ---- home
-    "home_title": "Check a username",
+    "home_title": "Check an identifier",
     "home_count": "{admitted} admitted platforms - {examined} examined",
     "home_h1": "Check an identifier against public platforms, and see what was not checked.",
     "home_sample_link": "See a complete report",

@@ -217,3 +217,12 @@ async def test_the_sample_page_still_answers(client: AsyncClient) -> None:
     for path in ("/sample", "/sample/ar"):
         page = await client.get(path)
         assert page.status_code == 200, path
+
+
+async def test_the_page_title_is_as_wide_as_the_page(client: AsyncClient) -> None:
+    """The tab says what the page does. It accepted a username, an email and a phone
+    number while the title said only username, so a reader with an email in the box was
+    told the page was about something else."""
+    response = await client.get("/")
+
+    assert "<title>Check an identifier - TRACE</title>" in response.text
