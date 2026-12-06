@@ -534,6 +534,35 @@ def test_the_not_checked_section_names_the_platform_it_left_out() -> None:
     assert "mastodon (phone)" in text
 
 
+def test_the_action_log_folds_the_per_platform_probes_into_one_row() -> None:
+    """Twelve probe paragraphs buried the three entries a reader needs, and on the Arabic
+    page they were twelve English paragraphs. They print as one row now, and every entry is
+    still in the body the JSON export carries."""
+    body = _sample()
+    before = list(body.get("audit") or [])
+    body["audit"] = before + [
+        {
+            "action": "probe.recorded",
+            "actor": "unattributed",
+            "created_at": "2026-12-06T05:00:%02d" % index,
+            "summary": "probe %d on some platform" % index,
+            "detail": {},
+        }
+        for index in range(12)
+    ]
+
+    view = build_view(
+        body, missing=catalogue("en")["missing"], strings=catalogue("en")["strings"]
+    )
+
+    probes = [row for row in view["audit"] if row["action"] == "probe.recorded"]
+    assert len(probes) == 1
+    assert "12" in probes[0]["summary"]
+    assert len(view["audit"]) == len(before) + 1
+    # The record keeps them: the fold is a rendering decision, not a deletion.
+    assert len(body["audit"]) == len(before) + 12
+
+
 def test_a_body_marked_as_a_sample_may_only_carry_the_reserved_handle() -> None:
     """The banner says "not a real person". A real identifier under it is the one
     thing on this site that could embarrass someone, so the view refuses it."""

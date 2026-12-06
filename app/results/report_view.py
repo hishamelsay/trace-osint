@@ -19,7 +19,7 @@ passed in as a table keyed by :func:`app.results.explain.missing_key`.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from app.results.explain import MISSING, missing_key
 
@@ -175,6 +175,65 @@ def _audit_numbers(detail: Mapping[str, Any], lang: str = "en") -> dict[str, Any
     ):
         numbers[key + "_word"] = _plural(lang, noun, numbers[key])
     return numbers
+
+
+def _audit_rows(
+    entries: Sequence[Mapping[str, Any]],
+    strings: Mapping[str, Any] | None,
+    lang: str = "en",
+) -> list[dict[str, Any]]:
+    """The action log as a reader needs it, with the per-platform probes folded into one row.
+
+    A twelve-platform run writes one probe entry per platform. Printed one per platform they
+    bury the entries that describe the run, and in a report in another language they are
+    paragraphs in the language of the run, because a probe's sentence is composed from the
+    platform's answer rather than from the reader's catalogue. The log says how many there
+    were and where their evidence is; the entries stay in the record and in the JSON.
+    """
+    rows: list[dict[str, Any]] = []
+    probes = 0
+    folded_at: int | None = None
+    last_probe: Mapping[str, Any] | None = None
+    for entry in entries:
+        if str(entry.get("action") or "") == "probe.recorded":
+            if folded_at is None:
+                folded_at = len(rows)
+            probes += 1
+            last_probe = entry
+            continue
+        rows.append(_audit_row(entry, strings, lang))
+    if probes and folded_at is not None and last_probe is not None:
+        template = (strings or {}).get("action_log_probes") or (
+            "{n} platform probes were recorded, one per platform. Each one's evidence is on "
+            "this run's own page and in the export; the individual entries stay in this "
+            "investigation's record and in its JSON."
+        )
+        rows.insert(
+            folded_at,
+            {
+                "when": last_probe.get("created_at"),
+                "actor": str(last_probe.get("actor") or ""),
+                "action": "probe.recorded",
+                "summary": template.format(n=probes),
+                "stored_summary": str(last_probe.get("summary") or ""),
+                "redacted": False,
+            },
+        )
+    return rows
+
+
+def _audit_row(
+    entry: Mapping[str, Any], strings: Mapping[str, Any] | None, lang: str = "en"
+) -> dict[str, Any]:
+    """One entry as the log prints it."""
+    return {
+        "when": entry.get("created_at"),
+        "actor": str(entry.get("actor") or ""),
+        "action": str(entry.get("action") or ""),
+        "summary": _audit_summary(entry, strings, lang) or str(entry.get("summary") or ""),
+        "stored_summary": str(entry.get("summary") or ""),
+        "redacted": entry.get("redacted_at") is not None,
+    }
 
 
 def _audit_summary(
@@ -389,17 +448,7 @@ def build_view(
                 else None
             ),
         },
-        "audit": [
-            {
-                "when": entry.get("created_at"),
-                "actor": str(entry.get("actor") or ""),
-                "action": str(entry.get("action") or ""),
-                "summary": _audit_summary(entry, strings, lang) or str(entry.get("summary") or ""),
-                "stored_summary": str(entry.get("summary") or ""),
-                "redacted": entry.get("redacted_at") is not None,
-            }
-            for entry in (body.get("audit") or [])
-        ],
+        "audit": _audit_rows(body.get("audit") or [], strings, lang),
         "sample": body.get("sample"),
         "export": dict(body["export"]),
         "disclaimer": body.get("disclaimer"),

@@ -265,6 +265,7 @@ STRINGS = {
     "doc_nc_plan_missing": "The plan record is not available, so these cannot be listed.",
     "action_log": "Action log",
     "action_log_empty": "No action was recorded for this investigation.",
+    "action_log_probes": "{n} platform probes were recorded, one per platform. Each one's evidence is on this run's own page and in the export; the individual entries stay in this investigation's record and in its JSON.",
     "action_log_note": "Every recorded action for this investigation, oldest first. Names are self-declared, not authenticated. Entries of a deleted investigation are kept as tombstones.",
     "col_when": "When", "col_actor": "Actor", "col_action": "Action", "col_summary": "Summary",
     "redacted": "Content removed with a deleted investigation",

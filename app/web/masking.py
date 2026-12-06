@@ -13,6 +13,9 @@ from __future__ import annotations
 
 import re
 
+#: The actor an entry carries when nobody named themselves. It is a word, not a name.
+UNATTRIBUTED = "unattributed"
+
 
 def mask_identifier(kind: object, value: str) -> str:
     """Return the short form of an identifier for a public list.
@@ -42,3 +45,19 @@ def mask_identifier(kind: object, value: str) -> str:
             return "…"
         return f"{local[:1]}***@{domain}" if len(local) > 1 else f"***@{domain}"
     return text
+
+
+def mask_operator(name: str) -> str:
+    """The short form of a self-declared operator name for a public list.
+
+    A name typed into a box on a public page is a claim, not a byline: the system never
+    authenticated it, so a list anyone can read shows enough to tell two runs apart and not
+    enough to harvest a name. The run page still carries it, because a run page is about one
+    investigation rather than a directory of them.
+    """
+    text = (name or "").strip()
+    if not text or text == UNATTRIBUTED:
+        return text
+    if len(text) <= 3:
+        return "…"
+    return f"{text[0]}…{text[-1]}"
