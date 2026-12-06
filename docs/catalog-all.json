@@ -5700,28 +5700,6 @@
    "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
   },
   {
-   "name": "Gitea",
-   "category": "code",
-   "api_template": "https://gitea.com/{value}",
-   "profile_template": "https://gitea.com/{value}",
-   "base_url": "https://gitea.com",
-   "detection": "html_status",
-   "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://gitea.com/xin answered 200 and https://gitea.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
-   "absent_http_statuses": [
-    404
-   ],
-   "target_kinds": [
-    "username"
-   ],
-   "policy_url": "https://about.gitea.com/terms-of-service/",
-   "policy_note": "Classed deny on 2026-12-06. terms forbid automated access Quoted from the terms: \"Terms Of Service Skip to content Gitea Open main menu Products Gitea Cloud Fully managed Gitea, ready in minutes Gitea Enterprise Self-hosted Gitea with SSO, audit logs, and SLA support Gitea The free, open-source self-hosted Git platform Gitea Runner Self-hosted runner for Gitea Actions CI/CD Gitea CLI Work with issues, pull requests, releases, and Gitea servers from your terminal Resources News What happened around CommitGo and Gitea Documentation Documentation for Gitea and related tools Tutorials Tutorials and advice on using Gitea Blog Release notes and updates about Gitea Products Education Program Free Gitea Enterprise licenses for eligible schools and institutions Community Forum Fin\"",
-   "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
-   "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test. robots.txt: robots.txt (200) has no rule against this path.",
-   "enabled_by_default": false,
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
-  },
-  {
    "name": "Hugging Face",
    "category": "code",
    "api_template": "https://huggingface.co/{value}",
@@ -6272,26 +6250,6 @@
    "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
   },
   {
-   "name": "Mixcloud",
-   "category": "Audio",
-   "api_template": "https://api.mixcloud.com/{value}/",
-   "profile_template": "https://www.mixcloud.com/{value}/",
-   "base_url": "https://api.mixcloud.com",
-   "target_kinds": [
-    "username"
-   ],
-   "absent_http_statuses": [],
-   "policy_url": "https://www.mixcloud.com/developers/",
-   "policy_note": "Classed deny on 2026-12-06. robots.txt disallows the requested path (Disallow: /)",
-   "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
-   "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py. robots.txt: robots.txt disallows this path (a rule matches).",
-   "enabled_by_default": false,
-   "detection": "json_object",
-   "identifier_path": [],
-   "identifier_field": "username",
-   "disabled_reason": "robots.txt disallows this path (a rule matches)"
-  },
-  {
    "name": "Anaconda",
    "category": "Code",
    "api_template": "https://api.anaconda.org/user/{value}",
@@ -6332,26 +6290,6 @@
    "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
   },
   {
-   "name": "Codeberg",
-   "category": "Code",
-   "api_template": "https://codeberg.org/api/v1/users/{value}",
-   "profile_template": "https://codeberg.org/{value}",
-   "base_url": "https://codeberg.org",
-   "target_kinds": [
-    "username"
-   ],
-   "absent_http_statuses": [],
-   "policy_url": "https://codeberg.org/Codeberg/org/src/branch/main/TermsOfUse.md",
-   "policy_note": "Classed deny on 2026-12-06. robots.txt disallows the requested path (Disallow: /api/)",
-   "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
-   "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py. robots.txt: robots.txt disallows this path (Disallow: /api/).",
-   "enabled_by_default": false,
-   "detection": "json_object",
-   "identifier_path": [],
-   "identifier_field": "login",
-   "disabled_reason": "robots.txt disallows this path (Disallow: /api/)"
-  },
-  {
    "name": "Codeforces",
    "category": "Code",
    "api_template": "https://codeforces.com/api/user.info?handles={value}",
@@ -6375,28 +6313,6 @@
     "0"
    ],
    "identifier_field": "handle",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
-  },
-  {
-   "name": "GitLab",
-   "category": "Code",
-   "api_template": "https://gitlab.com/api/v4/users?username={value}",
-   "profile_template": "https://gitlab.com/{value}",
-   "base_url": "https://gitlab.com",
-   "target_kinds": [
-    "username"
-   ],
-   "absent_http_statuses": [],
-   "policy_url": "https://docs.gitlab.com/api/rest/",
-   "policy_note": "Classed deny on 2026-12-06. robots.txt disallows the requested path (Disallow: /api/v*)",
-   "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
-   "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py. robots.txt: robots.txt (200) has no rule against this path.",
-   "enabled_by_default": false,
-   "detection": "json_object",
-   "identifier_path": [
-    "0"
-   ],
-   "identifier_field": "username",
    "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
   },
   {
@@ -6437,26 +6353,6 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "username",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
-  },
-  {
-   "name": "Keybase",
-   "category": "Code",
-   "api_template": "https://keybase.io/_/api/1.0/user/lookup.json?username={value}",
-   "profile_template": "https://keybase.io/{value}",
-   "base_url": "https://keybase.io",
-   "target_kinds": [
-    "username"
-   ],
-   "absent_http_statuses": [],
-   "policy_url": "https://keybase.io/robots.txt",
-   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
-   "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
-   "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py. robots.txt: robots.txt (200) has no rule against this path.",
-   "enabled_by_default": false,
-   "detection": "json_object",
-   "identifier_path": [],
-   "identifier_field": "them",
    "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
   },
   {

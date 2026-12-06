@@ -21,12 +21,29 @@ LICENSE = (
 )
 
 
-def build(candidates: list[dict[str, Any]], verdicts: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def builtin_names() -> frozenset[str]:
+    """The platforms that already ship in the engine, so an import cannot shadow them."""
+    from app.collectors.platforms import PLATFORMS
+
+    return frozenset(platform.name.casefold() for platform in PLATFORMS)
+
+
+def build(
+    candidates: list[dict[str, Any]],
+    verdicts: dict[str, dict[str, Any]],
+    builtin: frozenset[str] | None = None,
+) -> dict[str, Any]:
+    builtin = builtin_names() if builtin is None else builtin
     seen: set[str] = set()
     platforms: list[dict[str, Any]] = []
     for entry in candidates:
         key = entry["name"].casefold()
         if key in seen:
+            continue
+        if key in builtin:
+            # Five imported sites (gitea, gitlab, codeberg, keybase, mixcloud) already ship
+            # as built-in platforms. Registering them twice counted the same site twice and
+            # made the catalog look bigger than it is: the built-in entry wins.
             continue
         seen.add(key)
         verdict = verdicts.get(key, {"verdict": "unknown", "reason": "robots.txt was not checked"})

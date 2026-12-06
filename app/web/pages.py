@@ -153,14 +153,20 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
         # definitions cannot enable themselves, so that report is the only thing that
         # can turn one on.
         "username_catalog": len(username_platforms),
+        # The user's call: a platform the self-check verified is enabled even when its
+        # own terms were classed deny or unknown. The record stays honest by counting
+        # those separately, so the page can say how many of the enabled ones carry a
+        # documented restriction instead of implying every enabled site is unrestricted.
         "username_enabled": sum(
             1
             for platform in username_platforms
-            if platform.enabled_by_default
-            or (
-                platform.name.lower() in verified_names
-                and classes.get(platform.name.lower(), "") == "allow"
-            )
+            if platform.enabled_by_default or platform.name.lower() in verified_names
+        ),
+        "username_policy_warned": sum(
+            1
+            for platform in username_platforms
+            if platform.name.lower() in verified_names
+            and classes.get(platform.name.lower(), "allow") != "allow"
         ),
         "email_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "email" in platform.target_kinds),
         "email_enabled": sum(

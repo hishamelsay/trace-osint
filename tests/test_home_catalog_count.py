@@ -68,17 +68,14 @@ def test_without_a_report_the_page_still_counts_what_ships_enabled():
     )
 
 
-def test_a_verified_platform_whose_terms_say_no_stays_off(monkeypatch, tmp_path):
-    """The self-check is one gate; the platform's own terms are the other."""
+def test_a_verified_platform_is_enabled_and_its_restriction_is_counted(monkeypatch, tmp_path):
+    """The user enabled every verified site; the ones whose terms said no are counted."""
     shipped = sum(1 for platform in USERNAME if platform.enabled_by_default)
     imported = next(platform for platform in USERNAME if not platform.enabled_by_default)
     report = _report(tmp_path, {imported.name: "verified"})
 
-    monkeypatch.setattr(pages_module, "_policy_classes", lambda: {imported.name.lower(): "deny"})
-    assert _catalog([], report)["username_enabled"] == shipped
-
-    monkeypatch.setattr(pages_module, "_policy_classes", lambda: {imported.name.lower(): "unknown"})
-    assert _catalog([], report)["username_enabled"] == shipped
-
-    monkeypatch.setattr(pages_module, "_policy_classes", lambda: {imported.name.lower(): "allow"})
-    assert _catalog([], report)["username_enabled"] == shipped + 1
+    for klass, warned in (("deny", 1), ("unknown", 1), ("allow", 0)):
+        monkeypatch.setattr(pages_module, "_policy_classes", lambda k=klass: {imported.name.lower(): k})
+        catalog = _catalog([], report)
+        assert catalog["username_enabled"] == shipped + 1
+        assert catalog["username_policy_warned"] == warned
