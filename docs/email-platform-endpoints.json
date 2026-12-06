@@ -1,0 +1,363 @@
+{
+ "_licence": "Measured 2026-12-06 by scripts/email_platform_probe.py. Email endpoints that belong to a platform family rather than to one site.",
+ "rules": [
+  "A POST that would complete a signup is out of scope: it creates an account on someone else's service.",
+  "A page behind a CAPTCHA or bot challenge is out of scope: nothing here defeats or works around one.",
+  "A site that only answers by sending mail is out of scope: we control no mailbox to receive it.",
+  "No proxy, no header games, no retries against a challenge.",
+  "A path a host's robots.txt disallows is not asked, whatever it would answer."
+ ],
+ "probes": {
+  "live": "sindresorhus@gmail.com, support@github.com (published mailboxes)",
+  "ghost": "zzq9x4k2m7p1v8t3w6y0@example.com (cannot exist)"
+ },
+ "platforms": [
+  {
+   "name": "gravatar_avatar",
+   "family": "gravatar",
+   "request": "https://gravatar.com/avatar/{md5}?d=404",
+   "sends": "the MD5 of the trimmed, lowercased address, not the address itself",
+   "exists_state": "200 with an image body",
+   "absent_state": "404 with no body",
+   "robots": "gravatar.com/robots.txt allows it: the * section disallows /*.json and /v3/, and names no rule for /avatar/",
+   "policy_url": "https://automattic.com/privacy/",
+   "coverage_sites": 371226,
+   "coverage_note": "live sites using Gravatar counted by webatla.com/technology/gravatar (dataset updated 2026-11-21); WordPress, where Gravatar is the default avatar, is 38.2% of all websites on w3techs.com/technologies/details/cm-wordpress (2026-12-06)",
+   "answers": [
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "gravatar.com",
+     "status": 200,
+     "content_type": "image/png",
+     "body": ""
+    },
+    {
+     "address": "support@github.com",
+     "host": "gravatar.com",
+     "status": 200,
+     "content_type": "image/png",
+     "body": ""
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "gravatar.com",
+     "status": 404,
+     "content_type": "text/html; charset=utf-8",
+     "body": "404 Not Found"
+    }
+   ],
+   "verdict": "distinguishes",
+   "reason": "at least one published address got a different status from the address that cannot exist"
+  },
+  {
+   "name": "gravatar_v3_profile",
+   "family": "gravatar",
+   "request": "https://api.gravatar.com/v3/profiles/{sha256}",
+   "sends": "the SHA-256 of the trimmed, lowercased address",
+   "exists_state": "200 with the profile JSON",
+   "absent_state": "404 with {'error': 'Profile not found'}",
+   "robots": "gravatar.com/robots.txt disallows /v3/ for every user agent, so this path is not asked even though it answers",
+   "policy_url": "https://automattic.com/privacy/",
+   "coverage_sites": 371226,
+   "coverage_note": "live sites using Gravatar counted by webatla.com/technology/gravatar (dataset updated 2026-11-21); WordPress, where Gravatar is the default avatar, is 38.2% of all websites on w3techs.com/technologies/details/cm-wordpress (2026-12-06)",
+   "answers": [
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "api.gravatar.com",
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"hash\":\"295dee0d3dbb93aac67e72ae4af40f728f050e5fd18417ad60d1ed19186ae03b\",\"display_name\":\"Sindre Sorhus\",\"profile_url\":\"https://gravatar.com/sindresorhus\",\"ava"
+    },
+    {
+     "address": "support@github.com",
+     "host": "api.gravatar.com",
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"hash\":\"1c939d069387dc23bf4d3c19babd3b32cc05e079801ce2d8e2417a839b77e8ce\",\"display_name\":\"github\",\"profile_url\":\"https://gravatar.com/github\",\"avatar_url\":\"htt"
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "api.gravatar.com",
+     "status": 404,
+     "content_type": "application/json",
+     "body": "{\"error\":\"Profile not found\"}"
+    }
+   ],
+   "verdict": "distinguishes",
+   "reason": "at least one published address got a different status from the address that cannot exist"
+  },
+  {
+   "name": "gravatar_legacy_profile",
+   "family": "gravatar",
+   "request": "https://gravatar.com/{md5}.json",
+   "sends": "the MD5 of the trimmed, lowercased address",
+   "exists_state": "200 with the profile JSON",
+   "absent_state": "404 with 'User not found'",
+   "robots": "gravatar.com/robots.txt disallows /*.json for every user agent",
+   "policy_url": "https://automattic.com/privacy/",
+   "coverage_sites": 371226,
+   "coverage_note": "live sites using Gravatar counted by webatla.com/technology/gravatar (dataset updated 2026-11-21); WordPress, where Gravatar is the default avatar, is 38.2% of all websites on w3techs.com/technologies/details/cm-wordpress (2026-12-06)",
+   "answers": [
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "gravatar.com",
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"entry\":[{\"hash\":\"d36a92237c75c5337c17b60d90686bf9\",\"requestHash\":\"d36a92237c75c5337c17b60d90686bf9\",\"profileUrl\":\"https:\\/\\/gravatar.com\\/sindresorhus\",\"prefe"
+    },
+    {
+     "address": "support@github.com",
+     "host": "gravatar.com",
+     "status": 200,
+     "content_type": "application/json",
+     "body": "{\"entry\":[{\"hash\":\"61024896f291303615bcd4f7a0dcfb74\",\"requestHash\":\"61024896f291303615bcd4f7a0dcfb74\",\"profileUrl\":\"https:\\/\\/gravatar.com\\/github\",\"preferredUs"
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "gravatar.com",
+     "status": 404,
+     "content_type": "application/json",
+     "body": "\"User not found\""
+    }
+   ],
+   "verdict": "distinguishes",
+   "reason": "at least one published address got a different status from the address that cannot exist"
+  },
+  {
+   "name": "wordpress_com_email",
+   "family": "wordpress.com",
+   "request": "https://public-api.wordpress.com/rest/v1.1/users/email/{address}",
+   "sends": "the address in clear, in the path",
+   "exists_state": "a user object for a registered address",
+   "absent_state": "404 with code rest_no_route",
+   "robots": "public-api.wordpress.com/robots.txt is 'User-agent: * / Disallow: /' for the whole API host, so no path on it may be asked",
+   "policy_url": "https://wordpress.com/tos/",
+   "coverage_sites": null,
+   "coverage_note": "the documented REST reference lists no user lookup by address: developer.wordpress.com/docs/api/rest-api-reference/",
+   "answers": [
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "public-api.wordpress.com",
+     "status": 404,
+     "content_type": "text/plain;charset=utf-8",
+     "body": ""
+    },
+    {
+     "address": "support@github.com",
+     "host": "public-api.wordpress.com",
+     "status": 404,
+     "content_type": "text/plain;charset=utf-8",
+     "body": ""
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "public-api.wordpress.com",
+     "status": 404,
+     "content_type": "text/plain;charset=utf-8",
+     "body": ""
+    }
+   ],
+   "verdict": "no_signal",
+   "reason": "every address got the same answer, so the response carries nothing about the address"
+  },
+  {
+   "name": "discourse_check_email",
+   "family": "discourse",
+   "request": "https://{forum}/u/check_email.json?email={address}",
+   "sends": "the address in clear, in the query string",
+   "exists_state": "failed_json with the email error for a registered address",
+   "absent_state": "{'success': 'OK'}",
+   "robots": "a Discourse robots.txt disallows /admin/, /auth/, /email/, /session and /user-api-key for *, and names no rule for /u/, so the path may be asked",
+   "policy_url": "https://github.com/discourse/discourse/blob/main/config/routes.rb",
+   "coverage_sites": 5400,
+   "coverage_note": "public Discourse sites counted by BuiltWith and quoted on meta.discourse.org/t/listing-of-all-discourse-forums/113669, described there as an undercount",
+   "answers": [
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "meta.discourse.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "support@github.com",
+     "host": "meta.discourse.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "meta.discourse.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "forum.ghost.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "support@github.com",
+     "host": "forum.ghost.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "forum.ghost.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "discuss.python.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "support@github.com",
+     "host": "discuss.python.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "discuss.python.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "community.letsencrypt.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "support@github.com",
+     "host": "community.letsencrypt.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "community.letsencrypt.org",
+     "status": 200,
+     "content_type": "application/json; charset=utf-8",
+     "body": "{\"success\":\"OK\"}"
+    }
+   ],
+   "verdict": "no_signal",
+   "reason": "every address got the same answer, so the response carries nothing about the address"
+  },
+  {
+   "name": "ghost_member_lookup",
+   "family": "ghost",
+   "request": "https://{site}/members/api/member/?email={address}",
+   "sends": "the address in clear, in the query string",
+   "exists_state": "200 with the member JSON",
+   "absent_state": "204 with no body",
+   "robots": "a Ghost robots.txt disallows /ghost/, /email/ and /members/api/comments/, and names no rule for /members/api/member/",
+   "policy_url": "https://ghost.org/terms/",
+   "coverage_sites": 57500,
+   "coverage_note": "live Ghost sites analysed by the State of Ghost report, synapsmedia.com/state-of-ghost/ (November 2026)",
+   "answers": [
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "demo.ghost.io",
+     "status": 204,
+     "content_type": "",
+     "body": ""
+    },
+    {
+     "address": "support@github.com",
+     "host": "demo.ghost.io",
+     "status": 204,
+     "content_type": "",
+     "body": ""
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "demo.ghost.io",
+     "status": 204,
+     "content_type": "",
+     "body": ""
+    },
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "blog.ghost.org",
+     "status": 204,
+     "content_type": "",
+     "body": ""
+    },
+    {
+     "address": "support@github.com",
+     "host": "blog.ghost.org",
+     "status": 204,
+     "content_type": "",
+     "body": ""
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "blog.ghost.org",
+     "status": 204,
+     "content_type": "",
+     "body": ""
+    }
+   ],
+   "verdict": "no_signal",
+   "reason": "every address got the same answer, so the response carries nothing about the address"
+  },
+  {
+   "name": "substack_email_rank",
+   "family": "substack",
+   "request": "https://substack.com/api/v1/publication/users/rank?email={address}",
+   "sends": "the address in clear, in the query string",
+   "exists_state": "200 with a rank object for a subscribed address",
+   "absent_state": "404",
+   "robots": "substack.com/robots.txt disallows /subscribe, /action/, /publish and /sign-in for *, and names no rule for /api/v1/",
+   "policy_url": "https://substack.com/tos",
+   "coverage_sites": 38746,
+   "coverage_note": "Substack publications in Featured's Find Substacks database, press.featured.com/research/the-state-of-substack-for-pr/ (October 2026)",
+   "answers": [
+    {
+     "address": "sindresorhus@gmail.com",
+     "host": "substack.com",
+     "status": 404,
+     "content_type": "text/html; charset=utf-8",
+     "body": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">\n    <head>\n        <meta charset=\"utf-8\" />\n        \n        <meta name=\"norton-safeweb-site-verification\" content=\"2"
+    },
+    {
+     "address": "support@github.com",
+     "host": "substack.com",
+     "status": 404,
+     "content_type": "text/html; charset=utf-8",
+     "body": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">\n    <head>\n        <meta charset=\"utf-8\" />\n        \n        <meta name=\"norton-safeweb-site-verification\" content=\"2"
+    },
+    {
+     "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
+     "host": "substack.com",
+     "status": 404,
+     "content_type": "text/html; charset=utf-8",
+     "body": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">\n    <head>\n        <meta charset=\"utf-8\" />\n        \n        <meta name=\"norton-safeweb-site-verification\" content=\"2"
+    }
+   ],
+   "verdict": "no_signal",
+   "reason": "every address got the same answer, so the response carries nothing about the address"
+  }
+ ],
+ "counts": {
+  "distinguishes": 3,
+  "no_signal": 4
+ }
+}

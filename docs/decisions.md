@@ -745,3 +745,56 @@ still read when there is no row; with neither the page says nothing was checked;
 stale row is replaced while a fresh one is left alone; a failed refresh keeps the
 previous result; the trigger is a 404 without a token and with the wrong one, runs and
 stores with the right one, and is absent from the OpenAPI document.
+
+## Decision AI - a platform endpoint is measured before it is believed (2026-12-06)
+
+Eighteen email endpoints were measured one site at a time, and exactly one of them
+distinguishes a registered address from an unregistered one. The obvious next move is
+the opposite axis: some platform types publish one endpoint that answers for an address
+across every site running that platform, so a single request would cover thousands of
+sites instead of one. That is worth a round only if the endpoints actually answer, and
+a route recalled from memory is not a route. Four families were named for this round,
+WordPress.com, Discourse, Ghost and Substack, and Gravatar was measured beside them as
+the control.
+
+**The rule.** A platform endpoint enters the catalog with the request it makes, the
+answer that means an account exists, the answer that means it does not, the robots.txt
+line that decides whether the path may be asked, and the answers two addresses actually
+got. It is enabled only when all four hold: a published mailbox and an address that
+cannot exist got different answers; the publisher's robots.txt leaves the path open to a
+general user agent; the request carries the address's hash rather than the address; and
+the family's terms are one document that can be read, not a per-site document the entry
+cannot assert. Everything else is recorded disabled with the answer it gave and the
+reason, because a switched-off entry with a reason is the difference between "we decided
+not to" and "we forgot".
+
+**What came back.** Seven endpoints measured, three distinguish and four carry no
+signal. All three that distinguish are Gravatar: the avatar path, the v3 profile path
+and the legacy `.json` path. Only the avatar path is enabled, because gravatar.com's
+robots.txt disallows `/*.json` and `/v3/` for every user agent, and that rule is
+honoured rather than read past. WordPress.com's public API has no route for an address
+(404 `rest_no_route` for both addresses, and the documented REST reference lists no
+lookup by address) and its API host's robots.txt disallows every path, so the family is
+excluded twice over. Discourse's `u/check_email` answered 200 with `{"success": "OK"}`
+on four forums, including meta.discourse.org, for a published mailbox and for an address
+that cannot exist; its own handler returns success unconditionally when the forum sets
+`hide_email_address_taken` and rate limits by caller, so the response is about the
+forum's configuration rather than about the address, and the terms of thousands of
+independent forums cannot be asserted by one entry. Ghost's member lookup answered 204
+on both sites asked, for every address: it answers about the session the browser
+presents, not about the address. Substack's route does not exist.
+
+**The number.** One enabled endpoint, measured coverage 371,226 live sites using
+Gravatar (webatla, dataset updated 2026-11-21), with WordPress at 38.2% of all websites
+(W3Techs, 2026-12-06) as the reason that footprint is that size. The four families the
+round asked for would have added roughly 5,400 public Discourse sites, 57,500 Ghost
+sites and 38,746 Substack publications, and they add nothing while they are disabled.
+A disabled endpoint's coverage is not claimed in the summary, which is why
+`summary()["sites_covered"]` counts the enabled endpoints only.
+
+**Enforced by.** `app/collectors/email_endpoints.py` holds the catalog;
+`docs/email-platform-endpoints.json` is the measurement record, written by
+`scripts/email_platform_probe.py`; `tests/test_email_endpoints.py` fails if an entry
+disagrees with the record, if a path the publisher disallows is enabled, if an enabled
+request carries the address in clear, or if the enabled set stops being the avatar path
+alone.
