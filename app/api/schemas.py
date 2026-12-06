@@ -435,9 +435,29 @@ class AuditEntryOut(BaseModel):
 
     @classmethod
     def from_model(cls, entry: AuditEntry) -> "AuditEntryOut":
-        """Build the response model from a stored entry."""
-        from app.audit import ACTION_DESCRIPTIONS
+        """Build the response model from a stored entry.
 
+        A tombstone, and the entry that records a deletion, are the only rows that describe
+        an investigation that no longer exists. The operator on those rows is the person who
+        asked for the deleted run, and their name is a self-declared string from a public
+        form: it is shortened here for the same reason the history list shortens it, because
+        a reader of the log has no more right to a full name than a reader of the list. The
+        stored row is untouched; the name is still there for anyone with the database.
+        """
+        from app.audit import ACTION_DESCRIPTIONS
+        from app.db.repositories.audit import DELETION_ACTION
+        from app.web.masking import mask_operator
+
+        actor = entry.actor
+        summary = entry.summary
+        detail = entry.detail
+        if entry.redacted_at is not None or entry.action == DELETION_ACTION:
+            masked = mask_operator(actor)
+            if masked != actor:
+                summary = summary.replace(f"'{actor}'", f"'{masked}'")
+                if isinstance(detail, dict) and detail.get("operator") == actor:
+                    detail = {**detail, "operator": masked}
+            actor = masked
         return cls(
             id=entry.id,
             investigation_id=entry.investigation_id,
@@ -445,10 +465,10 @@ class AuditEntryOut(BaseModel):
             action_description=ACTION_DESCRIPTIONS.get(
                 entry.action, "An action this build does not describe."
             ),
-            actor=entry.actor,
+            actor=actor,
             subject=entry.subject,
-            summary=entry.summary,
-            detail=entry.detail,
+            summary=summary,
+            detail=detail,
             redacted_at=entry.redacted_at,
             redacted_reason=entry.redacted_reason,
             created_at=entry.created_at,

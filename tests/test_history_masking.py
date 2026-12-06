@@ -45,3 +45,38 @@ def test_a_very_short_operator_name_is_masked_whole() -> None:
 def test_unattributed_is_a_word_and_not_a_name() -> None:
     assert mask_operator("unattributed") == "unattributed"
     assert mask_operator("") == ""
+
+
+def test_a_tombstone_shortens_the_operator_name_it_keeps() -> None:
+    """The rows that outlive a deleted investigation are the only place a self-declared
+    operator name would still reach a reader of the API. They keep the claim, shortened."""
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    from app.api.schemas import AuditEntryOut
+
+    now = datetime.now(timezone.utc)
+    entry = SimpleNamespace(
+        id=1,
+        investigation_id="inv_1",
+        action="investigation.deleted",
+        actor="hishamelsay",
+        subject=None,
+        summary="Operator 'hishamelsay' deleted investigation inv_1 and everything derived from it.",
+        detail={"operator": "hishamelsay", "findings_deleted": 12},
+        redacted_at=None,
+        redacted_reason=None,
+        created_at=now,
+    )
+
+    out = AuditEntryOut.from_model(entry)
+    assert out.actor == "h…y"
+    assert "hishamelsay" not in out.summary
+    assert out.detail["operator"] == "h…y"
+    # The stored row is untouched: the shortening is what a reader is shown.
+    assert entry.actor == "hishamelsay"
+
+    tombstone = SimpleNamespace(**{**entry.__dict__, "action": "probe.recorded", "redacted_at": now})
+    assert AuditEntryOut.from_model(tombstone).actor == "h…y"
+    unnamed = SimpleNamespace(**{**entry.__dict__, "actor": "unattributed"})
+    assert AuditEntryOut.from_model(unnamed).actor == "unattributed"
