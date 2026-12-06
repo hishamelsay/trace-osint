@@ -226,6 +226,7 @@ class ProgressSnapshot:
 class FetchResult:
     """The outcome of one HTTP request after retries and rate limiting."""
 
+    #: The final address the answer came from, after any redirects that were followed.
     url: str
     status: int | None
     body: bytes
@@ -233,6 +234,11 @@ class FetchResult:
     attempts: int
     elapsed_seconds: float
     redirects: tuple[str, ...] = ()
+    #: The address the request was made with, before any redirect. ``url`` alone cannot
+    #: answer "did we end up where we asked", because it is the answer to "where did we
+    #: end up": a caller that compares it against a template read a second time is asking
+    #: a different question from the one the check is named after.
+    requested_url: str | None = None
     error: str | None = None
     error_type: str | None = None
 

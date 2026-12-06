@@ -491,3 +491,24 @@ async def test_the_create_page_states_the_catalog_health(client: AsyncClient, ap
     assert page.status_code == 200, page.text
     assert 'id="catalog-health"' in page.text
     assert "checked 1 of 1 platforms" in page.text
+
+
+@pytest.mark.asyncio
+async def test_the_sentence_states_how_much_of_the_catalog_a_run_contacts() -> None:
+    """The line says how many platforms a run contacts, counted over its own set.
+
+    The count is stored beside the other numbers rather than read from the catalog when
+    the line is drawn: a report built for a subset would otherwise print the whole
+    catalog's figure beside the subset's total, which is two facts from two places.
+    """
+    registry = two_platform_registry()
+    report = await run_self_check(fetcher=CaptureFetcher(registry), registry=registry, today=TODAY)
+    assert report.health().sentence.endswith("2 of 2 are enabled.")
+
+    # And over the whole catalog, the line separates the one held entry from the rest.
+    names = tuple(platform.name for platform in PLATFORMS)
+    whole = health_from_fixtures(platforms=names, today=TODAY)
+    enabled = sum(1 for platform in PLATFORMS if platform.enabled_by_default)
+    assert whole.total == len(names)
+    assert whole.sentence.endswith(f"{enabled} of {whole.total} are enabled.")
+    assert enabled < whole.total, "the catalog keeps a disabled entry, so the two differ"

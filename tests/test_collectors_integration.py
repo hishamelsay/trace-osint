@@ -136,19 +136,6 @@ async def make_engine(env: SimpleNamespace) -> InvestigationEngine:
         registry=registry,
         request_manager=manager,
     )
-    # The collector for this platform is asked at the stand-in's address, so the URL the
-    # collector believes it asked for is the URL the stand-in answered. A status-only
-    # platform compares those two, and a test whose stand-in sits on another host would
-    # be measuring the comparison rather than the pipeline.
-    engine._collectors = CollectorRegistry(
-        [
-            replace(
-                platform_by_name("github"),
-                api_template=env.server.url("/users/{value}"),
-                base_url=env.server.url(""),
-            )
-        ]
-    )
     await engine.start()
     return engine
 

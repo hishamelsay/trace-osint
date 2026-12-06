@@ -58,8 +58,9 @@ PLATFORMS: tuple[Platform, ...] = (
         base_url="https://github.com",
         detection="html_status",
         status_discriminator_capture=(
-            "Captured 2026-12-06: /octocat and /torvalds answered 200 and a handle that cannot "
-            "exist answered 404, with no redirect and no challenge."
+            "Captured 2026-12-06: https://github.com/octocat and https://github.com/torvalds "
+            "answered 200, and https://github.com/zzqtraceprobe9f3k2 (a handle that cannot "
+            "exist) answered 404, with no redirect and no challenge on any of the three."
         ),
         # The REST endpoint is not used: it answers 403 from a shared egress address once the
         # unauthenticated allowance of 60 requests an hour is gone, which is every run from a

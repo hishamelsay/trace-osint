@@ -314,7 +314,12 @@ def _found_by_status(platform: Platform, handle: str, url: str, result: FetchRes
             ),
         )
     final = urlparse(result.url or "")
-    asked = urlparse(url)
+    # The address the request was made with, when the transport recorded it. A source row
+    # whose template has drifted from the catalog's is asked at its own address, and this
+    # check is about reaching that one; the catalog template is only what builds a request
+    # that has no row. Nothing else reads the drift: a run that ends somewhere else says
+    # so here, which is true.
+    asked = urlparse(result.requested_url or url)
     if final.netloc and final.netloc.casefold() != asked.netloc.casefold():
         return _unknown(
             platform,

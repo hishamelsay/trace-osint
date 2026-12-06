@@ -347,6 +347,7 @@ class HttpRequestManager:
                 if not self._retry.should_retry_status(response.status):
                     return FetchResult(
                         url=response.url,
+                        requested_url=url,
                         status=response.status,
                         body=response.body,
                         headers=response.headers,
@@ -361,6 +362,7 @@ class HttpRequestManager:
                 if attempts >= self._retry.total_attempts:
                     return FetchResult(
                         url=response.url,
+                        requested_url=url,
                         status=response.status,
                         body=response.body,
                         headers=response.headers,

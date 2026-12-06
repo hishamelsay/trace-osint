@@ -55,6 +55,7 @@ from app.collectors.fixtures import (
     tier_for,
     today_utc,
 )
+from app.collectors.platforms import PLATFORMS, platform_by_name
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import FindingState
@@ -184,6 +185,23 @@ class CatalogHealth:
     oldest_fixture_days: int | None
     newest_fixture_days: int | None
     checked_at: str | None
+    #: How many of ``total`` a run contacts without an explicit decision. Stored beside
+    #: the other numbers because it is counted over the same platform set they are: a
+    #: count read from the catalog at render time would describe a different set as soon
+    #: as the report is built for a subset. ``None`` on a report written before the
+    #: number was recorded, which then says nothing rather than something wrong.
+    enabled: int | None = None
+
+    @property
+    def _enabled_clause(self) -> str:
+        """The half of the line that says how much of the catalog a run contacts.
+
+        Omitted on a report that did not record the number, so an older row says what it
+        knows instead of printing a figure nobody measured.
+        """
+        if self.enabled is None:
+            return ""
+        return f" {self.enabled} of {self.total} are enabled."
 
     @property
     def not_verified(self) -> int:
@@ -207,7 +225,7 @@ class CatalogHealth:
                     f"{'day' if self.oldest_fixture_days == 1 else 'days'} ago"
                 )
             )
-            return f"checked 0 of {self.total} platforms; {window}."
+            return f"checked 0 of {self.total} platforms; {window}.{self._enabled_clause}"
         window = (
             "verified within the day"
             if self.oldest_fixture_days in (0, 1)
@@ -216,7 +234,7 @@ class CatalogHealth:
         return (
             f"checked {self.checked} of {self.total} platforms, {window}: "
             f"{self.verified} verified, {self.failed} failed, {self.blocked} blocked, "
-            f"{self.no_fixture} without a fixture."
+            f"{self.no_fixture} without a fixture.{self._enabled_clause}"
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -228,6 +246,8 @@ class CatalogHealth:
             "blocked": self.blocked,
             "no_fixture": self.no_fixture,
             "not_verified": self.not_verified,
+            "enabled": self.enabled,
+            "enabled_known": self.enabled is not None,
             "tier1": self.tier1,
             "oldest_fixture_days": self.oldest_fixture_days,
             "newest_fixture_days": self.newest_fixture_days,
@@ -278,6 +298,12 @@ class SelfCheckReport:
         ]
         return CatalogHealth(
             total=len(self.verdicts),
+            enabled=sum(
+                1
+                for name in (verdict.platform for verdict in self.verdicts)
+                if (platform := platform_by_name(name)) is not None
+                and platform.enabled_by_default
+            ),
             checked=sum(1 for verdict in self.verdicts if verdict.checks),
             verified=len(self.verified_platforms),
             failed=len(self.failed_platforms),
@@ -527,6 +553,11 @@ def health_from_fixtures(
     ]
     return CatalogHealth(
         total=len(names),
+        enabled=sum(
+            1
+            for name in names
+            if (platform := platform_by_name(name)) is not None and platform.enabled_by_default
+        ),
         checked=0,
         verified=0,
         failed=0,
@@ -584,6 +615,9 @@ def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
             failed=int(health["failed"]),
             blocked=int(health["blocked"]),
             no_fixture=int(health["no_fixture"]),
+            enabled=(
+                int(health["enabled"]) if health.get("enabled") is not None else None
+            ),
             tier1=int(health["tier1"]),
             oldest_fixture_days=health.get("oldest_fixture_days"),
             newest_fixture_days=health.get("newest_fixture_days"),

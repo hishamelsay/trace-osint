@@ -123,3 +123,49 @@ def test_the_shape_is_refused_with_a_body_shape_beside_it() -> None:
             status_discriminator_capture="captured 2026-12-06",
             absent_body_fields=(("message", r"Not Found"),),
         )
+
+
+async def test_the_redirect_check_compares_the_address_the_request_was_made_with() -> None:
+    """The question is "did we end up where we asked", not "where does the catalog point".
+
+    A source row may be asked at its own address, and a transport records both the
+    address it asked and the address it ended on. The comparison uses the first.
+    """
+    # The address this check was asked at, which is not the catalog's template: a source
+    # row may hold its own, and the request was made with it.
+    row_address = "https://mirror.example.test/octocat"
+    fetcher = FakeFetcher(
+        FetchResult(
+            url=row_address,
+            requested_url=row_address,
+            status=200,
+            body=b"<html>a profile</html>",
+            headers={},
+            attempts=1,
+            elapsed_seconds=0.01,
+        )
+    )
+    detection = await collector("github").check("octocat", fetcher=fetcher)
+
+    # It ended where it asked, so the status is the platform's answer - even though the
+    # address it asked is not the catalog's template.
+    assert detection.state is FindingState.FOUND
+
+
+async def test_ending_somewhere_other_than_the_requested_address_is_not_a_hit() -> None:
+    asked = "https://github.com/octocat"
+    fetcher = FakeFetcher(
+        FetchResult(
+            url="https://github.com/login",
+            requested_url=asked,
+            status=200,
+            body=b"<html>sign in</html>",
+            headers={},
+            attempts=1,
+            elapsed_seconds=0.01,
+        )
+    )
+    detection = await collector("github").check("octocat", fetcher=fetcher)
+
+    assert detection.state is FindingState.UNKNOWN
+    assert detection.detail["error_class"] == "status_redirected_away"
