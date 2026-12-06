@@ -12,10 +12,9 @@
     No script reads the network. Honesty copy follows brief section 7: no exposure estimate,
     no identity lines. -#}
 <!doctype html>
-{#- The document opens in the same dark theme as the rest of the site, so a reader who
-    arrives from a scan stays in one visual world; the toggle still switches to light, and
-    print styles flatten it for paper. -#}
-<html lang="{{ lang }}" dir="{{ dir }}" data-theme="dark">
+{#- The document defaults to the light theme: it is a report to read and to print,
+    not an application. The toggle still switches, and a reader who prefers dark keeps it. -#}
+<html lang="{{ lang }}" dir="{{ dir }}" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ S['rep_for'] }} {{ view.targets|map(attribute='value')|join(', ') }}</title>
@@ -61,7 +60,7 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
 {% endif %}
 
 <h1>{{ S['rep_for'] }} {% for t in view.targets %}<span class="mono ltr">{{ t.value }}</span>{{ ', ' if not loop.last }}{% endfor %}</h1>
-<p class="hint">{{ S['doc_meta_line'].format(status=S['status_' ~ s], operator=view.operator, operator_note=S['operator_note'], created='\u200e' ~ ((view.created_at or '')[:19]|replace('T',' ')) ~ '\u200e', exported='\u200e' ~ ((view.export.exported_at or '')[:19]|replace('T',' ')) ~ '\u200e', exported_by=view.export.exported_by) }}</p>
+<p class="hint">{{ S['doc_meta_line'].format(status=S['status_' ~ s], operator=view.operator, operator_note=S['operator_note'], created=(view.created_at or '')[:19]|replace('T',' '), exported=(view.export.exported_at or '')[:19]|replace('T',' '), exported_by=view.export.exported_by) }}</p>
 
 {% if view.band %}
 <div class="band" role="status"><div style="padding:12px 16px"><strong>
@@ -101,9 +100,7 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
     </tr>
     {% if f.evidence or f.missing %}
     <tr><td colspan="4" class="note">
-      {% if f.evidence_ar and dir == 'rtl' %}<span class="lbl">{{ S['doc_recorded_evidence'] }}</span> <span>{{ f.evidence_ar }}</span>
-      <details class="stored-en"><summary>{{ S['doc_stored_english'] }}</summary><span class="mono ltr">{{ f.evidence }}</span></details>
-      {% elif f.evidence %}<span class="lbl">{{ S['doc_recorded_evidence'] }}</span> <span class="mono ltr">{{ f.evidence }}</span>{% endif %}
+      {% if f.evidence %}<span class="lbl">{{ S['doc_recorded_evidence'] }}</span> <span class="mono ltr">{{ f.evidence }}</span>{% endif %}
       {% if f.missing %}<div>{{ S['doc_does_not_cover'] }} {{ f.missing|join('; ') }}</div>{% endif %}
     </td></tr>
     {% endif %}

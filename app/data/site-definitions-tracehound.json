@@ -1,0 +1,177 @@
+{
+  "about": "Candidate username platforms. Every entry is disabled: none has a committed capture and no policy has been reviewed. This file is inert unless TRACE_SITE_DEFINITIONS_JSON names it, which it does not in the deployed service.",
+  "imported_from": "tracehound sites.json, plus two platforms probed on 2026-12-06",
+  "imported_on": "2026-12-06",
+  "reviewed": false,
+  "platforms": [
+    {
+      "name": "anaconda",
+      "category": "code",
+      "api_template": "https://api.anaconda.org/user/{value}",
+      "profile_template": "https://anaconda.org/{value}",
+      "base_url": "https://api.anaconda.org",
+      "detection": "json_object",
+      "identifier_field": "login",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Imported candidate from tracehound's catalog: no existing/absent capture is on record for it here and its policy is not reviewed, so it must pass the self-check gate and a live capture pair before it can be enabled.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: imported from tracehound's catalog; no policy URL was recorded with the entry and none has been checked since.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Imported from tracehound's sites.json. The rule is equality on the 'login' field of the platform's own JSON object response, which is stricter than the presence test tracehound applied."
+    },
+    {
+      "name": "bitbucket",
+      "category": "code",
+      "api_template": "https://api.bitbucket.org/2.0/workspaces/{value}",
+      "profile_template": "https://bitbucket.org/{value}/",
+      "base_url": "https://api.bitbucket.org",
+      "detection": "json_object",
+      "identifier_field": "slug",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Imported candidate from tracehound's catalog: no existing/absent capture is on record for it here and its policy is not reviewed, so it must pass the self-check gate and a live capture pair before it can be enabled.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: imported from tracehound's catalog; no policy URL was recorded with the entry and none has been checked since.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Imported from tracehound's sites.json. The rule is equality on the 'slug' field of the platform's own JSON object response, which is stricter than the presence test tracehound applied."
+    },
+    {
+      "name": "gitee",
+      "category": "code",
+      "api_template": "https://gitee.com/api/v5/users/{value}",
+      "profile_template": "https://gitee.com/{value}",
+      "base_url": "https://gitee.com",
+      "detection": "json_object",
+      "identifier_field": "login",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Imported candidate from tracehound's catalog: no existing/absent capture is on record for it here and its policy is not reviewed, so it must pass the self-check gate and a live capture pair before it can be enabled.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: imported from tracehound's catalog; no policy URL was recorded with the entry and none has been checked since.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Imported from tracehound's sites.json. The rule is equality on the 'login' field of the platform's own JSON object response, which is stricter than the presence test tracehound applied."
+    },
+    {
+      "name": "hex_pm",
+      "category": "code",
+      "api_template": "https://hex.pm/api/users/{value}",
+      "profile_template": "https://hex.pm/users/{value}",
+      "base_url": "https://hex.pm",
+      "detection": "json_object",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Imported candidate from tracehound's catalog: no existing/absent capture is on record for it here and its policy is not reviewed, so it must pass the self-check gate and a live capture pair before it can be enabled.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: imported from tracehound's catalog; no policy URL was recorded with the entry and none has been checked since.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Imported from tracehound's sites.json. The rule is equality on the 'username' field of the platform's own JSON object response, which is stricter than the presence test tracehound applied."
+    },
+    {
+      "name": "launchpad",
+      "category": "code",
+      "api_template": "https://api.launchpad.net/1.0/~{value}",
+      "profile_template": "https://launchpad.net/~{value}",
+      "base_url": "https://api.launchpad.net",
+      "detection": "json_object",
+      "identifier_field": "name",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Imported candidate from tracehound's catalog: no existing/absent capture is on record for it here and its policy is not reviewed, so it must pass the self-check gate and a live capture pair before it can be enabled.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: imported from tracehound's catalog; no policy URL was recorded with the entry and none has been checked since.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Imported from tracehound's sites.json. The rule is equality on the 'name' field of the platform's own JSON object response, which is stricter than the presence test tracehound applied."
+    },
+    {
+      "name": "rubygems",
+      "category": "code",
+      "api_template": "https://rubygems.org/api/v1/profiles/{value}.json",
+      "profile_template": "https://rubygems.org/profiles/{value}",
+      "base_url": "https://rubygems.org",
+      "detection": "json_array",
+      "identifier_field": "handle",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Imported candidate from tracehound's catalog: no existing/absent capture is on record for it here and its policy is not reviewed, so it must pass the self-check gate and a live capture pair before it can be enabled.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: imported from tracehound's catalog; no policy URL was recorded with the entry and none has been checked since.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Imported from tracehound's sites.json. The rule is equality on the 'handle' field of the platform's own JSON array response, which is stricter than the presence test tracehound applied."
+    },
+    {
+      "name": "scratch",
+      "category": "code",
+      "api_template": "https://api.scratch.mit.edu/users/{value}",
+      "profile_template": "https://scratch.mit.edu/users/{value}/",
+      "base_url": "https://api.scratch.mit.edu",
+      "detection": "json_object",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Imported candidate from tracehound's catalog: no existing/absent capture is on record for it here and its policy is not reviewed, so it must pass the self-check gate and a live capture pair before it can be enabled.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: imported from tracehound's catalog; no policy URL was recorded with the entry and none has been checked since.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Imported from tracehound's sites.json. The rule is equality on the 'username' field of the platform's own JSON object response, which is stricter than the presence test tracehound applied."
+    },
+    {
+      "name": "leetcode",
+      "category": "code",
+      "api_template": "https://leetcode.com/graphql?query=%7BmatchedUser(username:%22{value}%22)%7Busername%7D%7D",
+      "profile_template": "https://leetcode.com/u/{value}/",
+      "base_url": "https://leetcode.com",
+      "detection": "json_object",
+      "identifier_field": "username",
+      "record_wrapper": [
+        "data",
+        "matchedUser"
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Probed today for an existing/absent pair and expressible with the current rule fields, but the policy is not reviewed and no capture is committed under phase3-evidence, so it stays off until both exist.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: no terms page has been opened for this platform yet.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Probed 2026-12-06: existing handle answered 200 with data.matchedUser.username, the impossible handle answered 200 with data.matchedUser null. The null record is the platform's absence signal, so the rule reads the record under data.matchedUser and compares its username."
+    },
+    {
+      "name": "duolingo",
+      "category": "language",
+      "api_template": "https://www.duolingo.com/2017-06-30/users?username={value}",
+      "profile_template": "https://www.duolingo.com/profile/{value}",
+      "base_url": "https://www.duolingo.com",
+      "detection": "json_object",
+      "identifier_field": "username",
+      "record_wrapper": [
+        "users"
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Probed today for an existing/absent pair and expressible with the current rule fields, but the policy is not reviewed and no capture is committed under phase3-evidence, so it stays off until both exist.",
+      "policy_url": "",
+      "policy_note": "NOT REVIEWED: no terms page has been opened for this platform yet.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply.",
+      "notes": "Probed 2026-12-06: existing handle answered 200 with users holding one record whose username names the account, the impossible handle answered 200 with users empty. The empty list is the platform's absence signal."
+    }
+  ]
+}

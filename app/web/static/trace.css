@@ -4,35 +4,27 @@
    Instrument Sans (600) and JetBrains Mono (400/500); the stacks fall back to system fonts. */
 
 :root, :root[data-theme="dark"] {
-  --bg:#080B10; --panel:#0F151D; --line:#1D2733; --line2:#2A3644;
-  --txt:#E9EFF5; --mut:#8CA0B3; --dim:#5E7386;
-  --acc:#2EE6C5; --on-acc:#04231E; --link:#7DB4FF;
-  --state-found:#2EE6C5; --state-not-found:#8CA0B3; --state-cnc:#F0B955; --state-neutral:#5E7386;
+  --bg:#0b1117; --panel:#111a22; --line:#233140; --line2:#304456;
+  --txt:#e7eef3; --mut:#93a6b4; --dim:#6f8394;
+  --acc:#2ee6c5; --on-acc:#03231d; --link:#7db4ff;
   --bad:#ff7a87; --warn:#f0b955; --found-bg:#0f2420;
   --r:6px;
-  /* One family for both languages, from fonts already on the machine: no webfont is
-     fetched at render time, so an offline render looks the same as the deployed one. */
-  --sans:"Noto Sans Arabic","Noto Sans","Segoe UI","Geeza Pro",Tahoma,system-ui,sans-serif;
-  --head:"Noto Sans Arabic","Noto Sans","Segoe UI","Geeza Pro",Tahoma,system-ui,sans-serif;
+  --sans:"Inter",system-ui,"Segoe UI",sans-serif;
+  --head:"Instrument Sans","Inter",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   color-scheme: dark;
 }
-/* The design tokens, one place. Background, surface, two text weights, one border, one
-   accent, and the four state colours. The accent is spent on the primary button, the active
-   nav item and the Found state; nothing else uses it, which is what keeps it meaning
-   something. */
 :root[data-theme="light"] {
-  --bg:#F8FAFC; --panel:#FFFFFF; --line:#E2E8F0; --line2:#CBD5E1;
-  --txt:#0F172A; --mut:#64748B; --dim:#94A3B8;
-  --acc:#0E7C66; --on-acc:#FFFFFF; --link:#0E7C66;
-  --bad:#B45309; --warn:#B45309; --found-bg:#F1F7F5;
-  --state-found:#0E7C66; --state-not-found:#475569; --state-cnc:#B45309; --state-neutral:#94A3B8;
+  --bg:#f6f8fa; --panel:#ffffff; --line:#d9e1e8; --line2:#bcc9d4;
+  --txt:#13202b; --mut:#4a5e6e; --dim:#62768a;
+  --acc:#0b8f7a; --on-acc:#ffffff; --link:#1f5fbf;
+  --bad:#b4232f; --warn:#8a5a00; --found-bg:#e8f5f1;
   color-scheme: light;
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--txt);font:400 15px/1.6 var(--sans);
+body{margin:0;background:var(--bg);color:var(--txt);font:400 16px/1.6 var(--sans);
   transition:background-color .2s ease,color .2s ease;overflow-x:clip}
 a{color:var(--link)} 
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -101,7 +93,9 @@ p{margin:6px 0}
 
 /* statistics: charts drawn as inline SVG, and the table of the same numbers */
 .chart-card{margin:18px auto}
+#stats-language{margin:6px 0 0}
 /* the same link the document's own bar uses, so the switch looks the same on both */
+#stats-language a{display:inline-block;font:400 13px var(--sans);color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:1px}
 .chart-card h2{margin:0 0 6px}
 .chart-card p{color:var(--mut);font-size:14px;max-width:70ch}
 .chart-figure{margin:18px 0 8px}
@@ -151,18 +145,6 @@ td small,.sub{display:block;font-size:12.5px;color:var(--mut)}
 .item.not_found .t b{font-weight:400;color:var(--mut)}
 .item .tag{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
 .item.cnc .tag{color:var(--warn)}
-/* The three ways a check cannot conclude are told apart, because they mean different
-   things to a reader: a refusal may answer later, a failure may not, and an ambiguous
-   answer is the platform saying something this build cannot read. */
-.item.cnc[data-state="rate_limited"] .tag{color:var(--warn)}
-.item.cnc[data-state="error"] .tag{color:var(--bad)}
-.item.cnc[data-state="unknown"] .tag{color:var(--dim)}
-.item.cnc{box-shadow:inset 3px 0 0 var(--warn)}
-.item.cnc[data-state="error"]{box-shadow:inset 3px 0 0 var(--bad)}
-.item.cnc[data-state="unknown"]{box-shadow:inset 3px 0 0 var(--line2)}
-[dir="rtl"] .item.cnc{box-shadow:inset -3px 0 0 var(--warn)}
-[dir="rtl"] .item.cnc[data-state="error"]{box-shadow:inset -3px 0 0 var(--bad)}
-[dir="rtl"] .item.cnc[data-state="unknown"]{box-shadow:inset -3px 0 0 var(--line2)}
 .item .act{display:flex;gap:10px;align-items:center}
 .item a.open{font-size:14px;text-decoration:none}
 .item a.open:hover{text-decoration:underline}
@@ -226,8 +208,7 @@ td small,.sub{display:block;font-size:12.5px;color:var(--mut)}
 .plats .bar{display:flex;gap:16px;padding:0 16px 8px;font-size:13px}
 .notice{border:1px solid var(--warn);border-radius:var(--r);padding:10px 14px;color:var(--txt);font-size:14px;background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
 .notice b{color:var(--warn)}
-.err{color:var(--bad);font-size:14px;margin:12px 2px 0}
-.err:empty{display:none;margin:0}
+.err{color:var(--bad);font-size:14px;margin:12px 2px 0;min-height:1.4em}
 .after{margin:14px 2px 0;font-size:14px;color:var(--mut)}
 
 section.doc{padding:44px 0 8px;margin-top:28px;border-top:1px solid var(--line)}
@@ -304,123 +285,3 @@ p.hint a.more{margin-top:4px}
    cell keeps it whole and the table scrolls rather than shredding it into fragments */
 .doc-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 td.act-name{white-space:nowrap;font-size:12px}
-
-/* ---------------------------------------------------------------- the sparse home page
-   A product page, not documentation: one headline, one line, the field, four numbers,
-   three cards. Generous space between them and one accent used sparingly, so the eye
-   lands on the field first and the numbers second. */
-.hero-min{padding:104px 0 72px;text-align:center}
-.hero-min .min-h1{font:700 clamp(28px,3.8vw,42px)/1.18 var(--head);letter-spacing:-.015em;
-  max-width:24ch;margin:0 auto;text-wrap:balance}
-.hero-min .min-sub{font:400 clamp(15px,1.5vw,17px)/1.55 var(--sans);color:var(--mut);
-  max-width:56ch;margin:14px auto 0}
-.hero-min .scan{max-width:680px;margin:32px auto 0;padding:16px 16px 10px;text-align:left}
-[dir="rtl"] .hero-min .scan{text-align:right}
-.opts-min{margin-top:6px;padding-top:4px}
-.opts-min>summary{list-style:none;cursor:pointer;font:500 13px var(--sans);color:var(--mut);
-  display:inline-flex;align-items:center;gap:6px;padding:4px 0}
-.opts-min>summary::-webkit-details-marker{display:none}
-.opts-min>summary::before{content:"›";display:inline-block;transition:transform .15s ease;color:var(--dim)}
-.opts-min[open]>summary::before{transform:rotate(90deg)}
-.opts-min>summary:hover{color:var(--txt)}
-.opts-min .opts{margin-top:10px}
-
-.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;max-width:760px;margin:64px auto 0;
-  background:var(--line);border:1px solid var(--line);border-radius:calc(var(--r) + 2px);overflow:hidden}
-.strip>div{background:var(--panel);padding:22px 12px;text-align:center}
-.strip b{display:block;font:600 clamp(26px,3.4vw,36px)/1 var(--head);letter-spacing:-.02em;color:var(--txt);
-  font-variant-numeric:tabular-nums}
-.strip span{display:block;margin-top:8px;font:400 12.5px var(--sans);color:var(--mut);letter-spacing:.01em}
-
-.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:960px;margin:64px auto 0;text-align:left}
-[dir="rtl"] .cards3{text-align:right}
-.mini{background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + 2px);
-  padding:24px 22px;transition:border-color .18s ease,transform .18s ease}
-.mini:hover{border-color:var(--line2);transform:translateY(-1px)}
-.mini h3{margin:0 0 8px;font:600 16.5px/1.3 var(--head);letter-spacing:-.01em}
-.mini p{margin:0;font:400 14.5px/1.55 var(--sans);color:var(--mut)}
-
-.page-head{padding:40px 0 0}
-.page-head h1{font:600 clamp(28px,4vw,40px)/1.15 var(--head);letter-spacing:-.02em;margin:0 0 12px}
-.page-head .lead{font:400 17px/1.6 var(--sans);color:var(--mut);max-width:60ch;margin:0}
-.doc h2{margin-top:32px}
-
-@media (max-width:760px){
-  .hero-min{padding:56px 0 40px}
-  .strip{grid-template-columns:repeat(2,1fr);margin-top:40px}
-  .cards3{grid-template-columns:1fr;margin-top:40px}
-}
-
-
-/* ---------------------------------------------------------------- the type scale
-   44 / 28 / 18 / 15 / 13, two weights (700 and 400). Arabic needs the looser line height:
-   its ascenders and descenders collide at 1.4, so the direction sets it. */
-html[dir="rtl"] body{line-height:1.6}
-html[dir="ltr"] body{line-height:1.4}
-h1,h2,h3,h4{font-weight:700;letter-spacing:0}
-.doc h2{font-size:28px;line-height:1.25;margin:40px 0 14px}
-.doc h3{font-size:18px;line-height:1.35;margin:32px 0 10px}
-p,li,dd,td{font-size:15px}
-.lead{font-size:18px;line-height:1.6;color:var(--mut)}
-.hint,.doc-note,small,.strip span{font-size:13px}
-.hero-min .min-h1{font-size:clamp(32px,4.4vw,44px);line-height:1.15}
-.strip b{font-size:44px}
-
-/* Sections on the 8px grid, 64px apart, content 1080px wide. */
-.doc{margin:0 auto}
-.wrap{max-width:1080px}
-section.doc + section.doc{margin-top:0}
-
-/* Cards: 12px radius, one hairline border, no heavy shadow, 24px of padding. */
-.mini,.card,.panel{border-radius:12px;border:1px solid var(--line);box-shadow:none}
-.mini{padding:24px}
-.card{padding:24px}
-
-/* Tables: zebra rows and a header that stays while the body scrolls. */
-.doc-table tbody tr:nth-child(even),.panel table tbody tr:nth-child(even){background:color-mix(in srgb, var(--line) 28%, transparent)}
-.doc-table thead th,.panel table thead th{position:sticky;top:0;z-index:1;background:var(--panel);
-  border-bottom:1px solid var(--line2)}
-
-/* The state colours, in one place, used by the rows, the chips and the report. */
-.item.found{background:var(--found-bg)}
-.item.found .t b,.stats .s-found b{color:var(--state-found)}
-.item.not_found .t b{color:var(--state-not-found)}
-.item.cnc[data-state="rate_limited"] .tag{color:var(--state-cnc)}
-.item.cnc[data-state="error"] .tag{color:var(--state-cnc)}
-.item.cnc[data-state="unknown"] .tag{color:var(--state-not-found)}
-.item.cancelled .tag,.item[data-state="cancelled"] .tag{color:var(--state-neutral)}
-
-/* An empty alert is not a row: it must not leave a gap under the field. */
-.err:empty{display:none;margin:0;padding:0}
-.hero-min .scan .field{margin:0}
-.examples{font:400 12.5px var(--mono);color:var(--dim);margin:8px 0 0}
-
-/* The header's language switch, next to the theme toggle. */
-.lang{font:500 13px var(--sans);color:var(--mut);text-decoration:none;border:1px solid var(--line);
-  border-radius:999px;padding:5px 12px;margin-inline-end:8px;transition:color .15s ease,border-color .15s ease}
-.lang:hover{color:var(--txt);border-color:var(--line2)}
-
-/* The muted counts line above the headline: small, quiet, computed. */
-.counts{font:400 13px var(--mono);color:var(--mut);letter-spacing:.01em;margin:0 0 18px}
-.hintline{font-size:13px;color:var(--mut);margin:14px 0 0}
-.hintline a{color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line2);margin-inline-start:10px}
-.hintline a:hover{color:var(--txt);border-color:var(--acc)}
-.rule{border:0;border-top:1px solid var(--line);margin:64px auto 0;max-width:960px}
-.consent-line{margin:14px 0 0;justify-content:center;font-size:13px;color:var(--mut)}
-.consent-line input{width:15px;height:15px}
-.steps-4{grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);
-  border-radius:12px;overflow:hidden}
-.steps-4>div{background:var(--panel);border:0;padding:22px 18px}
-.steps-4>div h4{margin:10px 0 6px;font-size:15px}
-.steps-4>div p{margin:0;font-size:13px;line-height:1.5;color:var(--mut)}
-.how h2{font-size:22px;margin:40px 0 18px;text-align:center}
-@media (max-width:760px){.steps-4{grid-template-columns:1fr 1fr}}
-
-/* The landing card ends at its content: no reserved row for an empty alert, and the
-   options row sits on the card's own padding. */
-.hero-min .scan .err,.hero-min .scan .err:empty{display:none}
-.hero-min .scan .opts-min{margin-bottom:0}
-
-/* The three numbers, horizontal, working count first. */
-.strip-3{grid-template-columns:repeat(3,1fr);max-width:720px;margin:40px auto 0}
-.strip-3 b{font-size:40px}

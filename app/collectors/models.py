@@ -26,7 +26,6 @@ SUPPORTED_DETECTIONS: tuple[str, ...] = (
     "json_object",
     "json_array",
     "json_null_field",
-    "json_absent_marker",
     "html_status",
 )
 
@@ -64,8 +63,6 @@ class Platform:
     * ``json_array`` - a JSON list that is empty when there is no such account
     * ``json_null_field`` - a JSON object whose identifier field is null, or
       absent altogether, when there is no such account
-    * ``json_absent_marker`` - a JSON object that names the handle either way and
-      carries a field the platform adds only when there is no such account
     ``page`` is not one of them: an HTML page cannot tell an account that exists from one
     that does not (the same page names the handle in a "does not exist" message, and a
     short handle matches inside other words), and no platform here publishes a documented
@@ -112,27 +109,6 @@ class Platform:
                     "body, media-type or platform-code absence shape; the status-only shape "
                     "reads the status and nothing else"
                 )
-        if self.detection == "json_absent_marker":
-            # The marker is the whole absence signal, and the record's own name is
-            # the whole presence signal, so a declaration without either is a shape
-            # that cannot answer.
-            if not self.absent_marker_path:
-                raise ValueError(
-                    f"platform {self.name!r} declares detection 'json_absent_marker' without an "
-                    "absent_marker_path; this shape reads the field the platform adds to a "
-                    "record with no account, so the path to that field has to be declared"
-                )
-            if not self.identifier_field:
-                raise ValueError(
-                    f"platform {self.name!r} declares detection 'json_absent_marker' without an "
-                    "identifier_field; a record has to name the requested handle before a "
-                    "missing marker can be read as an existing account"
-                )
-        elif self.absent_marker_path:
-            raise ValueError(
-                f"platform {self.name!r} declares an absent_marker_path with detection "
-                f"{self.detection!r}; only 'json_absent_marker' reads a marker"
-            )
         if self.protection not in PROTECTIONS:
             raise ValueError(
                 f"platform {self.name!r} declares protection {self.protection!r}, which is "
@@ -159,7 +135,6 @@ class Platform:
             "identifier_field": self.identifier_field,
             "identifier_path": list(self.identifier_path),
             "record_wrapper": list(self.record_wrapper),
-            "absent_marker_path": list(self.absent_marker_path),
             "status_discriminator_capture": self.status_discriminator_capture,
             "scan_all_records": self.scan_all_records,
             "status_path": list(self.status_path),
@@ -213,10 +188,6 @@ class Platform:
     #: that wrap a single record in a list (Keybase returns ``them`` as a
     #: one-element list). Empty means the record is the body itself.
     record_wrapper: tuple[str, ...] = ()
-    #: For ``json_absent_marker``: the path to the field the platform adds to a
-    #: record that has no account. Present is an absence, missing is a record that
-    #: still has to name the requested handle before it is reported.
-    absent_marker_path: tuple[str, ...] = ()
     #: For ``json_array``: scan every record (default) or only the first one.
     #: A search endpoint that returns several records must be searched, not
     #: sampled.

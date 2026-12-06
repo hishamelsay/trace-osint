@@ -151,28 +151,6 @@ def spec_for(platform: Platform) -> VerificationSpec:
                 "platform returns only when there is no such account",
             )
         )
-    if platform.detection == "json_absent_marker":
-        marker = ".".join(platform.absent_marker_path)
-        positive.append(
-            Signal(
-                name="absent_marker_missing",
-                kind="positive",
-                reads=(
-                    "the record names the requested handle and the field the platform adds to a "
-                    f"record with no account ({marker}) is not there"
-                ),
-            )
-        )
-        negative.append(
-            Signal(
-                name="absent_marker_present",
-                kind="negative",
-                reads=(
-                    "the record carries the field the platform adds to a record with no account "
-                    f"({marker}), which is the platform's own way of saying the handle has none"
-                ),
-            )
-        )
     if platform.absent_content_types:
         types = ", ".join(platform.absent_content_types)
         negative.append(

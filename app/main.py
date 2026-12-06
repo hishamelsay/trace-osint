@@ -28,8 +28,7 @@ from app.api.routers import (
     scan,
     sources,
 )
-from app.collectors.bootstrap import activate_verified_sources, register_catalog_sources
-from app.collectors.selfcheck import verdict_map
+from app.collectors.bootstrap import register_catalog_sources
 from app.collectors.selfcheck_service import start_background_refresh
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
@@ -110,16 +109,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # row an operator already decided on.
         app.state.catalog_sources = (
             await register_catalog_sources(database) if resolved.register_catalog_sources else ()
-        )
-        # The verified platforms whose own terms allow automated fetching join the
-        # sources here, and only when the deployment asked for it. A row is all this
-        # adds: what a run may contact is still decided by the registry.
-        app.state.activated_sources = (
-            await activate_verified_sources(
-                database, verdicts=verdict_map(resolved.selfcheck_report_path)
-            )
-            if resolved.activate_verified_sources
-            else ()
         )
         engine = create_engine(settings=resolved, database=database)
         app.state.engine = engine

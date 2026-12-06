@@ -21,7 +21,6 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
-from app.results.evidence_ar import arabic_evidence
 from app.results.explain import MISSING, missing_key
 
 #: The three outcomes a finding can be in, in the order the report prints them.
@@ -379,8 +378,6 @@ def build_view(
                 "url": finding.get("public_url") or "",
                 "confidence": finding.get("confidence"),
                 "evidence": (finding.get("evidence_summary") or "").strip() or None,
-                "evidence_ar": None,  # filled below, once the row is complete
-                "state": state,
                 "state_word": _state_word(state),
                 "verification": str(finding.get("verification_status") or "").split(".")[-1].lower(),
                 "missing": tuple(
@@ -390,8 +387,6 @@ def build_view(
         )
     for rows in groups.values():
         rows.sort(key=lambda row: (row["platform"], row["identifier"]))
-        for row in rows:
-            row["evidence_ar"] = arabic_evidence(row)
 
     skipped = (plan or {}).get("skipped_pairs")
     if skipped is None and progress is not None:

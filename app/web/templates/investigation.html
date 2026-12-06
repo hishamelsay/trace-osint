@@ -29,7 +29,6 @@
   <section class="panel" aria-labelledby="em">
     <h3 id="em">{{ S['email_h'] }}</h3>
     <p class="hint">{{ S['email_help'] }}</p>
-    <p class="warn">{{ S['email_warning'] }}</p>
     <dl class="defs kv">
       {% if email.normalized %}<dt>{{ S['email_address'] }}</dt><dd class="mono">{{ email.normalized }}</dd>{% endif %}
       {% if email.domain %}<dt>{{ S['email_domain'] }}</dt><dd class="mono">{{ email.domain }}</dd>{% endif %}

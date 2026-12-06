@@ -18,7 +18,7 @@
   <tbody>
   {% for a in audit %}
     <tr><td>{{ ts(a.created_at) }}</td><td>{{ a.actor }}</td><td class="mono act-name">{{ a.action }}</td>
-      <td>{% if a.redacted_at %}<span class="none">{{ S['redacted'] }}</span>{% else %}{% set ar_text = audit_ar(a.action, a.detail) if dir == 'rtl' else None %}{{ ar_text if ar_text else a.summary }}{% endif %}</td></tr>
+      <td>{% if a.redacted_at %}<span class="none">{{ S['redacted'] }}</span>{% else %}{{ a.summary }}{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>

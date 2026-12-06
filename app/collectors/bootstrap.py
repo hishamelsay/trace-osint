@@ -25,7 +25,7 @@ differs from the catalog is reported as a warning at startup.
 
 from __future__ import annotations
 
-from typing import Mapping, Sequence
+from typing import Sequence
 
 from app.collectors.models import Platform
 from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
@@ -87,58 +87,6 @@ async def register_catalog_sources(
             "sources": registered,
             "count": len(registered),
             "skipped": [p.name for p in platforms if not p.enabled_by_default],
-        },
-    )
-    return tuple(registered)
-
-
-async def activate_verified_sources(
-    database: Database,
-    *,
-    platforms: Sequence[Platform] | None = None,
-    verdicts: Mapping[str, str] | None = None,
-    classes: Mapping[str, str] | None = None,
-) -> tuple[str, ...]:
-    """Register the verified platforms whose own terms allow automated fetching.
-
-    This is the second half of registration, and it is separate from
-    :func:`register_catalog_sources` on purpose: that one copies what the catalog ships
-    enabled, this one adds rows for platforms the self-check verified *and* the terms
-    review classed ``allow``. A platform that is verified but denied, unreviewed or
-    classed unknown is not registered here, so it is never planned and never contacted.
-
-    Idempotent, like the first half: an existing row is returned untouched, so an
-    operator who disabled one of these sources keeps that decision across restarts.
-    """
-    from app.collectors.activation import activation_plan, read_classes
-    from app.collectors.registry import ALL_PLATFORMS
-    from app.collectors.selfcheck import verdict_map
-
-    catalog = tuple(platforms) if platforms is not None else ALL_PLATFORMS
-    plan = activation_plan(
-        catalog,
-        verdicts if verdicts is not None else {},
-        classes if classes is not None else read_classes(),
-    )
-    registered: list[str] = []
-    async with database.transaction() as session:
-        repository = SourceRepository(session)
-        for platform in plan["added"]:
-            row = await repository.get_or_create(
-                platform.name,
-                category=platform.category,
-                base_url=platform.base_url,
-                notes=platform.notes or None,
-            )
-            registered.append(row.name)
-    logger.info(
-        "verified sources activated",
-        extra={
-            "sources": registered,
-            "count": len(registered),
-            "skipped": {
-                key: len(names) for key, names in plan["reasons"].items() if key != "unverified"
-            },
         },
     )
     return tuple(registered)

@@ -634,22 +634,7 @@ def _interpret_json(
         )
 
     if platform.detection == "json_array":
-        if platform.record_wrapper:
-            # The list is nested under a wrapper (a search endpoint that answers
-            # ``{"items": [...]}``). The wrapper is followed first, so the records
-            # themselves are read exactly as a bare list would be.
-            wrapped = _dig(payload, platform.record_wrapper)
-            if wrapped is _MISSING:
-                return _shape_mismatch(
-                    platform,
-                    handle,
-                    "a JSON list",
-                    f"no list under '{'.'.join(platform.record_wrapper)}'",
-                )
-            payload = wrapped
         return _from_array(platform, handle, payload, url)
-    if platform.detection == "json_absent_marker":
-        return _from_absent_marker(platform, handle, payload, url)
     if platform.detection == "json_null_field":
         return _from_object(platform, handle, payload, url, nullable=True)
     if platform.detection == "json_object":
@@ -707,49 +692,6 @@ def _from_array(
     if not identifiers:
         return _missing_identifier(platform, handle)
     return _unexpected_identifier(platform, handle, identifiers)
-
-
-def _from_absent_marker(
-    platform: Platform, handle: str, payload: Any, url: str
-) -> Detection:
-    """A record that names the handle either way, plus a marker when there is none.
-
-    The marker is read first: it is the platform's own way of saying the handle has
-    no account, so its presence is a verified absence. When it is missing the record
-    still has to name the requested handle before anything is reported - a body that
-    names a different account is the comparison case, never a hit.
-    """
-    if not isinstance(payload, Mapping):
-        return _shape_mismatch(
-            platform, handle, "a JSON object", type(payload).__name__
-        )
-    marker = _dig(payload, platform.absent_marker_path)
-    if marker is not _MISSING:
-        return _absent(
-            platform,
-            handle,
-            url,
-            200,
-            "absent_marker_present",
-            (
-                f"{platform.name} answered HTTP 200 for '{handle}' with the field its own API "
-                f"adds to a record that has no account "
-                f"({'.'.join(platform.absent_marker_path)}). That marker is the platform's "
-                "absence signal and is recorded as a verified negative finding, not an error."
-            ),
-        )
-
-    field = platform.identifier_field or ""
-    value = _dig(payload, platform.identifier_path + (field,))
-    if value is _MISSING:
-        return _missing_identifier(platform, handle)
-    if value is None:
-        return _shape_mismatch(platform, handle, f"a '{field}' value", "null")
-    if not isinstance(value, str):
-        return _identifier_type(platform, handle, value)
-    if value.casefold() != handle.casefold():
-        return _unexpected_identifier(platform, handle, [value])
-    return _found(platform, handle, payload, url, 1)
 
 
 def _from_object(
@@ -1345,49 +1287,14 @@ def _transport_class(error_type: str, message: str) -> str:
 # -------------------------------------------------------------------- helpers
 
 
-def _index(key: Any) -> int | None:
-    """Read a path segment as a list index, or nothing when it is not one.
-
-    Only ASCII digits are an index: ``str.isdigit`` is True for superscripts and for
-    Arabic-Indic digits, and those are a different key, not a position.
-    """
-    if isinstance(key, bool):
-        return None
-    if isinstance(key, int):
-        return key if key >= 0 else None
-    if isinstance(key, str) and _ASCII_INDEX.fullmatch(key):
-        return int(key)
-    return None
-
-
 def _dig(payload: Any, path: tuple[str, ...]) -> Any:
-    """Follow a key path, returning ``_MISSING`` when any step is absent.
-
-    A segment is read as a mapping key when the node is a mapping and as a list
-    index when the node is a list and the segment is ASCII digits, so a documented
-    path such as ``result.0.handle`` or ``query.users.0.missing`` is followed as the
-    platform's own documentation writes it. A segment that cannot be followed that
-    way stops the walk, and the caller reads that as a missing value rather than as
-    an answer.
-    """
+    """Follow a key path, returning ``_MISSING`` when any step is absent."""
     current: Any = payload
     for key in path:
-        if isinstance(current, Mapping):
-            if key not in current:
-                return _MISSING
-            current = current[key]
-            continue
-        if isinstance(current, (list, tuple)):
-            index = _index(key)
-            if index is None or index >= len(current):
-                return _MISSING
-            current = current[index]
-            continue
-        return _MISSING
+        if not isinstance(current, Mapping) or key not in current:
+            return _MISSING
+        current = current[key]
     return current
-
-
-_ASCII_INDEX = re.compile(r"[0-9]{1,6}")
 
 
 _ASCII_SECONDS = re.compile(r"[0-9]{1,6}")
