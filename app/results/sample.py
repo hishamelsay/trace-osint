@@ -250,7 +250,7 @@ _AUDIT = (
         "action": "investigation.run_completed",
         "actor": "sample operator",
         "created_at": SAMPLE_ENDED_AT,
-        "summary": "The run finished: 7 answered, 1 failed and 1 interrupted, out of 9 checks.",
+        "summary": "The run finished: 7 of 9 checks in the run answered, 1 failed and 1 interrupted.",
         "detail": {"completed": 9, "failed": 1, "interrupted": 1},
         "redacted_at": None,
     },

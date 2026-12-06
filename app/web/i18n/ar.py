@@ -162,7 +162,7 @@ STRINGS = {
     "pair_other": "أزواج",
     "identifier_one": "معرّف",
     "identifier_other": "معرّفات",
-    "doc_complete_line_one": "اكتمل الفحص: وُجد {found}، وتعذّر فحص {cnc}، من فحص واحد.",
+    "doc_complete_line_one": "اكتمل الفحص: وُجد {found}، وتعذّر فحص {cnc}، من فحص منصّة واحد.",
     "banner_noanswer_head": "اكتمل الفحص، لكن {n} {noun} بلا جواب.",
     "nothing_body_phone": (
         "لم يُتواصل مع أي جهة. يُحلَّل رقم الهاتف من بيانات مرجعية عن نطاق التخصيص، "

@@ -202,13 +202,13 @@ async def record_run_finished(
     if outcome == "completed":
         opening = who(operator, "finished", f"the run of investigation {investigation_id}")
         summary = (
-            f"{opening}: {completed_tasks} of {total_tasks} check(s) answered"
+            f"{opening}: {completed_tasks} of {total_tasks} check(s) in the run answered"
             + (f", {failed_tasks} failed." if failed_tasks else ", none failed.")
         )
         action = "investigation.completed"
     else:
         opening = who(operator, "could not finish", f"the run of investigation {investigation_id}")
-        parts = [f"{completed_tasks} of {total_tasks} check(s) answered"]
+        parts = [f"{completed_tasks} of {total_tasks} check(s) in the run answered"]
         if failed_tasks:
             parts.append(f"{failed_tasks} failed")
         if interrupted_tasks:

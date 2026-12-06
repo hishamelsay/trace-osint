@@ -237,8 +237,8 @@ STRINGS = {
 
     # ---- report document (HTML export and PDF)
     "doc_checks_queued": "checks queued",
-    "doc_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} checks.",
-    "doc_complete_line_one": "Scan complete: {found} found, {cnc} could not be checked, out of one check.",
+    "doc_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} platform checks.",
+    "doc_complete_line_one": "Scan complete: {found} found, {cnc} could not be checked, out of one platform check.",
     "doc_partial_line": "This report covers the {n} results stored so far. The run did not finish cleanly, so the counts are a lower bound.",
     "banner_pending": "Never run. Nothing was contacted. An empty list is not a negative result.",
     "banner_running": "Still running. This report shows what has finished so far.",
