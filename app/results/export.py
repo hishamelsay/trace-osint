@@ -139,7 +139,14 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
     }.get(status)
     if band is None:
         no_answer = len(buckets["cnc"])
-        band = strings["banner_noanswer"].format(n=no_answer) if no_answer else None
+        band = (
+            strings["banner_noanswer_head"].format(
+                n=no_answer, noun="check" if no_answer == 1 else "checks"
+            )
+            + strings["banner_notneg"]
+            if no_answer
+            else None
+        )
     if band:
         out.append(_band(band, body_style))
 
@@ -159,6 +166,10 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
         )
     )
 
+    # The row's identifier is the target's value, not its database id: printing the id
+    # put a number under "Identifier" while the URL beside it carried the handle.
+    target_values = {target.get("id"): str(target.get("value", "")) for target in targets}
+
     def rows(items: list[dict[str, Any]], with_reason: bool) -> Table:
         data = [["Platform", "Identifier", "Reason" if with_reason else "Link"]]
         for finding in items:
@@ -169,7 +180,8 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
                 and "cnc_" + str(finding.get("state", "")).split(".")[-1].lower() in strings
                 else (finding.get("public_url") or finding.get("evidence_summary") or "")
             )
-            data.append([str(source), str(finding.get("target_id", "")), str(detail)[:90]])
+            identifier = target_values.get(finding.get("target_id")) or str(finding.get("target_id", ""))
+            data.append([str(source), identifier, str(detail)[:90]])
         table = Table(data, colWidths=[42 * mm, 30 * mm, 90 * mm], repeatRows=1)
         table.setStyle(
             TableStyle(
@@ -201,15 +213,9 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
         out.append(
             Paragraph(
                 _escape(
-                    "%s: %d. %s: %d. %s"
-                    % (
-                        strings["nc_skipped"].rstrip("."),
-                        not_checked["skipped_pairs"],
-                        strings["nc_not_asked"].rstrip("."),
-                        not_checked["not_asked_targets"],
-                        # the note carries the count of pairs it describes: an unformatted
-                        # "{n}" would print as a brace in the document's text layer
-                        strings["nc_skipped_note"].format(n=not_checked["skipped_pairs"]),
+                    strings["doc_not_checked_line"].format(
+                        skipped=not_checked["skipped_pairs"],
+                        notasked=not_checked["not_asked_targets"],
                     )
                 ),
                 small,
@@ -220,9 +226,9 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
 
     out.append(Paragraph(_escape(strings["method_h"]), sub))
     out.append(Paragraph(_escape(strings["method_p"]), small))
-    out.append(Spacer(1, 8))
-    out.append(Paragraph(_escape(DISCLAIMER), small))
     out.append(Spacer(1, 6))
+    out.append(Paragraph(_escape(DISCLAIMER), small))
+    out.append(Spacer(1, 4))
     out.append(
         Paragraph(
             "%s: <font face='Courier'>%s</font><br/>schema %s &middot; app %s &middot; %s"
@@ -267,7 +273,11 @@ def _band(text: str, style: Any) -> Any:
     from reportlab.lib import colors
     from reportlab.platypus import Paragraph, Table, TableStyle
 
-    table = Table([[Paragraph(_escape(text), style)]], colWidths=[174 * 25.4 / 72 * 0.98])
+    from reportlab.lib.units import mm
+
+    # The frame is A4 minus the two 18 mm margins: 174 mm. Handing the table a number
+    # in points made the callout a 21 mm strip that wrapped seven lines deep.
+    table = Table([[Paragraph(_escape(text), style)]], colWidths=[174 * mm])
     table.setStyle(
         TableStyle(
             [

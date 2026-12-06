@@ -138,6 +138,7 @@ STRINGS = {
     "banner_failed_html": "<strong>The run failed.</strong> Results are partial. Do not read a gap below as Not found.",
     "banner_noanswer_head": "Complete, but {n} {noun} gave no answer.",
     "banner_noanswer_body": "{failed} failed, {interrupted} interrupted, {cancelled} cancelled. These are not negative results.",
+    "banner_notneg": " These are not negative results.",
     "nc_title": "Not checked", "nc_intro": "What the run did not ask or did not finish. It is part of the result.",
     "nc_not_asked": "Identifiers no platform could check.",
     "nc_plan_missing": "The plan record is not available (never run, or its audit entry was removed with a deleted run), so these cannot be listed.",
@@ -231,6 +232,8 @@ STRINGS = {
     "doc_nc_not_asked": "Identifiers no platform could check",
     "doc_nc_skipped": "Pairs left out of the plan",
     "doc_nc_skipped_note": "never sent, because the platform cannot answer for that kind of identifier. No row means no question was sent, not Not found.",
+    # one sentence a person would write, for the document's not-checked line
+    "doc_not_checked_line": "Left out of the plan: {skipped} pairs and {notasked} identifiers. Anything left out was never sent, so it has no row here, and it is not a Not found.",
     "doc_nc_unselected": "Platforms this run did not request",
     "doc_nc_plan_missing": "The plan record is not available, so these cannot be listed.",
     "action_log": "Action log",
