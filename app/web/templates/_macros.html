@@ -60,7 +60,8 @@
       {% else %}<span class="tag" title="{{ S['doc_cnc_' ~ sw] if ('doc_cnc_' ~ sw) in S else '' }}">{{ S['cnc_tag_' ~ sw] if ('cnc_tag_' ~ sw) in S else S['cnc'] }}</span>{% endif %}
     </div>
     {% if o == 'cnc' %}<div class="why">{{ S['cnc_row_why'].format(reason=cnc_reason(f.state)) }}</div>{% endif %}
-    {% set ce = f.confidence_explanation %}
+    {% set ce_ar = confidence_ar(f) if dir == 'rtl' else None %}
+    {% set ce = ce_ar if ce_ar else f.confidence_explanation %}
     <details {% if o != 'not_found' %}open{% endif %}>
       <summary>{{ S['why_confidence'] }}</summary>
       {% if ce %}

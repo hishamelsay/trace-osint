@@ -52,6 +52,7 @@ from app.results.sample import sample_body
 from app.web import charts as charts_module
 from app.web import document
 from app.results.report_view import nothing_sentence
+from app.results.explain_ar import explain_arabic
 from app.web.audit_ar import arabic_summary as audit_ar
 from app.web.i18n import ar, catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
@@ -114,6 +115,7 @@ def _render(
             "api_prefix": settings.api_prefix,
             "static_url": "/static",
             "audit_ar": audit_ar,
+            "confidence_ar": _confidence_ar,
             **context,
         },
         status_code=status_code,
@@ -121,6 +123,28 @@ def _render(
     response.set_cookie("th-lang", language, max_age=31536000, samesite="lax")
     return response
 
+
+def _confidence_ar(finding: Any) -> dict[str, Any] | None:
+    """The Arabic confidence explanation for one finding, or None when it cannot be built.
+
+    The page shows the English paragraph the API computed; in the Arabic edition it shows the
+    same facts said in Arabic, from the same fields, rather than an English paragraph inside an
+    Arabic page.
+    """
+
+    def value(name: str) -> Any:
+        return finding.get(name) if isinstance(finding, dict) else getattr(finding, name, None)
+
+    try:
+        return explain_arabic(
+            state=str(value("state") or ""),
+            verification=str(value("verification_status") or ""),
+            confidence=value("confidence"),
+            evidence=value("evidence_summary"),
+            platform=(value("source") or {}).get("name") if isinstance(value("source"), dict) else None,
+        )
+    except Exception:  # a page must still render when one explanation cannot be built
+        return None
 
 def _not_found(request: Request) -> HTMLResponse:
     """The design's 404 page, with the status a 404 has to carry."""
