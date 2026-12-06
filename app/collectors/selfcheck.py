@@ -595,6 +595,24 @@ def health_from_report(path: str | Path) -> CatalogHealth | None:
     return health_from_payload(read_report(path))
 
 
+def _enabled_among(names: Any) -> int | None:
+    """How many of these catalog entries a run contacts without an explicit decision.
+
+    A report written before the count was stored still names the platforms it checked,
+    so the number is counted over exactly that set rather than over the whole catalog or
+    not at all. Without the names there is nothing to count, and the line says nothing
+    rather than something nobody measured.
+    """
+    if not isinstance(names, (list, tuple)) or not names:
+        return None
+    counted = 0
+    for name in names:
+        platform = platform_by_name(str(name))
+        if platform is not None and platform.enabled_by_default:
+            counted += 1
+    return counted
+
+
 def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
     """The health a report payload holds, whether it came from a file or a row.
 
@@ -616,7 +634,9 @@ def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
             blocked=int(health["blocked"]),
             no_fixture=int(health["no_fixture"]),
             enabled=(
-                int(health["enabled"]) if health.get("enabled") is not None else None
+                int(health["enabled"])
+                if health.get("enabled") is not None
+                else _enabled_among(data.get("platforms_checked"))
             ),
             tier1=int(health["tier1"]),
             oldest_fixture_days=health.get("oldest_fixture_days"),

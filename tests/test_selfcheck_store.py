@@ -229,3 +229,58 @@ def test_age_and_staleness_are_read_from_the_recorded_time() -> None:
 async def test_startup_does_not_run_the_check_in_a_test_environment(app) -> None:  # type: ignore[no-untyped-def]
     """Tests never reach the network, and the guard is explicit rather than implied."""
     assert start_background_refresh(app.state.db, app.state.settings) is None
+
+
+def test_a_report_written_before_the_count_still_states_it() -> None:
+    """The enabled count is counted over the platforms the report itself names.
+
+    A stored row from before the number was recorded still carries its platform list, so
+    the line can say how many of them a run contacts without counting over the whole
+    catalog (a different set) or printing nothing (a worse line than the old one).
+    """
+    from app.collectors.selfcheck import health_from_payload
+
+    payload = {
+        "platforms_checked": ["github", "gitlab", "reddit"],
+        "health": {
+            "total": 3,
+            "checked": 3,
+            "verified": 3,
+            "failed": 0,
+            "blocked": 0,
+            "no_fixture": 0,
+            "tier1": 3,
+            "oldest_fixture_days": 1,
+            "newest_fixture_days": 1,
+            "checked_at": "2026-12-06T04:00:00+00:00",
+        },
+    }
+    health = health_from_payload(payload)
+    assert health is not None
+    # reddit is in the catalog held, so two of these three are contacted.
+    assert health.enabled == 2
+    assert health.sentence.endswith("2 of 3 are enabled.")
+
+
+def test_a_report_with_neither_the_count_nor_the_names_says_nothing() -> None:
+    """No number is better than a number nobody measured."""
+    from app.collectors.selfcheck import health_from_payload
+
+    payload = {
+        "health": {
+            "total": 3,
+            "checked": 3,
+            "verified": 3,
+            "failed": 0,
+            "blocked": 0,
+            "no_fixture": 0,
+            "tier1": 3,
+            "oldest_fixture_days": 1,
+            "newest_fixture_days": 1,
+            "checked_at": "2026-12-06T04:00:00+00:00",
+        }
+    }
+    health = health_from_payload(payload)
+    assert health is not None
+    assert health.enabled is None
+    assert "enabled" not in health.sentence
