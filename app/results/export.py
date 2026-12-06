@@ -633,11 +633,17 @@ def _panel_table(
             parts.append(str(strings[row["state_key"]]) + ".")
         if row.get("value"):
             parts.append(str(row["value"]))
-        value_cell: list[Any] = [Paragraph(_escape(" ".join(parts).strip()), latin)]
-        for extra in row.get("extra") or []:
-            value_cell.append(Paragraph(_escape(str(extra)), note))
         label = Paragraph(_escape(str(strings[row["label_key"]])), note)
-        data.append([value_cell, label] if rtl else [label, value_cell])
+        value = Paragraph(_escape(" ".join(parts).strip()), latin)
+        data.append([value, label] if rtl else [label, value])
+        # Every extra line is its own table row, in the value column, under the label.
+        # A breach list of two hundred names in one cell is a cell taller than the page,
+        # and ReportLab refuses a table it cannot split: the whole export failed with a
+        # LayoutError and the reader got a 500 instead of their report. A row per line
+        # lets the table break between them, so any length of list paginates.
+        for extra in row.get("extra") or []:
+            line = Paragraph(_escape(str(extra)), note)
+            data.append([line, ""] if rtl else ["", line])
 
     widths = [45 * mm, 115 * mm]
     if rtl:
