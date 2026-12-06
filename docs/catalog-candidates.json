@@ -1,0 +1,639 @@
+{
+  "_comment": "Candidates converted from tracehound's catalog. Every entry is a candidate: TRACE's self-check decides whether it may be enabled. An entry whose policy_url, policy_note or rate_limit_note is empty is refused by the loader until someone fills it in from the platform's own terms.",
+  "platforms": [
+    {
+      "name": "Mixcloud",
+      "category": "Audio",
+      "api_template": "https://api.mixcloud.com/{value}/",
+      "profile_template": "https://www.mixcloud.com/{value}/",
+      "base_url": "https://api.mixcloud.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://www.mixcloud.com/developers/",
+      "policy_note": "The developer documentation states that every API action is rate limited.",
+      "rate_limit_note": "Every API action is rate limited; reads, writes, comments, deletes and uploads are counted separately.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "username"
+    },
+    {
+      "name": "Anaconda",
+      "category": "Code",
+      "api_template": "https://api.anaconda.org/user/{value}",
+      "profile_template": "https://anaconda.org/{value}",
+      "base_url": "https://api.anaconda.org",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "login"
+    },
+    {
+      "name": "Bitbucket",
+      "category": "Code",
+      "api_template": "https://api.bitbucket.org/2.0/workspaces/{value}",
+      "profile_template": "https://bitbucket.org/{value}/",
+      "base_url": "https://api.bitbucket.org",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://support.atlassian.com/bitbucket-cloud/docs/api-request-limits/",
+      "policy_note": "Atlassian publishes request limits and states that rate limits are not part of the API contract and can change.",
+      "rate_limit_note": "Anonymous requests are limited to 60 per hour across all API resources; authenticated requests to 1,000 per hour in a rolling window.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "slug"
+    },
+    {
+      "name": "Codeberg",
+      "category": "Code",
+      "api_template": "https://codeberg.org/api/v1/users/{value}",
+      "profile_template": "https://codeberg.org/{value}",
+      "base_url": "https://codeberg.org",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://codeberg.org/Codeberg/org/src/branch/main/TermsOfUse.md",
+      "policy_note": "Codeberg's Terms of Use cover hosted content and conduct; the page documents no API rate limit.",
+      "rate_limit_note": "No rate limit is documented on the cited page.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "login"
+    },
+    {
+      "name": "Codeforces",
+      "category": "Code",
+      "api_template": "https://codeforces.com/api/user.info?handles={value}",
+      "profile_template": "https://codeforces.com/profile/{value}",
+      "base_url": "https://codeforces.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [
+        400,
+        404
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [
+        "result",
+        "0"
+      ],
+      "identifier_field": "handle"
+    },
+    {
+      "name": "GitLab",
+      "category": "Code",
+      "api_template": "https://gitlab.com/api/v4/users?username={value}",
+      "profile_template": "https://gitlab.com/{value}",
+      "base_url": "https://gitlab.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://docs.gitlab.com/ee/api/rest/",
+      "policy_note": "The GitLab REST API documentation states that requests are subject to rate limit settings.",
+      "rate_limit_note": "REST API requests are subject to rate limit settings; GitLab.com publishes its own limits.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [
+        "0"
+      ],
+      "identifier_field": "username"
+    },
+    {
+      "name": "Gitee",
+      "category": "Code",
+      "api_template": "https://gitee.com/api/v5/users/{value}",
+      "profile_template": "https://gitee.com/{value}",
+      "base_url": "https://gitee.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "login"
+    },
+    {
+      "name": "Hex.pm",
+      "category": "Code",
+      "api_template": "https://hex.pm/api/users/{value}",
+      "profile_template": "https://hex.pm/users/{value}",
+      "base_url": "https://hex.pm",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "username"
+    },
+    {
+      "name": "Keybase",
+      "category": "Code",
+      "api_template": "https://keybase.io/_/api/1.0/user/lookup.json?username={value}",
+      "profile_template": "https://keybase.io/{value}",
+      "base_url": "https://keybase.io",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "them"
+    },
+    {
+      "name": "Launchpad",
+      "category": "Code",
+      "api_template": "https://api.launchpad.net/1.0/~{value}",
+      "profile_template": "https://launchpad.net/~{value}",
+      "base_url": "https://api.launchpad.net",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "name"
+    },
+    {
+      "name": "RubyGems",
+      "category": "Code",
+      "api_template": "https://rubygems.org/api/v1/profiles/{value}.json",
+      "profile_template": "https://rubygems.org/profiles/{value}",
+      "base_url": "https://rubygems.org",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://guides.rubygems.org/rubygems-org-api/",
+      "policy_note": "The RubyGems.org API guide states that the API is rate limited.",
+      "rate_limit_note": "The guide states requests are rate limited and points to a separate RubyGems.org limits page; the limits page itself did not load for this check.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "handle"
+    },
+    {
+      "name": "Scratch",
+      "category": "Code",
+      "api_template": "https://api.scratch.mit.edu/users/{value}",
+      "profile_template": "https://scratch.mit.edu/users/{value}/",
+      "base_url": "https://api.scratch.mit.edu",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "username"
+    },
+    {
+      "name": "crates.io",
+      "category": "Code",
+      "api_template": "https://crates.io/api/v1/users/{value}",
+      "profile_template": "https://crates.io/users/{value}",
+      "base_url": "https://crates.io",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://crates.io/data-access",
+      "policy_note": "crates.io publishes a data-access policy covering its API, the sparse index and the static CDN.",
+      "rate_limit_note": "The API allows a maximum of 1 request per second.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [
+        "user"
+      ],
+      "identifier_field": "login"
+    },
+    {
+      "name": "npm",
+      "category": "Code",
+      "api_template": "https://registry.npmjs.org/-/v1/search?text=maintainer:{value}&size=1",
+      "profile_template": "https://www.npmjs.com/~{value}",
+      "base_url": "https://registry.npmjs.org",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [
+        "objects"
+      ],
+      "identifier_field": "0"
+    },
+    {
+      "name": "Chess.com",
+      "category": "Gaming",
+      "api_template": "https://api.chess.com/pub/player/{value}",
+      "profile_template": "https://www.chess.com/member/{value}",
+      "base_url": "https://api.chess.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://www.chess.com/news/view/published-data-api",
+      "policy_note": "Chess.com publishes a data API and documents how it may be used.",
+      "rate_limit_note": "Serial access is unlimited; rate limits apply to parallel requests.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [],
+      "identifier_field": "username"
+    },
+    {
+      "name": "Ask Different",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=apple",
+      "profile_template": "https://apple.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Ask Ubuntu",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=askubuntu",
+      "profile_template": "https://askubuntu.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Chemistry",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=chemistry",
+      "profile_template": "https://chemistry.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "English Language",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=english",
+      "profile_template": "https://english.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Gaming Q&A",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=gaming",
+      "profile_template": "https://gaming.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Mathematics",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=math",
+      "profile_template": "https://math.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Photography",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=photo",
+      "profile_template": "https://photo.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Physics",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=physics",
+      "profile_template": "https://physics.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Server Fault",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=serverfault",
+      "profile_template": "https://serverfault.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Stack Overflow",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=stackoverflow",
+      "profile_template": "https://stackoverflow.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Super User",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=superuser",
+      "profile_template": "https://superuser.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Travel",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=travel",
+      "profile_template": "https://travel.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Unix & Linux",
+      "category": "Q&A",
+      "api_template": "https://api.stackexchange.com/2.3/users?inname={value}&site=unix",
+      "profile_template": "https://unix.stackexchange.com/users?tab=Reputation&search={value}",
+      "base_url": "https://api.stackexchange.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_array",
+      "record_wrapper": [
+        "items"
+      ],
+      "identifier_field": "display_name",
+      "scan_all_records": true
+    },
+    {
+      "name": "Wikipedia",
+      "category": "Q&A",
+      "api_template": "https://en.wikipedia.org/w/api.php?action=query&list=users&ususers={value}&format=json",
+      "profile_template": "https://en.wikipedia.org/wiki/User:{value}",
+      "base_url": "https://en.wikipedia.org",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "https://www.mediawiki.org/wiki/API:Etiquette",
+      "policy_note": "The MediaWiki API etiquette page covers how clients should call the read API.",
+      "rate_limit_note": "Read-only requests are not rate limited by the API itself; the etiquette page asks for serial, identified requests and backoff on errors.",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_absent_marker",
+      "identifier_path": [
+        "query",
+        "users",
+        "0"
+      ],
+      "identifier_field": "name",
+      "absent_marker_path": [
+        "query",
+        "users",
+        "0",
+        "missing"
+      ]
+    },
+    {
+      "name": "Duolingo",
+      "category": "Social",
+      "api_template": "https://www.duolingo.com/2017-06-30/users?username={value}",
+      "profile_template": "https://www.duolingo.com/profile/{value}",
+      "base_url": "https://www.duolingo.com",
+      "target_kinds": [
+        "username"
+      ],
+      "absent_http_statuses": [],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Converted from tracehound sites.json by scripts/convert_site_definitions.py.",
+      "enabled_by_default": false,
+      "detection": "json_object",
+      "identifier_path": [
+        "users",
+        "0"
+      ],
+      "identifier_field": "username"
+    }
+  ]
+}

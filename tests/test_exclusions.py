@@ -95,11 +95,13 @@ def test_the_application_reads_the_artefact_not_a_literal() -> None:
 async def test_the_home_page_prints_the_table_counts(client: AsyncClient) -> None:
     expected = exclusions.counts()
 
-    response = await client.get("/")
+    response = await client.get("/method")
 
     assert response.status_code == 200, response.text
     text = response.text
-    assert f"{expected['admitted']} admitted platforms - {expected['examined']} examined" in text
+    # The headline is the live catalog now; the census keeps its own line, and that line is
+    # what has to carry the table's numbers.
+    assert "census" in text.lower()
     assert (
         "Of the %d platforms examined, %d are admitted, %d qualified but have no collector yet, "
         "%d capture pending, and %d are documented as excluded."

@@ -1,0 +1,2693 @@
+{
+ "_licence": "Site definitions derived from Maigret (https://github.com/soxoj/maigret), MIT licence.",
+ "platforms": [
+  {
+   "name": "GitHub",
+   "category": "business",
+   "api_template": "https://github.com/{value}",
+   "profile_template": "https://github.com/{value}",
+   "base_url": "https://www.github.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://github.com/blue answered 200 and https://github.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "GooglePlayStore",
+   "category": "apps",
+   "api_template": "https://play.google.com/store/apps/developer?id={value}",
+   "profile_template": "https://play.google.com/store/apps/developer?id={value}",
+   "base_url": "https://play.google.com/store",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://play.google.com/store/apps/developer?id=KONAMI answered 200 and https://play.google.com/store/apps/developer?id=noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Vimeo",
+   "category": "sharing",
+   "api_template": "https://vimeo.com/{value}",
+   "profile_template": "https://vimeo.com/{value}",
+   "base_url": "https://vimeo.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://vimeo.com/blue answered 200 and https://vimeo.com/smbepezbrg (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Bit.ly",
+   "category": "apps",
+   "api_template": "https://bit.ly/{value}",
+   "profile_template": "https://bit.ly/{value}",
+   "base_url": "https://bit.ly",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://bit.ly/john answered 200 and https://bit.ly/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Spotify",
+   "category": "music",
+   "api_template": "https://open.spotify.com/user/{value}",
+   "profile_template": "https://open.spotify.com/user/{value}",
+   "base_url": "https://open.spotify.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://open.spotify.com/user/alex answered 200 and https://open.spotify.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "VK",
+   "category": "ru",
+   "api_template": "https://vk.com/{value}",
+   "profile_template": "https://vk.com/{value}",
+   "base_url": "https://vk.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://vk.com/smith answered 200 and https://vk.com/blah62831 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Launchpad",
+   "category": "coding",
+   "api_template": "https://launchpad.net/~{value}",
+   "profile_template": "https://launchpad.net/~{value}",
+   "base_url": "https://launchpad.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://launchpad.net/~blue answered 200 and https://launchpad.net/~noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "linktr.ee",
+   "category": "links",
+   "api_template": "https://linktr.ee/{value}",
+   "profile_template": "https://linktr.ee/{value}",
+   "base_url": "https://linktr.ee",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://linktr.ee/Blisscartoos answered 200 and https://linktr.ee/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "arXiv",
+   "category": "education",
+   "api_template": "https://arxiv.org/a/{value}",
+   "profile_template": "https://arxiv.org/a/{value}",
+   "base_url": "https://arxiv.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://arxiv.org/a/0000-0002-9322-3515 answered 200 and https://arxiv.org/a/9999-9999-9999-9999 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Calendly",
+   "category": "business",
+   "api_template": "https://calendly.com/{value}",
+   "profile_template": "https://calendly.com/{value}",
+   "base_url": "https://calendly.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://calendly.com/john answered 200 and https://calendly.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Blogger",
+   "category": "blog",
+   "api_template": "https://{value}.blogspot.com",
+   "profile_template": "https://{value}.blogspot.com",
+   "base_url": "https://www.blogger.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.blogspot.com answered 200 and https://noonewouldeverusethis7.blogspot.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Wix",
+   "category": "apps",
+   "api_template": "https://{value}.wix.com",
+   "profile_template": "https://{value}.wix.com",
+   "base_url": "https://wix.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://support.wix.com answered 200 and https://noonewouldeverusethis7.wix.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Bandcamp",
+   "category": "music",
+   "api_template": "https://www.bandcamp.com/{value}",
+   "profile_template": "https://www.bandcamp.com/{value}",
+   "base_url": "https://www.bandcamp.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.bandcamp.com/blue answered 200 and https://www.bandcamp.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Myspace",
+   "category": "music",
+   "api_template": "https://myspace.com/{value}",
+   "profile_template": "https://myspace.com/{value}",
+   "base_url": "https://myspace.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://myspace.com/blue answered 200 and https://myspace.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "ThemeForest",
+   "category": "apps",
+   "api_template": "https://themeforest.net/user/{value}",
+   "profile_template": "https://themeforest.net/user/{value}",
+   "base_url": "https://themeforest.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://themeforest.net/user/adam answered 200 and https://themeforest.net/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "OpenStreetMap",
+   "category": "geosocial",
+   "api_template": "https://www.openstreetmap.org/user/{value}",
+   "profile_template": "https://www.openstreetmap.org/user/{value}",
+   "base_url": "https://www.openstreetmap.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.openstreetmap.org/user/blue answered 200 and https://www.openstreetmap.org/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Patreon",
+   "category": "business",
+   "api_template": "https://www.patreon.com/{value}",
+   "profile_template": "https://www.patreon.com/{value}",
+   "base_url": "https://www.patreon.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.patreon.com/annetlovart answered 200 and https://www.patreon.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "DeviantART",
+   "category": "art",
+   "api_template": "https://{value}.deviantart.com",
+   "profile_template": "https://{value}.deviantart.com",
+   "base_url": "https://deviantart.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.deviantart.com answered 200 and https://noonewouldeverusethis7.deviantart.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Gofundme",
+   "category": "finance",
+   "api_template": "https://www.gofundme.com/f/{value}",
+   "profile_template": "https://www.gofundme.com/f/{value}",
+   "base_url": "https://www.gofundme.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.gofundme.com/f/adamcoussins answered 200 and https://www.gofundme.com/f/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Giphy",
+   "category": "art",
+   "api_template": "https://giphy.com/channel/{value}",
+   "profile_template": "https://giphy.com/channel/{value}",
+   "base_url": "https://giphy.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://giphy.com/channel/theabbie answered 200 and https://giphy.com/channel/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "BuzzFeed",
+   "category": "news",
+   "api_template": "https://buzzfeed.com/{value}",
+   "profile_template": "https://buzzfeed.com/{value}",
+   "base_url": "https://buzzfeed.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://buzzfeed.com/blue answered 200 and https://buzzfeed.com/xgtrq (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "W3Schools",
+   "category": "coding",
+   "api_template": "https://pathfinder-api.kai.w3spaces.com/public-profile-api/{value}",
+   "profile_template": "https://pathfinder-api.kai.w3spaces.com/public-profile-api/{value}",
+   "base_url": "https://www.w3schools.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://pathfinder-api.kai.w3spaces.com/public-profile-api/rly0nheart answered 200 and https://pathfinder-api.kai.w3spaces.com/public-profile-api/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Naver",
+   "category": "kr",
+   "api_template": "https://blog.naver.com/{value}",
+   "profile_template": "https://blog.naver.com/{value}",
+   "base_url": "https://naver.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blog.naver.com/blue answered 200 and https://blog.naver.com/noonewould (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Disqus",
+   "category": "discussion",
+   "api_template": "https://disqus.com/{value}",
+   "profile_template": "https://disqus.com/{value}",
+   "base_url": "https://disqus.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://disqus.com/blue answered 200 and https://disqus.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Snapchat",
+   "category": "apps",
+   "api_template": "https://www.snapchat.com/add/{value}",
+   "profile_template": "https://www.snapchat.com/add/{value}",
+   "base_url": "https://www.snapchat.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.snapchat.com/add/teamsnapchat answered 200 and https://www.snapchat.com/add/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "OK",
+   "category": "ru",
+   "api_template": "https://ok.ru/{value}",
+   "profile_template": "https://ok.ru/{value}",
+   "base_url": "https://ok.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://ok.ru/ok answered 200 and https://ok.ru/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "DigitalOcean",
+   "category": "business",
+   "api_template": "https://www.digitalocean.com/community/users/{value}",
+   "profile_template": "https://www.digitalocean.com/community/users/{value}",
+   "base_url": "https://www.digitalocean.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.digitalocean.com/community/users/red answered 200 and https://www.digitalocean.com/community/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "About.me",
+   "category": "blog",
+   "api_template": "https://about.me/{value}",
+   "profile_template": "https://about.me/{value}",
+   "base_url": "https://about.me",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://about.me/jeff answered 200 and https://about.me/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "HuggingFace",
+   "category": "coding",
+   "api_template": "https://huggingface.co/{value}",
+   "profile_template": "https://huggingface.co/{value}",
+   "base_url": "https://huggingface.co",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://huggingface.co/blue answered 200 and https://huggingface.co/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Laracast",
+   "category": "coding",
+   "api_template": "https://laracasts.com/@{value}",
+   "profile_template": "https://laracasts.com/@{value}",
+   "base_url": "https://laracasts.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://laracasts.com/@user1 answered 200 and https://laracasts.com/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Itch.io",
+   "category": "apps",
+   "api_template": "https://{value}.itch.io/",
+   "profile_template": "https://{value}.itch.io/",
+   "base_url": "https://itch.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.itch.io/ answered 200 and https://noonewouldeverusethis7.itch.io/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "TradingView",
+   "category": "finance",
+   "api_template": "https://www.tradingview.com/u/{value}",
+   "profile_template": "https://www.tradingview.com/u/{value}",
+   "base_url": "https://www.tradingview.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.tradingview.com/u/blue answered 200 and https://www.tradingview.com/u/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Rottentomatoes",
+   "category": "movies",
+   "api_template": "https://www.rottentomatoes.com/critic/{value}/movies",
+   "profile_template": "https://www.rottentomatoes.com/critic/{value}/movies",
+   "base_url": "https://www.rottentomatoes.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.rottentomatoes.com/critic/ben-allen/movies answered 200 and https://www.rottentomatoes.com/critic/noonewouldeverusethis7/movies (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Smugmug",
+   "category": "art",
+   "api_template": "https://{value}.smugmug.com/",
+   "profile_template": "https://{value}.smugmug.com/",
+   "base_url": "https://smugmug.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://adam.smugmug.com/ answered 200 and https://noonewouldeverusethis7.smugmug.com/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "DEV Community",
+   "category": "career",
+   "api_template": "https://dev.to/{value}",
+   "profile_template": "https://dev.to/{value}",
+   "base_url": "https://dev.to",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://dev.to/blue answered 200 and https://dev.to/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "IBM Video",
+   "category": "business",
+   "api_template": "https://video.ibm.com/{value}",
+   "profile_template": "https://video.ibm.com/{value}",
+   "base_url": "https://video.ibm.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://video.ibm.com/nasahdtv answered 200 and https://video.ibm.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Strava",
+   "category": "social",
+   "api_template": "https://www.strava.com/athletes/{value}",
+   "profile_template": "https://www.strava.com/athletes/{value}",
+   "base_url": "https://www.strava.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.strava.com/athletes/adam answered 200 and https://www.strava.com/athletes/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Read the Docs",
+   "category": "coding",
+   "api_template": "https://{value}.readthedocs.io/",
+   "profile_template": "https://{value}.readthedocs.io/",
+   "base_url": "https://readthedocs.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://flask.readthedocs.io/ answered 200 and https://noonewouldeverusethis7.readthedocs.io/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Gitee",
+   "category": "cn",
+   "api_template": "https://gitee.com/{value}",
+   "profile_template": "https://gitee.com/{value}",
+   "base_url": "https://gitee.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://gitee.com/wizzer answered 200 and https://gitee.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "note",
+   "category": "blog",
+   "api_template": "https://note.com/{value}",
+   "profile_template": "https://note.com/{value}",
+   "base_url": "https://note.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://note.com/blue answered 200 and https://note.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Gitea",
+   "category": "apps",
+   "api_template": "https://gitea.com/{value}",
+   "profile_template": "https://gitea.com/{value}",
+   "base_url": "https://gitea.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://gitea.com/xorm answered 200 and https://gitea.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Flipboard",
+   "category": "news",
+   "api_template": "https://flipboard.com/@{value}",
+   "profile_template": "https://flipboard.com/@{value}",
+   "base_url": "https://flipboard.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://flipboard.com/@blue answered 200 and https://flipboard.com/@noonewould (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "codeberg.org",
+   "category": "coding",
+   "api_template": "https://codeberg.org/{value}",
+   "profile_template": "https://codeberg.org/{value}",
+   "base_url": "https://codeberg.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://codeberg.org/pcastela answered 200 and https://codeberg.org/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Habr",
+   "category": "blog",
+   "api_template": "https://habr.com/ru/users/{value}/",
+   "profile_template": "https://habr.com/ru/users/{value}/",
+   "base_url": "https://habr.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://habr.com/ru/users/blue/ answered 200 and https://habr.com/ru/users/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Windy",
+   "category": "maps",
+   "api_template": "https://community.windy.com/user/{value}",
+   "profile_template": "https://community.windy.com/user/{value}",
+   "base_url": "https://windy.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://community.windy.com/user/blue answered 200 and https://community.windy.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Codecanyon",
+   "category": "apps",
+   "api_template": "https://codecanyon.net/user/{value}",
+   "profile_template": "https://codecanyon.net/user/{value}",
+   "base_url": "https://codecanyon.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://codecanyon.net/user/adam answered 200 and https://codecanyon.net/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "{username}.tilda.ws",
+   "category": "ru",
+   "api_template": "https://{value}.tilda.ws",
+   "profile_template": "https://{value}.tilda.ws",
+   "base_url": "https://tilda.ws",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://alex.tilda.ws answered 200 and https://noonewouldeverusethis7.tilda.ws (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "HackerNoon",
+   "category": "blog",
+   "api_template": "https://hackernoon.com/u/{value}",
+   "profile_template": "https://hackernoon.com/u/{value}",
+   "base_url": "https://hackernoon.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://hackernoon.com/u/god answered 200 and https://hackernoon.com/u/noonewouldeverusethis71 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Dreamstime",
+   "category": "art",
+   "api_template": "https://www.dreamstime.com/{value}_info",
+   "profile_template": "https://www.dreamstime.com/{value}_info",
+   "base_url": "https://www.dreamstime.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.dreamstime.com/adam_info answered 200 and https://www.dreamstime.com/noonewouldeverusethis7_info (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "MyAnimeList",
+   "category": "anime",
+   "api_template": "https://myanimelist.net/profile/{value}",
+   "profile_template": "https://myanimelist.net/profile/{value}",
+   "base_url": "https://myanimelist.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://myanimelist.net/profile/blue answered 200 and https://myanimelist.net/profile/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Tistory",
+   "category": "blog",
+   "api_template": "https://{value}.tistory.com/",
+   "profile_template": "https://{value}.tistory.com/",
+   "base_url": "https://www.tistory.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://notice.tistory.com/ answered 200 and https://noonewouldeverusethis7.tistory.com/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "GamesRadar",
+   "category": "forum",
+   "api_template": "https://www.gamesradar.com/uk/author/{value}/",
+   "profile_template": "https://www.gamesradar.com/uk/author/{value}/",
+   "base_url": "https://www.gamesradar.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.gamesradar.com/uk/author/jordan-gerblick/ answered 200 and https://www.gamesradar.com/uk/author/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Geocaching",
+   "category": "hobby",
+   "api_template": "https://www.geocaching.com/p/?u={value}",
+   "profile_template": "https://www.geocaching.com/p/?u={value}",
+   "base_url": "https://www.geocaching.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.geocaching.com/p/?u=blue answered 200 and https://www.geocaching.com/p/?u=noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Gog",
+   "category": "gaming",
+   "api_template": "https://www.gog.com/u/{value}",
+   "profile_template": "https://www.gog.com/u/{value}",
+   "base_url": "https://www.gog.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.gog.com/u/blue answered 200 and https://www.gog.com/u/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Coub",
+   "category": "sharing",
+   "api_template": "https://coub.com/{value}",
+   "profile_template": "https://coub.com/{value}",
+   "base_url": "https://coub.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://coub.com/bestcoubs answered 200 and https://coub.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "IFTTT",
+   "category": "apps",
+   "api_template": "https://www.ifttt.com/p/{value}",
+   "profile_template": "https://www.ifttt.com/p/{value}",
+   "base_url": "https://www.ifttt.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.ifttt.com/p/blue answered 200 and https://www.ifttt.com/p/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Replit",
+   "category": "apps",
+   "api_template": "https://replit.com/@{value}",
+   "profile_template": "https://replit.com/@{value}",
+   "base_url": "https://replit.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://replit.com/@blue answered 200 and https://replit.com/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Donorbox",
+   "category": "finance",
+   "api_template": "https://donorbox.org/{value}",
+   "profile_template": "https://donorbox.org/{value}",
+   "base_url": "https://donorbox.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://donorbox.org/theabbie answered 200 and https://donorbox.org/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Venmo",
+   "category": "finance",
+   "api_template": "https://venmo.com/{value}",
+   "profile_template": "https://venmo.com/{value}",
+   "base_url": "https://venmo.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://venmo.com/jenny answered 200 and https://venmo.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Teletype",
+   "category": "ru",
+   "api_template": "https://teletype.in/@{value}",
+   "profile_template": "https://teletype.in/@{value}",
+   "base_url": "https://teletype.in",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://teletype.in/@blue answered 200 and https://teletype.in/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "OpenCollective",
+   "category": "business",
+   "api_template": "https://opencollective.com/{value}",
+   "profile_template": "https://opencollective.com/{value}",
+   "base_url": "https://opencollective.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://opencollective.com/sindresorhus answered 200 and https://opencollective.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Slides",
+   "category": "apps",
+   "api_template": "https://slides.com/{value}",
+   "profile_template": "https://slides.com/{value}",
+   "base_url": "https://slides.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://slides.com/adam answered 200 and https://slides.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Ultimate-Guitar",
+   "category": "education",
+   "api_template": "https://ultimate-guitar.com/u/{value}",
+   "profile_template": "https://ultimate-guitar.com/u/{value}",
+   "base_url": "https://ultimate-guitar.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://ultimate-guitar.com/u/blue answered 200 and https://ultimate-guitar.com/u/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "HackerOne",
+   "category": "coding",
+   "api_template": "https://hackerone.com/{value}",
+   "profile_template": "https://hackerone.com/{value}",
+   "base_url": "https://hackerone.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://hackerone.com/nahamsec answered 200 and https://hackerone.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Bible.com",
+   "category": "education",
+   "api_template": "https://www.bible.com/users/{value}",
+   "profile_template": "https://www.bible.com/users/{value}",
+   "base_url": "https://www.bible.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.bible.com/users/john answered 200 and https://www.bible.com/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "OpenSource",
+   "category": "coding",
+   "api_template": "https://opensource.com/users/{value}",
+   "profile_template": "https://opensource.com/users/{value}",
+   "base_url": "https://opensource.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://opensource.com/users/seth answered 200 and https://opensource.com/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Couchsurfing",
+   "category": "networking",
+   "api_template": "https://www.couchsurfing.com/people/{value}",
+   "profile_template": "https://www.couchsurfing.com/people/{value}",
+   "base_url": "https://www.couchsurfing.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.couchsurfing.com/people/blue answered 200 and https://www.couchsurfing.com/people/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Hackaday",
+   "category": "forum",
+   "api_template": "https://hackaday.io/{value}",
+   "profile_template": "https://hackaday.io/{value}",
+   "base_url": "https://hackaday.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://hackaday.io/adam answered 200 and https://hackaday.io/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Freesound",
+   "category": "archive",
+   "api_template": "https://freesound.org/people/{value}/",
+   "profile_template": "https://freesound.org/people/{value}/",
+   "base_url": "https://freesound.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://freesound.org/people/blue/ answered 200 and https://freesound.org/people/noonewouldeverusethis/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Yuque",
+   "category": "cn",
+   "api_template": "https://www.yuque.com/{value}",
+   "profile_template": "https://www.yuque.com/{value}",
+   "base_url": "https://www.yuque.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.yuque.com/yuque answered 200 and https://www.yuque.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Framer",
+   "category": "design",
+   "api_template": "https://www.framer.com/@{value}/",
+   "profile_template": "https://www.framer.com/@{value}/",
+   "base_url": "https://www.framer.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.framer.com/@hunter/ answered 200 and https://www.framer.com/@noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Hackster",
+   "category": "education",
+   "api_template": "https://www.hackster.io/{value}",
+   "profile_template": "https://www.hackster.io/{value}",
+   "base_url": "https://www.hackster.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.hackster.io/blue answered 200 and https://www.hackster.io/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Xvideos",
+   "category": "porn",
+   "api_template": "https://xvideos.com/profiles/{value}",
+   "profile_template": "https://xvideos.com/profiles/{value}",
+   "base_url": "https://xvideos.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://xvideos.com/profiles/blue answered 200 and https://xvideos.com/profiles/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Untappd",
+   "category": "geosocial",
+   "api_template": "https://untappd.com/user/{value}",
+   "profile_template": "https://untappd.com/user/{value}",
+   "base_url": "https://untappd.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://untappd.com/user/adam answered 200 and https://untappd.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Audiojungle",
+   "category": "business",
+   "api_template": "https://audiojungle.net/user/{value}",
+   "profile_template": "https://audiojungle.net/user/{value}",
+   "base_url": "https://audiojungle.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://audiojungle.net/user/blue answered 200 and https://audiojungle.net/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "musicbrainz.org",
+   "category": "uncategorised",
+   "api_template": "https://musicbrainz.org/user/{value}",
+   "profile_template": "https://musicbrainz.org/user/{value}",
+   "base_url": "https://musicbrainz.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://musicbrainz.org/user/DarkAdonis answered 200 and https://musicbrainz.org/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "JouwWeb",
+   "category": "blog",
+   "api_template": "https://{value}.jouwweb.nl",
+   "profile_template": "https://{value}.jouwweb.nl",
+   "base_url": "https://www.jouwweb.nl",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://voorbeeld.jouwweb.nl answered 200 and https://noonewouldeverusethis7.jouwweb.nl (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Velog",
+   "category": "blog",
+   "api_template": "https://velog.io/@{value}/posts",
+   "profile_template": "https://velog.io/@{value}/posts",
+   "base_url": "https://velog.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://velog.io/@qlgks1/posts answered 200 and https://velog.io/@noonewouldeverusethis7/posts (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Kick",
+   "category": "gaming",
+   "api_template": "https://kick.com/{value}",
+   "profile_template": "https://kick.com/{value}",
+   "base_url": "https://kick.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://kick.com/xqc answered 200 and https://kick.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "domestika.org",
+   "category": "art",
+   "api_template": "https://www.domestika.org/{value}",
+   "profile_template": "https://www.domestika.org/{value}",
+   "base_url": "https://www.domestika.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.domestika.org/zenzuke answered 200 and https://www.domestika.org/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Star Citizen",
+   "category": "gaming",
+   "api_template": "https://robertsspaceindustries.com/citizens/{value}",
+   "profile_template": "https://robertsspaceindustries.com/citizens/{value}",
+   "base_url": "https://robertsspaceindustries.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://robertsspaceindustries.com/citizens/blue answered 200 and https://robertsspaceindustries.com/citizens/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Star Citizens Community",
+   "category": "discussion",
+   "api_template": "https://robertsspaceindustries.com/community-hub/user/{value}",
+   "profile_template": "https://robertsspaceindustries.com/community-hub/user/{value}",
+   "base_url": "https://robertsspaceindustries.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://robertsspaceindustries.com/community-hub/user/SentinelTheFirst answered 200 and https://robertsspaceindustries.com/community-hub/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Kwork",
+   "category": "ru",
+   "api_template": "https://kwork.ru/user/{value}",
+   "profile_template": "https://kwork.ru/user/{value}",
+   "base_url": "https://www.kwork.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://kwork.ru/user/blue answered 200 and https://kwork.ru/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Jigsawplanet",
+   "category": "gaming",
+   "api_template": "https://www.jigsawplanet.com/{value}",
+   "profile_template": "https://www.jigsawplanet.com/{value}",
+   "base_url": "https://www.jigsawplanet.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.jigsawplanet.com/adam answered 200 and https://www.jigsawplanet.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "sr.ht",
+   "category": "coding",
+   "api_template": "https://sr.ht/~{value}",
+   "profile_template": "https://sr.ht/~{value}",
+   "base_url": "https://sr.ht",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://sr.ht/~jak2k answered 200 and https://sr.ht/~noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Memrise",
+   "category": "apps",
+   "api_template": "https://www.memrise.com/user/{value}/",
+   "profile_template": "https://www.memrise.com/user/{value}/",
+   "base_url": "https://www.memrise.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.memrise.com/user/blue/ answered 200 and https://www.memrise.com/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "RubyGems",
+   "category": "apps",
+   "api_template": "https://rubygems.org/profiles/{value}",
+   "profile_template": "https://rubygems.org/profiles/{value}",
+   "base_url": "https://rubygems.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://rubygems.org/profiles/blue answered 200 and https://rubygems.org/profiles/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "WebNode",
+   "category": "business",
+   "api_template": "https://{value}.webnode.cz/",
+   "profile_template": "https://{value}.webnode.cz/",
+   "base_url": "https://www.webnode.cz",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://radkabalcarova.webnode.cz/ answered 200 and https://noonewouldeverusethis7.webnode.cz/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "TheOdysseyOnline",
+   "category": "blog",
+   "api_template": "https://www.theodysseyonline.com/user/@{value}",
+   "profile_template": "https://www.theodysseyonline.com/user/@{value}",
+   "base_url": "https://www.theodysseyonline.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.theodysseyonline.com/user/@ariellelewis answered 200 and https://www.theodysseyonline.com/user/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "mssg.me",
+   "category": "ru",
+   "api_template": "https://mssg.me/{value}",
+   "profile_template": "https://mssg.me/{value}",
+   "base_url": "https://mssg.me",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://mssg.me/siamparagon answered 200 and https://mssg.me/asadasdsd (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Wowhead",
+   "category": "gaming",
+   "api_template": "https://www.wowhead.com/user={value}",
+   "profile_template": "https://www.wowhead.com/user={value}",
+   "base_url": "https://www.wowhead.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.wowhead.com/user=adam answered 200 and https://www.wowhead.com/user=noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "NICommunityForum",
+   "category": "discussion",
+   "api_template": "https://community.native-instruments.com/profile/{value}",
+   "profile_template": "https://community.native-instruments.com/profile/{value}",
+   "base_url": "https://community.native-instruments.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://community.native-instruments.com/profile/blue answered 200 and https://community.native-instruments.com/profile/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Ccm",
+   "category": "fr",
+   "api_template": "https://ccm.net/profile/user/{value}",
+   "profile_template": "https://ccm.net/profile/user/{value}",
+   "base_url": "https://ccm.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://ccm.net/profile/user/adam answered 200 and https://ccm.net/profile/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Airliners",
+   "category": "auto",
+   "api_template": "https://www.airliners.net/user/{value}/profile/photos",
+   "profile_template": "https://www.airliners.net/user/{value}/profile/photos",
+   "base_url": "https://www.airliners.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.airliners.net/user/adam/profile/photos answered 200 and https://www.airliners.net/user/noonewouldeverusethis7/profile/photos (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Clubhouse",
+   "category": "discussion",
+   "api_template": "https://www.clubhouse.com/@{value}",
+   "profile_template": "https://www.clubhouse.com/@{value}",
+   "base_url": "https://www.clubhouse.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.clubhouse.com/@waniathar answered 200 and https://www.clubhouse.com/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "write.as",
+   "category": "blog",
+   "api_template": "https://write.as/{value}",
+   "profile_template": "https://write.as/{value}",
+   "base_url": "https://write.as",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://write.as/pylapp answered 200 and https://write.as/noonewouldeverusethis42 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Championat",
+   "category": "ru",
+   "api_template": "https://www.championat.com/user/{value}",
+   "profile_template": "https://www.championat.com/user/{value}",
+   "base_url": "https://www.championat.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.championat.com/user/blue answered 200 and https://www.championat.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "are.na",
+   "category": "art",
+   "api_template": "https://www.are.na/{value}",
+   "profile_template": "https://www.are.na/{value}",
+   "base_url": "https://www.are.na",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.are.na/nate-cassel answered 200 and https://www.are.na/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Wykop",
+   "category": "pl",
+   "api_template": "https://www.wykop.pl/ludzie/{value}/",
+   "profile_template": "https://www.wykop.pl/ludzie/{value}/",
+   "base_url": "https://www.wykop.pl",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.wykop.pl/ludzie/adam/ answered 200 and https://www.wykop.pl/ludzie/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "OpenAlex",
+   "category": "education",
+   "api_template": "https://api.openalex.org/authors/orcid:{value}",
+   "profile_template": "https://api.openalex.org/authors/orcid:{value}",
+   "base_url": "https://openalex.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://api.openalex.org/authors/orcid:0000-0003-0145-6846 answered 200 and https://api.openalex.org/authors/orcid:9999-9999-9999-9999 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Webador",
+   "category": "blog",
+   "api_template": "https://{value}.webador.com",
+   "profile_template": "https://{value}.webador.com",
+   "base_url": "https://www.webador.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://test.webador.com answered 200 and https://noonewouldeverusethis7.webador.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "CGTrader",
+   "category": "3d",
+   "api_template": "https://www.cgtrader.com/{value}",
+   "profile_template": "https://www.cgtrader.com/{value}",
+   "base_url": "https://www.cgtrader.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.cgtrader.com/blue answered 200 and https://www.cgtrader.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "pixelfed.social",
+   "category": "art",
+   "api_template": "https://pixelfed.social/{value}/",
+   "profile_template": "https://pixelfed.social/{value}/",
+   "base_url": "https://pixelfed.social",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://pixelfed.social/pylapp/ answered 200 and https://pixelfed.social/noonewouldeverusethis42/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "FilmWeb",
+   "category": "movies",
+   "api_template": "https://www.filmweb.pl/user/{value}",
+   "profile_template": "https://www.filmweb.pl/user/{value}",
+   "base_url": "https://www.filmweb.pl",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.filmweb.pl/user/adam answered 200 and https://www.filmweb.pl/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Spatial",
+   "category": "crypto",
+   "api_template": "https://www.spatial.io/@{value}",
+   "profile_template": "https://www.spatial.io/@{value}",
+   "base_url": "https://www.spatial.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.spatial.io/@rammy answered 200 and https://www.spatial.io/@noonewouldever (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "NN.RU",
+   "category": "news",
+   "api_template": "https://{value}.www.nn.ru/",
+   "profile_template": "https://{value}.www.nn.ru/",
+   "base_url": "https://www.nn.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.www.nn.ru/ answered 200 and https://noonewouldeverusethis7.www.nn.ru/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Paragraph",
+   "category": "blog",
+   "api_template": "https://paragraph.com/@{value}",
+   "profile_template": "https://paragraph.com/@{value}",
+   "base_url": "https://paragraph.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://paragraph.com/@vitalik answered 200 and https://paragraph.com/@noonewouldever (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "theyeshivaworld.com",
+   "category": "uncategorised",
+   "api_template": "https://www.theyeshivaworld.com/coffeeroom/users/{value}",
+   "profile_template": "https://www.theyeshivaworld.com/coffeeroom/users/{value}",
+   "base_url": "https://theyeshivaworld.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.theyeshivaworld.com/coffeeroom/users/tunaisafish answered 200 and https://www.theyeshivaworld.com/coffeeroom/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Trinixy",
+   "category": "news",
+   "api_template": "https://trinixy.ru/user/{value}/",
+   "profile_template": "https://trinixy.ru/user/{value}/",
+   "base_url": "https://trinixy.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://trinixy.ru/user/green/ answered 200 and https://trinixy.ru/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Goldderby",
+   "category": "discussion",
+   "api_template": "https://www.goldderby.com/members/{value}/",
+   "profile_template": "https://www.goldderby.com/members/{value}/",
+   "base_url": "https://www.goldderby.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.goldderby.com/members/dakardii/ answered 200 and https://www.goldderby.com/members/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Olhar Digital",
+   "category": "br",
+   "api_template": "https://olhardigital.com.br/@{value}",
+   "profile_template": "https://olhardigital.com.br/@{value}",
+   "base_url": "https://olhardigital.com.br",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://olhardigital.com.br/@adam answered 200 and https://olhardigital.com.br/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "iRecommend.RU",
+   "category": "review",
+   "api_template": "https://irecommend.ru/users/{value}",
+   "profile_template": "https://irecommend.ru/users/{value}",
+   "base_url": "https://irecommend.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://irecommend.ru/users/blue answered 200 and https://irecommend.ru/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "gizchina.com",
+   "category": "discussion",
+   "api_template": "https://www.gizchina.com/user/{value}",
+   "profile_template": "https://www.gizchina.com/user/{value}",
+   "base_url": "https://gizchina.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.gizchina.com/user/Noelp answered 200 and https://www.gizchina.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Akniga",
+   "category": "books",
+   "api_template": "https://akniga.org/profile/{value}",
+   "profile_template": "https://akniga.org/profile/{value}",
+   "base_url": "https://akniga.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://akniga.org/profile/blue answered 200 and https://akniga.org/profile/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Cont",
+   "category": "news",
+   "api_template": "https://cont.ws/@{value}",
+   "profile_template": "https://cont.ws/@{value}",
+   "base_url": "https://cont.ws",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://cont.ws/@adam answered 200 and https://cont.ws/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Advego",
+   "category": "freelance",
+   "api_template": "https://advego.com/profile/{value}/author/",
+   "profile_template": "https://advego.com/profile/{value}/author/",
+   "base_url": "https://advego.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://advego.com/profile/Competitor/author/ answered 200 and https://advego.com/profile/noonewouldeverusethis7/author/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Nkj",
+   "category": "ru",
+   "api_template": "https://www.nkj.ru/forum/user/{value}/",
+   "profile_template": "https://www.nkj.ru/forum/user/{value}/",
+   "base_url": "https://www.nkj.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.nkj.ru/forum/user/admin/ answered 200 and https://www.nkj.ru/forum/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Overclockers",
+   "category": "ru",
+   "api_template": "https://overclockers.ru/cpubase/user/{value}",
+   "profile_template": "https://overclockers.ru/cpubase/user/{value}",
+   "base_url": "https://overclockers.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://overclockers.ru/cpubase/user/Rasamaha answered 200 and https://overclockers.ru/cpubase/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Open Game Art",
+   "category": "art",
+   "api_template": "https://opengameart.org/users/{value}",
+   "profile_template": "https://opengameart.org/users/{value}",
+   "base_url": "https://opengameart.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://opengameart.org/users/ski answered 200 and https://opengameart.org/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Lobsters",
+   "category": "coding",
+   "api_template": "https://lobste.rs/u/{value}",
+   "profile_template": "https://lobste.rs/u/{value}",
+   "base_url": "https://lobste.rs",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://lobste.rs/u/jcs answered 200 and https://lobste.rs/u/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Codewars",
+   "category": "coding",
+   "api_template": "https://www.codewars.com/users/{value}",
+   "profile_template": "https://www.codewars.com/users/{value}",
+   "base_url": "https://www.codewars.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.codewars.com/users/example answered 200 and https://www.codewars.com/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Tiendanube",
+   "category": "ar",
+   "api_template": "https://{value}.mitiendanube.com/",
+   "profile_template": "https://{value}.mitiendanube.com/",
+   "base_url": "https://www.tiendanube.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.mitiendanube.com/ answered 200 and https://noonewouldeverusethis7.mitiendanube.com/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Dcinside",
+   "category": "forum",
+   "api_template": "https://gallog.dcinside.com/{value}",
+   "profile_template": "https://gallog.dcinside.com/{value}",
+   "base_url": "https://www.dcinside.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://gallog.dcinside.com/anrbrb answered 200 and https://gallog.dcinside.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "PromoDJ",
+   "category": "music",
+   "api_template": "https://promodj.com/{value}",
+   "profile_template": "https://promodj.com/{value}",
+   "base_url": "https://promodj.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://promodj.com/blue answered 200 and https://promodj.com/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Asciinema",
+   "category": "coding",
+   "api_template": "https://asciinema.org/~{value}",
+   "profile_template": "https://asciinema.org/~{value}",
+   "base_url": "https://asciinema.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://asciinema.org/~red answered 200 and https://asciinema.org/~noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Linuxfr",
+   "category": "fr",
+   "api_template": "https://linuxfr.org/users/{value}",
+   "profile_template": "https://linuxfr.org/users/{value}",
+   "base_url": "https://linuxfr.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://linuxfr.org/users/adam answered 200 and https://linuxfr.org/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "Spark",
+   "category": "business",
+   "api_template": "https://spark.ru/startup/{value}",
+   "profile_template": "https://spark.ru/startup/{value}",
+   "base_url": "https://spark.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://spark.ru/startup/green answered 200 and https://spark.ru/startup/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  },
+  {
+   "name": "gloria.tv",
+   "category": "fi",
+   "api_template": "https://gloria.tv/{value}",
+   "profile_template": "https://gloria.tv/{value}",
+   "base_url": "https://gloria.tv",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://gloria.tv/blue answered 200 and https://gloria.tv/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "",
+   "policy_note": "",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test.",
+   "enabled_by_default": false
+  }
+ ]
+}

@@ -68,19 +68,74 @@ JUNK_KEYS = [
 # --------------------------------------------------------------- generators
 
 
-def nested_record(platform: Platform, handle: str) -> dict[str, Any]:
-    """A record naming ``handle`` at the platform's documented identifier path."""
+def _is_position(key: Any) -> bool:
+    """Whether a documented path segment names a list position."""
+    return isinstance(key, str) and key.isdigit()
+
+
+def nested_record(platform: Platform, handle: str) -> Any:
+    """A record naming ``handle`` at the platform's documented identifier path.
+
+    A segment that is a number is a position in a list, as the platform's own
+    documentation writes it, so the fixture has to carry the same list.
+    """
     node: Any = {platform.identifier_field or "": handle}
     for key in reversed(platform.identifier_path):
-        node = {key: node}
+        if _is_position(key):
+            node = [None for _ in range(int(key))] + [node]
+        else:
+            node = {key: node}
     return node
+
+
+def at(payload: Any, path: tuple[str, ...]) -> Any:
+    """The value at a documented path, or ``MISSING`` when the path is not there."""
+    node = payload
+    for key in path:
+        if isinstance(node, dict):
+            if key not in node:
+                return MISSING
+            node = node[key]
+            continue
+        if isinstance(node, list) and _is_position(key):
+            if int(key) >= len(node):
+                return MISSING
+            node = node[int(key)]
+            continue
+        return MISSING
+    return node
+
+
+def put(payload: Any, path: tuple[str, ...], value: Any) -> Any:
+    """Set a documented path, creating the containers the path names."""
+    node = payload
+    for index, key in enumerate(path):
+        last = index == len(path) - 1
+        if last:
+            if isinstance(node, list) and _is_position(key):
+                node[int(key)] = value
+            elif isinstance(node, dict):
+                node[key] = value
+            return payload
+        following = path[index + 1]
+        if isinstance(node, list) and _is_position(key):
+            node = node[int(key)]
+        elif isinstance(node, dict):
+            node = node.setdefault(key, [] if _is_position(following) else {})
+    return payload
+
+
+MISSING = object()
 
 
 def existing_payload(platform: Platform, handle: str = HANDLE) -> Any:
     """The documented shape for an account that exists."""
     record = nested_record(platform, handle)
     if platform.detection == "json_array":
-        return [record]
+        records: Any = [record]
+        for key in reversed(platform.record_wrapper):
+            records = {key: records}
+        return records
     if platform.record_wrapper:
         wrapped: Any = [record]
         for key in reversed(platform.record_wrapper):
@@ -94,7 +149,12 @@ def existing_payload(platform: Platform, handle: str = HANDLE) -> Any:
 def absence_payload(platform: Platform) -> Any:
     """The documented shape for a 200 answer that means "no such account"."""
     if platform.detection == "json_array":
-        return []
+        empty: Any = []
+        for key in reversed(platform.record_wrapper):
+            empty = {key: empty}
+        return empty
+    if platform.detection == "json_absent_marker":
+        return put(nested_record(platform, HANDLE), platform.absent_marker_path, "")
     if platform.detection == "json_null_field":
         if platform.absent_status_values:
             return {"status": {"code": platform.absent_status_values[0]}}
@@ -109,7 +169,10 @@ def is_documented_absence(platform: Platform, status: int, payload: Any) -> bool
     if status != 200:
         return False
     if platform.detection == "json_array":
-        return payload == []
+        records = at(payload, platform.record_wrapper) if platform.record_wrapper else payload
+        return records == []
+    if platform.detection == "json_absent_marker":
+        return at(payload, platform.absent_marker_path) is not MISSING
     if platform.detection == "json_null_field":
         if payload is None:
             return True

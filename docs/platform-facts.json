@@ -1,0 +1,109 @@
+{
+  "_comment": [
+    "Facts a converter cannot read out of tracehound's sites.json, each with the page it was",
+    "read from on 2026-12-06. Nothing here is inferred: a platform whose page could not be",
+    "read is absent from this file, and its entry is reported as not loadable until someone",
+    "fills the three fields in.",
+    "automated_access: 'prohibited' means the platform's own terms forbid automated access,",
+    "so the definition is refused rather than converted."
+  ],
+  "platforms": {
+    "Mixcloud": {
+      "policy_url": "https://www.mixcloud.com/developers/",
+      "policy_note": "The developer documentation states that every API action is rate limited.",
+      "rate_limit_note": "Every API action is rate limited; reads, writes, comments, deletes and uploads are counted separately.",
+      "automated_access": "documented",
+      "source": "https://www.mixcloud.com/developers/"
+    },
+    "Bitbucket": {
+      "policy_url": "https://support.atlassian.com/bitbucket-cloud/docs/api-request-limits/",
+      "policy_note": "Atlassian publishes request limits and states that rate limits are not part of the API contract and can change.",
+      "rate_limit_note": "Anonymous requests are limited to 60 per hour across all API resources; authenticated requests to 1,000 per hour in a rolling window.",
+      "automated_access": "documented",
+      "source": "https://support.atlassian.com/bitbucket-cloud/docs/api-request-limits/"
+    },
+    "Codeberg": {
+      "policy_url": "https://codeberg.org/Codeberg/org/src/branch/main/TermsOfUse.md",
+      "policy_note": "Codeberg's Terms of Use cover hosted content and conduct; the page documents no API rate limit.",
+      "rate_limit_note": "No rate limit is documented on the cited page.",
+      "automated_access": "documented",
+      "source": "https://codeberg.org/Codeberg/org/src/branch/main/TermsOfUse.md"
+    },
+    "crates.io": {
+      "policy_url": "https://crates.io/data-access",
+      "policy_note": "crates.io publishes a data-access policy covering its API, the sparse index and the static CDN.",
+      "rate_limit_note": "The API allows a maximum of 1 request per second.",
+      "automated_access": "documented",
+      "source": "https://crates.io/data-access"
+    },
+    "Chess.com": {
+      "policy_url": "https://www.chess.com/news/view/published-data-api",
+      "policy_note": "Chess.com publishes a data API and documents how it may be used.",
+      "rate_limit_note": "Serial access is unlimited; rate limits apply to parallel requests.",
+      "automated_access": "documented",
+      "source": "https://www.chess.com/news/view/published-data-api"
+    },
+    "RubyGems": {
+      "policy_url": "https://guides.rubygems.org/rubygems-org-api/",
+      "policy_note": "The RubyGems.org API guide states that the API is rate limited.",
+      "rate_limit_note": "The guide states requests are rate limited and points to a separate RubyGems.org limits page; the limits page itself did not load for this check.",
+      "automated_access": "documented",
+      "source": "https://guides.rubygems.org/rubygems-org-api/"
+    },
+    "GitLab": {
+      "policy_url": "https://docs.gitlab.com/ee/api/rest/",
+      "policy_note": "The GitLab REST API documentation states that requests are subject to rate limit settings.",
+      "rate_limit_note": "REST API requests are subject to rate limit settings; GitLab.com publishes its own limits.",
+      "automated_access": "documented",
+      "source": "https://docs.gitlab.com/ee/api/rest/"
+    },
+    "Wikipedia": {
+      "policy_url": "https://www.mediawiki.org/wiki/API:Etiquette",
+      "policy_note": "The MediaWiki API etiquette page covers how clients should call the read API.",
+      "rate_limit_note": "Read-only requests are not rate limited by the API itself; the etiquette page asks for serial, identified requests and backoff on errors.",
+      "automated_access": "documented",
+      "identifier_path": ["query", "users", "0"],
+      "identifier_field": "name",
+      "source": "https://www.mediawiki.org/wiki/API:Etiquette"
+    },
+    "LeetCode": {
+      "policy_url": "https://leetcode.com/terms/",
+      "policy_note": "The Terms of Service forbid crawling, scraping or spidering any part of the service, and any process that runs while the user is not logged in.",
+      "rate_limit_note": "",
+      "automated_access": "prohibited",
+      "source": "https://leetcode.com/terms/"
+    },
+    "Dailymotion": {
+      "policy_url": "https://www.dailymotion.com/legal/terms",
+      "policy_note": "The Terms prohibit access by automated processes such as robots or scrapers without prior written approval.",
+      "rate_limit_note": "",
+      "automated_access": "prohibited",
+      "source": "https://www.dailymotion.com/legal/terms"
+    }
+  },
+  "families": [
+    {
+      "name": "Stack Exchange network",
+      "names": [
+        "Ask Different",
+        "Ask Ubuntu",
+        "Chemistry",
+        "English Language",
+        "Gaming Q&A",
+        "Mathematics",
+        "Photography",
+        "Physics",
+        "Server Fault",
+        "Stack Overflow",
+        "Super User",
+        "Travel",
+        "Unix & Linux"
+      ],
+      "policy_url": "https://api.stackexchange.com/docs/throttle",
+      "policy_note": "The Stack Exchange API documentation sets a daily request quota per application and per IP.",
+      "rate_limit_note": "Without an access token an application shares an IP-based daily quota, 10,000 requests by default.",
+      "automated_access": "documented",
+      "source": "https://api.stackexchange.com/docs/throttle"
+    }
+  ]
+}

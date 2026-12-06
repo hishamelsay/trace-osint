@@ -1,0 +1,1687 @@
+{
+ "licence": "Maigret (https://github.com/soxoj/maigret), MIT. Measurement, not a copy of its rules.",
+ "measured_at": "2026-12-06",
+ "method": "two probes per site, one request each, Maigret's own claimed and unclaimed handles; verified only when the claimed handle answered 200 and the unclaimed one answered 404",
+ "rows": [
+  {
+   "site": "LinkedIn",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://linkedin.com/in/{username}"
+  },
+  {
+   "site": "GitHub",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://github.com/{username}"
+  },
+  {
+   "site": "GooglePlayStore",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://play.google.com/store/apps/developer?id={username}"
+  },
+  {
+   "site": "Vimeo",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://vimeo.com/{username}"
+  },
+  {
+   "site": "Bit.ly",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://bit.ly/{username}"
+  },
+  {
+   "site": "Spotify",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://open.spotify.com/user/{username}"
+  },
+  {
+   "site": "Flickr",
+   "claimed_status": 502,
+   "unclaimed_status": 502,
+   "verdict": "same_or_blocked",
+   "url": "https://www.flickr.com/photos/{username}"
+  },
+  {
+   "site": "Medium",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://medium.com/@{username}"
+  },
+  {
+   "site": "VK",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://vk.com/{username}"
+  },
+  {
+   "site": "Launchpad",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://launchpad.net/~{username}"
+  },
+  {
+   "site": "linktr.ee",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://linktr.ee/{username}"
+  },
+  {
+   "site": "arXiv",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://arxiv.org/a/{username}"
+  },
+  {
+   "site": "Unsplash",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://unsplash.com/@{username}"
+  },
+  {
+   "site": "Calendly",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://calendly.com/{username}"
+  },
+  {
+   "site": "Etsy",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.etsy.com/shop/{username}"
+  },
+  {
+   "site": "Twitch",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://twitchtracker.com/{username}"
+  },
+  {
+   "site": "Behance",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.behance.net/{username}"
+  },
+  {
+   "site": "Substack",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://substack.com/@{username}"
+  },
+  {
+   "site": "Blogger",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.blogspot.com"
+  },
+  {
+   "site": "Blogger (by GAIA id)",
+   "claimed_status": 200,
+   "unclaimed_status": 400,
+   "verdict": "different_status",
+   "url": "https://www.blogger.com/profile/{username}"
+  },
+  {
+   "site": "Wix",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.wix.com"
+  },
+  {
+   "site": "DailyMotion",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.dailymotion.com/{username}"
+  },
+  {
+   "site": "Bandcamp",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.bandcamp.com/{username}"
+  },
+  {
+   "site": "Myspace",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://myspace.com/{username}"
+  },
+  {
+   "site": "ThemeForest",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://themeforest.net/user/{username}"
+  },
+  {
+   "site": "YandexBugbounty",
+   "claimed_status": "ServerDisconnectedError",
+   "unclaimed_status": "ServerDisconnectedError",
+   "verdict": "same_or_blocked",
+   "url": "https://yandex.ru/bugbounty/researchers/{username}/"
+  },
+  {
+   "site": "Scribd",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.scribd.com/{username}"
+  },
+  {
+   "site": "Freepik",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.freepik.com/author/{username}"
+  },
+  {
+   "site": "Academia.edu",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://independent.academia.edu/{username}"
+  },
+  {
+   "site": "OpenStreetMap",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.openstreetmap.org/user/{username}"
+  },
+  {
+   "site": "LiveJournal",
+   "claimed_status": "TimeoutError",
+   "unclaimed_status": "TimeoutError",
+   "verdict": "same_or_blocked",
+   "url": "https://{username}.livejournal.com"
+  },
+  {
+   "site": "Pexels",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.pexels.com/ru-ru/@{username}"
+  },
+  {
+   "site": "Kickstarter",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.kickstarter.com/profile/{username}"
+  },
+  {
+   "site": "Fandom",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.fandom.com/u/{username}"
+  },
+  {
+   "site": "Patreon",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.patreon.com/{username}"
+  },
+  {
+   "site": "DeviantART",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.deviantart.com"
+  },
+  {
+   "site": "Gofundme",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.gofundme.com/f/{username}"
+  },
+  {
+   "site": "Giphy",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://giphy.com/channel/{username}"
+  },
+  {
+   "site": "Slack",
+   "claimed_status": 403,
+   "unclaimed_status": 404,
+   "verdict": "different_status",
+   "url": "https://{username}.slack.com"
+  },
+  {
+   "site": "ORCID",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://orcid.org/{username}"
+  },
+  {
+   "site": "BuzzFeed",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://buzzfeed.com/{username}"
+  },
+  {
+   "site": "W3Schools",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://pathfinder-api.kai.w3spaces.com/public-profile-api/{username}"
+  },
+  {
+   "site": "Naver",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://blog.naver.com/{username}"
+  },
+  {
+   "site": "Disqus",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://disqus.com/{username}"
+  },
+  {
+   "site": "Snapchat",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.snapchat.com/add/{username}"
+  },
+  {
+   "site": "OK",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://ok.ru/{username}"
+  },
+  {
+   "site": "MixCloud",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.mixcloud.com/{username}/"
+  },
+  {
+   "site": "NPM-Package",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.npmjs.com/package/{username}"
+  },
+  {
+   "site": "DigitalOcean",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.digitalocean.com/community/users/{username}"
+  },
+  {
+   "site": "About.me",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://about.me/{username}"
+  },
+  {
+   "site": "HuggingFace",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://huggingface.co/{username}"
+  },
+  {
+   "site": "Laracast",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://laracasts.com/@{username}"
+  },
+  {
+   "site": "Itch.io",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.itch.io/"
+  },
+  {
+   "site": "BitBucket",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://bitbucket.org/{username}/"
+  },
+  {
+   "site": "last.fm",
+   "claimed_status": 406,
+   "unclaimed_status": 406,
+   "verdict": "same_or_blocked",
+   "url": "https://last.fm/user/{username}"
+  },
+  {
+   "site": "Upwork",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://upwork.com/fl/{username}"
+  },
+  {
+   "site": "PyPi",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://pypi.org/user/{username}"
+  },
+  {
+   "site": "LonelyPlanet",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.lonelyplanet.com/profile/{username}"
+  },
+  {
+   "site": "Gamespot",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.gamespot.com/profile/{username}/"
+  },
+  {
+   "site": "TradingView",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.tradingview.com/u/{username}"
+  },
+  {
+   "site": "Discogs",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.discogs.com/user/{username}"
+  },
+  {
+   "site": "Jimdo",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://{username}.jimdosite.com"
+  },
+  {
+   "site": "Rottentomatoes",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.rottentomatoes.com/critic/{username}/movies"
+  },
+  {
+   "site": "Smugmug",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.smugmug.com/"
+  },
+  {
+   "site": "DEV Community",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://dev.to/{username}"
+  },
+  {
+   "site": "IBM Video",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://video.ibm.com/{username}"
+  },
+  {
+   "site": "Strava",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.strava.com/athletes/{username}"
+  },
+  {
+   "site": "Read the Docs",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.readthedocs.io/"
+  },
+  {
+   "site": "Gitee",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://gitee.com/{username}"
+  },
+  {
+   "site": "note",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://note.com/{username}"
+  },
+  {
+   "site": "BuyMeACoffee",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://buymeacoff.ee/{username}"
+  },
+  {
+   "site": "Gitea",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://gitea.com/{username}"
+  },
+  {
+   "site": "Genius",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://genius.com/{username}"
+  },
+  {
+   "site": "Techrepublic",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.techrepublic.com/members/profile/{username}/"
+  },
+  {
+   "site": "HubPages",
+   "claimed_status": "TimeoutError",
+   "unclaimed_status": "TimeoutError",
+   "verdict": "same_or_blocked",
+   "url": "https://hubpages.com/@{username}"
+  },
+  {
+   "site": "Flipboard",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://flipboard.com/@{username}"
+  },
+  {
+   "site": "codeberg.org",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://codeberg.org/{username}"
+  },
+  {
+   "site": "Habr",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://habr.com/ru/users/{username}/"
+  },
+  {
+   "site": "Redbubble",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.redbubble.com/people/{username}"
+  },
+  {
+   "site": "Windy",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://community.windy.com/user/{username}"
+  },
+  {
+   "site": "Codecanyon",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://codecanyon.net/user/{username}"
+  },
+  {
+   "site": "{username}.tilda.ws",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.tilda.ws"
+  },
+  {
+   "site": "Polygon",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://www.polygon.com/users/{username}"
+  },
+  {
+   "site": "HackerNoon",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://hackernoon.com/u/{username}"
+  },
+  {
+   "site": "Dreamstime",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.dreamstime.com/{username}_info"
+  },
+  {
+   "site": "Nextcloud Forum",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://help.nextcloud.com/u/{username}/summary"
+  },
+  {
+   "site": "MyAnimeList",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://myanimelist.net/profile/{username}"
+  },
+  {
+   "site": "Flightradar24",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://my.flightradar24.com/{username}"
+  },
+  {
+   "site": "Metacritic",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.metacritic.com/user/{username}"
+  },
+  {
+   "site": "infoq.com",
+   "claimed_status": 405,
+   "unclaimed_status": 405,
+   "verdict": "same_or_blocked",
+   "url": "https://www.infoq.com/profile/{username}/"
+  },
+  {
+   "site": "TVTropes",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://tvtropes.org/pmwiki/pmwiki.php/Tropers/{username}"
+  },
+  {
+   "site": "Tistory",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.tistory.com/"
+  },
+  {
+   "site": "ICQ",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://icq.im/{username}"
+  },
+  {
+   "site": "Eurogamer",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.eurogamer.net/profiles/{username}"
+  },
+  {
+   "site": "Matrix",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://matrix.to/#/@{username}:matrix.org"
+  },
+  {
+   "site": "JSFiddle",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://jsfiddle.net/u/{username}/"
+  },
+  {
+   "site": "GamesRadar",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.gamesradar.com/uk/author/{username}/"
+  },
+  {
+   "site": "Geocaching",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.geocaching.com/p/?u={username}"
+  },
+  {
+   "site": "Gog",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.gog.com/u/{username}"
+  },
+  {
+   "site": "Coub",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://coub.com/{username}"
+  },
+  {
+   "site": "Artsy",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.artsy.net/artist/{username}"
+  },
+  {
+   "site": "IFTTT",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.ifttt.com/p/{username}"
+  },
+  {
+   "site": "Crunchyroll",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.crunchyroll.com/user/{username}"
+  },
+  {
+   "site": "Replit",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://replit.com/@{username}"
+  },
+  {
+   "site": "Donorbox",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://donorbox.org/{username}"
+  },
+  {
+   "site": "iNaturalist",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.inaturalist.org/people/{username}"
+  },
+  {
+   "site": "Venmo",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://venmo.com/{username}"
+  },
+  {
+   "site": "Teletype",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://teletype.in/@{username}"
+  },
+  {
+   "site": "OnlyFans",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://onlyfans.com/{username}"
+  },
+  {
+   "site": "Gfycat",
+   "claimed_status": "ClientConnectorDNSError",
+   "unclaimed_status": "ClientConnectorDNSError",
+   "verdict": "same_or_blocked",
+   "url": "https://gfycat.com/@{username}"
+  },
+  {
+   "site": "OpenCollective",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://opencollective.com/{username}"
+  },
+  {
+   "site": "Techdirt",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.techdirt.com/user/{username}"
+  },
+  {
+   "site": "Giantbomb",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.giantbomb.com/profile/{username}"
+  },
+  {
+   "site": "jAlbum.net",
+   "claimed_status": 200,
+   "unclaimed_status": 403,
+   "verdict": "different_status",
+   "url": "https://{username}.jalbum.net/"
+  },
+  {
+   "site": "Slides",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://slides.com/{username}"
+  },
+  {
+   "site": "Ultimate-Guitar",
+   "claimed_status": 200,
+   "unclaimed_status": 410,
+   "verdict": "verified",
+   "url": "https://ultimate-guitar.com/u/{username}"
+  },
+  {
+   "site": "ChaturBate",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://chaturbate.com/{username}/"
+  },
+  {
+   "site": "HackerOne",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://hackerone.com/{username}"
+  },
+  {
+   "site": "Bible.com",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.bible.com/users/{username}"
+  },
+  {
+   "site": "MyMiniFactory",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.myminifactory.com/users/{username}"
+  },
+  {
+   "site": "9GAG",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.9gag.com/u/{username}"
+  },
+  {
+   "site": "OpenSource",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://opensource.com/users/{username}"
+  },
+  {
+   "site": "Couchsurfing",
+   "claimed_status": 200,
+   "unclaimed_status": 410,
+   "verdict": "verified",
+   "url": "https://www.couchsurfing.com/people/{username}"
+  },
+  {
+   "site": "Hackaday",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://hackaday.io/{username}"
+  },
+  {
+   "site": "Freesound",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://freesound.org/people/{username}/"
+  },
+  {
+   "site": "YandexMusic",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://music.yandex.ru/users/{username}/playlists"
+  },
+  {
+   "site": "AlternativeTo",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://alternativeto.net/user/{username}"
+  },
+  {
+   "site": "Pikabu",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://pikabu.ru/@{username}"
+  },
+  {
+   "site": "Yuque",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.yuque.com/{username}"
+  },
+  {
+   "site": "Framer",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.framer.com/@{username}/"
+  },
+  {
+   "site": "Hackster",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.hackster.io/{username}"
+  },
+  {
+   "site": "Xvideos",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://xvideos.com/profiles/{username}"
+  },
+  {
+   "site": "Funnyordie",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://www.funnyordie.com/users/{username}"
+  },
+  {
+   "site": "Nintendo Life",
+   "claimed_status": 200,
+   "unclaimed_status": 400,
+   "verdict": "different_status",
+   "url": "https://www.nintendolife.com/users/{username}"
+  },
+  {
+   "site": "ModDB",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.moddb.com/members/{username}"
+  },
+  {
+   "site": "Untappd",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://untappd.com/user/{username}"
+  },
+  {
+   "site": "Audiojungle",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://audiojungle.net/user/{username}"
+  },
+  {
+   "site": "musicbrainz.org",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://musicbrainz.org/user/{username}"
+  },
+  {
+   "site": "Hackerrank",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.hackerrank.com/profile/{username}"
+  },
+  {
+   "site": "eBaumsWorld",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.ebaumsworld.com/user/profile/{username}"
+  },
+  {
+   "site": "JouwWeb",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.jouwweb.nl"
+  },
+  {
+   "site": "Velog",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://velog.io/@{username}/posts"
+  },
+  {
+   "site": "Kick",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://kick.com/{username}"
+  },
+  {
+   "site": "domestika.org",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.domestika.org/{username}"
+  },
+  {
+   "site": "Star Citizen",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://robertsspaceindustries.com/citizens/{username}"
+  },
+  {
+   "site": "Star Citizens Community",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://robertsspaceindustries.com/community-hub/user/{username}"
+  },
+  {
+   "site": "Tweakers",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://tweakers.net/gallery/{username}/"
+  },
+  {
+   "site": "247sports",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://247sports.com/user/{username}/"
+  },
+  {
+   "site": "Kwork",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://kwork.ru/user/{username}"
+  },
+  {
+   "site": "Jigsawplanet",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.jigsawplanet.com/{username}"
+  },
+  {
+   "site": "Namuwiki",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://namu.wiki/w/%EC%82%AC%EC%9A%A9%EC%9E%90:{username}"
+  },
+  {
+   "site": "sr.ht",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://sr.ht/~{username}"
+  },
+  {
+   "site": "Memrise",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.memrise.com/user/{username}/"
+  },
+  {
+   "site": "Muse Score",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://musescore.com/{username}"
+  },
+  {
+   "site": "RubyGems",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://rubygems.org/profiles/{username}"
+  },
+  {
+   "site": "WebNode",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.webnode.cz/"
+  },
+  {
+   "site": "TheOdysseyOnline",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.theodysseyonline.com/user/@{username}"
+  },
+  {
+   "site": "Kaskus",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.kaskus.co.id/@{username}"
+  },
+  {
+   "site": "PeriscopeMain",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://www.periscope.tv/{username}/"
+  },
+  {
+   "site": "mssg.me",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://mssg.me/{username}"
+  },
+  {
+   "site": "sports.ru",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://www.sports.ru/profile/{username}/"
+  },
+  {
+   "site": "banki.ru",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://banki.ru/blog/{username}/"
+  },
+  {
+   "site": "ColourLovers",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "http://colourlovers.com/lover/{username}"
+  },
+  {
+   "site": "Drive2",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.drive2.ru/users/{username}"
+  },
+  {
+   "site": "Wowhead",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.wowhead.com/user={username}"
+  },
+  {
+   "site": "Empowher",
+   "claimed_status": "TimeoutError",
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://www.empowher.com/users/{username}"
+  },
+  {
+   "site": "Kinja",
+   "claimed_status": 429,
+   "unclaimed_status": 429,
+   "verdict": "same_or_blocked",
+   "url": "https://kinja.com/{username}"
+  },
+  {
+   "site": "NICommunityForum",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://community.native-instruments.com/profile/{username}"
+  },
+  {
+   "site": "Ccm",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://ccm.net/profile/user/{username}"
+  },
+  {
+   "site": "Rate Your Music",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://rateyourmusic.com/~{username}"
+  },
+  {
+   "site": "authorSTREAM",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "http://www.authorstream.com/author/{username}/"
+  },
+  {
+   "site": "Airliners",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.airliners.net/user/{username}/profile/photos"
+  },
+  {
+   "site": "Clubhouse",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.clubhouse.com/@{username}"
+  },
+  {
+   "site": "Polymarket",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://polymarket.com/@{username}"
+  },
+  {
+   "site": "DBLP",
+   "claimed_status": 202,
+   "unclaimed_status": 202,
+   "verdict": "same_or_blocked",
+   "url": "https://dblp.org/orcid/{username}"
+  },
+  {
+   "site": "write.as",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://write.as/{username}"
+  },
+  {
+   "site": "Warrior Forum",
+   "claimed_status": 200,
+   "unclaimed_status": 400,
+   "verdict": "different_status",
+   "url": "https://www.warriorforum.com/members/{username}.html"
+  },
+  {
+   "site": "Championat",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.championat.com/user/{username}"
+  },
+  {
+   "site": "are.na",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.are.na/{username}"
+  },
+  {
+   "site": "Wykop",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.wykop.pl/ludzie/{username}/"
+  },
+  {
+   "site": "Sporcle",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.sporcle.com/user/{username}/people"
+  },
+  {
+   "site": "Coroflot",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.coroflot.com/{username}"
+  },
+  {
+   "site": "OpenAlex",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://api.openalex.org/authors/orcid:{username}"
+  },
+  {
+   "site": "AminoApp",
+   "claimed_status": "ClientConnectorDNSError",
+   "unclaimed_status": "ClientConnectorDNSError",
+   "verdict": "same_or_blocked",
+   "url": "https://aminoapps.com/u/{username}"
+  },
+  {
+   "site": "VSCO",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://vsco.co/{username}"
+  },
+  {
+   "site": "Webador",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.webador.com"
+  },
+  {
+   "site": "Exposure",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://{username}.exposure.co/"
+  },
+  {
+   "site": "Bookcrossing",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.bookcrossing.com/mybookshelf/{username}/"
+  },
+  {
+   "site": "Badoo",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://badoo.com/profile/{username}"
+  },
+  {
+   "site": "CGTrader",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.cgtrader.com/{username}"
+  },
+  {
+   "site": "Gutefrage",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.gutefrage.net/nutzer/{username}"
+  },
+  {
+   "site": "PCPartPicker",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://pcpartpicker.com/user/{username}"
+  },
+  {
+   "site": "Otzovik",
+   "claimed_status": 507,
+   "unclaimed_status": 507,
+   "verdict": "same_or_blocked",
+   "url": "https://otzovik.com/profile/{username}"
+  },
+  {
+   "site": "PushSquare",
+   "claimed_status": 200,
+   "unclaimed_status": 400,
+   "verdict": "different_status",
+   "url": "http://www.pushsquare.com/users/{username}"
+  },
+  {
+   "site": "N4g",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://n4g.com/user/home/{username}"
+  },
+  {
+   "site": "pixelfed.social",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://pixelfed.social/{username}/"
+  },
+  {
+   "site": "Neoseeker",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.neoseeker.com/members/{username}/"
+  },
+  {
+   "site": "FilmWeb",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.filmweb.pl/user/{username}"
+  },
+  {
+   "site": "Spatial",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.spatial.io/@{username}"
+  },
+  {
+   "site": "NN.RU",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://{username}.www.nn.ru/"
+  },
+  {
+   "site": "Paragraph",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://paragraph.com/@{username}"
+  },
+  {
+   "site": "theyeshivaworld.com",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.theyeshivaworld.com/coffeeroom/users/{username}"
+  },
+  {
+   "site": "notabug.org",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://notabug.org/{username}"
+  },
+  {
+   "site": "Livemaster",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.livemaster.ru/{username}"
+  },
+  {
+   "site": "Trinixy",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://trinixy.ru/user/{username}/"
+  },
+  {
+   "site": "tchncs.de (Matrix)",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://matrix.to/#/@{username}:tchncs.de"
+  },
+  {
+   "site": "TripIt",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://tripit.com/people/{username}#/profile/basic-info"
+  },
+  {
+   "site": "Vivino",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.vivino.com/users/{username}"
+  },
+  {
+   "site": "Pinkbike",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.pinkbike.com/u/{username}/"
+  },
+  {
+   "site": "Goldderby",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.goldderby.com/members/{username}/"
+  },
+  {
+   "site": "Acomics",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://acomics.ru/-{username}"
+  },
+  {
+   "site": "Olhar Digital",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://olhardigital.com.br/@{username}"
+  },
+  {
+   "site": "iRecommend.RU",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://irecommend.ru/users/{username}"
+  },
+  {
+   "site": "gizchina.com",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.gizchina.com/user/{username}"
+  },
+  {
+   "site": "Akniga",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://akniga.org/profile/{username}"
+  },
+  {
+   "site": "Pinboard",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "http://pinboard.in/u:{username}"
+  },
+  {
+   "site": "Cont",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://cont.ws/@{username}"
+  },
+  {
+   "site": "Advego",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://advego.com/profile/{username}/author/"
+  },
+  {
+   "site": "Nkj",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.nkj.ru/forum/user/{username}/"
+  },
+  {
+   "site": "Trakt",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.trakt.tv/users/{username}"
+  },
+  {
+   "site": "TrueAchievements",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.trueachievements.com/gamer/{username}"
+  },
+  {
+   "site": "Overclockers",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://overclockers.ru/cpubase/user/{username}"
+  },
+  {
+   "site": "Open Game Art",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://opengameart.org/users/{username}"
+  },
+  {
+   "site": "Lobsters",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://lobste.rs/u/{username}"
+  },
+  {
+   "site": "Topcoder",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://profiles.topcoder.com/{username}/"
+  },
+  {
+   "site": "Hot UKdeals",
+   "claimed_status": 410,
+   "unclaimed_status": 410,
+   "verdict": "same_or_blocked",
+   "url": "https://www.hotukdeals.com/profile/{username}"
+  },
+  {
+   "site": "Voices",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.voices.com/actors/{username}"
+  },
+  {
+   "site": "Codewars",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://www.codewars.com/users/{username}"
+  },
+  {
+   "site": "Tiendanube",
+   "claimed_status": 200,
+   "unclaimed_status": 410,
+   "verdict": "verified",
+   "url": "https://{username}.mitiendanube.com/"
+  },
+  {
+   "site": "{username}.portfoliobox.net",
+   "claimed_status": 404,
+   "unclaimed_status": 404,
+   "verdict": "same_or_blocked",
+   "url": "https://{username}.portfoliobox.net"
+  },
+  {
+   "site": "Dcinside",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://gallog.dcinside.com/{username}"
+  },
+  {
+   "site": "PromoDJ",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://promodj.com/{username}"
+  },
+  {
+   "site": "Asciinema",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://asciinema.org/~{username}"
+  },
+  {
+   "site": "Linuxfr",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://linuxfr.org/users/{username}"
+  },
+  {
+   "site": "Bibsonomy",
+   "claimed_status": 200,
+   "unclaimed_status": 200,
+   "verdict": "same_or_blocked",
+   "url": "https://www.bibsonomy.org/user/{username}"
+  },
+  {
+   "site": "kvraudio.com/forum",
+   "claimed_status": 403,
+   "unclaimed_status": 403,
+   "verdict": "same_or_blocked",
+   "url": "https://www.kvraudio.com/forum/memberlist.php?mode=viewprofile&un={username}"
+  },
+  {
+   "site": "fixya",
+   "claimed_status": 200,
+   "unclaimed_status": 406,
+   "verdict": "different_status",
+   "url": "https://www.fixya.com/users/{username}"
+  },
+  {
+   "site": "Spark",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://spark.ru/startup/{username}"
+  },
+  {
+   "site": "Lurkmore",
+   "claimed_status": "ServerDisconnectedError",
+   "unclaimed_status": "ServerDisconnectedError",
+   "verdict": "same_or_blocked",
+   "url": "http://lurkmore.to/%D0%A3%D1%87%D0%B0%D1%81%D1%82%D0%BD%D0%B8%D0%BA:{username}"
+  },
+  {
+   "site": "gloria.tv",
+   "claimed_status": 200,
+   "unclaimed_status": 404,
+   "verdict": "verified",
+   "url": "https://gloria.tv/{username}"
+  }
+ ]
+}

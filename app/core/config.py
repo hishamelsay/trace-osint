@@ -92,6 +92,11 @@ class Settings(BaseSettings):
     #: starts. Idempotent, and it never re-enables a source an operator turned
     #: off. A deployment that registers sources by hand can turn it off.
     register_catalog_sources: bool = True
+    #: Also register the platforms the self-check verified whose own terms allow
+    #: automated fetching. Registration only: nothing here contacts a site. It is on
+    #: by default on this branch so the number the pages print is the number a run
+    #: asks; a deployment can turn it off and keep the shipped sources alone.
+    activate_verified_sources: bool = True
     #: Where the last catalog self-check wrote its report. The health endpoint and
     #: the pages read it; with no report they report the fixtures' age and claim
     #: nothing as verified.

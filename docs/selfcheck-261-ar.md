@@ -1,0 +1,283 @@
+# نتيجة الـself-check على الـ261 موقع المسموحين بـrobots.txt
+
+التشغيل: `run_self_check` من `app/collectors/selfcheck.py` (نفس آلية المشروع، بدون تجاوز)، على الكتالوج `docs/catalog-all.json` مع ملف القياسات `docs/fixtures-catalog.json`. التاريخ 2026-12-06.
+
+- verified: **187**
+- blocked: **34**
+- failed: **29**
+- no_fixture: **11**
+
+الإجمالي: 261. المطلوب تفعيله: 187 فقط.
+
+## اللي اتقبل
+
+- 35photo
+- 3dtoday
+- about.me
+- alik
+- ameblo
+- americanthinker
+- aparat
+- arduino (forum)
+- artbreeder
+- artstation
+- asciinema
+- atcoder
+- au.ru
+- audiojungle
+- bandcamp
+- bandlab
+- bentbox
+- bimpos
+- bio site
+- boosty
+- bunpro
+- calendy
+- cameo
+- career.habr
+- cda.pl
+- cfx.re
+- chocolatey
+- choko.link
+- clubhouse
+- cnet
+- codementor
+- commudle
+- cowboys4angels
+- cytoid
+- daily kos
+- dateinasia
+- datezone
+- destream
+- dev.to
+- diablo
+- dibiz
+- discourse
+- discuss.elastic.co
+- docker hub (organization)
+- docker hub (user)
+- dojoverse
+- donatello
+- dou
+- dribbble
+- expressional.social (mastodon instance)
+- fabswingers
+- fosstodon.org (mastodon instance)
+- freelance.ru
+- freelance.ua
+- freesound
+- game jolt
+- geocaching
+- gitea
+- github (gists)
+- github (user)
+- gnome (shell extensions)
+- gog
+- graphics.social (mastodon instance)
+- habr (q&a)
+- habr (user)
+- habtium
+- hackaday.io
+- hackadvisor
+- hackerone
+- hackster
+- hcommons.social (mastodon instance)
+- hihello
+- hometech.social (mastodon instance)
+- hoo.be
+- hostux.social (mastodon instance)
+- icq-chat
+- ilgm growers forum
+- imagefap
+- imageshack
+- instructables
+- interpals
+- jbzd
+- komi
+- linux.org.ru
+- mapstodon.space (mastodon instance)
+- martech
+- masto.ai
+- masto.nyc (mastodon instance)
+- mastodon-101010.pl
+- mastodon-c.im
+- mastodon-chaos.social
+- mastodon-defcon
+- mastodon-mastodon
+- mastodon-meow.social
+- mastodon-rigcz.club
+- mastodon.online
+- microsoft learn
+- mintme
+- mixlr
+- monkeytype
+- muyzorras
+- myfitnesspal community
+- mylot
+- mym
+- myspace
+- naver
+- neocities
+- nightbot
+- nih buat jajan
+- nitecrew (mastodon instance)
+- note
+- oglaszamy24h.pl
+- ok.ru
+- omg.lol
+- open collective
+- opensource
+- openstreetmap
+- paragraph
+- pastebin
+- patch
+- patronite
+- paypal business
+- pixelfed.social
+- planoly
+- pokec
+- poll everywhere
+- poweredbygay.social (mastodon instance)
+- privacy guides
+- pronouns.page
+- redgifs
+- risk.ru
+- roberts space industries
+- rubygems.org
+- scoutwiki
+- seoclerks
+- sfd
+- shesfreaky
+- shikimori
+- slackholes
+- slides
+- smashrun
+- social.bund.de
+- solo.to
+- soundcloud
+- sourceforge
+- speaker deck
+- spotify
+- stats.fm
+- storycorps
+- streamelements
+- sukebei.nyaa.si
+- suzuri
+- teletype
+- tenor
+- tetr.io
+- theguardian
+- themeforest
+- tilde.zone (mastodon instance)
+- tipeeestream
+- tooting.ch (mastodon instance)
+- tradingview
+- traktrain
+- tumblr
+- tweetapus
+- twpro
+- uef connect
+- untappd
+- usa life
+- uwumarket
+- venmo
+- vero
+- vibilagare
+- vimeo
+- vine
+- vivino
+- vkl.world (mastodon instance)
+- w3schools
+- wakatime
+- warmerise
+- weasyl
+- wetransfer
+- wimkin-publicprofile
+- wykop
+- xing
+- yeswehack
+- zenn
+- zmarsa.com
+
+## مرفوض مؤقتًا: الموقع ماردّش رد قابل للاستخدام (34)
+
+- blogspot: The platform gave no usable answer: the handle 'kaikore' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- buzzfeed: The platform gave no usable answer: the handle 'janelytvynenko' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- carbonmade: The platform gave no usable answer: the handle 'danreeves' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- carrd.co: The platform gave no usable answer: the handle 'liam' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- chamsko: The platform gave no usable answer: the handle 'test' was expected to classify as FOUND and classified as ERROR (no response, network_blocked). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- coda: The platform gave no usable answer: the handle 'huizer' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- crevado: The platform gave no usable answer: the handle 'john' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- deviantart: The platform gave no usable answer: the handle 'rattybike' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- figma: The platform gave no usable answer: the handle 'bob' was expected to classify as FOUND and classified as ERROR (HTTP 403, client_refused). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- flipboard: The platform gave no usable answer: the handle 'cosmopolitan' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- flowcode: The platform gave no usable answer: the handle 'slotrhouse' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- gumroad: The platform gave no usable answer: the handle 'ellietalksmoney' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- houzz: The platform gave no usable answer: the handle 'zzq9x4k2m7p1v8t3w6y0' was expected to classify as NOT_FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- ifttt: The platform gave no usable answer: the handle 'nr9992' was expected to classify as FOUND and classified as ERROR (no response, network_blocked). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- insanejournal: The platform gave no usable answer: the handle 'test' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- intigriti: The platform gave no usable answer: the handle 'vampire01' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- itch.io: The platform gave no usable answer: the handle 'obliviist' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- libretooth.gr (mastodon instance): The platform gave no usable answer: the handle 'infolibre' was expected to classify as FOUND and classified as RATE_LIMITED (HTTP 429, rate_limited). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- livejournal: The platform gave no usable answer: the handle 'jill' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- malpedia actors: The platform gave no usable answer: the handle 'USDoD' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- mssg.me: The platform gave no usable answer: the handle 'drrry' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- nnru: The platform gave no usable answer: the handle 'lena' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- patreon: The platform gave no usable answer: the handle 'mubix' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- poshmark: The platform gave no usable answer: the handle 'alice' was expected to classify as FOUND and classified as ERROR (HTTP 403, client_refused). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- shopify: The platform gave no usable answer: the handle 'john' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- snapchat: The platform gave no usable answer: the handle 'djkhaled305' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- strava: The platform gave no usable answer: the handle 'jane' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- substack: The platform gave no usable answer: the handle 'janellehardacre' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- uwu.ai: The platform gave no usable answer: the handle 'elite' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- weebly: The platform gave no usable answer: the handle 'dave' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- xvideos: The platform gave no usable answer: the handle 'nympho-nailer' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- youtube channel: The platform gave no usable answer: the handle 'OvylarockTHR' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- youtube user: The platform gave no usable answer: the handle 'MicahHoffman' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+- youtube user2: The platform gave no usable answer: the handle 'tactical-systems' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.
+
+## مرفوض: الكتالوج مبقاش يقرا الموقع زي القياس (29)
+
+- bugcrowd: The catalog no longer reads this platform the way the capture did: the handle 'BlackMist' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- cheezburger: The catalog no longer reads this platform the way the capture did: the handle 'BarMorHazut' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- chomikuj.pl: The catalog no longer reads this platform the way the capture did: the handle 'test' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- coderwall: The catalog no longer reads this platform the way the capture did: the handle 'john' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- crowdin: The catalog no longer reads this platform the way the capture did: the handle 'erga' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- dating.ru: The catalog no longer reads this platform the way the capture did: the handle 'john' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- donationpay: The catalog no longer reads this platform the way the capture did: the handle 'rareimpact' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- fl.ru: The catalog no longer reads this platform the way the capture did: the handle 'makediffdev' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- giphy (channel): The catalog no longer reads this platform the way the capture did: the handle 'teddy_99' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- gitlab: The catalog no longer reads this platform the way the capture did: the handle 'gitlab-bot' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, shape_mismatch). The rule is stale and has to be re-captured before it is trusted again.
+- gloria.tv: The catalog no longer reads this platform the way the capture did: the handle 'Irapuato' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- goodgame_russia: The catalog no longer reads this platform the way the capture did: the handle 'ejysarmat' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- hugging face: The catalog no longer reads this platform the way the capture did: the handle 'hack' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- kaggle: The catalog no longer reads this platform the way the capture did: the handle 'charmq' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- keybase: The catalog no longer reads this platform the way the capture did: the handle 'max' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, identifier_type). The rule is stale and has to be re-captured before it is trusted again.
+- kongregate: The catalog no longer reads this platform the way the capture did: the handle 'test' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- kwejk.pl: The catalog no longer reads this platform the way the capture did: the handle 'test' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- lemon8: The catalog no longer reads this platform the way the capture did: the handle 'dateandtravell' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- mastodon-mstdn.io: The catalog no longer reads this platform the way the capture did: the handle 'mike' was expected to classify as FOUND and classified as UNKNOWN (HTTP 410, unexpected_status). The rule is stale and has to be re-captured before it is trusted again.
+- max: The catalog no longer reads this platform the way the capture did: the handle 'zzq9x4k2m7p1v8t3w6y0' was expected to classify as NOT_FOUND and classified as FOUND (HTTP 200). The rule is stale and has to be re-captured before it is trusted again.
+- myanimelist: The catalog no longer reads this platform the way the capture did: the handle 'test' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- newmeet: The catalog no longer reads this platform the way the capture did: the handle 'Harmonie06' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- popl: The catalog no longer reads this platform the way the capture did: the handle 'rpelite' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- replit: The catalog no longer reads this platform the way the capture did: the handle 'wuweijie' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- roblox: The catalog no longer reads this platform the way the capture did: the handle 'LeetPawn' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- viewbug: The catalog no longer reads this platform the way the capture did: the handle 'soulcraft' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.
+- vk: The catalog no longer reads this platform the way the capture did: the handle 'ches_ches' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- watchmemore: The catalog no longer reads this platform the way the capture did: the handle 'ladykingaxxx' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+- xhamster: The catalog no longer reads this platform the way the capture did: the handle 'john' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.
+
+## مرفوض: مفيش زوج قياس (11)
+
+- anaconda: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- bitbucket: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- codeforces: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- crates.io: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- duolingo: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- gitee: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- hex.pm: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- launchpad: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- npm: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- rubygems: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.
+- scratch: The captures hold no existing/absent pair for this platform, so nothing vouches for its rules.

@@ -48,7 +48,8 @@
 {#- One result row. f = FindingOut, t = its target (or None), idx = stagger index, multi = more than one target. -#}
 {% macro row(f, t, idx, multi) -%}
   {% set o = outcome(f.state) %}
-  <li class="item {{ o }}" style="--i:{{ idx if idx < 14 else 0 }}" data-o="{{ o }}" data-cat="{{ f.source.category if f.source else '' }}">
+  {% set sw = (f.state|string).split('.')[-1]|lower %}
+  <li class="item {{ o }}" style="--i:{{ idx if idx < 14 else 0 }}" data-o="{{ o }}" data-state="{{ sw }}" data-cat="{{ f.source.category if f.source else '' }}">
     <div class="t"><b>{{ f.source.name if f.source else S['unknown_platform'] }}</b>
       <small>{% if o == 'found' and f.public_url %}{{ f.public_url|urlbreaks }}{% else %}{{ f.source.category if f.source else '' }}{% if multi and t %} - {{ kind(t.kind) }} {{ t.value }}{% endif %}{% endif %}</small></div>
     <div class="meta">{% if o == 'found' %}{{ verification(f.verification_status) }}, {{ S['confidence_word'] }} {{ conf(f.confidence) }}{% if multi and t %} - {{ kind(t.kind) }} {{ t.value }}{% endif %}{% else %}{{ ts(f.collected_at) }}{% endif %}</div>
@@ -56,10 +57,11 @@
       {% if o == 'found' %}
         {% if f.public_url %}<button class="copy" type="button" data-copy="{{ f.public_url }}">{{ S['copy_link'] }}</button><a class="open" href="{{ f.public_url }}" target="_blank" rel="noreferrer noopener">{{ S['open'] }}</a>{% else %}<span class="tag">{{ S['no_link'] }}</span>{% endif %}
       {% elif o == 'not_found' %}<span class="tag">{{ S['not_found'] }}</span>
-      {% else %}<span class="tag">{{ S['cnc'] }}</span>{% endif %}
+      {% else %}<span class="tag" title="{{ S['doc_cnc_' ~ sw] if ('doc_cnc_' ~ sw) in S else '' }}">{{ S['cnc_tag_' ~ sw] if ('cnc_tag_' ~ sw) in S else S['cnc'] }}</span>{% endif %}
     </div>
     {% if o == 'cnc' %}<div class="why">{{ S['cnc_row_why'].format(reason=cnc_reason(f.state)) }}</div>{% endif %}
-    {% set ce = f.confidence_explanation %}
+    {% set ce_ar = confidence_ar(f) if dir == 'rtl' else None %}
+    {% set ce = ce_ar if ce_ar else f.confidence_explanation %}
     <details {% if o != 'not_found' %}open{% endif %}>
       <summary>{{ S['why_confidence'] }}</summary>
       {% if ce %}

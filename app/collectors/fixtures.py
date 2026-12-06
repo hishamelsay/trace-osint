@@ -172,6 +172,46 @@ FIXTURE_BY_PLATFORM: dict[str, PlatformFixture] = {
 }
 
 
+#: Fixtures measured outside the capture tree - a catalog imported from a public list -
+#: may be named by a JSON file. Each entry is the same pair this module holds: a handle
+#: that existed, one that could not, the date both were asked, and the measurement they
+#: came from. Nothing is enabled on the strength of the file alone: the self-check still
+#: re-asks both handles live and the answer decides the tier.
+_FIXTURES_ENV = "TRACE_FIXTURES_JSON"
+
+
+def _measured_fixtures() -> tuple[PlatformFixture, ...]:
+    import json
+    import os
+    from pathlib import Path
+
+    path = os.environ.get(_FIXTURES_ENV)
+    if not path:
+        return ()
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - an unreadable optional file adds no fixtures
+        return ()
+    measured: list[PlatformFixture] = []
+    for row in payload.get("fixtures", []):
+        try:
+            measured.append(
+                PlatformFixture(
+                    platform=str(row["platform"]).strip().lower(),
+                    exists=str(row["exists"]),
+                    absent=str(row["absent"]),
+                    confirmed_at=str(row["confirmed_at"]),
+                    source=str(row.get("source", "")),
+                )
+            )
+        except (KeyError, TypeError):
+            continue
+    return tuple(measured)
+
+
+FIXTURE_BY_PLATFORM.update({f.platform: f for f in _measured_fixtures()})
+
+
 def fixture_for(platform: str) -> PlatformFixture | None:
     """The fixture for one platform, or None when the captures hold no pair."""
     return FIXTURE_BY_PLATFORM.get(platform.strip().lower())
