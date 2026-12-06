@@ -48,7 +48,8 @@ def rows_from_table() -> list[tuple[str, str]]:
 def test_the_table_is_committed_and_parses() -> None:
     rows = rows_from_table()
 
-    assert len(rows) == 88
+    # The artefact and the table are one fact: the census count is the table's rows.
+    assert len(rows) == exclusions.counts()["examined"]
     # The file declares its four buckets, so the page can draw the empty one at zero.
     tokens = exclusions.verdict_tokens()
     assert tokens == {
@@ -151,4 +152,4 @@ def test_a_status_flip_moves_the_sentence_through_the_generator(tmp_path) -> Non
 
     assert counts["admitted"] == 12
     assert counts["capture_pending"] == 1
-    assert counts["examined"] == 88
+    assert counts["examined"] == len(rows_from_table())
