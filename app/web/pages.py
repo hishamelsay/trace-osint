@@ -37,6 +37,7 @@ from app.api.deps import (
 )
 from app.api.schemas import AuditEntryOut, InvestigationDetailOut, InvestigationOut
 from app.collectors import exclusions
+from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.registry import CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload
@@ -118,6 +119,24 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
         "capture_pending": examined["capture_pending"],
         "excluded": examined["excluded"],
         "examined": examined["examined"],
+        # The working numbers, counted from the catalog objects themselves rather than
+        # typed into a sentence: how many username platforms exist, how many are enabled,
+        # and how many lookups each of the other two kinds has. A sentence that prints a
+        # hard-coded 14 is a number nothing checks.
+        "username_catalog": len(PLATFORMS),
+        "username_enabled": sum(1 for platform in PLATFORMS if platform.enabled_by_default),
+        "email_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "email" in platform.target_kinds),
+        "email_enabled": sum(
+            1
+            for platform in IDENTIFIER_PLATFORMS
+            if "email" in platform.target_kinds and platform.enabled_by_default
+        ),
+        "phone_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "phone" in platform.target_kinds),
+        "phone_enabled": sum(
+            1
+            for platform in IDENTIFIER_PLATFORMS
+            if "phone" in platform.target_kinds and platform.enabled_by_default
+        ),
     }
 
 
