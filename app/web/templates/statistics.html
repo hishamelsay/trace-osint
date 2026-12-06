@@ -39,9 +39,10 @@
 {% block content %}
 <h1>{{ S['stats_h1'] }}</h1>
 <p class="hint">{{ S['stats_lead'] }}</p>
+<p class="counts" id="stats-catalog">{{ S['stats_catalog_line'].format(sites=catalog.username_catalog, categories=catalog.categories, enabled=catalog.username_enabled) }}</p>
 <p id="stats-language"><a href="{{ other.href }}">{{ other.label }}</a></p>
 
-{{ panel('coverage', S['stats_coverage_h'], S['stats_coverage_note'], phrases.coverage, series.coverage, charts.coverage, key_attr='data-verdict') }}
+{{ panel('coverage', S['stats_coverage_h'], S['stats_coverage_note'] ~ ' ' ~ S['stats_coverage_scope'].format(examined=audit_examined), phrases.coverage, series.coverage, charts.coverage, key_attr='data-verdict') }}
 {{ panel('outcomes', S['stats_outcomes_h'], S['stats_outcomes_note'], phrases.outcomes, series.outcomes, charts.outcomes) }}
 {{ panel('confidence', S['stats_confidence_h'], S['stats_confidence_note'], phrases.confidence, series.confidence, charts.confidence) }}
 

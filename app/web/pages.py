@@ -722,6 +722,10 @@ async def _statistics(
             "label": strings["other_language"],
             "lang": other,
         },
+        # Today's catalog, counted the way the landing page counts it, so the two pages
+        # cannot print two totals for the same project.
+        catalog=_catalog([], request.app.state.settings),
+        audit_examined=exclusions.counts()["examined"],
         series=series,
         charts=charts,
         phrases={

@@ -365,6 +365,8 @@ STRINGS = {
     "lang_switch_to_en": 'English',
     "home_counts": '{sites} موقع، {categories} تصنيف، {enabled} مفعّلة',
     "home_card4_d": 'سجل لا يُعدّل، وتصدير بالهاش.',
+    "stats_catalog_line": 'الكتالوج النهارده: {sites} موقع في {categories} تصنيف، و{enabled} مفعّلة.',
+    "stats_coverage_scope": 'لوحة التغطية اللي تحت بتحسب حاجة تانية: تدقيق الاستبعاد بتاع المرحلة التالتة على {examined} منصّة، بتاريخ 2026-12-06. بتسجّل كل منصّة انتهت لإيه في التدقيق ده، مش الإجمالي الحالي.',
 }
 
 #: The "what this does not cover" lists, keyed as in :data:`app.results.explain.MISSING`.
