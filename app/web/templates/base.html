@@ -25,16 +25,16 @@
 <body class="{% block bodyclass %}{% endblock %}">
   <header class="site" id="site">
     <div class="wrap">
-      <a class="brand" href="/" aria-label="{{ S['nav_home_label'] }}">
+      <a class="brand" href="/{{ lang_q|default('') }}" aria-label="{{ S['nav_home_label'] }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>
         {{ S['app_name'] }}
       </a>
       <nav class="nav" aria-label="{{ S['nav_main'] }}">
-        <a href="/method#how">{{ S['nav_how'] }}</a>
-        <a href="/method">{{ S['nav_method'] }}</a>
-        <a href="/method#ethics">{{ S['nav_ethics'] }}</a>
-        <a href="/investigations" {% if nav|default('') == 'history' %}aria-current="page"{% endif %}>{{ S['nav_history'] }}</a>
-        <a href="/statistics" {% if nav|default('') == 'statistics' %}aria-current="page"{% endif %}>{{ S['nav_statistics'] }}</a>
+        <a href="/method{{ lang_q|default('') }}#how">{{ S['nav_how'] }}</a>
+        <a href="/method{{ lang_q|default('') }}">{{ S['nav_method'] }}</a>
+        <a href="/method{{ lang_q|default('') }}#ethics">{{ S['nav_ethics'] }}</a>
+        <a href="/investigations{{ lang_q|default('') }}" {% if nav|default('') == 'history' %}aria-current="page"{% endif %}>{{ S['nav_history'] }}</a>
+        <a href="/statistics{{ lang_q|default('') }}" {% if nav|default('') == 'statistics' %}aria-current="page"{% endif %}>{{ S['nav_statistics'] }}</a>
       </nav>
       <a class="lang" id="lang-switch" href="?lang={{ other_lang|default('ar') }}" hreflang="{{ other_lang|default('ar') }}" aria-label="{{ other_lang_label|default('العربية') }}">{{ other_lang_label|default('العربية') }}</a>
       <button class="tog" id="theme-toggle" type="button" aria-label="{{ S['theme_toggle'] }}">

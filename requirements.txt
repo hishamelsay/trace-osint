@@ -3,16 +3,18 @@
 alembic==1.16.5  # applies the migration chain: scripts/run_local.py and the container both run it
 aiohttp==3.14.5
 aiosqlite==0.22.1
+arabic-reshaper==3.1.0  # Arabic letter joining for the PDF report, before bidi orders each line
 dnspython==2.9.2
 fastapi==0.165.1
 jinja2==3.1.6
 phonenumbers==9.0.45
 pydantic-settings==2.16.4
 pydantic[email]==2.14.4
+python-bidi==0.6.12  # right-to-left line ordering for the Arabic PDF report
 python-dotenv==1.2.4
 python-multipart==0.0.34
 reportlab==5.1.3
-uharfbuzz==0.57.0  # Arabic shaping for the PDF report (ReportLab's HarfBuzz support)
+uharfbuzz==0.57.0  # kept: ReportLab's optional HarfBuzz support, unused while shaping is off
 sqlalchemy[asyncio]==2.1.10
 uvicorn[standard]==0.55.0
 uvloop==0.23.0

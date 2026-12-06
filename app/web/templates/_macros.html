@@ -50,8 +50,8 @@
   {% set o = outcome(f.state) %}
   {% set sw = (f.state|string).split('.')[-1]|lower %}
   <li class="item {{ o }}" style="--i:{{ idx if idx < 14 else 0 }}" data-o="{{ o }}" data-state="{{ sw }}" data-cat="{{ f.source.category if f.source else '' }}">
-    <div class="t"><b>{{ f.source.name if f.source else S['unknown_platform'] }}</b>
-      <small>{% if o == 'found' and f.public_url %}{{ f.public_url|urlbreaks }}{% else %}{{ f.source.category if f.source else '' }}{% if multi and t %} - {{ kind(t.kind) }} {{ t.value }}{% endif %}{% endif %}</small></div>
+    <div class="t"><b>{{ plat(f.source.name) if f.source else S['unknown_platform'] }}</b>
+      <small>{% if o == 'found' and f.public_url %}{{ f.public_url|urlbreaks }}{% else %}{% set ck = 'category_' ~ f.source.category if f.source else '' %}{{ S[ck] if ck in S else (f.source.category if f.source else '') }}{% if multi and t %} - {{ kind(t.kind) }} {{ t.value }}{% endif %}{% endif %}</small></div>
     <div class="meta">{% if o == 'found' %}{{ verification(f.verification_status) }}, {{ S['confidence_word'] }} {{ conf(f.confidence) }}{% if multi and t %} - {{ kind(t.kind) }} {{ t.value }}{% endif %}{% else %}{{ ts(f.collected_at) }}{% endif %}</div>
     <div class="act">
       {% if o == 'found' %}

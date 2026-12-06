@@ -55,6 +55,18 @@ BUILT_IN: tuple[Platform, ...] = PLATFORMS + IDENTIFIER_PLATFORMS
 ALL_PLATFORMS: tuple[Platform, ...] = BUILT_IN + _unique(
     _JSON_PLATFORMS, {platform.name.strip().lower() for platform in BUILT_IN}
 )
+
+#: How each platform is written for a reader, keyed by the id a run records.
+#: ``github`` is the key; "GitHub" is the label. Built from the catalog, so a label
+#: lives beside the platform it names and a run that stored only the id still prints
+#: the right name - the reports of runs made before the label existed included.
+LABELS: dict[str, str] = {platform.name.strip().lower(): platform.label for platform in ALL_PLATFORMS}
+
+
+def platform_label(name: object) -> str:
+    """The platform's name as a reader sees it, or the id when nothing better is known."""
+    key = str(name or "").strip()
+    return LABELS.get(key.lower(), key)
 from app.core.states import TargetKind
 
 

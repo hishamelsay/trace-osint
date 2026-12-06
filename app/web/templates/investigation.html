@@ -166,7 +166,7 @@
 <div class="toolbar" role="tablist" aria-label="{{ S['rep_filter'] }}" id="chips">
   <button class="chip" role="tab" aria-selected="true" data-f="all" type="button">{{ S['chip_all'] }}<i>{{ inv.findings|length }}</i></button>
   <button class="chip" role="tab" aria-selected="false" data-f="found" type="button">{{ S['found'] }}<i>{{ ns.found }}</i></button>
-  {% for c in ns.cats|sort %}<button class="chip" role="tab" aria-selected="false" data-cat="{{ c }}" type="button">{{ c }}<i>{{ inv.findings|selectattr('source.category', 'equalto', c)|selectattr('state', 'in', ['FOUND'])|list|length }}</i></button>{% endfor %}
+  {% for c in ns.cats|sort %}<button class="chip" role="tab" aria-selected="false" data-cat="{{ c }}" type="button">{% set ck = 'category_' ~ c %}{{ S[ck] if ck in S else c }}<i>{{ inv.findings|selectattr('source.category', 'equalto', c)|selectattr('state', 'in', ['FOUND'])|list|length }}</i></button>{% endfor %}
   <button class="chip" role="tab" aria-selected="false" data-f="cnc" type="button">{{ S['cnc'] }}<i>{{ ns.cnc }}</i></button>
   <button class="chip" role="tab" aria-selected="false" data-f="not_found" type="button">{{ S['not_found'] }}<i>{{ ns.nf }}</i></button>
 </div>

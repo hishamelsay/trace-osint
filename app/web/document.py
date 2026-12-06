@@ -28,6 +28,7 @@ from typing import Any, Mapping, Sequence
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup, escape
 
+from app.collectors.registry import platform_label
 from app.results.report_view import build_view
 from app.web.i18n import catalogue
 
@@ -65,6 +66,8 @@ def url_breaks(value: object) -> Markup:
 
 
 _ENV.filters["urlbreaks"] = url_breaks
+# The document prints the same labels the page does: the id is the key.
+_ENV.globals["plat"] = platform_label
 
 
 def stylesheet() -> str:

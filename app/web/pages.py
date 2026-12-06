@@ -42,7 +42,7 @@ from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.activation import activation_plan, read_classes, read_robots
 from app.collectors.bootstrap import registrable_platforms
-from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
+from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry, platform_label
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload, verdict_map
 from app.collectors.selfcheck_service import refresh_if_uncovered, resolve_stored_report
 from app.core.states import FindingState, TargetKind
@@ -65,6 +65,9 @@ TEMPLATES = Jinja2Templates(directory=str(WEB_DIR / "templates"))
 TEMPLATES.env.filters["urlbreaks"] = document.url_breaks
 TEMPLATES.env.globals["mask"] = mask_identifier
 TEMPLATES.env.globals["mask_op"] = mask_operator
+# A platform is stored by its id and read by its name: "github" is the key,
+# "GitHub" is the label. The template asks for the label and never builds it.
+TEMPLATES.env.globals["plat"] = platform_label
 STATIC_DIR = WEB_DIR / "static"
 
 router = APIRouter(tags=["pages"], include_in_schema=False)
@@ -112,6 +115,9 @@ def _render(
             "S": strings,
             "lang": lang,
             "dir": direction,
+            # A link that drops the language lands the reader in the English edition:
+            # the parameter travels with every internal link, not only with the switch.
+            "lang_q": ("?lang=" + language) if language != "en" else "",
             "other_lang": "en" if language == "ar" else "ar",
             "other_lang_label": S["lang_switch_to_ar"] if language == "en" else S["lang_switch_to_en"],
             "app_version": getattr(settings, "app_version", ""),
@@ -549,14 +555,48 @@ async def live_page(
     # result. It is only built once the run has ended: while it runs there is nothing to
     # add, and the builders make network calls a running page does not need.
     ended = str(progress.get("status") or "") in ("completed", "cancelled", "failed")
-    email_panel = (await panels_for(detail["targets"])).get("email") if ended else None
+    # Every kind of target has a result to show, and this screen showed none of them: a
+    # phone run ended on "Nothing was checked" with four zeroes, which reads as a fault
+    # rather than as a number that is analysed rather than looked up. The same builders
+    # the report uses fill the card here, so the two cannot disagree.
+    panels = (await panels_for(detail["targets"])) if ended else {}
+    email_panel = panels.get("email")
+    phone_panel = panels.get("phone")
+    # The screen used to stop on the raw table when the run ended, so a reader who waited
+    # here never saw the answer. The three numbers and the accounts found come from the
+    # same findings the report prints, counted by the same function.
+    counts: dict[str, int] | None = None
+    found_rows: list[dict[str, Any]] = []
+    if ended:
+        full = InvestigationDetailOut.from_model(investigation).model_dump(mode="json")
+        counts = _counts(full)
+        target_by_id = {target["id"]: target for target in full["targets"]}
+        for finding in full["findings"]:
+            if str(finding["state"]).split(".")[-1] != "FOUND":
+                continue
+            source = finding.get("source") or {}
+            target = target_by_id.get(finding.get("target_id")) or {}
+            found_rows.append(
+                {
+                    "platform": platform_label(source.get("name")),
+                    "identifier": str(target.get("value") or ""),
+                    "url": finding.get("public_url") or "",
+                }
+            )
     return _render(
         request,
         "live.html",
         inv=detail,
+        counts=counts,
+        found_rows=found_rows,
         progress=progress,
         tasks=await _task_rows(request, investigation_id),
         email=email_panel,
+        phone=phone_panel,
+        phone_target=any(
+            str(target.get("kind") or "").split(".")[-1].lower() == "phone"
+            for target in detail["targets"]
+        ),
         email_target=any(
             str(target.get("kind") or "").split(".")[-1].lower() == "email"
             for target in detail["targets"]

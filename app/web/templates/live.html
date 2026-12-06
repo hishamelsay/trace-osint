@@ -15,6 +15,14 @@
   <div class="wrap"><strong id="live-banner-head">{{ S['live_band_running_head'] }}</strong>
   <span id="live-banner-body"> {{ S['live_band_running_body'] }}</span></div>
 </div>
+{% elif ps == 'completed' and progress.total_tasks == 0 and phone_target %}
+{#- A number asks no platform, so this run has no checks by design. "Nothing was checked"
+    over a number that has a country, a carrier and a time zone reads as a fault; the
+    band says what was done instead. -#}
+<div class="band" id="live-banner" role="status">
+  <div class="wrap"><strong id="live-banner-head">{{ S['live_phone_head'] }}</strong>
+  <span id="live-banner-body"> {{ S['nothing_body_phone'] }}</span></div>
+</div>
 {% elif ps == 'completed' and progress.total_tasks == 0 %}
 {#- Nothing was asked, so nothing is partial and nothing failed. Saying "in progress" or
     "results are partial" here would describe a run that never happened. -#}
@@ -34,7 +42,7 @@
 
 {% block content %}
 {% set ended = ps in ('completed', 'cancelled', 'failed') %}
-<p class="crumb"><a href="/investigations">{{ S['crumb_history'] }}</a> / <a href="/investigations/{{ inv.id }}">{{ inv.label or inv.id }}</a> / {{ S['crumb_live'] }}</p>
+<p class="crumb"><a href="/investigations{{ lang_q|default('') }}">{{ S['crumb_history'] }}</a> / <a href="/investigations/{{ inv.id }}{{ lang_q|default('') }}">{{ inv.label or inv.id }}</a> / {{ S['crumb_live'] }}</p>
 
 <div id="live" data-investigation="{{ inv.id }}" data-api="{{ api_prefix|default('/api') }}">
   <section class="panel">
@@ -56,6 +64,56 @@
     <p class="hint">{{ S['live_no_estimate'] }}</p>
     {% if not ended %}<p class="proves">{{ S['live_proves_html']|safe }}</p>{% endif %}
   </section>
+
+  {% if ended and counts %}
+  {#- The counters strip below stays as it is: it counts the checks. What a reader came
+      for is the answer, so the count of accounts found sits beside it as a button that
+      opens the list of sites in place, with the report one click away. -#}
+  <details class="found-drawer" id="live-found">
+    <summary class="btn ghost"><span>{{ S['found'] }} <b class="mono">{{ counts.found }}</b></span></summary>
+    {% if found_rows %}
+    <ul class="found-list">
+      {% for f in found_rows %}
+      <li><b>{{ f.platform }}</b> <span class="mono">{{ f.identifier }}</span>{% if f.url %} - <a href="{{ f.url }}" target="_blank" rel="noreferrer noopener">{{ f.url|urlbreaks }}</a>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">{{ S['live_found_none'] }}</p>
+    {% endif %}
+  </details>
+  {% if phone %}
+  {#- The number's own analysis, the fields the report prints, from the same builder. -#}
+  <section class="panel" id="live-phone" style="margin-top:16px">
+    <h3>{{ S['phone_h'] }}</h3>
+    <dl class="defs kv">
+      {% if phone.normalized %}<dt>{{ S['phone_number'] }}</dt><dd class="mono">{{ phone.normalized }}</dd>{% endif %}
+      {% if phone.country %}<dt>{{ S['phone_country'] }}</dt><dd>{{ phone.country }}</dd>{% endif %}
+      {% if phone.region %}<dt>{{ S['phone_region'] }}</dt><dd>{{ phone.region }}</dd>{% endif %}
+      {% if phone.line_type %}<dt>{{ S['phone_line'] }}</dt><dd>{% set lt = 'phone_type_' ~ (phone.line_type_key or 'unknown') %}{{ S[lt] if lt in S else phone.line_type }}</dd>{% endif %}
+      {% if phone.carrier %}<dt>{{ S['phone_carrier'] }}</dt><dd>{{ phone.carrier }}</dd>{% endif %}
+      {% if phone.timezone %}<dt>{{ S['phone_timezone'] }}</dt><dd>{{ phone.timezone }}</dd>{% endif %}
+    </dl>
+    <p class="hint">{{ S['live_phone_note'] }}</p>
+  </section>
+  {% endif %}
+  {% if email and email.mx %}
+  {#- The address's domain in four lines: what the report's panel says, without it. -#}
+  <section class="panel" id="live-email" style="margin-top:16px">
+    <h3>{{ S['email_h'] }}</h3>
+    <dl class="defs kv">
+      <dt>{{ S['email_mx'] }}</dt><dd>{% set k = 'email_mx_' ~ email.mx.state %}{{ S[k] if k in S else email.mx.state }}</dd>
+      <dt>{{ S['email_spf'] }}</dt><dd>{% set k = 'email_mx_' ~ email.spf.state %}{{ S[k] if k in S else email.spf.state }}</dd>
+      <dt>{{ S['email_dmarc'] }}</dt><dd>{% set k = 'email_mx_' ~ email.dmarc.state %}{{ S[k] if k in S else email.dmarc.state }}</dd>
+      {% if email.breaches %}<dt>{{ S['email_breaches'] }}</dt><dd class="mono">{{ email.breaches.count if email.breaches.count is not none else S['cnc'] }}</dd>{% endif %}
+    </dl>
+  </section>
+  {% endif %}
+  <p class="toolbar" style="margin:12px 0 0" id="live-actions">
+    <a class="btn" id="open-report" href="/investigations/{{ inv.id }}{{ lang_q|default('') }}">{{ S['open_report'] }}</a>
+    <a class="btn ghost" id="export-html" href="/api/investigations/{{ inv.id }}/export?format=html&lang={{ lang }}">{{ S['download_html'] }}</a>
+    <a class="btn ghost" id="export-pdf" href="/api/investigations/{{ inv.id }}/export?format=pdf&lang={{ lang }}">{{ S['download_pdf'] }}</a>
+  </p>
+  {% endif %}
 
   <div class="stats" style="--n:4" aria-label="{{ S['live_stats'] }}">
     <div><b id="n-ok">{{ progress.successful_tasks }}</b><span>{{ S['live_answered'] }}</span></div>
@@ -81,7 +139,7 @@
     {% for k in tasks %}
       <tr data-status="{{ k.status }}" class="{{ 'open' if k.status in ('failed','interrupted','cancelled') }}">
         <td><span class="kind">{{ kind(k.target.kind) }}</span> <span class="mono">{{ k.target.value }}</span></td>
-        <td>{{ k.source }}</td>
+        <td>{{ plat(k.source) }}</td>
         <td>{{ S['task_status_' ~ k.status] }}</td>
         <td>{% if k.finding_state %}{{ outcome_text(k.finding_state) }}{% elif k.status in ('failed','interrupted','cancelled') %}<span class="warn">{{ S['live_cnc_row'].format(why=k.error or S['task_status_' ~ k.status]) }}</span>{% else %}<span class="none">{{ S['live_waiting_row'] }}</span>{% endif %}</td>
         <td class="num hide-s">{{ k.http_status or '-' }}</td>
@@ -107,7 +165,7 @@
   </section>
   {% endif %}
 
-  <p style="margin-top:22px"><a class="btn ghost" id="to-report" href="/investigations/{{ inv.id }}">{{ S['open_report'] }}</a></p>
+  <p style="margin-top:22px"><a class="btn ghost" id="to-report" href="/investigations/{{ inv.id }}{{ lang_q|default('') }}">{{ S['open_report'] }}</a></p>
   <noscript><p class="warn">{{ S['live_noscript'] }}</p></noscript>
 </div>
 {% endblock %}

@@ -154,6 +154,128 @@ def register_arabic_font() -> tuple[str, str]:
     return names
 
 
+#: An Arabic letter or one of the presentation forms the reshaper produces.
+ARABIC_RUN = re.compile(
+    r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]+"
+)
+ARABIC_LETTER = ARABIC_RUN
+LATIN_LETTER = re.compile(r"[A-Za-z]")
+
+#: The shaping paragraph class, built on first use so importing this module stays cheap.
+_PARAGRAPH: type | None = None
+
+
+def has_arabic(text: str) -> bool:
+    """Whether this run of text has to be shaped before ReportLab draws it."""
+    return bool(ARABIC_LETTER.search(str(text)))
+
+
+def shape_line(text: str) -> str:
+    """One line in the order it is drawn: joined letters, right to left.
+
+    ReportLab's own HarfBuzz shaping and its ``wordWrap='RTL'`` mode both reorder the
+    text, and together they reverse a paragraph's words and break some of its letter
+    joins: a sentence came out with its clauses back to front and its lam-alef pairs
+    drawn as two separate letters. Doing the joining and the ordering here, on text
+    ReportLab then treats as ordinary left-to-right text, leaves it nothing to reorder.
+    """
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+
+    return get_display(arabic_reshaper.reshape(str(text)))
+
+
+def plain_text(text: str) -> str:
+    """The text with its inline markup taken out, for measuring and reordering."""
+    import html as html_module
+
+    return html_module.unescape(re.sub(r"<[^>]+>", "", str(text)))
+
+
+def wrap_shaped(
+    text: str,
+    *,
+    font: str,
+    size: float,
+    width: float,
+    paint_digits: str | None = None,
+) -> str:
+    """A paragraph of Arabic, broken into lines in reading order and ordered per line.
+
+    The break is decided on the logical sentence, the same way a reader walks it, and
+    only then is each finished line put into visual order. Breaking the visual string
+    instead is what put a two-line sentence's last line first: the first visual line
+    is the end of the sentence.
+    """
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    words = plain_text(text).split()
+    if not words:
+        return ""
+    limit = width * 0.98 if width else 0
+    lines: list[str] = []
+    current: list[str] = []
+    for word in words:
+        candidate = " ".join(current + [word])
+        if current and limit and stringWidth(shape_line(candidate), font, size) > limit:
+            lines.append(" ".join(current))
+            current = [word]
+        else:
+            current.append(word)
+    if current:
+        lines.append(" ".join(current))
+    rendered: list[str] = []
+    for line in lines:
+        drawn = _escape(shape_line(line))
+        if paint_digits:
+            # The count in a section heading keeps its colour: a digit run reads left to
+            # right in either direction, so wrapping it changes the colour and not the order.
+            drawn = re.sub(
+                r"(\d+)", r"<font color='%s'>\1</font>" % paint_digits, drawn, count=1
+            )
+        rendered.append(drawn)
+    return "<br/>".join(rendered)
+
+
+def _paragraph() -> type:
+    """ReportLab's Paragraph, shaping its own Arabic before ReportLab lays it out.
+
+    A paragraph with no Arabic in it behaves exactly like ReportLab's own, so the
+    English edition is untouched.
+    """
+    global _PARAGRAPH
+    if _PARAGRAPH is None:
+        from reportlab.platypus import Paragraph
+
+        class ShapedParagraph(Paragraph):
+            def __init__(self, text: Any, style: Any, *args: Any, paint_digits: str | None = None, **kwargs: Any) -> None:
+                self._logical_text = text
+                self._paint_digits = paint_digits
+                self._shaped_for: float | None = None
+                super().__init__(text, style, *args, **kwargs)
+
+            def wrap(self, availWidth: float, availHeight: float) -> Any:
+                # Markup is left alone: the text is already in the order it is drawn,
+                # and shaping it would reorder the tags and their contents with it.
+                markup = "<" in str(self._logical_text)
+                if not markup and self._shaped_for != availWidth and has_arabic(self._logical_text):
+                    self._shaped_for = availWidth
+                    super().__init__(
+                        wrap_shaped(
+                            self._logical_text,
+                            font=self.style.fontName,
+                            size=self.style.fontSize,
+                            width=availWidth,
+                            paint_digits=self._paint_digits,
+                        ),
+                        self.style,
+                    )
+                return super().wrap(availWidth, availHeight)
+
+        _PARAGRAPH = ShapedParagraph
+    return _PARAGRAPH
+
+
 def build_pdf(
     body: Mapping[str, Any],
     catalogue: Mapping[str, Any],
@@ -181,6 +303,9 @@ def build_pdf(
     from reportlab.lib.units import mm
     from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+    # Every paragraph goes through the shaping class: it leaves Latin text alone.
+    P = _paragraph()
+
     strings = catalogue["strings"]
     rtl = str(catalogue.get("dir", "ltr")) == "rtl"
     view = build_view(
@@ -193,9 +318,12 @@ def build_pdf(
         regular, bold = register_arabic_font()
     else:
         regular, bold = "Helvetica", "Helvetica-Bold"
-    wrap = "RTL" if rtl else None
+    # The Arabic edition hands ReportLab text that is already joined and already in
+    # visual order, so its own right-to-left mode and its own shaping are both off:
+    # between them they reversed a paragraph's words and broke its letter joins.
+    wrap = None
     align = TA_RIGHT if rtl else TA_LEFT
-    shaping = 1 if rtl else 0
+    shaping = 0
 
     styles = getSampleStyleSheet()
     body_style = ParagraphStyle(
@@ -274,11 +402,11 @@ def build_pdf(
         out.append(
             _band(
                 [
-                    Paragraph(
+                    P(
                         _escape(strings["sample_band_head"].format(handle=sample.get("handle", ""))),
                         small,
                     ),
-                    Paragraph(_escape(strings["sample_band_body"]), note),
+                    P(_escape(strings["sample_band_body"]), note),
                 ],
                 background="#eef4ff",
                 border="#5b7fb9",
@@ -287,9 +415,9 @@ def build_pdf(
         out.append(Spacer(1, 8))
 
     values = ", ".join(str(target["value"]) for target in view["targets"]) or strings["report_for"]
-    out.append(Paragraph("%s %s" % (_escape(strings["report_for"]), _escape(values)), head))
+    out.append(P("%s %s" % (_escape(strings["report_for"]), _escape(values)), head))
     out.append(
-        Paragraph(
+        P(
             _escape(
                 strings["doc_meta_line"].format(
                     status=strings["status_" + view["status"]],
@@ -307,11 +435,11 @@ def build_pdf(
 
     band_text = _band_text(view, strings)
     if band_text:
-        out.append(_band([Paragraph(_escape(band_text), body_style)]))
+        out.append(_band([P(_escape(band_text), body_style)]))
         out.append(Spacer(1, 8))
 
     out.append(
-        Paragraph(
+        P(
             _escape(strings["proves_phone"] if view["phone_only"] else strings["proves_username"]),
             body_style,
         )
@@ -323,14 +451,14 @@ def build_pdf(
         pass  # the band above already says it; a second copy reads as a bug
     elif view["status"] == "completed" and view["checks_queued"] == 0:
         out.append(
-            Paragraph(
+            P(
                 _escape("%s %s" % (strings["nothing_head"], _body_text(view, strings))),
                 body_style,
             )
         )
     elif view["status"] == "completed":
         out.append(
-            Paragraph(
+            P(
                 _escape(
                     strings[view["complete_line_key"]].format(
                         found=counts["found"],
@@ -349,7 +477,7 @@ def build_pdf(
         )
     else:
         out.append(
-            Paragraph(_escape(strings["doc_partial_line"].format(n=counts["total"])), body_style)
+            P(_escape(strings["doc_partial_line"].format(n=counts["total"])), body_style)
         )
     out.append(Spacer(1, 8))
 
@@ -364,12 +492,14 @@ def build_pdf(
                 "could_not_check": strings["sec_could_not_check"],
             }[group["key"]]
             out.append(
-                Paragraph(
+                P(
                     # Arabic puts the number before the noun it counts, and in an RTL
-                    # paragraph the first run sits at the right: number first reads
+                    # paragraph the number sits at the right: number first reads
                     # "3 حسابات وُجدت", while heading first reads "حسابات وُجدت 3".
+                    # The Arabic edition leaves the count's colour to the shaping pass,
+                    # which paints the digit run once the line is in visual order.
                     (
-                        "<font color='#777777'>%d</font> %s"
+                        "%d %s"
                         if rtl
                         else "%s <font color='#777777'>%d</font>"
                     )
@@ -379,6 +509,7 @@ def build_pdf(
                         else (_escape(heading), len(group["rows"]))
                     ),
                     sub,
+                    paint_digits="#777777" if rtl else None,
                 )
             )
             out.append(
@@ -388,21 +519,21 @@ def build_pdf(
             )
 
     for panel in view["panels"]:
-        out.append(Paragraph(_escape(strings[panel["title_key"]]), sub))
+        out.append(P(_escape(strings[panel["title_key"]]), sub))
         out.append(
             _panel_table(panel["rows"], strings, note=note, latin=latin, rtl=rtl, bold=bold)
         )
         for line in panel["notes"]:
-            out.append(Paragraph(_escape(line), latin))
+            out.append(P(_escape(line), latin))
 
     not_checked = view["not_checked"]
-    out.append(Paragraph(_escape(strings["nc_title"]), sub))
-    out.append(Paragraph(_escape(strings["nc_intro"]), small))
+    out.append(P(_escape(strings["nc_title"]), sub))
+    out.append(P(_escape(strings["nc_intro"]), small))
     if not_checked["plan_available"]:
         if not_checked["not_asked"]:
-            out.append(Paragraph(_escape(strings["doc_nc_not_asked"]) + ":", small))
+            out.append(P(_escape(strings["doc_nc_not_asked"]) + ":", small))
             out.append(
-                Paragraph(
+                P(
                     _escape(
                         ", ".join(
                             "%s (%s)" % (item["value"], strings["kind_" + item["kind"]])
@@ -414,7 +545,7 @@ def build_pdf(
             )
         else:
             out.append(
-                Paragraph(
+                P(
                     _escape(strings["doc_nc_not_asked"])
                     + ": "
                     + _escape(strings["none_inline"]),
@@ -422,7 +553,7 @@ def build_pdf(
                 )
             )
         if not_checked.get("phone_note"):
-            out.append(Paragraph(_escape(strings["doc_nc_phone_note"]), small))
+            out.append(P(_escape(strings["doc_nc_phone_note"]), small))
         skipped_line = (
             strings["doc_nc_skipped"]
             + ". "
@@ -430,16 +561,16 @@ def build_pdf(
             + " "
             + strings["doc_nc_skipped_note"]
         )
-        out.append(Paragraph(_escape(skipped_line), small))
+        out.append(P(_escape(skipped_line), small))
         if not_checked["skipped_sources"]:
             out.append(
-                Paragraph(
+                P(
                     _escape(strings["doc_nc_skipped_names_intro"]),
                     small,
                 )
             )
             out.append(
-                Paragraph(
+                P(
                     _escape(
                         ", ".join(
                             "%s (%s)" % (item["source"], item["kind"])
@@ -450,33 +581,33 @@ def build_pdf(
                 )
             )
     else:
-        out.append(Paragraph(_escape(strings["doc_nc_plan_missing"]), small))
-    out.append(Paragraph(_escape(strings["doc_nc_unselected"]) + ":", small))
+        out.append(P(_escape(strings["doc_nc_plan_missing"]), small))
+    out.append(P(_escape(strings["doc_nc_unselected"]) + ":", small))
     if not not_checked["selection_recorded"]:
-        out.append(Paragraph(_escape(strings["doc_nc_selection_missing"]), small))
+        out.append(P(_escape(strings["doc_nc_selection_missing"]), small))
     else:
-        out.append(Paragraph(_escape(", ".join(not_checked["unselected"])), latin_mono))
+        out.append(P(_escape(", ".join(not_checked["unselected"])), latin_mono))
 
-    out.append(Paragraph(_escape(strings["action_log"]), sub))
-    out.append(Paragraph(_escape(strings["action_log_note"]), small))
+    out.append(P(_escape(strings["action_log"]), sub))
+    out.append(P(_escape(strings["action_log_note"]), small))
     if view["audit"]:
         out.append(
             _audit_table(view["audit"], strings, note=note, latin=latin, rtl=rtl, bold=bold)
         )
     else:
-        out.append(Paragraph(_escape(strings["action_log_empty"]), small))
+        out.append(P(_escape(strings["action_log_empty"]), small))
 
-    out.append(Paragraph(_escape(strings["method_h"]), sub))
-    out.append(Paragraph(_escape(strings["method_p"]), small))
-    out.append(Paragraph(_escape(strings["limits_h"]), sub))
-    out.append(Paragraph(_escape(strings["limits_p"]), small))
+    out.append(P(_escape(strings["method_h"]), sub))
+    out.append(P(_escape(strings["method_p"]), small))
+    out.append(P(_escape(strings["limits_h"]), sub))
+    out.append(P(_escape(strings["limits_p"]), small))
     out.append(Spacer(1, 8))
-    out.append(Paragraph(_escape(strings["disclaimer"]), note))
+    out.append(P(_escape(strings["disclaimer"]), note))
     out.append(Spacer(1, 8))
-    out.append(Paragraph(_escape(strings["footer_hash"]) + ":", small))
-    out.append(Paragraph(_escape(sha256), latin_mono))
+    out.append(P(_escape(strings["footer_hash"]) + ":", small))
+    out.append(P(_escape(sha256), latin_mono))
     out.append(
-        Paragraph(
+        P(
             _escape(
                 strings["footer_meta"].format(
                     schema=body["export"]["schema_head"],
@@ -487,7 +618,7 @@ def build_pdf(
             note,
         )
     )
-    out.append(Paragraph(_escape(strings["footer_limits"]), note))
+    out.append(P(_escape(strings["footer_limits"]), note))
 
     buffer = io.BytesIO()
     document = SimpleDocTemplate(
@@ -579,6 +710,9 @@ def _counts_table(
     from reportlab.lib.units import mm
     from reportlab.platypus import Paragraph, Table, TableStyle
 
+    # Every paragraph goes through the shaping class: it leaves Latin text alone.
+    P = _paragraph()
+
     cells = [
         (str(counts["found"]), strings["found"]),
         (str(counts["not_found"]), strings["not_found"]),
@@ -587,8 +721,8 @@ def _counts_table(
     if rtl:
         cells = list(reversed(cells))
     data = [
-        [Paragraph("<font size='16'>%s</font>" % number, style) for number, _word in cells],
-        [Paragraph(_escape(word), style) for _number, word in cells],
+        [P("<font size='16'>%s</font>" % number, style) for number, _word in cells],
+        [P(_escape(word), style) for _number, word in cells],
     ]
     table = Table(data, colWidths=[58 * mm] * 3)
     table.setStyle(
@@ -604,6 +738,32 @@ def _counts_table(
         )
     )
     return table
+
+
+def panel_value(logical: str, *, rtl: bool, arabic_font: str | None) -> tuple[str, bool]:
+    """A panel value as it is drawn, and whether it belongs in the Arabic face.
+
+    The value column is a Latin paragraph, and Helvetica has no Arabic glyphs: an
+    Arabic state word put there printed as a row of black boxes. In the Arabic edition
+    the whole line is put into the order a reader walks it - the state word rightmost,
+    the recorded sentence left to right beside it - and only then is the Arabic run
+    drawn in the embedded face. A value that is Arabic and nothing else is laid out as
+    an Arabic paragraph of its own.
+    """
+    if not (rtl and has_arabic(logical)):
+        return _escape(logical), False
+    if not LATIN_LETTER.search(logical):
+        return _escape(logical), True
+    # A mixed line: ordered as one sentence, then the Arabic run alone carries the
+    # embedded face, so the word is neither reversed nor boxed.
+    ordered = _escape(shape_line(logical))
+    return (
+        ARABIC_RUN.sub(
+            lambda match: "<font name='%s'>%s</font>" % (arabic_font, match.group(0)),
+            ordered,
+        ),
+        False,
+    )
 
 
 def _panel_table(
@@ -624,17 +784,26 @@ def _panel_table(
     from reportlab.lib.units import mm
     from reportlab.platypus import Paragraph, Table, TableStyle
 
+    # Every paragraph goes through the shaping class: it leaves Latin text alone.
+    P = _paragraph()
+
+    # The value column is a Latin paragraph, and Helvetica has no Arabic glyphs: an
+    # Arabic state word put there printed as a row of black boxes (see panel_value).
+    arabic_font = note.fontName if rtl else None
     data: list[list[Any]] = []
     for row in rows:
         parts: list[str] = []
-        if row.get("flag_key"):
-            parts.append(str(strings[row["flag_key"]]) + ".")
-        if row.get("state_key"):
-            parts.append(str(strings[row["state_key"]]) + ".")
-        if row.get("value"):
+        for key in ("flag_key", "state_key"):
+            if row.get(key):
+                parts.append(str(strings[row[key]]) + ".")
+        if row.get("value_key") and row["value_key"] in strings:
+            parts.append(str(strings[row["value_key"]]))
+        elif row.get("value"):
             parts.append(str(row["value"]))
-        label = Paragraph(_escape(str(strings[row["label_key"]])), note)
-        value = Paragraph(_escape(" ".join(parts).strip()), latin)
+        logical = " ".join(parts).strip()
+        label = P(_escape(str(strings[row["label_key"]])), note)
+        text, arabic_value = panel_value(logical, rtl=rtl, arabic_font=arabic_font)
+        value = P(text, note if arabic_value else latin)
         data.append([value, label] if rtl else [label, value])
         # Every extra line is its own table row, in the value column, under the label.
         # A breach list of two hundred names in one cell is a cell taller than the page,
@@ -642,7 +811,7 @@ def _panel_table(
         # LayoutError and the reader got a 500 instead of their report. A row per line
         # lets the table break between them, so any length of list paginates.
         for extra in row.get("extra") or []:
-            line = Paragraph(_escape(str(extra)), note)
+            line = P(_escape(str(extra)), note)
             data.append([line, ""] if rtl else ["", line])
 
     widths = [45 * mm, 115 * mm]
@@ -704,6 +873,9 @@ def _rows_table(
     from reportlab.lib.units import mm
     from reportlab.platypus import Paragraph, Table, TableStyle
 
+    # Every paragraph goes through the shaping class: it leaves Latin text alone.
+    P = _paragraph()
+
     headers = [
         strings["col_platform"],
         strings["col_identifier"],
@@ -718,7 +890,7 @@ def _rows_table(
     if rtl:
         headers = list(reversed(headers))
         widths = list(reversed(widths))
-    data: list[list[Any]] = [[Paragraph(_escape(header), note) for header in headers]]
+    data: list[list[Any]] = [[P(_escape(header), note) for header in headers]]
     spans: list[tuple[Any, ...]] = []
     shaded: list[int] = []
 
@@ -731,12 +903,12 @@ def _rows_table(
             # row that address is where the platform said it had no account.
             detail = None
         cells: list[Any] = [
-            Paragraph(_escape(row["platform"]), latin),
-            Paragraph(_escape(row["identifier"]), latin_mono),
+            P(_escape(row["platform"]), latin),
+            P(_escape(row["identifier"]), latin_mono),
             (
-                Paragraph(_escape(detail), note)
+                P(_escape(detail), note)
                 if detail is not None
-                else Paragraph(
+                else P(
                     "<br/>".join(
                         _escape(piece)
                         for piece in _break_url(
@@ -749,7 +921,7 @@ def _rows_table(
                     latin_mono,
                 )
             ),
-            Paragraph(
+            P(
                 _escape(
                     "%.2f" % row["confidence"]
                     if row["confidence"] is not None
@@ -766,11 +938,11 @@ def _rows_table(
 
         notes: list[Any] = []
         if row["evidence"]:
-            notes.append(Paragraph(_escape(strings["doc_recorded_evidence"]), note))
-            notes.append(Paragraph(_escape(row["evidence"]), latin))
+            notes.append(P(_escape(strings["doc_recorded_evidence"]), note))
+            notes.append(P(_escape(row["evidence"]), latin))
         if row["missing"]:
             notes.append(
-                Paragraph(
+                P(
                     _escape(strings["doc_does_not_cover"])
                     + " "
                     + _escape("; ".join(row["missing"])),
@@ -810,6 +982,9 @@ def _audit_table(
     from reportlab.lib.units import mm
     from reportlab.platypus import Paragraph, Table, TableStyle
 
+    # Every paragraph goes through the shaping class: it leaves Latin text alone.
+    P = _paragraph()
+
     headers = [
         strings["col_when"],
         strings["col_actor"],
@@ -820,13 +995,13 @@ def _audit_table(
     if rtl:
         headers = list(reversed(headers))
         widths = list(reversed(widths))
-    data: list[list[Any]] = [[Paragraph(_escape(header), note) for header in headers]]
+    data: list[list[Any]] = [[P(_escape(header), note) for header in headers]]
     for entry in entries:
         cells: list[Any] = [
-            Paragraph(_escape(str(entry["when"] or "")[:19].replace("T", " ")), latin),
-            Paragraph(_escape(entry["actor"]), latin),
-            Paragraph(_escape(entry["action"]), latin),
-            Paragraph(
+            P(_escape(str(entry["when"] or "")[:19].replace("T", " ")), latin),
+            P(_escape(entry["actor"]), latin),
+            P(_escape(entry["action"]), latin),
+            P(
                 _escape(strings["redacted"] if entry["redacted"] else entry["summary"]),
                 note if not entry["redacted"] else note,
             ),

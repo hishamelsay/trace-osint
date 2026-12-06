@@ -15,6 +15,7 @@ from app.collectors.models import Platform
 IDENTIFIER_PLATFORMS: tuple[Platform, ...] = (
     Platform(
         name="gravatar",
+        display_name="Gravatar",
         category="email",
         api_template="https://gravatar.com/avatar/{value}?d=404",
         profile_template="https://gravatar.com/{value}",
@@ -40,6 +41,7 @@ IDENTIFIER_PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="haveibeenpwned",
+        display_name="Have I Been Pwned",
         category="email",
         api_template="https://haveibeenpwned.com/api/v3/breachedaccount/{value}",
         profile_template="https://haveibeenpwned.com/",
@@ -64,6 +66,7 @@ IDENTIFIER_PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="twilio_lookup",
+        display_name="Twilio Lookup",
         category="phone",
         api_template="https://lookups.twilio.com/v1/PhoneNumbers/{value}",
         profile_template="https://www.twilio.com/lookup",

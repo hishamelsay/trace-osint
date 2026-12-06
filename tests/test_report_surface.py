@@ -568,9 +568,10 @@ def test_the_not_checked_section_names_the_platform_it_left_out() -> None:
     body["plan"]["skipped_pairs"] = 1
 
     html = document.build_html(body, sha256="a", lang="en").decode()
-    assert "mastodon" in html
+    # The platform is named the way a reader knows it, not by its catalog id.
+    assert "Mastodon" in html
     text = _pdf_text(build_pdf(body, catalogue("en"), sha256=sha256_hex(canonical_json(body))))
-    assert "mastodon (phone)" in text
+    assert "Mastodon (phone)" in text
 
 
 def test_the_action_log_folds_the_per_platform_probes_into_one_row() -> None:
@@ -845,3 +846,177 @@ def test_a_run_that_left_pairs_out_does_not_say_there_was_nothing_to_ask() -> No
         # The sentence that claimed there was nothing to ask is gone in this edition.
         assert strings["nothing_body"] not in text
         assert strings["nothing_body_phone"] not in text
+
+
+# --------------------------------------------------- the Arabic PDF's line order (2026-12-07)
+
+#: A sentence long enough to break over several lines, with clauses on both sides of
+#: the break: the case where a paragraph shaped before it was broken came out with its
+#: clauses back to front.
+_LONG_ARABIC = (
+    "ما لا يغطّيه هذا الدليل: لم يؤكّد مصدر ثانٍ مستقلّ المعرّف نفسه، "
+    "والسجلّ يُظهر أن الحساب موجود، لا مَن يتحكّم به، "
+    "والحساب المحذوف يبدو كالحساب الحيّ حتى الفحص التالي"
+)
+
+
+def test_a_shaped_paragraph_breaks_where_a_reader_walks_it() -> None:
+    """A two-line Arabic sentence starts at its first line, not at its last.
+
+    ReportLab's own RTL mode shaped the whole paragraph and then broke the visual
+    string, so the line a reader met first was the end of the sentence. The break is
+    decided on the logical sentence now, and only the finished line is ordered.
+    """
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    from app.results.export import register_arabic_font, shape_line, wrap_shaped
+
+    register_arabic_font()
+    width = 250
+    lines = wrap_shaped(_LONG_ARABIC, font="TraceArabic", size=8.5, width=width).split("<br/>")
+
+    assert len(lines) > 2, lines
+    # The first word of the sentence sits at the right-hand end of the first line, and
+    # the last word at the left-hand end of the last one.
+    assert lines[0].endswith(shape_line("ما")), lines[0]
+    assert lines[-1].startswith(shape_line("التالي")), lines[-1]
+    for line in lines:
+        assert stringWidth(line, "TraceArabic", 8.5) <= width, line
+
+
+def test_a_latin_paragraph_is_left_exactly_as_reportlab_would_draw_it() -> None:
+    """The shaping class must not touch the English edition."""
+    from reportlab.lib.styles import ParagraphStyle
+
+    from app.results.export import _paragraph
+
+    style = ParagraphStyle("latin", fontName="Helvetica", fontSize=10, leading=14)
+    text = "One mail exchanger answers."
+    paragraph = _paragraph()(text, style)
+    paragraph.wrap(300, 100)
+
+    assert paragraph.text == text
+
+
+def test_an_arabic_panel_value_carries_the_embedded_face() -> None:
+    """The value column is a Latin paragraph, and Helvetica has no Arabic glyphs.
+
+    An Arabic state word drawn there printed as a row of black boxes. In the Arabic
+    edition the word now carries the embedded face, and it is ordered with the sentence
+    around it: the state word rightmost, the recorded English sentence beside it.
+    """
+    from app.results.export import panel_value, shape_line
+
+    text, arabic_paragraph = panel_value(
+        "موجود. One mail exchanger answers.", rtl=True, arabic_font="TraceArabic"
+    )
+    assert not arabic_paragraph
+    assert "<font name='TraceArabic'>" in text
+    assert shape_line("موجود") in text
+    assert "One mail exchanger answers" in text
+    # Right to left the state word comes first, so it is drawn last.
+    assert text.rstrip().endswith("</font>")
+
+    # A value that is Arabic and nothing else is laid out as an Arabic paragraph.
+    plain, arabic_paragraph = panel_value("موجود", rtl=True, arabic_font="TraceArabic")
+    assert arabic_paragraph and plain == "موجود"
+
+    # The English edition is untouched: no font tag, no reordering.
+    english, _ = panel_value("found. One mail exchanger answers.", rtl=False, arabic_font=None)
+    assert english == "found. One mail exchanger answers."
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_an_email_panel_reaches_the_pdf_in_both_editions(lang: str) -> None:
+    """The panel rows the page shows are in the file too, in either language."""
+    body = _email_body()
+    pdf = build_pdf(body, catalogue(lang), sha256=sha256_hex(canonical_json(body)))
+
+    assert pdf.startswith(b"%PDF")
+    if lang == "ar":
+        # The embedded face travels with the file, which is what makes the Arabic
+        # state words drawable at all.
+        assert b"Amiri" in pdf
+    else:
+        assert "One mail exchanger answers" in _pdf_text(pdf)
+
+
+def test_the_report_page_lets_a_long_token_wrap() -> None:
+    """A 390px phone scrolled sideways because one unbroken token was wider than the column.
+
+    The username report's "Why this confidence" paragraph carries a bare URL; without a
+    break opportunity inside it the whole page widened to 485px on a 390px screen.
+    """
+    from pathlib import Path
+
+    css = Path("app/web/static/trace.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.item details p\s*\{([^}]*)\}", css)
+    assert rule is not None, "the report page's detail paragraph lost its rule"
+    declarations = rule.group(1).replace(" ", "").replace("\n", "")
+    assert "overflow-wrap:anywhere" in declarations, declarations
+
+
+def test_the_phone_panel_prints_the_line_type_in_the_editions_language() -> None:
+    """The page says «موبايل» in Arabic, and the PDF printed the stored word "mobile".
+
+    The line type is a label rather than a recorded value, so the row carries the
+    catalogue key and both renderings read the same word.
+    """
+    from app.results.phone import phone_panel
+    from app.results.report_view import _phone_rows
+
+    panel = phone_panel(_RESERVED_PHONE)
+    row = next(item for item in _phone_rows(panel) if item["label_key"] == "phone_line")
+
+    key = "phone_type_" + str(panel["line_type_key"])
+    assert row["value_key"] == key
+    assert catalogue("ar")["strings"][key] != panel["line_type"]
+    assert catalogue("en")["strings"][key] == panel["line_type"]
+
+
+# --------------------------------------------- the platform's name, and its category (2026-12-07)
+
+
+def test_a_platform_is_read_by_its_name_and_stored_by_its_id() -> None:
+    """The report printed "github", "chesscom", "devto": the id, not the name.
+
+    The id is the key a run records and a request names; the label is what a reader
+    sees. Both are on the row, so neither has to be re-derived from the other.
+    """
+    from app.collectors.registry import platform_label
+
+    assert platform_label("github") == "GitHub"
+    assert platform_label("chesscom") == "Chess.com"
+    assert platform_label("devto") == "dev.to"
+    assert platform_label("hackernews") == "Hacker News"
+    # A name nothing knows is printed as it is, rather than blanked or title-cased.
+    assert platform_label("some-unlisted-site") == "some-unlisted-site"
+
+    body = _sample()
+    body["investigation"]["findings"][0]["source"]["name"] = "github"
+    view = build_view(
+        body, missing=catalogue("en")["missing"], strings=catalogue("en")["strings"], lang="en"
+    )
+    row = next(row for group in view["groups"] for row in group["rows"])
+    assert row["platform"] == "GitHub"
+    assert row["platform_id"] == "github"
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_every_platform_and_category_has_a_name_a_reader_can_read(lang: str) -> None:
+    """An id in the page is an English word inside the Arabic edition.
+
+    The filter chips printed "code_hosting" and "community" in both editions, and the
+    platform column printed the id. Every platform has a label, and every category the
+    catalog uses has a word in both catalogues.
+    """
+    from app.collectors.registry import ALL_PLATFORMS
+
+    strings = catalogue(lang)["strings"]
+    missing = []
+    for platform in ALL_PLATFORMS:
+        if not platform.label.strip():
+            missing.append(platform.name)
+        if "category_" + platform.category not in strings:
+            missing.append("category_" + platform.category)
+    assert missing == []

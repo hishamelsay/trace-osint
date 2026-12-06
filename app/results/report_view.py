@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
+from app.collectors.registry import platform_label
 from app.results.evidence_ar import arabic_evidence
 from app.results.explain import MISSING, missing_key
 
@@ -134,7 +135,13 @@ def _phone_rows(panel: Mapping[str, Any]) -> list[dict[str, Any]]:
         value = panel.get(field)
         if value in (None, ""):
             continue
-        rows.append({"label_key": label, "value": str(value), "mono": mono})
+        row: dict[str, Any] = {"label_key": label, "value": str(value), "mono": mono}
+        if field == "line_type" and panel.get("line_type_key"):
+            # The line type is a label, not a stored value: the Arabic edition prints
+            # «موبايل» where the English one prints "mobile". The page reads the key
+            # from the panel; the PDF reads it from here, so both say the same word.
+            row["value_key"] = "phone_type_" + str(panel["line_type_key"])
+        rows.append(row)
     if panel.get("valid") is not None:
         rows.append({"label_key": "phone_valid", "flag_key": _flag(bool(panel.get("valid"))), "value": ""})
     if panel.get("disclaimer"):
@@ -387,7 +394,11 @@ def build_view(
         source = finding.get("source") or {}
         groups[outcome(state)].append(
             {
-                "platform": str(source.get("name") or ""),
+                # The id stays the key; the label is what a reader sees ("GitHub",
+                # not "github"). Both are on the row, so nothing has to re-derive one
+                # from the other.
+                "platform": platform_label(source.get("name")),
+                "platform_id": str(source.get("name") or ""),
                 "category": str(source.get("category") or ""),
                 "identifier": str(target.get("value") or ""),
                 "kind": str(target.get("kind") or "").split(".")[-1].lower(),
@@ -498,7 +509,10 @@ def build_view(
             ],
             "skipped": skipped,
             "skipped_sources": [
-                {"source": str(item.get("source") or ""), "kind": str(item.get("kind") or "")}
+                {
+                    "source": platform_label(item.get("source")),
+                    "kind": str(item.get("kind") or ""),
+                }
                 for item in ((plan or {}).get("skipped") or [])
                 if item.get("source")
             ],
