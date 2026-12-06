@@ -13,16 +13,16 @@ from httpx import AsyncClient
 
 from app.web.i18n import catalogue
 
-PAID = {"ar": "مدفوعة", "en": "paid"}
-SCOPE = {"ar": "خارج نطاق", "en": "out of scope"}
+COVERED = {"ar": "متغطية", "en": "covered"}
+UNCOVERED = {"ar": "مش متغطي", "en": "Not covered"}
 
 
-def test_the_sentence_says_paid_data_and_out_of_scope_in_both_languages():
+def test_the_sentence_names_the_free_source_and_what_is_still_uncovered():
     for language in ("ar", "en"):
         note = catalogue(language)["strings"]["breach_scope_note"]
-        assert "HIBP" in note
-        assert PAID[language] in note
-        assert SCOPE[language] in note
+        assert "XposedOrNot" in note
+        assert COVERED[language] in note
+        assert UNCOVERED[language] in note
 
 
 def test_the_method_page_and_the_report_document_both_print_it():

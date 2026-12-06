@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping
 
+from app.results.breaches import default_checker
 from app.results.email import email_panel
 from app.results.phone import phone_panel
 
@@ -34,7 +35,7 @@ async def panels_for(targets: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         kind = _kind(target)
         value = str(target.get("value") or "")
         if kind == "email" and email is None:
-            email = await email_panel(value)
+            email = await email_panel(value, breach_check=default_checker().check)
         elif kind == "phone" and phone is None:
             phone = phone_panel(value)
     return {"email": email, "phone": phone}

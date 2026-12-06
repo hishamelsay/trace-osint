@@ -78,3 +78,15 @@ async def session(db: Database) -> AsyncIterator[AsyncSession]:
     """A committed transaction for direct repository assertions."""
     async with db.transaction() as async_session:
         yield async_session
+
+
+@pytest.fixture(autouse=True)
+def _no_live_breach_lookups(monkeypatch):
+    """No test reaches the breach source: its default fetch answers "unavailable"."""
+    import app.results.breaches as breaches
+
+    async def refuse(url: str):
+        raise OSError("no network in tests")
+
+    monkeypatch.setattr(breaches, "default_fetch", refuse)
+    monkeypatch.setattr(breaches, "_default", None)

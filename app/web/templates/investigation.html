@@ -55,6 +55,14 @@
     </dl>
     {% endif %}
     {% if email.rdap.disclaimer %}<p class="hint">{{ email.rdap.disclaimer }}</p>{% endif %}
+    {% if email.breaches %}
+    <h4>{{ S['email_breaches'] }}: {{ S['email_breach_' ~ email.breaches.state] }}{% if email.breaches.state == 'found' %} ({{ email.breaches.count }}){% endif %}</h4>
+    <p class="hint">{{ S['email_breach_src'] }}</p>
+    {% if email.breaches['items'] %}
+    <table class="grid"><thead><tr><th scope="col">{{ S['email_breach_name'] }}</th><th scope="col">{{ S['email_breach_date'] }}</th></tr></thead>
+      <tbody>{% for b in email.breaches['items'] %}<tr><td class="mono ltr">{{ b.name }}</td><td class="mono ltr">{{ b.date or S['email_breach_nodate'] }}</td></tr>{% endfor %}</tbody></table>
+    {% endif %}
+    {% endif %}
     <dl class="defs kv">
       <dt>{{ S['email_disposable'] }}</dt><dd>{{ S['yes'] if email.disposable.is_disposable else S['no'] }} <span class="hint">{{ email.disposable.detail }}</span></dd>
     </dl>

@@ -94,6 +94,21 @@ def _email_rows(panel: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "mono_extra": True,
             }
         )
+    breaches = panel.get("breaches")
+    if breaches is not None:
+        state = str(breaches.get("state") or "unknown")
+        items = breaches.get("items") or []
+        rows.append(
+            {
+                "label_key": "email_breaches",
+                "state_key": "email_breach_" + state,
+                "value": str(breaches.get("count")) if state == "found" else "",
+                "extra": [
+                    "%s (%s)" % (i.get("name"), i.get("date") or "-") for i in items
+                ],
+                "mono_extra": True,
+            }
+        )
     disposable = panel.get("disposable") or {}
     rows.append(
         {

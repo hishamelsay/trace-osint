@@ -403,13 +403,15 @@ async def email_panel(
     resolve: MxResolver = resolve_mx,
     resolve_text: TxtResolver = resolve_txt,
     fetch: RdapFetch = _default_rdap_fetch,
+    breach_check: Callable[[str], Awaitable[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """One address, as the panel renders it: its own facts, and its domain's mail setup."""
     normalized = (address or "").strip().lower()
     local_part, _, domain = normalized.partition("@")
     role = local_part in ROLE_LOCAL_PARTS
     disposable = domain in DISPOSABLE_DOMAINS
-    return {
+    breaches = await breach_check(normalized) if breach_check else None
+    panel = {
         "normalized": normalized,
         "local_part": local_part,
         "domain": domain,
@@ -443,3 +445,6 @@ async def email_panel(
             "whether an account exists: that is what a platform check reports.",
         ],
     }
+    if breaches is not None:
+        panel["breaches"] = breaches
+    return panel
