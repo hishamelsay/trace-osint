@@ -224,6 +224,10 @@ class CatalogHealth:
         Omitted on a report that did not record the number, so an older row says what it
         knows instead of printing a figure nobody measured.
         """
+        counted = self.enabled_current
+        if counted is not None and self.enabled is not None and counted != self.enabled:
+            # The set is the catalog's, and the catalog moved: say today's number.
+            return f" {counted} of {self.total} are enabled."
         if self.enabled is None:
             return ""
         if self.missing_checkable:
@@ -246,6 +250,30 @@ class CatalogHealth:
             return ()
         known = set(self.platforms)
         return tuple(p.name for p in PLATFORMS if p.name not in known)
+
+    @property
+    def enabled_current(self) -> int | None:
+        """How many of the platforms this result covers a run contacts today.
+
+        The stored count describes the catalog as it was when the run happened, which
+        is right for a result built over a subset. When the result covers the whole
+        catalog the set is the same one, so the count is read from the catalog: an
+        operator enabling a platform would otherwise leave the sentence saying "12 of
+        14 are enabled" beside a census that already counts thirteen admitted.
+        """
+        if self.missing or not self.platforms:
+            return None
+        return sum(
+            1
+            for name in self.platforms
+            if (platform := platform_by_name(name)) is not None and platform.enabled_by_default
+        )
+
+    @property
+    def catalog_flags_changed(self) -> bool:
+        """Whether the catalog's enabled set moved since this result was written."""
+        current = self.enabled_current
+        return current is not None and self.enabled is not None and current != self.enabled
 
     @property
     def rule_changed(self) -> tuple[str, ...]:
@@ -283,7 +311,11 @@ class CatalogHealth:
         """
         if not self.platforms:
             return self.total >= len(PLATFORMS)
-        return not self.missing_checkable and not self.rule_changed
+        return (
+            not self.missing_checkable
+            and not self.rule_changed
+            and not self.catalog_flags_changed
+        )
 
     @property
     def _missing_clause(self) -> str:

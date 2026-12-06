@@ -51,7 +51,7 @@ ABSENT_HANDLE = "tr4ce0s1ntzzzz"
 #: The verdicts the live run produced for HANDLE: twelve answers, none of them UNKNOWN.
 EXPECTED_FOUND = 8
 EXPECTED_NOT_FOUND = 4
-EXPECTED_ANSWERS = 12
+EXPECTED_ANSWERS = 13
 
 API = "/api/investigations"
 

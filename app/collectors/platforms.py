@@ -366,15 +366,9 @@ PLATFORMS: tuple[Platform, ...] = (
             "re-asked both fixtures on 2026-12-06 and answered the absent handle with HTTP 404, "
             "application/json, 36 bytes, body digest b6dd23fcee6b008d - the same bytes the "
             "capture recorded - which is why the absent shape below is declared from the host's "
-            "own answer. That makes the rule sound; the platform is still PENDING until the host "
-            "runs the rule and reports verified."
-        ),
-        enabled_by_default=False,
-        disabled_reason=(
-            "Admitted only after the deployed host has run this rule and reported verified. The "
-            "absent shape is declared from the host's own 404 on 2026-12-06, and the shapes were "
-            "probed from the build network the same day; what is missing is the host's verdict "
-            "under the rule, which its self-check produces on the next run."
+            "own answer, and the host then ran that rule on 2026-12-06T08:42Z: the absent handle "
+            "classified as NOT_FOUND and the existing one as FOUND, verdict verified. That verdict "
+            "is what admitted the platform."
         ),
     ),
 )
