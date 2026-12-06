@@ -1,0 +1,225 @@
+"""What a finished email run says on the live screen.
+
+Two things were wrong on ``/investigations/{id}/live``, and both are pinned here.
+
+The first: the line a run ends with printed the placeholder itself - "out of 1
+{checks}" - because the script filled ``ok``, ``bad`` and ``total`` and never filled
+the counted noun. The noun is now read from the same plural table the server uses,
+in both languages, and a test compares the placeholders the sentence names with the
+ones the script passes, so a new placeholder cannot reach the screen unfilled again.
+
+The second: the breach panel lived only on the report page, so a reader who stopped
+on the live screen saw the platform counts and concluded there was no result. A
+finished run now carries the same panel, built by the same builder, plus a line that
+says what an email run actually asks - which is what makes a total of one read as a
+total rather than as a fault.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+from httpx import AsyncClient
+
+from app.core.states import InvestigationStatus, TargetKind
+from app.db.repositories import InvestigationRepository, TargetSpec
+from app.db.session import Database
+from app.web.i18n import ar, catalogue, en
+from app.web import pages as pages_module
+
+SCRIPT = Path("app/web/static/live.js").read_text(encoding="utf-8")
+#: The call that builds the finished line, and the words it names.
+FINISHED_CALL = re.compile(r't\("ended_complete",\s*\{([^}]*)\}\)')
+I18N_PAYLOAD = re.compile(
+    r'<script type="application/json" id="i18n">(.*?)</script>', re.S
+)
+
+FOUND = {
+    "state": "found",
+    "count": 2,
+    "items": [{"name": "Adobe", "date": "2013-10-04"}, {"name": "Trello", "date": "2024-01-16"}],
+    "source": "XposedOrNot",
+}
+CLEAN = {"state": "not_found", "count": 0, "items": [], "source": "XposedOrNot"}
+UNREAD = {"state": "unknown", "count": None, "items": [], "source": "XposedOrNot"}
+
+
+# ------------------------------------------------------------------ the line a run ends with
+
+
+def test_the_finished_line_names_only_placeholders_the_script_fills() -> None:
+    """The bug was a placeholder nobody filled. Every name in the sentence is passed."""
+    call = FINISHED_CALL.search(SCRIPT)
+    assert call is not None, "live.js no longer builds the finished line with ended_complete"
+    passed = set(re.findall(r"(\w+)\s*:", call.group(1)))
+    for lang in ("en", "ar"):
+        line = catalogue(lang)["strings"]["js"]["ended_complete"]
+        named = set(re.findall(r"\{(\w+)\}", line))
+        assert named, f"the {lang} line has no placeholders at all, which cannot be right"
+        assert named <= passed, f"the {lang} line names {sorted(named - passed)} and the script never fills it"
+
+
+def test_the_finished_line_prints_the_number_and_its_noun() -> None:
+    """Formatted the way the page formats it, the sentence carries a number, not a brace."""
+    js = catalogue("en")["strings"]["js"]
+    line = js["ended_complete"].format(ok=1, bad=0, total_phrase="1 check")
+    assert line == (
+        "Scan complete: 1 answered, 0 could not be checked or did not finish, out of 1 check."
+    )
+    assert "{" not in line and "}" not in line
+
+    arabic = catalogue("ar")["strings"]["js"]["ended_complete"]
+    line_ar = arabic.format(ok=1, bad=0, total_phrase="فحص واحد")
+    assert "{" not in line_ar and "}" not in line_ar
+    # Arabic carries one and two in the word itself, so the phrase must not repeat the numeral.
+    assert "فحص واحد" in line_ar and "1 فحص" not in line_ar
+
+
+@pytest.mark.parametrize("module", [en, ar])
+def test_the_script_pluralises_from_the_same_table_as_the_server(module) -> None:  # type: ignore[no-untyped-def]
+    """One plural table per language: the script cannot form a noun the page would not."""
+    js = catalogue(module.LANG)["strings"]["js"]
+    assert tuple(js["check_forms"]) == module.PLURALS["check"]
+
+
+# ------------------------------------------------------------------ the panel on the live page
+
+
+@pytest.fixture
+def panel(monkeypatch):  # type: ignore[no-untyped-def]
+    """The email panel the live page renders, and a count of how often it was built."""
+    state: dict = {"calls": 0, "breaches": FOUND}
+
+    async def fake(targets):  # type: ignore[no-untyped-def]
+        state["calls"] += 1
+        return {
+            "email": {"normalized": "person@example.com", "breaches": state["breaches"]},
+            "phone": None,
+        }
+
+    monkeypatch.setattr(pages_module, "panels_for", fake)
+    return state
+
+
+async def make_email_run(db: Database, *, status: str = "completed") -> str:
+    async with db.transaction() as session:
+        investigations = InvestigationRepository(session)
+        investigation = await investigations.create(
+            [TargetSpec(kind=TargetKind.EMAIL, value="person@example.com")], label="email run"
+        )
+        await investigations.set_status(investigation.id, InvestigationStatus(status))
+        return investigation.id
+
+
+def i18n_of(html: str) -> dict:
+    match = I18N_PAYLOAD.search(html)
+    assert match is not None, "the page carries no script catalogue"
+    return json.loads(match.group(1))
+
+
+async def test_a_finished_email_run_shows_its_breaches_on_the_live_page(
+    client: AsyncClient, db: Database, panel
+) -> None:  # type: ignore[no-untyped-def]
+    """The panel the report page shows is on the screen the reader is standing on."""
+    investigation_id = await make_email_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}/live")
+
+    assert response.status_code == 200, response.text
+    text = response.text
+    assert 'id="live-breaches"' in text
+    assert "Known breaches: Found in known breaches" in text
+    assert "(2)" in text
+    assert "Adobe" in text and "2013-10-04" in text
+    assert "Trello" in text and "2024-01-16" in text
+    # The panel says where it came from and what it does not cover.
+    assert "XposedOrNot" in text
+    # The link to the report is still the way to the rest of it.
+    assert f'href="/investigations/{investigation_id}"' in text
+
+
+async def test_the_live_page_says_what_an_email_run_asks(
+    client: AsyncClient, db: Database, panel
+) -> None:  # type: ignore[no-untyped-def]
+    """A total of one is only honest if the page says what that one check was."""
+    investigation_id = await make_email_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}/live")
+
+    assert response.status_code == 200, response.text
+    assert 'id="live-email-scope"' in response.text
+    assert "platforms that ask for a username do not apply" in response.text
+    assert "Gravatar" in response.text
+
+
+async def test_a_running_email_run_builds_no_panel(
+    client: AsyncClient, db: Database, panel
+) -> None:  # type: ignore[no-untyped-def]
+    """While the run goes there is nothing to add, and the builders make network calls."""
+    investigation_id = await make_email_run(db, status="running")
+
+    response = await client.get(f"/investigations/{investigation_id}/live")
+
+    assert response.status_code == 200, response.text
+    assert panel["calls"] == 0
+    assert 'id="live-breaches"' not in response.text
+    # The line about what an email run asks is useful before the end, not after it.
+    assert 'id="live-email-scope"' in response.text
+
+
+@pytest.mark.parametrize(
+    "breaches,expected",
+    [
+        (CLEAN, "Known breaches: No known breaches"),
+        (UNREAD, "Known breaches: Could not check"),
+    ],
+)
+async def test_the_panel_says_a_clean_or_an_unread_result(
+    client: AsyncClient, db: Database, panel, breaches: dict, expected: str
+) -> None:  # type: ignore[no-untyped-def]
+    """A result that could not be read is never shown as a clean one."""
+    panel["breaches"] = breaches
+    investigation_id = await make_email_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}/live")
+
+    assert response.status_code == 200, response.text
+    assert expected in response.text
+    assert 'id="live-breaches"' in response.text
+    assert "<tbody>" not in response.text.split('id="live-breaches"')[1].split("</section>")[0]
+
+
+async def test_the_arabic_live_page_says_it_in_arabic(
+    client: AsyncClient, db: Database, panel
+) -> None:  # type: ignore[no-untyped-def]
+    """Both the panel and the finished line are this language's words, not English ones."""
+    investigation_id = await make_email_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}/live?lang=ar")
+
+    assert response.status_code == 200, response.text
+    text = response.text
+    assert "التسريبات" in text and "اتلاقت تسريبات" in text
+    assert "المنصّات اللي بتسأل يوزرنيم مش بتنطبق عليه" in text
+    payload = i18n_of(text)
+    assert payload["ended_complete"].startswith("الفحص خلص")
+    assert payload["check_forms"] == list(ar.PLURALS["check"])
+    # The sentence the script prints carries no unresolved placeholder in this language either.
+    assert "{" not in payload["ended_complete"].replace("{ok}", "").replace(
+        "{bad}", ""
+    ).replace("{total_phrase}", "")
+
+
+async def test_the_english_live_page_carries_the_english_forms(
+    client: AsyncClient, db: Database, panel
+) -> None:  # type: ignore[no-untyped-def]
+    investigation_id = await make_email_run(db)
+
+    response = await client.get(f"/investigations/{investigation_id}/live")
+
+    payload = i18n_of(response.text)
+    assert payload["check_forms"] == ["check", "checks"]
+    assert "out of {total_phrase}" in payload["ended_complete"]

@@ -76,7 +76,13 @@ def catalogue(lang: str | None = None) -> dict[str, Any]:
     module = LANGUAGES[name]
     strings: dict[str, Any] = dict(en.STRINGS)
     strings.update({key: value for key, value in module.STRINGS.items() if key != "js"})
-    strings["js"] = en.STRINGS["js"]
+    # The browser scripts get the same treatment as the page: this language's words where
+    # it has them, English for the rest. A script string the translation has not reached
+    # yet stays readable instead of printing nothing, and a page that renders its own
+    # language around a script line cannot end up with two languages in one sentence.
+    scripts: dict[str, Any] = dict(en.STRINGS["js"])
+    scripts.update(module.STRINGS.get("js") or {})
+    strings["js"] = scripts
     return {
         "name": name,
         "strings": strings,

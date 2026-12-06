@@ -50,6 +50,9 @@
       {%- elif ps in ('running','pending') %}{{ S['live_checked'].format(done=progress.completed_tasks, total=progress.total_tasks) }}
       {%- else %}{{ S['live_finished'].format(done=progress.completed_tasks, total=progress.total_tasks) }}{% endif -%}
     </p>
+    {#- An email run asks Gravatar and nothing else that answers for an address, so the
+        count of one needs to say what that one check was, or it reads as a broken total. -#}
+    {% if email_target %}<p class="hint" id="live-email-scope">{{ S['live_email_scope_note'] }}</p>{% endif %}
     <p class="hint">{{ S['live_no_estimate'] }}</p>
     {% if not ended %}<p class="proves">{{ S['live_proves_html']|safe }}</p>{% endif %}
   </section>
@@ -88,6 +91,20 @@
   </table>
   {% else %}
   <p class="hint">{{ S['live_nodetail'] }}</p>
+  {% endif %}
+
+  {#- A finished run carries the breach panel the report page carries: a reader who stops
+      here would otherwise see the platform counts and nothing about the address itself. -#}
+  {% if email and email.breaches %}
+  <section class="panel" id="live-breaches" style="margin-top:22px">
+    <h3>{{ S['email_breaches'] }}: {{ S['email_breach_' ~ email.breaches.state] }}{% if email.breaches.state == 'found' %} <span class="mono">({{ email.breaches.count }})</span>{% endif %}</h3>
+    <p class="hint">{{ S['email_breach_src'] }}</p>
+    {% if email.breaches['items'] %}
+    <table class="grid"><thead><tr><th scope="col">{{ S['email_breach_name'] }}</th><th scope="col">{{ S['email_breach_date'] }}</th></tr></thead>
+      <tbody>{% for b in email.breaches['items'] %}<tr><td class="mono ltr">{{ b.name }}</td><td class="mono ltr">{{ b.date or S['email_breach_nodate'] }}</td></tr>{% endfor %}</tbody></table>
+    {% endif %}
+    <p class="hint">{{ S['breach_scope_note'] }}</p>
+  </section>
   {% endif %}
 
   <p style="margin-top:22px"><a class="btn ghost" id="to-report" href="/investigations/{{ inv.id }}">{{ S['open_report'] }}</a></p>

@@ -520,12 +520,24 @@ async def live_page(
     progress = await _progress(engine, investigation_id)
     if progress is None:
         return _not_found(request)
+    detail = InvestigationOut.from_model(investigation).model_dump(mode="json")
+    # A finished run shows the same breach panel the report page shows, built by the same
+    # builder, so a reader who stopped on this screen does not conclude there was no
+    # result. It is only built once the run has ended: while it runs there is nothing to
+    # add, and the builders make network calls a running page does not need.
+    ended = str(progress.get("status") or "") in ("completed", "cancelled", "failed")
+    email_panel = (await panels_for(detail["targets"])).get("email") if ended else None
     return _render(
         request,
         "live.html",
-        inv=InvestigationOut.from_model(investigation).model_dump(mode="json"),
+        inv=detail,
         progress=progress,
         tasks=await _task_rows(request, investigation_id),
+        email=email_panel,
+        email_target=any(
+            str(target.get("kind") or "").split(".")[-1].lower() == "email"
+            for target in detail["targets"]
+        ),
         nav="list",
     )
 
