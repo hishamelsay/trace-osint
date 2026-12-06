@@ -40,7 +40,7 @@ from app.api.schemas import AuditEntryOut, InvestigationDetailOut, Investigation
 from app.collectors import exclusions
 from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
-from app.collectors.activation import activation_plan
+from app.collectors.activation import activation_plan, read_classes, read_robots
 from app.collectors.bootstrap import registrable_platforms
 from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload, verdict_map
@@ -184,6 +184,7 @@ def _contactable_names(
             [platform for platform in ALL_PLATFORMS if "username" in platform.target_kinds],
             verdicts,
             classes,
+            read_robots(),
         )
         names |= {platform.name for platform in plan["added"]}
     return names

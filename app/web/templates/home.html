@@ -57,10 +57,11 @@
   <p class="hintline">{{ S['home_after'] }} <a href="/sample">{{ S['home_sample_link'] }}</a> <a href="/investigations">{{ S['home_view_history'] }}</a></p>
 
   <div class="strip strip-3" role="list">
-    <div role="listitem"><b>{{ catalog.username_catalog }}</b><span>{{ S['stat_catalog_total'] }}</span></div>
     <div role="listitem"><b>{{ catalog.username_contactable }}</b><span>{{ S['stat_scans_now'] }}</span></div>
     <div role="listitem"><b>{% if catalog.username_verified is none %}&mdash;{% else %}{{ catalog.username_verified }}{% endif %}</b><span>{{ S['stat_verified'] }}</span></div>
+    <div role="listitem"><b>{{ catalog.username_catalog }}</b><span>{{ S['stat_catalog_total'] }}</span></div>
   </div>
+  <p class="hint" id="strip-note">{{ S['home_strip_note'] }}</p>
 
   <hr class="rule">
 

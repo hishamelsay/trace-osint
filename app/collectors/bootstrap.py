@@ -98,6 +98,7 @@ async def activate_verified_sources(
     platforms: Sequence[Platform] | None = None,
     verdicts: Mapping[str, str] | None = None,
     classes: Mapping[str, str] | None = None,
+    robots: Mapping[str, str] | None = None,
 ) -> tuple[str, ...]:
     """Register the verified platforms whose own terms allow automated fetching.
 
@@ -110,7 +111,7 @@ async def activate_verified_sources(
     Idempotent, like the first half: an existing row is returned untouched, so an
     operator who disabled one of these sources keeps that decision across restarts.
     """
-    from app.collectors.activation import activation_plan, read_classes
+    from app.collectors.activation import activation_plan, read_classes, read_robots
     from app.collectors.registry import ALL_PLATFORMS
     from app.collectors.selfcheck import verdict_map
 
@@ -119,6 +120,7 @@ async def activate_verified_sources(
         catalog,
         verdicts if verdicts is not None else {},
         classes if classes is not None else read_classes(),
+        robots if robots is not None else read_robots(),
     )
     registered: list[str] = []
     async with database.transaction() as session:

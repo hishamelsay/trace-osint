@@ -54,7 +54,7 @@ EXPECTED_FOUND = 8
 EXPECTED_NOT_FOUND = 4
 # The shipped username sources plus the verified-and-allowed ones that startup
 # activates: a username run asks every source that answers for a handle.
-EXPECTED_ANSWERS = 112
+EXPECTED_ANSWERS = 176
 
 API = "/api/investigations"
 
@@ -167,7 +167,12 @@ async def test_every_catalog_source_is_asked_through_its_template(app, client, d
         by_host.setdefault(spec.host, []).append(spec.name)
     for url in recorder.urls:
         host = url.split("//", 1)[1].split("/", 1)[0].split("?", 1)[0]
-        names = by_host.get(host)
+        names = by_host.get(host) or [
+            name
+            for owner, owned in by_host.items()
+            if host.endswith(f".{owner}")
+            for name in owned
+        ]
         assert names, f"{url} was requested for a host no source owns"
         assert any(url in expected_url(name) for name in names), f"{host} was asked at {url}"
     assert "https://github.com/octocat" in recorder.urls

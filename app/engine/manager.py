@@ -932,7 +932,11 @@ class InvestigationEngine:
             platform = platform_in_catalog(row.name)
             template = platform.api_template if platform is not None else row.base_url
             host = (urlsplit(template).hostname or "").lower()
-            if not host:
+            # A per-user subdomain template ("{value}.site.tld") is approved as the
+            # site's own domain; the policy then accepts the rendered subdomain.
+            while host.startswith(("{value}.", "%7bvalue%7d.")):
+                host = host.split(".", 1)[1]
+            if not host or "{" in host:
                 continue
             specs.append(
                 SourceSpec(

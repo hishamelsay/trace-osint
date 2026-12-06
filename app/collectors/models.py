@@ -101,11 +101,17 @@ class Platform:
                     "status_discriminator_capture; a bare status is what a proxy, a CDN or a "
                     "wrong URL returns, so the capture showing it discriminates is required"
                 )
-            if 404 not in self.absent_http_statuses:
+            if not self.absent_http_statuses:
                 raise ValueError(
-                    f"platform {self.name!r} declares detection 'html_status' without 404 in "
-                    "absent_http_statuses; the status-only shape reads 404 as the absence"
+                    f"platform {self.name!r} declares detection 'html_status' with no "
+                    "absent_http_statuses; the status-only shape reads the absence from the "
+                    "status, so the capture has to say which status the absence answered"
                 )
+            # The status the capture proves is the status this shape reads. It is usually
+            # 404, but a site may answer 410 for an account it will not show, and the
+            # capture is the evidence either way: demanding 404 specifically would refuse
+            # a measured platform and, worse, invite writing 404 into a list the probes
+            # never produced.
             if self.absent_body_fields or self.absent_content_types or self.absent_status_values:
                 raise ValueError(
                     f"platform {self.name!r} declares detection 'html_status' together with a "

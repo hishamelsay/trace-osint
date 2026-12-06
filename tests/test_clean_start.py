@@ -49,12 +49,13 @@ def test_a_clean_start_reports_the_catalog_numbers() -> None:
     )
     numbers = json.loads(completed.stdout.strip().splitlines()[-1])
 
-    # 401, not 404: the shipped file lists github, gitea and huggingface twice, and the
-    # registry keeps the reviewed built-in and drops the duplicate, so a run has 401
-    # distinct platforms to ask.
+    # Counted from the files this build ships: 401 username platforms load (the catalog
+    # file lists github, gitea and huggingface twice and the registry keeps the reviewed
+    # one), 176 of them are asked (verified AND terms allow AND robots.txt permits), and
+    # 381 carry a verified verdict in the merged self-check report.
     assert numbers["catalog"] == 401, "the shipped catalog must load with no variable set"
-    assert numbers["contactable"] == 112, "13 shipped plus the 99 verified and allowed"
-    assert numbers["verified"] == 263
+    assert numbers["contactable"] == 176
+    assert numbers["verified"] == 381
     assert numbers["report"].endswith("docs/selfcheck-report.json"), (
         "the report must default to the file this repository ships"
     )

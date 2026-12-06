@@ -45,9 +45,9 @@ def test_the_strip_separates_the_catalog_the_scan_and_the_verification():
     home = open("app/web/templates/home.html", encoding="utf-8").read()
     block = home.split('class="strip', 1)[1].split("<hr", 1)[0]
     for source in (
-        "catalog.username_catalog",
         "catalog.username_contactable",
         "catalog.username_verified",
+        "catalog.username_catalog",
     ):
         assert source in block, f"{source} is not one of the three numbers"
     assert "username_enabled" not in block, "the strip still prints the shared enabled count"
@@ -56,7 +56,7 @@ def test_the_strip_separates_the_catalog_the_scan_and_the_verification():
 
 def test_the_contactable_count_is_what_startup_registers(settings):
     """The number a run asks is the rows startup makes: shipped, plus what activation adds."""
-    from app.collectors.activation import activation_plan, read_classes
+    from app.collectors.activation import activation_plan, read_classes, read_robots
     from app.collectors.selfcheck import verdict_map
 
     catalog = _catalog([], settings)
@@ -69,6 +69,7 @@ def test_the_contactable_count_is_what_startup_registers(settings):
         [platform for platform in ALL_PLATFORMS if "username" in platform.target_kinds],
         verdict_map(settings.selfcheck_report_path),
         read_classes(),
+        read_robots(),
     )
     expected = shipped | {platform.name for platform in plan["added"]}
     assert catalog["username_contactable"] == len(expected)
@@ -88,10 +89,12 @@ async def test_the_home_page_prints_the_numbers_the_code_computes(client: AsyncC
     page = await client.get("/")
     assert page.status_code == 200
     numbers = [number for number, _ in _strip(page.text)]
+    # Asked first, then verified, then the catalog: the strip answers "what does a scan
+    # contact", then "what has been proved", then "how big is the file".
     assert numbers == [
-        _shown(catalog["username_catalog"]),
         _shown(catalog["username_contactable"]),
         _shown(catalog["username_verified"]),
+        _shown(catalog["username_catalog"]),
     ]
 
 

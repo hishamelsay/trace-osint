@@ -12,7 +12,7 @@ from httpx import AsyncClient
 
 from app.collectors.bootstrap import CATALOG
 from app.collectors.platforms import PLATFORMS
-from app.collectors.activation import activation_plan, read_classes
+from app.collectors.activation import activation_plan, read_classes, read_robots
 from app.collectors.registry import ALL_PLATFORMS
 from app.collectors.selfcheck import verdict_map
 from app.core.config import Settings as _Settings
@@ -26,6 +26,7 @@ ADMITTED |= set(
         [item for item in ALL_PLATFORMS if "username" in item.target_kinds],
         verdict_map(_Settings(_env_file=None).selfcheck_report_path),
         read_classes(),
+        read_robots(),
     )["added"]
 )
 
