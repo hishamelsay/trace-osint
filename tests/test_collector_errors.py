@@ -28,7 +28,32 @@ from dataclasses import replace
 from tests.capture_fixtures import observed
 from tests.collectors_shared import collector, json_response, response
 
+#: The platform every status, header and transport case is asked of: it is status-only,
+#: so what it answers about the account is the status, which is what these cases vary.
 GITHUB = "github"
+
+#: The platform the five response-shape cases are asked of: a body shape. GitHub used to
+#: carry these too, and no longer reads a body at all, so a case about reading one is
+#: asked of a platform that does.
+BODY = "codeberg"
+
+#: ``label`` -> the platform that answers it. Everything not named here is asked of
+#: ``GITHUB``.
+BODY_SHAPE_CASES = frozenset(
+    {
+        "absent-shape-unverified",
+        "not-json",
+        "shape-mismatch",
+        "missing-identifier",
+        "identifier-type",
+        "unexpected-identifier",
+    }
+)
+
+
+def subject(label: str) -> str:
+    """The platform a case is asked of."""
+    return BODY if label in BODY_SHAPE_CASES else GITHUB
 
 
 def html(body: str, status: int = 403) -> object:
@@ -180,7 +205,7 @@ SHAPE_ONLY = ("unknown_platform_status", "unknown_detection_mode")
 def test_each_failure_mode_gets_its_own_class_and_state(label: str) -> None:
     """Every case lands on the documented state and error class."""
     result, state, error_class = CASES[label]
-    detection = collector(GITHUB).interpret("alice", result)  # type: ignore[arg-type]
+    detection = collector(subject(label)).interpret("alice", result)  # type: ignore[arg-type]
     assert detection.state is state
     assert detection.detail["error_class"] == error_class
 
@@ -189,7 +214,7 @@ def test_each_failure_mode_gets_its_own_class_and_state(label: str) -> None:
 def test_every_failure_mode_has_evidence(label: str) -> None:
     """No failure mode is recorded without a sentence a reader can act on."""
     result, _, _ = CASES[label]
-    detection = collector(GITHUB).interpret("alice", result)  # type: ignore[arg-type]
+    detection = collector(subject(label)).interpret("alice", result)  # type: ignore[arg-type]
     assert detection.evidence.strip()
     assert detection.evidence.rstrip().endswith(".")
 
@@ -200,11 +225,13 @@ def _classes_outside_interpret() -> set[str]:
     They cannot be produced by ``interpret`` alone: one needs a second live answer,
     the other needs a platform the catalog declares as sitting behind a challenge.
     They are driven here, from a real recorded absence, so the closure assertion
-    below stays a statement about what the code can actually emit.
+    below stays a statement about what the code can actually emit. The absence is a
+    body platform's, because that is where the control probe calibrates against a
+    captured shape.
     """
-    absent = observed(GITHUB, "absent")
-    real = collector(GITHUB).interpret("alice", absent)
-    stale = collector(GITHUB).interpret(
+    absent = observed(BODY, "absent")
+    real = collector(BODY).interpret("alice", absent)
+    stale = collector(BODY).interpret(
         "alice",
         response(
             status=404,
@@ -212,20 +239,10 @@ def _classes_outside_interpret() -> set[str]:
             headers={"content-type": "application/json"},
         ),
     )
-    unavailable = collector(GITHUB).interpret(
+    unavailable = collector(BODY).interpret(
         "alice", response(status=None, error="dns", error_type="ClientConnectorDNSError")
     )
-    protected = replace(
-        collector(GITHUB).platform, name="protected", protection="cloudflare"
-    )
-    challenge = collector(GITHUB).interpret(
-        "alice",
-        response(
-            status=403,
-            body=b"<html>Just a moment: checking your browser</html>",
-            headers={"content-type": "text/html"},
-        ),
-    )
+    protected = replace(collector(BODY).platform, name="protected", protection="cloudflare")
     from app.collectors.detection import interpret
 
     return {
@@ -239,11 +256,46 @@ def _classes_outside_interpret() -> set[str]:
     }
 
 
+#: The classes only the status-only shape can emit.
+STATUS_ONLY = ("status_challenge", "status_redirected_away")
+
+
+def _status_only_classes() -> set[str]:
+    """The status-only classes, driven through the platform that declares the shape.
+
+    A status-only class is reachable only through a platform whose definition records
+    the capture showing its status discriminating between an existing account and a
+    missing one. A platform without that capture cannot be built with this shape at
+    all - ``tests/test_html_status.py`` pins that refusal - so this is the whole set
+    of ways these two classes can be produced.
+    """
+    github = collector(GITHUB).platform
+    assert github.detection == "html_status"
+    assert github.status_discriminator_capture, "the shape needs its capture on record"
+    asked = github.api_template.replace("{value}", "alice")
+    challenged = collector(GITHUB).interpret(
+        "alice",
+        response(
+            status=200,
+            body=b"<html><title>Just a moment...</title></html>",
+            headers={"content-type": "text/html"},
+            url=asked,
+        ),
+    )
+    away = collector(GITHUB).interpret(
+        "alice", response(status=200, url="https://github.com/login")
+    )
+    produced = {challenged.detail["error_class"], away.detail["error_class"]}
+    assert produced == set(STATUS_ONLY), produced
+    return produced
+
+
 def test_the_vocabulary_is_closed_and_every_class_is_reachable() -> None:
     """Every documented class can actually be produced by the code."""
     produced = {error_class for _, _, error_class in CASES.values()}
     produced |= set(SHAPE_ONLY)
     produced |= _classes_outside_interpret()
+    produced |= _status_only_classes()
     assert produced == set(ERROR_CLASSES)
     assert len(ERROR_CLASSES) == len(set(ERROR_CLASSES))
 
@@ -252,7 +304,7 @@ def test_the_vocabulary_is_closed_and_every_class_is_reachable() -> None:
 def test_no_detection_invents_a_class_outside_the_vocabulary(label: str) -> None:
     """A class outside ``ERROR_CLASSES`` would be an undocumented failure mode."""
     result, _, _ = CASES[label]
-    detection = collector(GITHUB).interpret("alice", result)  # type: ignore[arg-type]
+    detection = collector(subject(label)).interpret("alice", result)  # type: ignore[arg-type]
     assert detection.detail["error_class"] in ERROR_CLASSES
 
 
@@ -260,7 +312,7 @@ def test_no_two_classes_share_an_evidence_sentence() -> None:
     """The sentence identifies the class: no wording is reused across classes."""
     by_class: dict[str, set[str]] = {}
     for label, (result, _, error_class) in CASES.items():
-        detection = collector(GITHUB).interpret("alice", result)  # type: ignore[arg-type]
+        detection = collector(subject(label)).interpret("alice", result)  # type: ignore[arg-type]
         by_class.setdefault(error_class, set()).add(detection.evidence)
     owner: dict[str, str] = {}
     for error_class, sentences in by_class.items():

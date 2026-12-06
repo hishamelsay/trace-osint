@@ -166,4 +166,4 @@ def test_the_warning_does_not_change_what_is_requested() -> None:
         category=platform.category,
         base_url="https://mirror.example.test",
     )
-    assert spec.url_for("octocat") == "https://api.github.com/users/octocat"
+    assert spec.url_for("octocat") == "https://github.com/octocat"

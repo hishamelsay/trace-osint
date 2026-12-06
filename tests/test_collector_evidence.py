@@ -16,7 +16,9 @@ import json
 
 import pytest
 
-from app.collectors import PLATFORMS
+from dataclasses import replace
+
+from app.collectors import PLATFORMS, UsernameCollector, platform_by_name
 from app.collectors.detection import CONFIDENCE_INDICATOR, ERROR_CLASSES
 from app.core.states import FindingState, VerificationStatus
 from tests.capture_fixtures import observed
@@ -148,7 +150,22 @@ def test_absence_says_it_is_a_statement_about_a_moment() -> None:
     detection = collector("github").interpret("alice", observed("github", "absent"))
     assert detection.state is FindingState.NOT_FOUND
     assert "at the time of the check" in detection.evidence
+    # github's absence rests on the status its capture shows discriminating, and the
+    # sentence quotes that capture rather than asking a reader to take it on trust.
+    assert collector("github").platform.status_discriminator_capture in detection.evidence
+
+
+def test_an_indicator_absence_says_it_is_one() -> None:
+    """Where the absence shape is shared with a route that does not exist, it says so."""
+    shared = replace(
+        platform_by_name("codeberg"),
+        name="shared_absence",
+        absent_shape_shared_with_route=True,
+    )
+    detection = UsernameCollector(shared).interpret("alice", observed("codeberg", "absent"))
+    assert detection.state is FindingState.NOT_FOUND
     assert "indicator" in detection.evidence
+    assert "at the time of the check" in detection.evidence
 
 
 def test_a_verified_absence_says_it_is_verified() -> None:
@@ -162,7 +179,7 @@ def test_a_verified_absence_says_it_is_verified() -> None:
 
 def test_a_hit_never_claims_ownership() -> None:
     """Existence is all the platform proved; the sentence refuses the rest."""
-    detection = collector("github").interpret("alice", json_response({"login": "alice"}))
+    detection = collector("codeberg").interpret("alice", json_response({"login": "alice"}))
     assert detection.state is FindingState.FOUND
     assert "not evidence that it belongs to any particular person" in detection.evidence
     assert "belongs to" in detection.evidence  # ... and it is the refusal, not a claim

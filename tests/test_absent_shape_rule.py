@@ -160,11 +160,6 @@ def test_a_content_type_that_merely_contains_the_media_type_is_not_an_absence(na
 
 GATEWAY_BODIES: dict[str, list[dict[str, Any]]] = {
     # A gateway that answers 404 with its own body, in the platform's vocabulary.
-    "github": [
-        {"message": "Not Found"},
-        {"message": "Not Found", "documentation_url": "https://docs.github.com/rest", "status": "502"},
-        {"message": "Not Found", "documentation_url": "https://gateway.example/error", "status": "404"},
-    ],
     "dockerhub": [
         {"message": "User not found"},
         {"errinfo": {"username": "zzqtraceprobe9f3k2"}, "message": "User not found", "error": "gateway"},
@@ -227,6 +222,34 @@ def test_a_gateway_not_found_body_is_not_an_absence(name: str, payload: dict[str
 def test_every_platform_with_a_declared_shape_has_gateway_bodies_here() -> None:
     """A documented platform with no bypass fixture would be an untested rule."""
     assert set(GATEWAY_BODIES) == set(DOCUMENTED_NAMES)
+
+
+def test_github_is_the_one_platform_whose_status_is_the_signal() -> None:
+    """The exception, pinned where the rule it excepts is pinned.
+
+    GitHub used to be a documented 404 body shape, and its gateway bodies were above.
+    It is now status-only: a 404 from it is a verified absence because its definition
+    records the capture showing that status telling an existing account from a missing
+    one. The rule is not loosened for anyone else - the captures that produced it
+    (bitbucket, hackerone and the lemmy probe each answered 404 for a handle that
+    exists) are still why every other platform needs a body shape.
+    """
+    github = DOCUMENTED_BY_NAME["github"]
+    assert github.detection == "html_status"
+    assert github.status_discriminator_capture
+    assert github.absent_body_fields == ()
+    assert github.absent_content_types == ()
+    # The gateway body it used to be tested with is still a 404, and it is now read as
+    # an absence - by the status, with the capture quoted, not by the body.
+    detection = collector("github").interpret("alice", as_404("github", {"message": "Not Found"}))
+    assert detection.state is FindingState.NOT_FOUND
+    assert detection.detail["absence"] == "status_discriminator"
+    assert github.status_discriminator_capture in detection.evidence
+    # And the probes that show a 404 is not a signal on their platforms are still on
+    # record: each of these answered 404 for a handle that exists.
+    for name in ("bitbucket", "hackerone", "lemmy"):
+        probe = observed(name, "existing")
+        assert probe.status == 404, name
 
 
 # ------------------------------------------------------------------- reddit

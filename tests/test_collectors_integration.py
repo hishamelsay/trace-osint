@@ -10,6 +10,7 @@ survives the round trip.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import AsyncIterator
 
@@ -17,6 +18,7 @@ import pytest_asyncio
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
+from app.collectors import CollectorRegistry, platform_by_name
 from app.core.config import Settings
 from app.core.states import (
     FindingState,
@@ -134,6 +136,19 @@ async def make_engine(env: SimpleNamespace) -> InvestigationEngine:
         registry=registry,
         request_manager=manager,
     )
+    # The collector for this platform is asked at the stand-in's address, so the URL the
+    # collector believes it asked for is the URL the stand-in answered. A status-only
+    # platform compares those two, and a test whose stand-in sits on another host would
+    # be measuring the comparison rather than the pipeline.
+    engine._collectors = CollectorRegistry(
+        [
+            replace(
+                platform_by_name("github"),
+                api_template=env.server.url("/users/{value}"),
+                base_url=env.server.url(""),
+            )
+        ]
+    )
     await engine.start()
     return engine
 
@@ -185,12 +200,13 @@ async def test_a_platform_run_stores_confirmed_and_absent_findings(
     assert "not evidence that it belongs to any particular person" in found.evidence_summary
 
     absent = by_state[FindingState.NOT_FOUND.value]
-    # The catalog platform here is github, whose route 404 carries the same body
-    # (Phase 3.2.4), so the weaker claim is what must survive to the stored row.
-    assert absent.verification_status == VerificationStatus.INDICATOR.value
-    assert absent.confidence == 0.5
+    # The catalog platform here is github, status-only: the 404 is the platform's own
+    # answer, and the capture that makes it one is quoted in the stored sentence.
+    assert absent.verification_status == VerificationStatus.VERIFIED.value
+    assert absent.confidence == 0.9
     assert absent.public_url == "https://github.com/bob"
     assert absent.evidence_summary and "at the time of the check" in absent.evidence_summary
+    assert platform_by_name("github").status_discriminator_capture in absent.evidence_summary
     # The absence was cross-checked in this run, and the stored sentence says which
     # signals agreed: the captured shape and the live control request.
     assert "platform_absence_signal" in absent.evidence_summary

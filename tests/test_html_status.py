@@ -98,7 +98,12 @@ def test_the_shape_is_refused_without_a_capture() -> None:
             category="code_hosting",
             api_template="https://example.test/{value}",
             profile_template="https://example.test/{value}",
+            base_url="https://example.test",
             detection="html_status",
+            identifier_field="",
+            policy_url="https://example.test/terms",
+            policy_note="a policy note",
+            rate_limit_note="a rate-limit note",
         )
 
 
@@ -109,7 +114,12 @@ def test_the_shape_is_refused_with_a_body_shape_beside_it() -> None:
             category="code_hosting",
             api_template="https://example.test/{value}",
             profile_template="https://example.test/{value}",
+            base_url="https://example.test",
             detection="html_status",
+            identifier_field="",
+            policy_url="https://example.test/terms",
+            policy_note="a policy note",
+            rate_limit_note="a rate-limit note",
             status_discriminator_capture="captured 2026-12-06",
             absent_body_fields=(("message", r"Not Found"),),
         )

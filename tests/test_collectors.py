@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+from dataclasses import replace
 from typing import Any, Mapping, Sequence
 
 import pytest
@@ -32,7 +33,9 @@ from app.collectors.detection import (
     CONFIDENCE_CONFIRMED,
     CONFIDENCE_INDICATOR,
 )
+from app.collectors.models import SUPPORTED_DETECTIONS
 from tests.capture_fixtures import OBSERVED, has, observed
+from tests.collectors_shared import BODY_PLATFORMS, STATUS_PLATFORMS
 from app.core.states import FindingState, VerificationStatus
 from app.engine.models import (
     FetchResult,
@@ -74,6 +77,19 @@ def json_response(
 ) -> FetchResult:
     """A canned JSON response."""
     return response(status=status, body=json.dumps(payload).encode("utf-8"), headers=headers)
+
+
+def confirmed(platform: Any, handle: str = "alice") -> FetchResult:
+    """The canned answer that means "this account exists", in the platform's own shape.
+
+    A platform that reads a body answers with its own record. A status-only platform
+    answers with a success status on the profile address it was asked for, which is the
+    whole of what it reads.
+    """
+    if platform.detection == "html_status":
+        url = platform.api_template.replace("{value}", handle)
+        return response(status=200, body=b"<html>a profile page</html>", url=url)
+    return json_response(CONFIRMED_RECORDS[platform.name])
 
 
 #: The account record each platform returns for a handle that exists, in that
@@ -171,7 +187,12 @@ def test_catalog_is_reviewable_data() -> None:
         assert "{value}" in platform.profile_template
         assert platform.policy_url.startswith("https://")
         assert platform.policy_note and platform.rate_limit_note and platform.notes
-        assert platform.detection in {"json_object", "json_array", "json_null_field"}
+        assert platform.detection in SUPPORTED_DETECTIONS
+        if platform.detection == "html_status":
+            # The one thing a status-only entry may not lack: the capture that shows the
+            # status telling an existing account from a missing one, where anyone can
+            # read it. Without it the platform could not have been built at all.
+            assert platform.status_discriminator_capture, platform.name
         assert platform.requires_auth is False
         assert re.compile(platform.handle_pattern)
         if not platform.enabled_by_default:
@@ -273,7 +294,7 @@ def test_urls_are_built_from_the_catalog(platform: Any) -> None:
 def test_handle_cannot_alter_the_request_path() -> None:
     """A handle is quoted, so it can never inject a query or a path segment."""
     url = collector("github").url_for("alice/../../etc")
-    assert url == "https://api.github.com/users/alice%2F..%2F..%2Fetc"
+    assert url == "https://github.com/alice%2F..%2F..%2Fetc"
 
 
 async def test_invalid_handle_never_reaches_the_network() -> None:
@@ -286,9 +307,9 @@ async def test_invalid_handle_never_reaches_the_network() -> None:
     assert fetcher.calls == []
 
 
-async def test_check_fetches_the_api_url_for_a_valid_handle() -> None:
+async def test_check_fetches_the_catalog_url_for_a_valid_handle() -> None:
     url = collector("github").url_for("alice")
-    fetcher = FakeFetcher({url: json_response(CONFIRMED_RECORDS["github"])})
+    fetcher = FakeFetcher({url: confirmed(collector("github").platform)})
     detection = await collector("github").check("@alice", fetcher=fetcher)
     assert fetcher.calls == [(url, "github")]
     assert detection.state is FindingState.FOUND
@@ -297,7 +318,7 @@ async def test_check_fetches_the_api_url_for_a_valid_handle() -> None:
 # ------------------------------------------------------------ confirmed match
 
 
-@pytest.mark.parametrize("platform", PLATFORMS, ids=lambda platform: platform.name)
+@pytest.mark.parametrize("platform", BODY_PLATFORMS, ids=lambda platform: platform.name)
 def test_confirmed_match_uses_the_platforms_own_record(platform: Any) -> None:
     detection = UsernameCollector(platform).interpret(
         "alice", json_response(CONFIRMED_RECORDS[platform.name])
@@ -313,7 +334,7 @@ def test_confirmed_match_uses_the_platforms_own_record(platform: Any) -> None:
 
 def test_match_is_case_insensitive_on_the_identifier() -> None:
     """Platforms differ on case, so a case-only difference is still the account."""
-    detection = collector("github").interpret(
+    detection = collector("codeberg").interpret(
         "alice", json_response({"login": "Alice"})
     )
     assert detection.state is FindingState.FOUND
@@ -322,12 +343,14 @@ def test_match_is_case_insensitive_on_the_identifier() -> None:
 # -------------------------------------------------------------------- absence
 
 
-@pytest.mark.parametrize("platform", PLATFORMS, ids=lambda platform: platform.name)
+@pytest.mark.parametrize("platform", BODY_PLATFORMS, ids=lambda platform: platform.name)
 def test_a_bare_404_is_never_a_verified_absence(platform: Any) -> None:
     """A 404 with no body is a proxy or a block, not the platform saying "no account".
 
     Phase 3.2.1: the status alone used to be enough, which turned a WAF page into
-    a verified negative finding. It is now UNKNOWN for every platform.
+    a verified negative finding. It is now UNKNOWN for every platform that reads a
+    body. The one exception is a platform whose own definition records a capture
+    showing its status discriminating, which is stated on its own below.
     """
     detection = UsernameCollector(platform).interpret("alice", response(status=404))
     assert detection.state is FindingState.UNKNOWN
@@ -378,12 +401,46 @@ def test_200_absence_bodies_are_verified_absences(name: str) -> None:
     assert detection.confidence == CONFIDENCE_ABSENT
 
 
+@pytest.mark.parametrize("platform", STATUS_PLATFORMS, ids=lambda platform: platform.name)
+def test_a_bare_404_is_an_absence_where_the_capture_says_it_discriminates(platform: Any) -> None:
+    """The other half of the rule, stated where a reader will find it.
+
+    A bare status is not a negative signal because a proxy answers it too. It is one
+    where the platform's own definition records the capture showing that status
+    telling an existing account from a missing one, and the finding quotes that
+    capture. A platform without it cannot be built with this shape at all.
+    """
+    detection = UsernameCollector(platform).interpret("alice", response(status=404))
+    assert detection.state is FindingState.NOT_FOUND
+    assert detection.verification is VerificationStatus.VERIFIED
+    assert detection.confidence == CONFIDENCE_ABSENT
+    assert detection.detail["absence"] == "status_discriminator"
+    assert platform.status_discriminator_capture in detection.evidence
+
+
+@pytest.mark.parametrize("platform", STATUS_PLATFORMS, ids=lambda platform: platform.name)
+def test_a_success_status_on_the_profile_address_is_a_hit(platform: Any) -> None:
+    """The hit is the status, and its sentence does not claim a record it never read."""
+    detection = UsernameCollector(platform).interpret("alice", confirmed(platform))
+    assert detection.state is FindingState.FOUND
+    assert detection.verification is VerificationStatus.VERIFIED
+    assert detection.confidence == CONFIDENCE_CONFIRMED
+    assert detection.http_status == 200
+    assert detection.public_url == platform.profile_template.replace("{value}", "alice")
+    assert "alice" in detection.evidence
+    assert "not evidence that it belongs to any particular person" in detection.evidence
+    assert platform.status_discriminator_capture in detection.evidence
+    # Nothing was read from a body, so the sentence may not describe a record.
+    assert "returned its own account record" not in detection.evidence
+    assert "field matches the handle" not in detection.evidence
+
+
 # ------------------------------------------------------- everything else: unknown
 
 
 def test_renamed_account_is_not_a_match() -> None:
     """A record naming a different handle is a rename, never a hit."""
-    detection = collector("github").interpret(
+    detection = collector("codeberg").interpret(
         "alice", json_response({"login": "alice-renamed", "id": 9})
     )
     assert detection.state is FindingState.UNKNOWN
@@ -398,7 +455,7 @@ def test_renamed_account_is_not_a_match() -> None:
 
 
 def test_non_json_200_is_inconclusive() -> None:
-    detection = collector("github").interpret(
+    detection = collector("codeberg").interpret(
         "alice", response(body=b"<html><body>challenge</body></html>")
     )
     assert detection.state is FindingState.UNKNOWN
@@ -412,7 +469,7 @@ def test_empty_body_is_inconclusive() -> None:
 
 def test_unexpected_shape_is_inconclusive() -> None:
     """A shape the platform does not document is never read as an answer."""
-    array_where_object = collector("github").interpret("alice", json_response([{"login": "alice"}]))
+    array_where_object = collector("codeberg").interpret("alice", json_response([{"login": "alice"}]))
     object_where_array = collector("gitlab").interpret("alice", json_response({"username": "alice"}))
     for detection in (array_where_object, object_where_array):
         assert detection.state is FindingState.UNKNOWN
@@ -420,7 +477,7 @@ def test_unexpected_shape_is_inconclusive() -> None:
 
 
 def test_record_without_the_identifier_field_is_inconclusive() -> None:
-    detection = collector("github").interpret("alice", json_response({"id": 1, "name": "Alice"}))
+    detection = collector("codeberg").interpret("alice", json_response({"id": 1, "name": "Alice"}))
     assert detection.state is FindingState.UNKNOWN
     assert "'login' field" in detection.evidence
 
@@ -491,8 +548,8 @@ def test_exhausted_retries_on_a_rate_limit_status_are_rate_limited() -> None:
 
 async def test_runner_checks_every_catalog_platform() -> None:
     answers = {
-        collector(name).url_for("alice"): json_response(payload)
-        for name, payload in CONFIRMED_RECORDS.items()
+        collector(platform.name).url_for("alice"): confirmed(platform)
+        for platform in PLATFORMS
     }
     runner = CollectorRunner(fetcher=FakeFetcher(answers))
     results = await runner.check_all("alice")
@@ -516,7 +573,7 @@ async def test_runner_isolates_a_platform_that_raises() -> None:
             return await super().fetch(url, label=label)
 
     answers = {
-        collector(name).url_for("alice"): json_response(CONFIRMED_RECORDS[name])
+        collector(name).url_for("alice"): confirmed(collector(name).platform)
         for name in ("github", "gitlab")
     }
     runner = CollectorRunner(fetcher=Exploding(answers))
@@ -539,7 +596,7 @@ async def test_runner_respects_its_concurrency_ceiling() -> None:
             peak = max(peak, in_flight)
             try:
                 await asyncio.sleep(0.01)
-                return json_response(CONFIRMED_RECORDS[label])
+                return confirmed(collector(label).platform)
             finally:
                 in_flight -= 1
 
@@ -576,7 +633,7 @@ async def test_runner_propagates_cancellation() -> None:
 def test_worker_records_the_collectors_verdict_for_a_catalog_source() -> None:
     """A catalog source produces a real finding, not just "a request ran"."""
     outcome = worker(CollectorRegistry.default())._classify(
-        task_for("github"), json_response(CONFIRMED_RECORDS["github"]), 0.2
+        task_for("github"), confirmed(collector("github").platform), 0.2
     )
     assert outcome.status is TaskStatus.COMPLETED
     assert outcome.state is FindingState.FOUND
@@ -603,9 +660,20 @@ def test_worker_records_a_verified_absence_for_a_catalog_source() -> None:
 
 
 def test_a_shared_absence_shape_is_an_indicator_through_the_worker() -> None:
-    """The weaker claim survives the trip out of the collector."""
-    outcome = worker(CollectorRegistry.default())._classify(
-        task_for("github"), observed("github", "absent"), 0.1
+    """The weaker claim survives the trip out of the collector.
+
+    GitHub used to be this case: its REST route 404 carried the same body as its
+    absent-account 404. It is status-only now, and no catalog entry declares a shared
+    shape, so the flag is exercised on a platform built from codeberg's captured 404
+    with the flag set. The claim the collector must not upgrade is the same one.
+    """
+    shared = replace(
+        platform_by_name("codeberg"),
+        name="shared_absence",
+        absent_shape_shared_with_route=True,
+    )
+    outcome = worker(CollectorRegistry([shared]))._classify(
+        task_for("shared_absence"), observed("codeberg", "absent"), 0.1
     )
     assert outcome.status is TaskStatus.COMPLETED
     assert outcome.state is FindingState.NOT_FOUND
@@ -625,7 +693,7 @@ def test_worker_marks_a_rate_limited_catalog_check_as_failed() -> None:
 
 def test_worker_uses_the_normalised_handle() -> None:
     outcome = worker(CollectorRegistry.default())._classify(
-        task_for("github", value="@alice"), json_response(CONFIRMED_RECORDS["github"]), 0.1
+        task_for("github", value="@alice"), confirmed(collector("github").platform), 0.1
     )
     assert outcome.state is FindingState.FOUND
 
@@ -646,7 +714,7 @@ def test_a_catalog_source_only_uses_the_collector_for_usernames() -> None:
     """A different target kind on the same source keeps the old behaviour."""
     outcome = worker(CollectorRegistry.default())._classify(
         task_for("github", kind="email", value="alice@example.com"),
-        json_response(CONFIRMED_RECORDS["github"]),
+        confirmed(collector("github").platform),
         0.1,
     )
     assert outcome.verification is None
@@ -654,7 +722,7 @@ def test_a_catalog_source_only_uses_the_collector_for_usernames() -> None:
 
 def test_worker_without_a_registry_is_unchanged() -> None:
     outcome = worker(None)._classify(
-        task_for("github"), json_response(CONFIRMED_RECORDS["github"]), 0.1
+        task_for("github"), confirmed(collector("github").platform), 0.1
     )
     assert outcome.verification is None
     assert outcome.confidence is None

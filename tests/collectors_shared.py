@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any, Mapping
 
-from app.collectors import CollectorRegistry, UsernameCollector
+from app.collectors import PLATFORMS, CollectorRegistry, UsernameCollector
 from app.engine.models import FetchResult
 
 #: A token planted in every string value of a fixture body. No evidence text may
@@ -72,3 +72,17 @@ def mark_every_string(payload: Any) -> Any:
     if isinstance(payload, dict):
         return {key: mark_every_string(value) for key, value in payload.items()}
     return payload
+
+
+#: Platforms whose definition records a capture showing the platform's own status code
+#: telling an existing account from a missing one (``html_status``). A bare status is a
+#: negative signal on these and on no others, so every rule about a status-only shape is
+#: asserted here and every rule about a response body is asserted on the rest. Both
+#: tuples come from the catalog, so a platform changing shape moves itself between them
+#: instead of leaving a test behind that silently stops covering it.
+STATUS_PLATFORMS = tuple(
+    platform for platform in PLATFORMS if platform.detection == "html_status"
+)
+BODY_PLATFORMS = tuple(
+    platform for platform in PLATFORMS if platform.detection != "html_status"
+)

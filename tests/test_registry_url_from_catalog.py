@@ -66,8 +66,12 @@ async def test_the_requested_url_is_the_api_template_not_the_base_url(
     registry = await registry_for(registry_env)
 
     spec = next(source for source in registry.sources if source.name == "github")
-    assert spec.url_for("octocat") == "https://api.github.com/users/octocat"
-    assert spec.host == "api.github.com"
+    # The row stores api.github.com, which is where github used to be asked. What is
+    # requested is the catalog's template, which is now the profile address: the row is
+    # a record of where the source was registered, not a second copy of the rule.
+    assert spec.url_for("octocat") == "https://github.com/octocat"
+    # The host follows the template; the stored row keeps what it was registered with.
+    assert spec.host == "github.com"
     assert spec.base_url == "https://api.github.com"
 
 

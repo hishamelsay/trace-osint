@@ -55,7 +55,7 @@ def test_the_only_incomplete_spec_is_the_one_that_cannot_deny() -> None:
 def test_a_negative_side_may_not_rest_on_a_bare_status() -> None:
     """A 404 alone is what a proxy or a wrong URL returns, so it is refused."""
     bare = replace(
-        platform_by_name("github"),
+        platform_by_name("codeberg"),
         name="bare_status_platform",
         absent_content_types=(),
         absent_body_fields=(),
@@ -69,7 +69,7 @@ def test_a_negative_side_may_not_rest_on_a_bare_status() -> None:
 def test_a_disabled_platform_may_be_held_without_a_negative_side() -> None:
     """Held is a state a platform can be in; the spec reports it rather than raising."""
     held = replace(
-        platform_by_name("github"),
+        platform_by_name("codeberg"),
         name="held_platform",
         absent_content_types=(),
         absent_body_fields=(),
@@ -84,7 +84,7 @@ def test_a_disabled_platform_may_be_held_without_a_negative_side() -> None:
 
 def test_the_spec_reads_the_platform_rather_than_restating_it() -> None:
     """Editing the declaration changes the spec, which is what makes it reviewable."""
-    platform = platform_by_name("github")
+    platform = platform_by_name("codeberg")
     spec = spec_for(platform)
 
     names = {signal.name for signal in spec.negative}
@@ -92,6 +92,23 @@ def test_the_spec_reads_the_platform_rather_than_restating_it() -> None:
     assert "absent_body_shape" in names
     assert spec.detection == platform.detection
     assert spec.probe_url == platform.api_template
+
+
+def test_a_status_only_spec_rests_on_the_status_and_quotes_its_capture() -> None:
+    """The one shape whose negative signal is a status says where that is recorded."""
+    seen = 0
+    for platform in PLATFORMS:
+        if platform.detection != "html_status":
+            continue
+        seen += 1
+        spec = spec_for(platform)
+        names = {signal.name for signal in spec.negative}
+        assert names == {"status_discriminator"}, platform.name
+        assert spec.complete
+        assert platform.status_discriminator_capture
+        assert "absent_body_shape" not in names
+        assert "absent_content_type" not in names
+    assert seen, "no platform declares the status-only shape"
 
 
 def test_a_declared_probe_endpoint_is_the_one_asked() -> None:
@@ -133,7 +150,7 @@ def test_the_redirect_rule_changes_the_reason_and_not_the_answer() -> None:
         platform_by_name("github"), name="redirecting", redirect_policy="same_host_followed"
     )
 
-    same_host = interpret(platform, "octocat", _fetch(302, redirects=("https://api.github.com/users/octocat",)))
+    same_host = interpret(platform, "octocat", _fetch(302, redirects=("https://github.com/octocat",)))
     off_host = interpret(platform, "octocat", _fetch(302, redirects=("https://login.example.test/x",)))
 
     assert same_host.state is FindingState.UNKNOWN

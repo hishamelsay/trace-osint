@@ -86,7 +86,13 @@ def test_the_existing_probe_recorded_a_record(platform) -> None:  # type: ignore
 def test_the_absent_probe_matches_the_documented_signal(platform) -> None:  # type: ignore[no-untyped-def]
     """A 404 platform answered 404; an in-body platform answered 200 with its marker."""
     status = OBSERVED[(platform.name, "absent")]["status"]
-    expected = 404 if platform.absent_content_types else 200
+    # A platform that reads a body either answers 404 (its absent shape is a 404 body) or
+    # 200 (its absent shape is a body that says so). A status-only platform's absent
+    # answer is the not-found status itself, which is what its capture recorded.
+    if platform.detection == "html_status":
+        expected = 404
+    else:
+        expected = 404 if platform.absent_content_types else 200
     assert status == expected
 
 

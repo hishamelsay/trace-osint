@@ -35,7 +35,14 @@ from app.collectors import PLATFORMS
 from app.collectors.detection import ERROR_CLASSES
 from app.collectors.models import Platform
 from app.core.states import FindingState
-from tests.collectors_shared import BODY_MARKER, collector, json_response, response
+from tests.collectors_shared import (
+    BODY_MARKER,
+    BODY_PLATFORMS,
+    STATUS_PLATFORMS,
+    collector,
+    json_response,
+    response,
+)
 
 SEED = 20261205
 HANDLE = "alice"
@@ -163,9 +170,12 @@ def generate(platform: Platform, rng: random.Random, rounds: int = 40) -> list[t
     return cases
 
 
+#: The body-shape generator covers every platform that reads a response body. A
+#: status-only platform is generated over statuses instead (``STATUS_CASES`` below),
+#: because feeding it a body would test nothing: the body is not read.
 CASES = [
     (platform, tag, status, payload)
-    for platform in PLATFORMS
+    for platform in BODY_PLATFORMS
     for tag, status, payload in generate(platform, random.Random(f"{SEED}-{platform.name}"))
 ]
 
@@ -234,20 +244,30 @@ def test_the_generator_produces_every_outcome() -> None:
         detection = collector(platform.name).interpret(HANDLE, canned)
         seen[detection.state] = seen.get(detection.state, 0) + 1
     assert set(seen) == set(FindingState), seen
-    assert seen[FindingState.FOUND] >= len(PLATFORMS)
-    assert seen[FindingState.NOT_FOUND] >= len(PLATFORMS)
+    assert seen[FindingState.FOUND] >= len(BODY_PLATFORMS)
+    assert seen[FindingState.NOT_FOUND] >= len(BODY_PLATFORMS)
 
 
 def test_the_generator_covers_every_platform_and_the_ten_situations() -> None:
-    """Every catalog platform contributes cases, and the run is a real sample."""
-    platforms = {platform.name for platform, _, _, _ in CASES}
-    assert platforms == {platform.name for platform in PLATFORMS}
+    """Every catalog platform contributes cases, and the run is a real sample.
+
+    The two generators are complementary by construction: the body shapes cover every
+    platform that reads a body, the status shape covers every platform that does not,
+    and together they cover the catalog. A platform added in either shape lands in one
+    of them without anyone editing this test.
+    """
+    body_names = {platform.name for platform, _, _, _ in CASES}
+    status_names = {platform.name for platform, _, _ in STATUS_CASES}
+    assert body_names == {platform.name for platform in BODY_PLATFORMS}
+    assert status_names == {platform.name for platform in STATUS_PLATFORMS}
+    assert body_names | status_names == {platform.name for platform in PLATFORMS}
+    assert body_names & status_names == set()
     assert len(CASES) >= 200
 
 
 def test_no_generated_case_ever_hits_without_the_handle() -> None:
     """The strongest single claim, stated on its own: no handle, no hit."""
-    for platform in PLATFORMS:
+    for platform in BODY_PLATFORMS:
         rng = random.Random(f"no-hit-{platform.name}")
         for _ in range(200):
             payload = junk(rng)
@@ -258,3 +278,96 @@ def test_no_generated_case_ever_hits_without_the_handle() -> None:
                 f"{platform.name} reported a hit for a body that never mentions {HANDLE}: "
                 f"{detection.evidence}"
             )
+
+
+# ------------------------------------------------- the status-only shape
+
+
+#: Bodies a status-only platform may be served with. None of them is read for
+#: content, so the same status has to produce the same answer whatever they hold.
+STATUS_BODIES = [
+    b"",
+    b"<html>a profile page for alice</html>",
+    b'{"login": "alice", "id": 1}',
+    b"<html><title>Just a moment...</title>checking your browser</html>",
+    b"<html>404 - not found</html>",
+    b"zzmarker9f3a",
+]
+
+
+def _status_cases() -> list[tuple[Platform, int, bytes]]:
+    """Every status a status-only platform can be served, with every body shape."""
+    cases = []
+    for platform in STATUS_PLATFORMS:
+        for status in STATUSES:
+            for body in STATUS_BODIES:
+                cases.append((platform, status, body))
+    return cases
+
+
+STATUS_CASES = _status_cases()
+
+
+@pytest.mark.parametrize(
+    ("platform", "status", "body"),
+    STATUS_CASES,
+    ids=[
+        f"{platform.name}-{status}-{index}"
+        for index, (platform, status, _) in enumerate(STATUS_CASES)
+    ],
+)
+def test_status_only_properties(platform: Platform, status: int, body: bytes) -> None:
+    """A status-only platform answers from the status and from nothing else.
+
+    The four invariants of the body shapes, restated for this shape:
+
+    1. a success status on the profile address is a hit - the body, which may name
+       the handle or say "not found", cannot change that;
+    2. a status the platform's capture declares absent is a verified negative, and
+       no other status can produce one;
+    3. a challenge page or a redirect away is neither: the status is not the
+       platform's answer about the account;
+    4. every non-definitive outcome names a class from the closed vocabulary.
+    """
+    url = platform.api_template.replace("{value}", HANDLE)
+    canned = response(status=status, body=body, url=url)
+    detection = collector(platform.name).interpret(HANDLE, canned)
+
+    lowered = body.lower()
+    challenge = b"just a moment" in lowered or b"checking your browser" in lowered
+
+    if status == 200 and not challenge:
+        assert detection.state is FindingState.FOUND, detection.evidence
+        assert detection.verification.value == "verified"
+    elif status == 200 and challenge:
+        assert detection.state is FindingState.UNKNOWN
+        assert detection.detail["error_class"] == "status_challenge"
+    elif status in platform.absent_http_statuses:
+        assert detection.state is FindingState.NOT_FOUND, detection.evidence
+        assert platform.status_discriminator_capture in detection.evidence
+    else:
+        assert detection.state is not FindingState.FOUND
+        assert detection.state is not FindingState.NOT_FOUND
+
+    # the body is never read for content: no fixture string reaches the finding
+    assert BODY_MARKER not in detection.evidence
+    assert BODY_MARKER not in json.dumps(detection.detail, default=str)
+
+    # and the same answer twice
+    again = collector(platform.name).interpret(HANDLE, canned)
+    assert again.state is detection.state
+    assert again.evidence == detection.evidence
+
+    if not detection.is_definitive:
+        assert detection.detail["error_class"] in ERROR_CLASSES
+        assert detection.confidence is None
+    else:
+        assert detection.confidence is not None
+
+
+def test_the_status_shape_is_generated_for_every_platform_that_uses_it() -> None:
+    """A status-only platform with no generated case would be an untested shape."""
+    assert {platform.name for platform, _, _ in STATUS_CASES} == {
+        platform.name for platform in STATUS_PLATFORMS
+    }
+    assert STATUS_PLATFORMS, "no platform declares the status-only shape"

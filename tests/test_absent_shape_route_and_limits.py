@@ -12,6 +12,8 @@ no kind concept.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import dataclasses
 import json
 from pathlib import Path
@@ -20,7 +22,7 @@ from typing import Any
 import pytest
 from sqlalchemy import select
 
-from app.collectors import PLATFORMS
+from app.collectors import PLATFORMS, UsernameCollector, platform_by_name
 from app.collectors.detection import CONFIDENCE_INDICATOR, _json_leaves, interpret
 from app.collectors.registry import CollectorRegistry
 from app.core.states import FindingState, TargetKind, VerificationStatus
@@ -66,6 +68,11 @@ def test_the_capture_compared_both_answers_on_the_same_host() -> None:
     from urllib.parse import urlsplit
 
     rows = json.loads(CAPTURE.read_text())["rows"]
+    # The capture holds github's row too: it is the record of why the JSON API's 404
+    # could not be read as an absence, kept after github moved to the status shape. The
+    # comparison is over the platforms that still declare a body shape.
+    documented = {platform.name for platform in DOCUMENTED}
+    rows = [row for row in rows if row["platform"] in documented]
     assert len(rows) == len(DOCUMENTED)
     for row in rows:
         assert row["absent_account"]["status"] == 404
@@ -77,10 +84,20 @@ def test_the_capture_compared_both_answers_on_the_same_host() -> None:
 # ------------------------------------------------- what a shared shape produces
 
 
-@pytest.mark.parametrize("name", [p.name for p in DOCUMENTED if p.absent_shape_shared_with_route])
-def test_a_shared_shape_is_an_indicator_not_a_verified_absence(name: str) -> None:
+#: A platform that declares a shared absence shape. No catalog entry declares one now -
+#: GitHub was the last, and it is status-only - so the rule is exercised on a platform
+#: built from codeberg's captured 404 with the flag set. Leaving the parametrisation
+#: empty would have silently stopped covering the rule.
+SHARED = replace(
+    platform_by_name("codeberg"),
+    name="shared_absence",
+    absent_shape_shared_with_route=True,
+)
+
+
+def test_a_shared_shape_is_an_indicator_not_a_verified_absence() -> None:
     """Same body for a route 404 means the answer cannot prove an absence."""
-    detection = collector(name).interpret("alice", observed(name, "absent"))
+    detection = UsernameCollector(SHARED).interpret("alice", observed("codeberg", "absent"))
 
     assert detection.state is FindingState.NOT_FOUND
     assert detection.verification is VerificationStatus.INDICATOR

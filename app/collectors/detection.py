@@ -99,6 +99,12 @@ ERROR_CLASSES: Final[tuple[str, ...]] = (
     "unexpected_identifier",
     "unknown_platform_status",
     "unknown_detection_mode",
+    # The status-only shape (``html_status``) opens two failure modes a body shape does
+    # not have: a challenge page served with the platform's own success status, and a
+    # success status that landed somewhere other than the profile address. Both mean the
+    # status is not the platform's answer about the account, so both are UNKNOWN.
+    "status_challenge",
+    "status_redirected_away",
 )
 
 #: Bodies that mean "answer this challenge first", never "no such account".
@@ -280,8 +286,9 @@ def _absent_by_status(platform: Platform, handle: str, url: str, status: int) ->
         (
             f"{platform.name} answered HTTP {status} for '{handle}'. Its recorded capture shows "
             "an existing account answering 200 and a missing one answering this status, so the "
-            "status is read as the platform's own answer that no account is at that address. "
-            "Nothing is read from the page body. " + platform.status_discriminator_capture
+            "status is read as the platform's own answer that no account is at that address at "
+            "the time of the check. Nothing is read from the page body. "
+            + platform.status_discriminator_capture
         ),
     )
 
@@ -332,7 +339,31 @@ def _found_by_status(platform: Platform, handle: str, url: str, result: FetchRes
                 "about the account."
             ),
         )
-    return _found(platform, handle, {}, url, None)
+    # A hit with a sentence of its own. ``_found`` describes a record the platform
+    # returned and a field in it that names the handle; nothing like that was read here,
+    # so reusing its words would claim evidence this shape does not have.
+    return Detection(
+        state=FindingState.FOUND,
+        verification=VerificationStatus.VERIFIED,
+        confidence=CONFIDENCE_CONFIRMED,
+        evidence=(
+            f"{platform.name} answered HTTP 200 at the profile address for '{handle}'. Its "
+            "recorded capture shows an existing account answering 200 there and a missing one "
+            "answering a not-found status, so the status is read as the platform's own answer "
+            "that an account is at that address. Nothing was read from the page body. "
+            + platform.status_discriminator_capture
+            + " The account exists at the time of the check; that is not evidence that it "
+            "belongs to any particular person."
+        ),
+        public_url=url,
+        http_status=200,
+        detail={
+            "platform": platform.name,
+            "shape": platform.detection,
+            "status": 200,
+            "signal": "status_discriminator",
+        },
+    )
 
 
 # --------------------------------------------------------------------- absence

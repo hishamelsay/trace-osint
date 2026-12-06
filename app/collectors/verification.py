@@ -218,7 +218,9 @@ def spec_for(platform: Platform) -> VerificationSpec:
             f"platform {platform.name!r} declares an absence on an HTTP status alone "
             f"({platform.absent_http_statuses}); a bare status is what a proxy, a CDN or a wrong "
             "URL returns, so it cannot be a negative signal. Declare the media type or the body "
-            "shape the platform's absence carries, or leave the platform unable to deny."
+            "shape the platform's absence carries, or leave the platform unable to deny. Where a "
+            "recorded capture shows the status itself telling an existing account from a missing "
+            "one, declare the status-only shape (``html_status``) and the capture with it."
         )
 
     return VerificationSpec(

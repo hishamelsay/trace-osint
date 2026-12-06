@@ -25,7 +25,7 @@ from typing import Any, Iterator
 import pytest
 
 from app.collectors import PLATFORMS, platform_by_name
-from app.collectors.models import Platform
+from app.collectors.models import SUPPORTED_DETECTIONS, Platform
 from app.core.states import FindingState
 from tests.capture_fixtures import observed
 from tests.collectors_shared import collector, json_response, response
@@ -49,7 +49,16 @@ VERIFIED = (
 #: ``situation -> (expected state, canned response)``.
 SITUATIONS: dict[str, dict[str, tuple[FindingState, Any]]] = {
     "github": {
-        "existing": (FindingState.FOUND, json_response({"login": "alice", "id": 1, "type": "User"})),
+        # Status-only: the hit is the success status on the profile address, and the
+        # absence is the not-found status its capture shows discriminating.
+        "existing": (
+            FindingState.FOUND,
+            response(
+                status=200,
+                body=b"<html>a profile page</html>",
+                url="https://github.com/alice",
+            ),
+        ),
         "absence": (FindingState.NOT_FOUND, observed("github", "absent")),
         "renamed": (FindingState.UNKNOWN, json_response({"login": "alice-renamed", "id": 1})),
         "non_json": (FindingState.UNKNOWN, response(body=b"<html><body>nope</body></html>")),
@@ -312,18 +321,33 @@ def test_every_verified_platform_is_covered() -> None:
 # ------------------------------------------------------- criterion 3: github
 
 
-def test_github_records_the_account_type() -> None:
-    """A fixed-vocabulary field the platform returns is kept as structured detail."""
+def test_github_records_the_signal_and_no_record_fields() -> None:
+    """The status shape keeps the signal it read and nothing it did not.
+
+    GitHub used to be a JSON record, and this test used to pin the account type it
+    carried. Nothing is read from the page now, so a record field must not appear:
+    structured detail is what the collector actually read, not what it could have.
+    """
     detection = collector("github").interpret(
-        "alice", json_response({"login": "alice", "id": 1, "type": "Organization"})
+        "alice",
+        response(
+            status=200,
+            body=b'{"login": "alice", "id": 1, "type": "Organization"}',
+            url="https://github.com/alice",
+        ),
     )
     assert detection.state is FindingState.FOUND
-    assert detection.detail["account_type"] == "organization"
+    assert detection.detail["signal"] == "status_discriminator"
+    assert "account_type" not in detection.detail
 
 
-def test_github_match_is_case_insensitive() -> None:
-    """A case-only difference is the same login, as the platform itself treats it."""
-    detection = collector("github").interpret("Alice", json_response({"login": "alice"}))
+def test_match_is_case_insensitive_on_a_record_shape() -> None:
+    """A case-only difference is the same login, as the platform itself treats it.
+
+    Asked of a platform that compares an identifier: a status-only platform compares
+    nothing, which is the point of the shape.
+    """
+    detection = collector("codeberg").interpret("Alice", json_response({"login": "alice"}))
     assert detection.state is FindingState.FOUND
 
 
@@ -491,7 +515,8 @@ def test_reddit_is_still_disabled() -> None:
 
 
 SHAPE_CHANGES = {
-    "github": json_response({"id": 1, "name": "Alice"}),
+    # github is status-only: it has no record shape to lose.
+    "github": response(status=200, body=b'{"id": 1, "name": "Alice"}', url="https://github.com/alice"),
     "gitlab": json_response([{"id": 3, "name": "Alice"}]),
     "codeberg": json_response({"id": 2, "full_name": "Alice"}),
     "hackernews": json_response({"karma": 1}),
@@ -506,9 +531,14 @@ SHAPE_CHANGES = {
 }
 
 
-@pytest.mark.parametrize("platform", VERIFIED)
+@pytest.mark.parametrize("platform", [name for name in VERIFIED if name != "github"])
 def test_identifier_shape_change_is_unknown_and_warns(platform: str) -> None:
-    """A record that loses the identifier field is reported, never guessed at."""
+    """A record that loses the identifier field is reported, never guessed at.
+
+    GitHub is excluded because it reads no record at all; the status shape has no
+    identifier field to lose, and its own failure modes are pinned in
+    ``tests/test_html_status.py``.
+    """
     with capture_warnings() as records:
         detection = collector(platform).interpret("alice", SHAPE_CHANGES[platform])
     assert detection.state is FindingState.UNKNOWN
@@ -528,10 +558,14 @@ def test_a_known_absence_does_not_warn() -> None:
 
 def test_catalog_platforms_use_only_the_documented_detection_modes() -> None:
     """A catalog entry cannot smuggle in a shape the interpreter does not read."""
-    documented = {"json_object", "json_array", "json_null_field"}
     for platform in PLATFORMS:
-        assert platform.detection in documented
-        assert platform.identifier_field
+        assert platform.detection in SUPPORTED_DETECTIONS
+        if platform.detection == "html_status":
+            # The status shape names no identifier field, because it compares none; what
+            # it must carry instead is the capture that makes its status a signal.
+            assert platform.status_discriminator_capture, platform.name
+        else:
+            assert platform.identifier_field, platform.name
 
 
 def test_the_page_shape_cannot_be_declared_at_all() -> None:

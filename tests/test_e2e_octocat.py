@@ -149,7 +149,7 @@ async def test_every_catalog_source_is_asked_through_its_template(app, client, d
         name = by_host.get(host)
         assert name is not None, f"{url} was requested for a host no source owns"
         assert url == expected_url(name), f"{name} was asked at {url}"
-    assert "https://api.github.com/users/octocat" in recorder.urls
+    assert "https://github.com/octocat" in recorder.urls
 
     # And no platform was asked at its base URL, which is the exact shape of the defect.
     base_urls = {platform.base_url for platform in PLATFORMS}
