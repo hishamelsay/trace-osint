@@ -111,11 +111,26 @@
     conn("closed", t("finished_note"));
   }
 
-  function reread(thenEnd) {
+  function reread(thenEnd, thenSettle) {
     fetch(base + "/progress", { headers: { "Accept": "application/json" } })
       .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-      .then(function (p) { render(p); if (thenEnd) { ended(p); } })
-      .catch(function () { conn("lost", t("lost")); });
+      .then(function (p) { render(p); if (thenEnd) { ended(p); } if (thenSettle) { thenSettle(); } })
+      .catch(function () { conn("lost", t("lost")); if (thenSettle) { thenSettle(); } });
+  }
+
+  // One last read of this page, once. The per-check rows and the breach panel are rendered
+  // by the server only after the run has ended, and the stream carries counters, not rows.
+  // It replaces the screen's contents in place and stops there: no reload, so the page
+  // does not flash, lose its scroll position or start over, and nothing runs afterwards.
+  function settle() {
+    fetch(window.location.href, { headers: { "Accept": "text/html" }, cache: "no-store" })
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+      .then(function (html) {
+        var fresh = new DOMParser().parseFromString(html, "text/html").getElementById("live");
+        var here = el("live");
+        if (fresh && here) { here.innerHTML = fresh.innerHTML; }
+      })
+      .catch(function () { /* the numbers already on screen are the stored ones */ });
   }
 
   var es = new EventSource(base + "/events");
@@ -130,8 +145,11 @@
   es.addEventListener("done", function (ev) {
     lastEvent = Date.now();
     try { render(JSON.parse(ev.data)); } catch (e) { /* fall through to the re-read */ }
-    es.close(); reread(true);
-    setTimeout(function () { if (el("tasks")) { window.location.reload(); } }, 1500);
+    es.close();
+    // The run is over: the stream is closed, the staleness timer stops, and nothing else is
+    // scheduled. The page settles once and stays as it is.
+    clearInterval(staleTimer);
+    reread(true, settle);
   });
   es.onerror = function () {
     if (finished) { return; }
@@ -141,7 +159,7 @@
     else { conn("lost", t("lost")); }
     reread(false);
   };
-  setInterval(function () {
+  var staleTimer = setInterval(function () {
     if (!finished && Date.now() - lastEvent > STALE_MS) {
       conn("lost", t("stale", { s: Math.round((Date.now() - lastEvent) / 1000) }));
     }

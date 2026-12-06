@@ -223,3 +223,41 @@ async def test_the_english_live_page_carries_the_english_forms(
     payload = i18n_of(response.text)
     assert payload["check_forms"] == ["check", "checks"]
     assert "out of {total_phrase}" in payload["ended_complete"]
+
+
+# ------------------------------------------------------------------ a finished run stops
+
+
+def _handler(name: str) -> str:
+    match = re.search(r'es\.addEventListener\("%s".*?\n  \}\);' % name, SCRIPT, re.S)
+    assert match is not None, f"live.js has no {name} handler"
+    return match.group(0)
+
+
+def test_a_finished_run_stops_instead_of_reloading_itself() -> None:
+    """The page used to reload itself every 1.5 s after done, forever.
+
+    The stream replays snapshot and done for a run that has ended, the handler scheduled
+    a reload, and the reloaded page did the same. The handler now closes the stream,
+    stops the staleness timer and schedules nothing.
+    """
+    done = _handler("done")
+    assert "es.close()" in done
+    assert "clearInterval(staleTimer)" in done
+    assert "setTimeout" not in done
+    assert "reload" not in done
+    # Nothing in this script may reload the document or defer work to a later tick.
+    assert "location.reload" not in SCRIPT
+    assert "setTimeout" not in SCRIPT
+
+
+def test_the_last_read_of_the_page_happens_once_and_not_on_a_timer() -> None:
+    """The rows and the breach panel are server-rendered after the run; one fetch brings them in."""
+    match = re.search(r"function settle\(\).*?\n  \}", SCRIPT, re.S)
+    assert match is not None, "live.js has no settle step"
+    body = match.group(0)
+    assert body.count("fetch(") == 1
+    assert "setInterval" not in body and "setTimeout" not in body
+    # It reads this page, and it replaces the screen in place rather than navigating.
+    assert "window.location.href" in body
+    assert 'getElementById("live")' in body
