@@ -36,7 +36,7 @@
 
         {% if sources %}
         <details class="plats" id="plats">
-          <summary>{{ S['home_platforms_sel_html'].format(count=S['home_all_n'].format(n=sources|length))|safe }}</summary>
+          <summary>{{ S['home_platforms_sel_html'].format(count=S['home_all_n'].format(n=sources|length), asked=catalog.username_contactable)|safe }}</summary>
           <div class="bar"><a href="#" id="plats-all">{{ S['home_select_all'] }}</a><a href="#" id="plats-none">{{ S['home_select_none'] }}</a></div>
           <div class="pl">
             {% for cat, items in sources|groupby('category') %}

@@ -266,7 +266,7 @@ STRINGS = {
     "home_kind_note_html": '<b>خد بالك:</b> مفيش منصّة مقبولة تقدر تفحص النوع ده من المعرّفات، فمش هينفع يتفحص.',
     "home_select_all": 'اختار الكل',
     "home_select_none": 'شيل الكل',
-    "home_platforms_sel_html": 'المنصّات: <span id="plats-count">{count}</span> مختارة',
+    "home_platforms_sel_html": 'المنصّات: <span id="plats-count">{count}</span> مصدر مختار، منها {asked} بيجاوبوا على يوزرنيم',
     "home_sample_link": 'شوف تقرير كامل',
     "home_sample_hint": '- تقرير جاهز على اسم مستخدم وهمي، فيه قسم "لم يُفحص" وسجل الإجراءات وملف PDF.',
     "home_step1_t": 'الخطة',

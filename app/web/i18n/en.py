@@ -89,7 +89,10 @@ STRINGS = {
     "home_start": "Start scan",
     "home_consent_html": "This is <b>my own</b> account, or the owner <b>agreed</b> to this check.",
     "home_operator_label": "Your name (optional, self-declared, not authenticated)",
-    "home_platforms_sel_html": "Platforms: <span id=\"plats-count\">{count}</span> selected",
+    # The picker lists every enabled source; a username run asks the ones that answer a
+    # handle. Two real numbers, so the line names both instead of leaving them to
+    # contradict each other.
+    "home_platforms_sel_html": "Platforms: <span id=\"plats-count\">{count}</span> sources selected, {asked} of them answer a username",
     "home_all_n": "all {n}", "home_n_of": "{n} of {total}",
     "home_select_all": "Select all", "home_select_none": "Select none",
     "home_kind_note_html": "<b>Heads up:</b> no admitted platform can check this kind of identifier, so it cannot be scanned. Email is not checkable today. Try a username.",
