@@ -497,3 +497,14 @@ end.
 The deployed container image is `python:3.12-slim` and the Render service sets
 `PYTHON_VERSION` explicitly, so the live site runs 3.12 while the project floor stays
 3.11.
+
+## What the numbers mean
+
+The 88 platforms the statistics page reports are a written census, not the output of a
+live scan: every row of `docs/collectors/EXCLUSIONS.md` was examined by hand and
+recorded, and `phase3-evidence/exclusions.json` is generated from that table.
+
+What a run can contact today, counted from the catalog objects rather than typed here:
+14 username platforms with 13 enabled; 1 of 2 email lookups enabled (Gravatar on, Have I
+Been Pwned off pending a paid API key); 0 of 1 phone lookups enabled (Twilio Lookup off).
+The home page prints the same four numbers from the same code.
