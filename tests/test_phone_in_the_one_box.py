@@ -95,3 +95,26 @@ async def test_a_number_that_cannot_be_parsed_says_so(client: AsyncClient) -> No
     assert response.status_code == 422, response.text
     message = json.dumps(response.json(), ensure_ascii=False).lower()
     assert "phone number" in message
+
+
+async def test_the_phone_panel_names_the_line_type_in_the_page_language(client: AsyncClient) -> None:
+    """``type: 1`` was the raw libphonenumber enum; the panel says the word, in both editions.
+
+    The English word reached the Arabic page too, which put "mobile" inside an Arabic
+    row. The panel now carries a catalogue key for the line type, so each edition says
+    the word it has for it and neither prints the number the library returns.
+    """
+    response = await client.post(
+        "/api/investigations",
+        json={"targets": [{"kind": "phone", "value": "01022766042"}], "label": "phone panel"},
+    )
+    assert response.status_code == 201, response.text
+    investigation_id = response.json()["id"]
+
+    for language, word, wrong in (("en", "mobile", "موبايل"), ("ar", "موبايل", "mobile")):
+        page = await client.get(f"/investigations/{investigation_id}", params={"lang": language})
+        assert page.status_code == 200, page.text
+        assert word in page.text, f"the {language} page does not name the line type"
+        assert f">{wrong}<" not in page.text, f"the {language} page uses the other edition's word"
+    # The library's own value is a number, and a number is not a line type.
+    assert ">1<" not in page.text
