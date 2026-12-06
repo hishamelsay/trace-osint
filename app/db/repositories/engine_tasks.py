@@ -17,7 +17,8 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import utcnow
-from app.db.models import EngineTask, Source, Target
+from app.core.states import InvestigationStatus
+from app.db.models import EngineTask, Investigation, Source, Target
 from app.engine.models import TaskStatus
 
 #: The columns the unique constraint covers; a duplicate insert is ignored.
@@ -102,9 +103,13 @@ class EngineTaskRepository:
         """Per investigation, the pairs whose row was written and never started.
 
         A row with no ``started_at`` is a pair the plan queued and nothing was ever
-        sent for: not an absence and not a failure, a question that was never put. Only
-        a row that ended cancelled or interrupted can mean that, so a run still in
-        flight contributes nothing here and its queued pairs are not counted as skipped.
+        sent for: not an absence and not a failure, a question that was never put. Two
+        conditions keep this to the pairs a reader can find on the run's own page: the
+        row ended cancelled or interrupted, and its run stopped - cancelled or failed.
+        A run still in flight is not skipped while it works, and a completed run's
+        leftovers are not counted here, because its page does not show them as
+        cancelled and a page that disagrees with the run it counts is worse than no
+        number at all.
         """
         rows = await self._session.execute(
             select(EngineTask.investigation_id, func.count())
@@ -113,6 +118,13 @@ class EngineTaskRepository:
                     [TaskStatus.CANCELLED.value, TaskStatus.INTERRUPTED.value]
                 ),
                 EngineTask.started_at.is_(None),
+                EngineTask.investigation_id.in_(
+                    select(Investigation.id).where(
+                        Investigation.status.in_(
+                            [InvestigationStatus.CANCELLED.value, InvestigationStatus.FAILED.value]
+                        )
+                    )
+                ),
             )
             .group_by(EngineTask.investigation_id)
         )

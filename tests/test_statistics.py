@@ -356,3 +356,60 @@ async def test_a_stopped_run_puts_its_never_sent_pairs_in_skipped(
     assert "Skipped counts the pairs a plan left out" in page
     # the never-sent pairs are not findings: no outcome bar is drawn for them
     assert '<td class="mono">0</td>' in page
+
+
+async def test_a_completed_runs_leftover_rows_are_not_counted_as_skipped(
+    client: AsyncClient, db: Database
+) -> None:
+    """Only a run that stopped contributes its never-sent pairs.
+
+    A completed run can leave rows behind that were never started - a re-run's
+    leftovers, a row whose task was dropped - and its own page does not show them as
+    cancelled. Counting them here would make this page disagree with the run it is
+    counting, so the count is limited to rows whose run actually stopped.
+    """
+    from app.audit import record_run_started
+    from app.db.repositories.engine_tasks import EngineTaskRepository
+
+    async with db.transaction() as session:
+        investigations = InvestigationRepository(session)
+        investigation = await investigations.create(
+            [TargetSpec(kind=TargetKind.USERNAME, value="example-user-0003")]
+        )
+        sources = SourceRepository(session)
+        pairs = []
+        for name in ("github", "gitlab", "codeberg"):
+            source = await sources.get_or_create(
+                name, category="code", base_url=f"https://{name}.test"
+            )
+            pairs.append(
+                {
+                    "investigation_id": investigation.id,
+                    "target_id": investigation.targets[0].id,
+                    "source_id": source.id,
+                    "status": "pending",
+                    "attempts": 0,
+                }
+            )
+        tasks = EngineTaskRepository(session)
+        await tasks.insert_pending(investigation.id, pairs)
+        await tasks.cancel_unfinished(investigation.id)
+        await investigations.set_status(investigation.id, InvestigationStatus.COMPLETED)
+        await record_run_started(
+            AuditRepository(session),
+            investigation_id=investigation.id,
+            total_tasks=len(pairs),
+            skipped_pairs=1,
+        )
+
+    assert await _never_started_for(db, investigation.id) == 0
+    page = (await client.get("/statistics")).text
+    # the plan's one left-out pair is still counted; the three unstarted rows are not
+    assert '<td class="mono">1</td>' in page
+
+
+async def _never_started_for(db: Database, investigation_id: str) -> int:
+    from app.db.repositories.engine_tasks import EngineTaskRepository
+
+    async with db.transaction() as session:
+        return (await EngineTaskRepository(session).never_started_counts()).get(investigation_id, 0)
