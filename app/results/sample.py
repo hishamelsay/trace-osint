@@ -284,7 +284,9 @@ def sample_investigation() -> dict[str, Any]:
         "created_at": SAMPLE_CREATED_AT,
         "updated_at": SAMPLE_ENDED_AT,
         "targets": [dict(_TARGET)],
-        "selected_sources": list(_PLAN["sources"]),
+        # A run that restricted nothing records no selection. Naming the nine platforms
+        # here made the report claim the run did not request the nine it had just checked.
+        "selected_sources": None,
         "findings": findings,
     }
 

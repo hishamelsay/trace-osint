@@ -132,7 +132,7 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
   {% else %}{{ S['none_inline'] }}{% endif %}</p>
 {% if view.not_checked.phone_note %}<p class="hint">{{ S['doc_nc_phone_note'] }}</p>{% endif %}
 <p><b>{{ S['doc_nc_skipped'] }}.</b> {% if not view.not_checked.plan_available %}<span class="warn">{{ S['doc_nc_plan_missing'] }}</span>{% else %}<span class="mono">{{ view.not_checked.skipped_phrase }}</span> {{ S['doc_nc_skipped_note'] }}{% if view.not_checked.skipped_sources %} {{ S['doc_nc_skipped_names_intro'] }} {% for item in view.not_checked.skipped_sources %}<span class="mono ltr">{{ item.source }}</span>{{ S['doc_nc_skipped_after'].format(kind=S['kind_' ~ item.kind]) }}{{ S['doc_nc_skipped_join'] if not loop.last }}{% endfor %}.{% endif %}{% endif %}</p>
-<p><b>{{ S['doc_nc_unselected'] }}.</b> {% if view.not_checked.unselected is none %}{{ S['none'] }}{% else %}<span class="mono ltr">{{ view.not_checked.unselected|join(', ') }}</span>{% endif %}</p>
+<p><b>{{ S['doc_nc_unselected'] }}.</b> {% if not view.not_checked.selection_recorded %}{{ S['doc_nc_selection_missing'] }}{% else %}<span class="mono ltr">{{ view.not_checked.unselected|join(', ') }}</span>{% endif %}</p>
 <p class="hint">{{ S['doc_not_checked_line'].format(skipped_phrase=view.not_checked.skipped_phrase, notasked_phrase=view.not_checked.notasked_phrase) }}</p>
 
 <h2 style="margin-top:44px">{{ S['action_log'] }}</h2>

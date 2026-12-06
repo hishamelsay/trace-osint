@@ -455,8 +455,8 @@ def build_pdf(
     else:
         out.append(Paragraph(_escape(strings["doc_nc_plan_missing"]), small))
     out.append(Paragraph(_escape(strings["doc_nc_unselected"]) + ":", small))
-    if not_checked["unselected"] is None:
-        out.append(Paragraph(_escape(strings["none_inline"]), small))
+    if not not_checked["selection_recorded"]:
+        out.append(Paragraph(_escape(strings["doc_nc_selection_missing"]), small))
     else:
         out.append(Paragraph(_escape(", ".join(not_checked["unselected"])), latin_mono))
 

@@ -455,6 +455,7 @@ def build_view(
                 lang, "identifier", int(body["not_checked"]["not_asked_targets"])
             ),
             "phone_note": bool(phone_only),
+            "selection_recorded": investigation.get("selected_sources") is not None,
             "unselected": (
                 list(investigation.get("selected_sources"))
                 if investigation.get("selected_sources") is not None

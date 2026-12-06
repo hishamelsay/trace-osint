@@ -109,7 +109,8 @@ STRINGS = {
     "doc_nc_skipped_join": "؛ ",
     "doc_nc_skipped_names_intro": "استُبعدت للسبب نفسه:",
     "doc_nc_plan_missing": "سجلّ الخطة غير متاح، فلا يمكن سرد هذه البنود.",
-    "doc_nc_unselected": "منصّات لم يطلبها هذا الفحص",
+    "doc_nc_unselected": "المنصّات التي طلبها هذا الفحص",
+    "doc_nc_selection_missing": "لم يسجّل هذا الفحص المنصّات التي طلبها.",
     "doc_not_checked_line": "استُبعد من الخطة {skipped} زوجًا و{notasked} معرّفًا. وكل ما استُبعد لم يُرسل، فليس له صفّ في هذا التقرير، وليس «لم يُوجد».",
 
     # ---- the action log

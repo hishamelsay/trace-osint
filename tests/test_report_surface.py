@@ -665,3 +665,25 @@ def test_the_arabic_section_heading_puts_the_number_before_the_noun() -> None:
 
     english = document.build_html(body, sha256="a", lang="en").decode()
     assert "Profiles found <span class=\"mono\">3</span>" in english
+
+
+def test_the_sample_never_lists_a_platform_it_also_checked() -> None:
+    """The sample said it did not request the nine platforms whose results filled page 1."""
+    body = _sample()
+    view = build_view(body, missing=catalogue("en")["missing"], strings=catalogue("en")["strings"])
+    checked = {row["platform"] for group in view["groups"] for row in group["rows"]}
+    requested = set(view["not_checked"]["unselected"] or [])
+    assert checked & requested == set()
+
+    html = document.build_html(body, sha256="a", lang="en").decode()
+    assert "did not record which platforms it requested" in html
+
+
+def test_a_recorded_selection_is_printed_as_the_platforms_it_requested() -> None:
+    """When a run does record a selection, the section names it and says so."""
+    body = _sample()
+    body["investigation"]["selected_sources"] = ["github", "gitlab"]
+    html = document.build_html(body, sha256="a", lang="en").decode()
+    assert "github, gitlab" in html
+    text = _pdf_text(build_pdf(body, catalogue("en"), sha256=sha256_hex(canonical_json(body))))
+    assert "github, gitlab" in text
