@@ -195,10 +195,12 @@ async def get_investigation(
     summary="Start an investigation run",
     description=(
         "Queues the investigation in the engine and returns its initial progress. "
-        "Each target is checked against each registered source. A second call while "
-        "the run is active returns 409; creating an investigation never starts one."
+        "Each target is checked against each registered source. Calling it again while "
+        "the run is active returns that run's progress and starts nothing: a caller that "
+        "posts here after a route that already started the run cannot make it run twice. "
+        "Creating an investigation never starts one."
     ),
-    responses={404: {"description": "No investigation with that id"}, 409: {"description": "Already running"}},
+    responses={404: {"description": "No investigation with that id"}},
 )
 async def run_investigation(
     investigation_id: str, engine: EngineDep, audit: AuditRepoDep
@@ -209,7 +211,10 @@ async def run_investigation(
     except InvestigationNotFound:
         raise NotFoundError("investigation", investigation_id) from None
     except InvestigationAlreadyRunning:
-        raise ConflictError("this investigation is already running") from None
+        # Idempotent, not a conflict: the run the caller asked for is the run already
+        # going, so its progress is the honest answer. Refusing would make a client that
+        # posts both calls fail on the second one for no reason.
+        return ProgressOut.from_snapshot(await engine.progress(investigation_id))
     except EngineShutdown:
         raise ConflictError("the engine is shutting down and accepts no new runs") from None
     # The run's own start entry is written by the engine, in the same transaction as

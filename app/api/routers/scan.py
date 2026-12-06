@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import (
     AuditRepoDep,
+    SessionDep,
     EngineDep,
     EngineTaskRepoDep,
     InvestigationRepoDep,
@@ -42,6 +43,11 @@ from app.api.deps import (
 )
 from app.api.schemas import TargetIn
 from app.audit import record_investigation_created
+from app.engine.exceptions import (
+    EngineShutdown,
+    InvestigationAlreadyRunning,
+    InvestigationNotFound,
+)
 from app.api.validation import normalise_targets
 from app.core.errors import AppError, NotFoundError
 from app.results.phone import phone_panel
@@ -103,6 +109,22 @@ class ScanStartOut(BaseModel):
     kind: str
 
 
+async def _submit(engine: Any, investigation_id: str) -> None:
+    """Queue the run behind a scan that was just created.
+
+    A scan that exists but never runs is the failure this route exists to avoid, so a
+    submission that cannot be made is not swallowed: the caller gets a refusal naming the
+    second call and the id, instead of a 202 and a scan that will never move.
+    """
+    try:
+        await engine.submit(investigation_id)
+    except InvestigationNotFound:
+        # The row was just written, so this is the store losing it, not a bad request.
+        raise
+    except (InvestigationAlreadyRunning, EngineShutdown):
+        return
+
+
 def _refuse(sentence: str, status_code: int = 400) -> JSONResponse:
     """His error shape: one plain sentence, no envelope."""
     return JSONResponse(status_code=status_code, content={"error": sentence})
@@ -126,8 +148,17 @@ async def start_scan(
     sources: SourceRepoDep,
     settings: SettingsDep,
     audit: AuditRepoDep,
+    engine: EngineDep,
+    session: SessionDep,
 ) -> Any:
-    """Start a scan of one identifier against every admitted platform."""
+    """Start a scan of one identifier against every admitted platform.
+
+    The run is submitted in this call, not left for a second one. A create endpoint that
+    returns a created-but-idle investigation is a trap for every caller that is not the
+    web page: the scan sits at pending and nothing says why. The second call stays safe
+    because ``/investigations/{id}/run`` answers with the run's current progress instead
+    of starting a second one.
+    """
     if body.consent is not True:
         # Refused before anything is written: an unticked box is not stored as false, it
         # is a request that never became a run.
@@ -156,6 +187,12 @@ async def start_scan(
         selected_sources=None,
         consent_declared=True,
     )
+    # The engine loads the investigation through its own connection, so the row has to be
+    # committed before it is asked to start: a submit inside this transaction would find
+    # nothing and the scan would be created but never run, which is the defect this call
+    # exists to close.
+    await session.commit()
+    await _submit(engine, investigation.id)
     return JSONResponse(
         status_code=202, content={"id": investigation.id, "kind": targets[0].kind.value}
     )

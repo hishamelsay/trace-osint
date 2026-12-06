@@ -310,7 +310,7 @@ async def test_the_progress_endpoint_serves_an_unstarted_investigation(
     assert unknown_run.status_code == 404
 
 
-async def test_the_run_endpoint_reports_a_conflict_while_running(env: SimpleNamespace) -> None:
+async def test_the_run_endpoint_is_idempotent_while_running(env: SimpleNamespace) -> None:
     engine = await make_engine(env, [source(env, "/hold")])
     application = create_app(env.settings)
     try:
@@ -328,9 +328,42 @@ async def test_the_run_endpoint_reports_a_conflict_while_running(env: SimpleName
 
     assert accepted.status_code == 202
     assert accepted.json()["total_tasks"] == 1
-    assert conflict.status_code == 409
+    # A second call is not a conflict: it answers with the run already going, so a client
+    # that posts both calls cannot start the work twice or fail on the second.
+    assert conflict.status_code == 202
+    assert conflict.json()["total_tasks"] == 1
     assert cancelled.status_code == 200
     assert cancelled.json()["status"] == "cancelled"
+
+
+async def test_a_scan_posted_to_the_adapter_alone_finishes(env: SimpleNamespace) -> None:
+    """One call to the frontend's create route is enough: the run starts and completes.
+
+    This is the shape a caller that is not the web page uses. Before the route submitted
+    the run, this scan stayed at pending with no task rows and nothing said why.
+    """
+    engine = await make_engine(env, [source(env, "/ok")])
+    application = create_app(env.settings)
+    try:
+        async with application.router.lifespan_context(application):
+            application.state.engine = engine
+            transport = ASGITransport(app=application)
+            async with AsyncClient(transport=transport, base_url="http://trace.test") as client:
+                started = await client.post(
+                    "/api/scan", json={"target": "octocat", "consent": True}
+                )
+                assert started.status_code == 202, started.text
+                scan_id = started.json()["id"]
+                await engine.wait(scan_id, timeout=5)
+                finished = await client.get("/api/scan/%s" % scan_id)
+    finally:
+        await engine.shutdown()
+
+    assert finished.status_code == 200, finished.text
+    body = finished.json()
+    assert body["state"] == "done"
+    assert body["total"] == 1
+    assert body["done"] == 1
 
 
 async def test_the_events_endpoint_streams_real_progress(env: SimpleNamespace) -> None:
