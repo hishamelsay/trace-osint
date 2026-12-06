@@ -39,8 +39,8 @@ from app.api.schemas import AuditEntryOut, InvestigationDetailOut, Investigation
 from app.collectors import exclusions
 from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
-from app.collectors.registry import CollectorRegistry
-from app.collectors.selfcheck import health_from_fixtures, health_from_payload
+from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
+from app.collectors.selfcheck import health_from_fixtures, health_from_payload, verdict_map
 from app.collectors.selfcheck_service import refresh_if_uncovered, resolve_stored_report
 from app.core.states import TargetKind
 from app.db.schema_head import SCHEMA_HEAD
@@ -103,7 +103,7 @@ def _not_found(request: Request) -> HTMLResponse:
     return _render(request, "404.html", status_code=404, nav="")
 
 
-def _catalog(sources: list[Any]) -> dict[str, int]:
+def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
     """The numbers the home page prints, read from the committed exclusion table.
 
     All four come from ``phase3-evidence/exclusions.json``, which
@@ -113,6 +113,9 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
     where the evidence says 12.
     """
     examined = exclusions.counts()
+    username_platforms = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
+    verdicts = verdict_map(settings.selfcheck_report_path) if settings is not None else {}
+    verified_names = {name.strip().lower() for name, verdict in verdicts.items() if verdict == "verified"}
     return {
         "admitted": examined["admitted"],
         "qualified": examined["qualified"],
@@ -123,8 +126,19 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
         # typed into a sentence: how many username platforms exist, how many are enabled,
         # and how many lookups each of the other two kinds has. A sentence that prints a
         # hard-coded 14 is a number nothing checks.
-        "username_catalog": len(PLATFORMS),
-        "username_enabled": sum(1 for platform in PLATFORMS if platform.enabled_by_default),
+        # The imported catalog is part of what the site can contact, so it is part of
+        # the count. Counting ``PLATFORMS`` alone said 14 while the engine held 329
+        # username platforms, and a page that undercounts its own catalog is the same
+        # kind of wrong number as one that overcounts. A platform counts as enabled
+        # when it ships enabled or when the last self-check verified it: the imported
+        # definitions cannot enable themselves, so that report is the only thing that
+        # can turn one on.
+        "username_catalog": len(username_platforms),
+        "username_enabled": sum(
+            1
+            for platform in username_platforms
+            if platform.enabled_by_default or platform.name.lower() in verified_names
+        ),
         "email_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "email" in platform.target_kinds),
         "email_enabled": sum(
             1
@@ -234,7 +248,7 @@ async def home_page(
         request,
         "home.html",
         nav="home",
-        catalog=_catalog(source_rows),
+        catalog=_catalog(source_rows, settings),
         catalog_health=health,
         sources=[
             {"name": source.name, "category": source.category}

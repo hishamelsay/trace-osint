@@ -66,9 +66,9 @@ STRINGS = {
     "no_explanation": "No confidence explanation was returned for this result.",
     "observed_n": "Observed {n} times across runs.",
     # same three reasons, sentence case, for the printed report's table cell
-    "doc_cnc_rate_limited": "The platform refused: too many requests.",
-    "doc_cnc_error": "The request failed.",
-    "doc_cnc_unknown": "The answer was ambiguous.",
+    "doc_cnc_rate_limited": "The platform refused the request as too many. It never answered, so nothing is concluded about this account.",
+    "doc_cnc_error": "The request failed before the platform answered. Nothing is concluded about this account.",
+    "doc_cnc_unknown": "The platform answered, but not in a way that tells an existing account from a missing one. Nothing is concluded either way.",
     "cnc_row_why": "Could not check: {reason}. This says nothing about whether the account exists.",
     "none": "None.",
 

@@ -1,0 +1,66 @@
+"""The home page counts the catalog it can actually contact.
+
+The counter used to read ``PLATFORMS``, the fourteen built-in username platforms, while
+the engine held the imported definitions too. A page that undercounts its own catalog is
+the same kind of wrong number as one that overcounts it, so the count is taken from the
+catalog objects and the enabled number from the last self-check as well as from what ships
+enabled.
+"""
+
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+from app.collectors.registry import ALL_PLATFORMS
+from app.web.pages import _catalog
+
+USERNAME = [platform for platform in ALL_PLATFORMS if "username" in platform.target_kinds]
+
+
+def _report(tmp_path, verdicts: dict[str, str]):
+    path = tmp_path / "selfcheck.json"
+    path.write_text(
+        json.dumps(
+            {
+                "health": {},
+                "platforms": [
+                    {"platform": name, "verdict": verdict} for name, verdict in verdicts.items()
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return SimpleNamespace(selfcheck_report_path=str(path))
+
+
+def test_the_catalog_count_is_the_whole_catalog_not_the_built_ins(tmp_path):
+    catalog = _catalog([], _report(tmp_path, {}))
+    assert catalog["username_catalog"] == len(USERNAME)
+    assert catalog["username_catalog"] >= 14
+
+
+def test_a_verified_platform_is_counted_as_enabled(tmp_path):
+    shipped = sum(1 for platform in USERNAME if platform.enabled_by_default)
+    imported = next(platform for platform in USERNAME if not platform.enabled_by_default)
+
+    without = _catalog([], _report(tmp_path, {}))
+    assert without["username_enabled"] == shipped
+
+    with_one = _catalog([], _report(tmp_path, {imported.name: "verified"}))
+    assert with_one["username_enabled"] == shipped + 1
+
+
+def test_a_platform_the_check_rejected_is_not_counted_as_enabled(tmp_path):
+    shipped = sum(1 for platform in USERNAME if platform.enabled_by_default)
+    imported = next(platform for platform in USERNAME if not platform.enabled_by_default)
+    for verdict in ("failed", "blocked", "no_fixture"):
+        catalog = _catalog([], _report(tmp_path, {imported.name: verdict}))
+        assert catalog["username_enabled"] == shipped
+
+
+def test_without_a_report_the_page_still_counts_what_ships_enabled():
+    catalog = _catalog([], None)
+    assert catalog["username_enabled"] == sum(
+        1 for platform in USERNAME if platform.enabled_by_default
+    )
