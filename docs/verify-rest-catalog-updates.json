@@ -1,0 +1,2247 @@
+{
+  "_comment": "Per-platform values to merge into docs/catalog-all.json entries for the platforms verified on 2026-12-06.",
+  "platforms": [
+    {
+      "platform": "akniga",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 64714,
+        "exists_digest": "88f47cab941d302a",
+        "absent_handle": "noonewouldeverusethis",
+        "absent_status": 404,
+        "absent_bytes": 64834,
+        "absent_digest": "d1fea95658d1744b",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "anaconda",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: conda-forge answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "conda-forge",
+        "exists_status": 200,
+        "exists_bytes": 273,
+        "exists_digest": "205bf67ae6b99b2f",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 404,
+        "absent_bytes": 54,
+        "absent_digest": "b814f9679ca63bbd",
+        "robots_verdict": true,
+        "robots_status": 404
+      }
+    },
+    {
+      "platform": "arxiv",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: 0000-0002-9322-3515 answered 200 and 9999-9999-9999-9999 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "0000-0002-9322-3515",
+        "exists_status": 200,
+        "exists_bytes": 333006,
+        "exists_digest": "fb1dab15ce995da5",
+        "absent_handle": "9999-9999-9999-9999",
+        "absent_status": 404,
+        "absent_bytes": 5412,
+        "absent_digest": "d08e0887d1e65beb",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "ask different",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: bmike answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "bmike",
+        "exists_status": 200,
+        "exists_bytes": 679,
+        "exists_digest": "6aae459c0b36bc9b",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "807d8d3ff79cb00d",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "ask ubuntu",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Rinzwind answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Rinzwind",
+        "exists_status": 200,
+        "exists_bytes": 759,
+        "exists_digest": "498e2eb88db89ab6",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "a8e20985c9e3b2e8",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "bit.ly",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "john",
+        "exists_status": 200,
+        "exists_bytes": 9700,
+        "exists_digest": "b54f27a718632df6",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 6075,
+        "absent_digest": "68e1a9a31d7db07c",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "bitbucket",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: atlassian answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "atlassian",
+        "exists_status": 200,
+        "exists_bytes": 1148,
+        "exists_digest": "a1ef36cb4694d144",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 404,
+        "absent_bytes": 93,
+        "absent_digest": "be9b1c7b8532eef6",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "blogspot",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: kaikore answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "kaikore",
+        "exists_status": 200,
+        "exists_bytes": 384563,
+        "exists_digest": "a1d6bf2cad086225",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 2718,
+        "absent_digest": "14eaf6c452b2c2bb",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "buzzfeed",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: janelytvynenko answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "janelytvynenko",
+        "exists_status": 200,
+        "exists_bytes": 575941,
+        "exists_digest": "d61a5ec341769ac1",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 12927,
+        "absent_digest": "32bcd949439fb2ba",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "carrd.co",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: liam answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "liam",
+        "exists_status": 200,
+        "exists_bytes": 11869,
+        "exists_digest": "07b322a6a4f45457",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 637,
+        "absent_digest": "219e5ae2778f7c3e",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "cgtrader",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 403069,
+        "exists_digest": "6d5e508f3be5d1b7",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1311085,
+        "absent_digest": "201e8a00bed850a9",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "chamsko",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "test",
+        "exists_status": 200,
+        "exists_bytes": 17766,
+        "exists_digest": "7800fe4937d0eeef",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 71146,
+        "absent_digest": "1cb870591a9534e0",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "cheezburger",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: BarMorHazut answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "BarMorHazut",
+        "exists_status": 200,
+        "exists_bytes": 143324,
+        "exists_digest": "171fc317a818e3b5",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 109258,
+        "absent_digest": "8497a2d00de25c85",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "chemistry",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ron answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "ron",
+        "exists_status": 200,
+        "exists_bytes": 17717,
+        "exists_digest": "a42292c10f58b3ea",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "7be338e0cc91861a",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "chomikuj.pl",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "test",
+        "exists_status": 200,
+        "exists_bytes": 58020,
+        "exists_digest": "661b64f072a3465d",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 21259,
+        "absent_digest": "a1cce8982565ebf5",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "coda",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: huizer answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "huizer",
+        "exists_status": 200,
+        "exists_bytes": 580879,
+        "exists_digest": "aa28d814b27af6d5",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 30071,
+        "absent_digest": "2dc73d40ced0db65",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "codeforces",
+      "absent_http_statuses": [
+        400
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: tourist answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 400, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "tourist",
+        "exists_status": 200,
+        "exists_bytes": 508,
+        "exists_digest": "603cfb29433be9d2",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 400,
+        "absent_bytes": 86,
+        "absent_digest": "c62f7bf28388d3e6",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "coderwall",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "john",
+        "exists_status": 200,
+        "exists_bytes": 20650,
+        "exists_digest": "58c65b0bdb1ff7a9",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 16567,
+        "absent_digest": "631ca7b768960cb9",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "codewars",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: example answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "example",
+        "exists_status": 200,
+        "exists_bytes": 30241,
+        "exists_digest": "df59af790c121abd",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 25817,
+        "absent_digest": "517b1b39882669b3",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "couchsurfing",
+      "absent_http_statuses": [
+        410
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 410, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 624686,
+        "exists_digest": "3274d2346dba34b3",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 410,
+        "absent_bytes": 4,
+        "absent_digest": "55f6a88dc02579e8",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "crates.io",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: dtolnay answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "dtolnay",
+        "exists_status": 200,
+        "exists_bytes": 225,
+        "exists_digest": "091e3184e8142ea9",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 404,
+        "absent_bytes": 35,
+        "absent_digest": "41433e85085c2bc2",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "crevado",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "john",
+        "exists_status": 200,
+        "exists_bytes": 17679,
+        "exists_digest": "49ed7d9efa7f0761",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 9453,
+        "absent_digest": "c3b257953eb2512d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "crowdin",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: erga answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "erga",
+        "exists_status": 200,
+        "exists_bytes": 128958,
+        "exists_digest": "fc72bb55fc7b55c6",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 90526,
+        "absent_digest": "e8a92304593b2027",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "dating.ru",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "john",
+        "exists_status": 200,
+        "exists_bytes": 24211,
+        "exists_digest": "543cadeefb24be34",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 394,
+        "absent_digest": "2280d4247dbdee86",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "dcinside",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: anrbrb answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "anrbrb",
+        "exists_status": 200,
+        "exists_bytes": 21625,
+        "exists_digest": "6959fb7b92de0b8f",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1130,
+        "absent_digest": "16ce845440c38f49",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "deviantart",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: rattybike answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "rattybike",
+        "exists_status": 200,
+        "exists_bytes": 1616216,
+        "exists_digest": "879e3d2141cbb360",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 31852,
+        "absent_digest": "a47734aa7c7fd609",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "disqus",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 5458,
+        "exists_digest": "211c7eaf1226c8dd",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 5108,
+        "absent_digest": "00dae11fbce45c7b",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "domestika.org",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: zenzuke answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "zenzuke",
+        "exists_status": 200,
+        "exists_bytes": 184712,
+        "exists_digest": "c1de9160f6b4c2d7",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 111237,
+        "absent_digest": "0ae0f0d9f7dcd53d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "donationpay",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: rareimpact answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "rareimpact",
+        "exists_status": 200,
+        "exists_bytes": 37470,
+        "exists_digest": "ede48a2b4e56b635",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 283,
+        "absent_digest": "42a23ebedac4a3d6",
+        "robots_verdict": true,
+        "robots_status": 404
+      }
+    },
+    {
+      "platform": "duolingo",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: duolingo answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "duolingo",
+        "exists_status": 200,
+        "exists_bytes": 1869,
+        "exists_digest": "ec215a8149c428eb",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 12,
+        "absent_digest": "adac7b84dc3b7394",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "english language",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Sven Yargs answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Sven Yargs",
+        "exists_status": 200,
+        "exists_bytes": 689,
+        "exists_digest": "876c5a1fbfe80b33",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "7abd689159c0c4c3",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "filmweb",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: adam answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "adam",
+        "exists_status": 200,
+        "exists_bytes": 77398,
+        "exists_digest": "86e324e42908f2c6",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 152468,
+        "absent_digest": "58493e448d77dc5d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "fl.ru",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: makediffdev answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "makediffdev",
+        "exists_status": 200,
+        "exists_bytes": 334579,
+        "exists_digest": "0e16f2c4d1458521",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 157154,
+        "absent_digest": "20de1a434dd0f025",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "flipboard",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: cosmopolitan answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "cosmopolitan",
+        "exists_status": 200,
+        "exists_bytes": 1165872,
+        "exists_digest": "9bb910b6fe75da55",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 657518,
+        "absent_digest": "2e288bf59fc54ded",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "flowcode",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: slotrhouse answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "slotrhouse",
+        "exists_status": 200,
+        "exists_bytes": 1039879,
+        "exists_digest": "c99338fb2c7cae6e",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 810748,
+        "absent_digest": "72ea38a1a6c4d2c3",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "gamesradar",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: jordan-gerblick answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "jordan-gerblick",
+        "exists_status": 200,
+        "exists_bytes": 1816601,
+        "exists_digest": "6ec36a57577bd19a",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1470791,
+        "absent_digest": "4aa8cfadf9cf1f61",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "gaming q&a",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Raven Dreamer answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Raven Dreamer",
+        "exists_status": 200,
+        "exists_bytes": 712,
+        "exists_digest": "773e1bf25e0e47fe",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "3afda3fb7d2b95e9",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "giphy (channel)",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: teddy_99 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "teddy_99",
+        "exists_status": 200,
+        "exists_bytes": 144009,
+        "exists_digest": "b3a6489429bd20ae",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 92022,
+        "absent_digest": "cb3fb29763b8ff4e",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "gitee",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: wizzer answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "wizzer",
+        "exists_status": 200,
+        "exists_bytes": 1201,
+        "exists_digest": "3b8e9830d8fcf535",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 27,
+        "absent_digest": "cb64b33f61ccffc4",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "gloria.tv",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Irapuato answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "Irapuato",
+        "exists_status": 200,
+        "exists_bytes": 304190,
+        "exists_digest": "43ba0b95d5b9eafb",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 3687,
+        "absent_digest": "ba880e0f0a545374",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "gofundme",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: adamcoussins answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "adamcoussins",
+        "exists_status": 200,
+        "exists_bytes": 355447,
+        "exists_digest": "35ddb35b8323a22c",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 275730,
+        "absent_digest": "d4b7a525f00a56b3",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "goldderby",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: dakardii answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "dakardii",
+        "exists_status": 200,
+        "exists_bytes": 621437,
+        "exists_digest": "e2425d5c771367fe",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 356865,
+        "absent_digest": "ac3d5070879db15d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "goodgame_russia",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ejysarmat answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ejysarmat",
+        "exists_status": 200,
+        "exists_bytes": 22726,
+        "exists_digest": "b2feb7ca231584f7",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 17085,
+        "absent_digest": "4ef6ec0a67bb43b5",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "googleplaystore",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: KONAMI answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "KONAMI",
+        "exists_status": 200,
+        "exists_bytes": 1069087,
+        "exists_digest": "a4af025d9b935ed3",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1673,
+        "absent_digest": "38c195adc8d64f80",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "gumroad",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ellietalksmoney answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ellietalksmoney",
+        "exists_status": 200,
+        "exists_bytes": 24845,
+        "exists_digest": "a21d131b59f4a4c7",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 900,
+        "absent_digest": "2ae88373da2b01f1",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "hex.pm",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ericmj answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ericmj",
+        "exists_status": 200,
+        "exists_bytes": 4244,
+        "exists_digest": "9f90aaf9b71fbe3d",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 404,
+        "absent_bytes": 41,
+        "absent_digest": "c63782a582303990",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "houzz",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: liam answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "liam",
+        "exists_status": 200,
+        "exists_bytes": 488149,
+        "exists_digest": "2d8d83c3743067e8",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 915402,
+        "absent_digest": "db8b294191066199",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "hugging face",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: hack answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "hack",
+        "exists_status": 200,
+        "exists_bytes": 90925,
+        "exists_digest": "bfdb36b84a5f5766",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 55445,
+        "absent_digest": "099a72b7900f5186",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "huggingface",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 73401,
+        "exists_digest": "deab1b8c957fa5ca",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 55449,
+        "absent_digest": "5fc3aed1211ac721",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "ifttt",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: nr9992 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "nr9992",
+        "exists_status": 200,
+        "exists_bytes": 75154,
+        "exists_digest": "5d60e3561f924885",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 53300,
+        "absent_digest": "f2dd573a123a0c18",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "intigriti",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: vampire01 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "vampire01",
+        "exists_status": 200,
+        "exists_bytes": 554041,
+        "exists_digest": "fbc38fb7ee7572b6",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 13723,
+        "absent_digest": "f7ed5147863ad932",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "itch.io",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: obliviist answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "obliviist",
+        "exists_status": 200,
+        "exists_bytes": 343861,
+        "exists_digest": "0f3624b544e6a0d7",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 8014,
+        "absent_digest": "b5c4016047df7906",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "jouwweb",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: voorbeeld answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "voorbeeld",
+        "exists_status": 200,
+        "exists_bytes": 49151,
+        "exists_digest": "7fcc1ebd626deeae",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1947,
+        "absent_digest": "e9290edd2a5206d4",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "kaggle",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: charmq answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "charmq",
+        "exists_status": 200,
+        "exists_bytes": 5718,
+        "exists_digest": "aadba907aeba1ae9",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 5518,
+        "absent_digest": "55b817fed2cc1660",
+        "robots_verdict": true,
+        "robots_status": 404
+      }
+    },
+    {
+      "platform": "kick",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: xqc answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "xqc",
+        "exists_status": 200,
+        "exists_bytes": 535738,
+        "exists_digest": "3691bbdb9e69a4f5",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 309154,
+        "absent_digest": "0931c1d697a14358",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "kongregate",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "test",
+        "exists_status": 200,
+        "exists_bytes": 129111,
+        "exists_digest": "cca6bf3a853459a7",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 88191,
+        "absent_digest": "39f3c6a179fe9888",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "kwejk.pl",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "test",
+        "exists_status": 200,
+        "exists_bytes": 27894,
+        "exists_digest": "6aea6e04b0336837",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 26634,
+        "absent_digest": "d6d101f9d4317533",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "kwork",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 69413,
+        "exists_digest": "b07e08b29e6eca1b",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 54846,
+        "absent_digest": "78ca23ba8f9efaa1",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "launchpad",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 2863,
+        "exists_digest": "b5ee358841381cd8",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 104,
+        "absent_digest": "f19cb8f4bb3d7eec",
+        "robots_verdict": true,
+        "robots_status": 404
+      }
+    },
+    {
+      "platform": "lemon8",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: dateandtravell answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "dateandtravell",
+        "exists_status": 200,
+        "exists_bytes": 291158,
+        "exists_digest": "ff0dd5f7f1cad03c",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 187990,
+        "absent_digest": "5b83fa14899a262a",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "libretooth.gr (mastodon instance)",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: infolibre answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "infolibre",
+        "exists_status": 200,
+        "exists_bytes": 2458,
+        "exists_digest": "8fb90a215639940e",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 28,
+        "absent_digest": "138f7d72f891fa9f",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "linuxfr",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: adam answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "adam",
+        "exists_status": 200,
+        "exists_bytes": 9302,
+        "exists_digest": "c54cd161c1f38327",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1994,
+        "absent_digest": "e9e96ee66b686e33",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "malpedia actors",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: USDoD answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "USDoD",
+        "exists_status": 200,
+        "exists_bytes": 604578,
+        "exists_digest": "f7f7a6b36382f72b",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 8244,
+        "absent_digest": "d061ae04749d5816",
+        "robots_verdict": true,
+        "robots_status": 404
+      }
+    },
+    {
+      "platform": "mathematics",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Brian M. Scott answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Brian M. Scott",
+        "exists_status": 200,
+        "exists_bytes": 661,
+        "exists_digest": "4d906acdfde1a11f",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "ef201031f0a951f6",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "memrise",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 362392,
+        "exists_digest": "a49346354e3a1f2f",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 0,
+        "absent_digest": "e3b0c44298fc1c14",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "mssg.me",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: drrry answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "drrry",
+        "exists_status": 200,
+        "exists_bytes": 296319,
+        "exists_digest": "6659a78b4921648e",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 8736,
+        "absent_digest": "b0c44643ea942f17",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "myanimelist",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "test",
+        "exists_status": 200,
+        "exists_bytes": 56626,
+        "exists_digest": "5b380d6f2af77dcc",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 39260,
+        "absent_digest": "75c4edbe21823139",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "newmeet",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Harmonie06 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "Harmonie06",
+        "exists_status": 200,
+        "exists_bytes": 79923,
+        "exists_digest": "726ab45ae8796211",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 30178,
+        "absent_digest": "8b9b3c3454ba0e6f",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "nkj",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: admin answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "admin",
+        "exists_status": 200,
+        "exists_bytes": 31502,
+        "exists_digest": "13cc183995d9d39a",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 30206,
+        "absent_digest": "e72a99c6d56ea4b7",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "nn.ru",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 58880,
+        "exists_digest": "7954619b37200566",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 5594,
+        "absent_digest": "1d21432249c569c0",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "nnru",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: lena answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "lena",
+        "exists_status": 200,
+        "exists_bytes": 79769,
+        "exists_digest": "b53bf8391cb1ce8d",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 5594,
+        "absent_digest": "1d21432249c569c0",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "npm",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: sindresorhus answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "sindresorhus",
+        "exists_status": 200,
+        "exists_bytes": 1067,
+        "exists_digest": "beaede706a8c670e",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 58,
+        "absent_digest": "27670914845e5576",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "ok",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ok answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ok",
+        "exists_status": 200,
+        "exists_bytes": 668124,
+        "exists_digest": "2005b2c64017fab9",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 35477,
+        "absent_digest": "86ab35659d122d80",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "olhar digital",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: adam answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "adam",
+        "exists_status": 200,
+        "exists_bytes": 102593,
+        "exists_digest": "7d56f7444e5c5d48",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 48103,
+        "absent_digest": "688d912702b11d26",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "open game art",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ski answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ski",
+        "exists_status": 200,
+        "exists_bytes": 17681,
+        "exists_digest": "49218490e993a267",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 35639,
+        "absent_digest": "6c4ef4d342d0904d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "opencollective",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: sindresorhus answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "sindresorhus",
+        "exists_status": 200,
+        "exists_bytes": 553641,
+        "exists_digest": "f57e67eeead9b615",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 31611,
+        "absent_digest": "51d2abb17eab3d1b",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "patreon",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: mubix answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "mubix",
+        "exists_status": 200,
+        "exists_bytes": 782748,
+        "exists_digest": "35016678339cbb77",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 368694,
+        "absent_digest": "632fe6d1f231291a",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "photography",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Michael C answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Michael C",
+        "exists_status": 200,
+        "exists_bytes": 17085,
+        "exists_digest": "45dda6d563d137b6",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "42557ce7b25f53df",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "physics",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: John Rennie answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "John Rennie",
+        "exists_status": 200,
+        "exists_bytes": 708,
+        "exists_digest": "b9d7644cf725f5f4",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "d595cc79dc68da5e",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "popl",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: rpelite answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "rpelite",
+        "exists_status": 200,
+        "exists_bytes": 63411,
+        "exists_digest": "20760803922bb308",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 13772,
+        "absent_digest": "203cc5e060de1852",
+        "robots_verdict": true,
+        "robots_status": 404
+      }
+    },
+    {
+      "platform": "poshmark",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: alice answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "alice",
+        "exists_status": 200,
+        "exists_bytes": 798143,
+        "exists_digest": "1ab30904233c6cba",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 199800,
+        "absent_digest": "4c9f6b8659de037a",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "promodj",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 42707,
+        "exists_digest": "31d5ec73a1d9393e",
+        "absent_handle": "noonewouldeverusethis",
+        "absent_status": 404,
+        "absent_bytes": 6902,
+        "absent_digest": "034475cb4ba8e77b",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "read the docs",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: flask answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "flask",
+        "exists_status": 200,
+        "exists_bytes": 39704,
+        "exists_digest": "e76376f8b4b5a3ba",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 2196,
+        "absent_digest": "6f970afa00ce0045",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "replit",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: wuweijie answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "wuweijie",
+        "exists_status": 200,
+        "exists_bytes": 85279,
+        "exists_digest": "f3e18804dd3a75c4",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 69,
+        "absent_digest": "83d6a4add9ad8d84",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "roblox",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: LeetPawn answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "LeetPawn",
+        "exists_status": 200,
+        "exists_bytes": 79849,
+        "exists_digest": "9f73eda28840d22e",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 69048,
+        "absent_digest": "e483bf8acac58ed0",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "rottentomatoes",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ben-allen answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ben-allen",
+        "exists_status": 200,
+        "exists_bytes": 79702,
+        "exists_digest": "5e1465916cae862e",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 81370,
+        "absent_digest": "3064851e07c3af9e",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "rubygems",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 27,
+        "exists_digest": "c7facd76dffdb5aa",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 21,
+        "absent_digest": "e28bf7d9fcc22cdf",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "scratch",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: griffpatch answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "griffpatch",
+        "exists_status": 200,
+        "exists_bytes": 957,
+        "exists_digest": "6b4c464e98bce097",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 404,
+        "absent_bytes": 32,
+        "absent_digest": "cdf7ec7cea81ee1c",
+        "robots_verdict": true,
+        "robots_status": 404
+      }
+    },
+    {
+      "platform": "server fault",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Michael Hampton answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Michael Hampton",
+        "exists_status": 200,
+        "exists_bytes": 676,
+        "exists_digest": "8479ef1ef0744d65",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "226409c11320c1b9",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "shopify",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "john",
+        "exists_status": 200,
+        "exists_bytes": 57122,
+        "exists_digest": "c4accfc093ed7961",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 9690,
+        "absent_digest": "fe1ed06ecace3526",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "snapchat",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: djkhaled305 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "djkhaled305",
+        "exists_status": 200,
+        "exists_bytes": 755315,
+        "exists_digest": "89ce7315016f48ad",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 71388,
+        "absent_digest": "42c2808d9fce9be3",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "spark",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: green answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "green",
+        "exists_status": 200,
+        "exists_bytes": 38529,
+        "exists_digest": "3f7576aac93fd76f",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 32154,
+        "absent_digest": "cb7f8e2fef992f87",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "stack overflow",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Jon Skeet answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Jon Skeet",
+        "exists_status": 200,
+        "exists_bytes": 8416,
+        "exists_digest": "60f0da7fcf9154c2",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "9c84d6e55a6e77e6",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "star citizen",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 35460,
+        "exists_digest": "047a140d11d822ef",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 33722,
+        "absent_digest": "2133024e209b6868",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "strava",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: jane answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "jane",
+        "exists_status": 200,
+        "exists_bytes": 660942,
+        "exists_digest": "b1aca3c11b1f7555",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 632250,
+        "absent_digest": "bf57188118942a96",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "substack",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: janellehardacre answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "janellehardacre",
+        "exists_status": 200,
+        "exists_bytes": 105944,
+        "exists_digest": "f20ca33ec4711438",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 52333,
+        "absent_digest": "f3856ad833b5ac34",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "super user",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: grawity answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "grawity",
+        "exists_status": 200,
+        "exists_bytes": 689,
+        "exists_digest": "61a002314f63d3d7",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "2d3efa0b0b65baa6",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "theodysseyonline",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ariellelewis answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ariellelewis",
+        "exists_status": 200,
+        "exists_bytes": 862412,
+        "exists_digest": "1fd95d9eba464d45",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 163472,
+        "absent_digest": "90d95623521a0040",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "theyeshivaworld.com",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: tunaisafish answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "tunaisafish",
+        "exists_status": 200,
+        "exists_bytes": 71067,
+        "exists_digest": "08805b16949d856d",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 68690,
+        "absent_digest": "28865f5364d22c4d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "tiendanube",
+      "absent_http_statuses": [
+        410
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 410, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 1584,
+        "exists_digest": "a266db2c931cc46d",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 410,
+        "absent_bytes": 0,
+        "absent_digest": "e3b0c44298fc1c14",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "tistory",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: notice answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "notice",
+        "exists_status": 200,
+        "exists_bytes": 43479,
+        "exists_digest": "e30de301a219834f",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1952,
+        "absent_digest": "642804812a0227b8",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "travel",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: Mark Mayo answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "Mark Mayo",
+        "exists_status": 200,
+        "exists_bytes": 751,
+        "exists_digest": "e584542df0f7ca5d",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "e955f17f28988926",
+        "robots_verdict": true,
+        "robots_status": 400
+      }
+    },
+    {
+      "platform": "ultimate-guitar",
+      "absent_http_statuses": [
+        410
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 410, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 59885,
+        "exists_digest": "a2b48dc710dedf13",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 410,
+        "absent_bytes": 4430,
+        "absent_digest": "57c21c4c87ec3da0",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "unix & linux",
+      "absent_http_statuses": [
+        200
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: slm answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body.",
+      "evidence": {
+        "exists_handle": "slm",
+        "exists_status": 200,
+        "exists_bytes": 12481,
+        "exists_digest": "308d37f8dee7ed41",
+        "absent_handle": "zzqtraceprobe9f3k2",
+        "absent_status": 200,
+        "absent_bytes": 67,
+        "absent_digest": "b1b4c545fa7bdd9b",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "uwu.ai",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: elite answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "elite",
+        "exists_status": 200,
+        "exists_bytes": 93560,
+        "exists_digest": "76c2f90f0bef05a0",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 637,
+        "absent_digest": "219e5ae2778f7c3e",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "viewbug",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: soulcraft answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "soulcraft",
+        "exists_status": 200,
+        "exists_bytes": 63470,
+        "exists_digest": "312d80f0b7784a16",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 30542,
+        "absent_digest": "01df65c304c79789",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "vk",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ches_ches answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ches_ches",
+        "exists_status": 200,
+        "exists_bytes": 129583,
+        "exists_digest": "5c5df2e441991124",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 13067,
+        "absent_digest": "865e3f5067730191",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "watchmemore",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: ladykingaxxx answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "ladykingaxxx",
+        "exists_status": 200,
+        "exists_bytes": 51313,
+        "exists_digest": "7333827d3d825816",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 15686,
+        "absent_digest": "1bc091584d6fb02d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "webador",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "test",
+        "exists_status": 200,
+        "exists_bytes": 27341,
+        "exists_digest": "a8c68a273c38b2fe",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 1925,
+        "absent_digest": "4efde7b3c11a0212",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "webnode",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: radkabalcarova answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "radkabalcarova",
+        "exists_status": 200,
+        "exists_bytes": 61697,
+        "exists_digest": "e2ef8da1080278d2",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 24543,
+        "absent_digest": "9584425e1d95e509",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "weebly",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: dave answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "dave",
+        "exists_status": 200,
+        "exists_bytes": 10615,
+        "exists_digest": "76d3631adf9a4601",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 3909,
+        "absent_digest": "c0e312360b206943",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "windy",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "blue",
+        "exists_status": 200,
+        "exists_bytes": 2327,
+        "exists_digest": "613e2c420caf8347",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 9,
+        "absent_digest": "0019dfc4b32d63c1",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "wix",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: support answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "support",
+        "exists_status": 200,
+        "exists_bytes": 156640,
+        "exists_digest": "7a3e55f1e6124f93",
+        "absent_handle": "noonewouldeverusethis7",
+        "absent_status": 404,
+        "absent_bytes": 2356,
+        "absent_digest": "bd924914e95fb557",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "xhamster",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "john",
+        "exists_status": 200,
+        "exists_bytes": 102846,
+        "exists_digest": "95f5a8ae49becc9c",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 304793,
+        "absent_digest": "f47ec25dbc9cce76",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "xvideos",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: nympho-nailer answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "nympho-nailer",
+        "exists_status": 200,
+        "exists_bytes": 3161475,
+        "exists_digest": "13286b325c231ec7",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 51,
+        "absent_digest": "e5534d884679b52e",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "youtube channel",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: OvylarockTHR answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "OvylarockTHR",
+        "exists_status": 200,
+        "exists_bytes": 1838759,
+        "exists_digest": "2162191e895a575d",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 755,
+        "absent_digest": "423adef31e8b7db3",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "youtube user",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: MicahHoffman answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "MicahHoffman",
+        "exists_status": 200,
+        "exists_bytes": 1002439,
+        "exists_digest": "d7d5e9b57485d860",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 755,
+        "absent_digest": "ac74059c4bebb717",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    },
+    {
+      "platform": "youtube user2",
+      "absent_http_statuses": [
+        404
+      ],
+      "status_discriminator_capture": "Captured 2026-12-06: tactical-systems answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
+      "evidence": {
+        "exists_handle": "tactical-systems",
+        "exists_status": 200,
+        "exists_bytes": 1520841,
+        "exists_digest": "5ab121db14fb2533",
+        "absent_handle": "zzq9x4k2m7p1v8t3w6y0",
+        "absent_status": 404,
+        "absent_bytes": 755,
+        "absent_digest": "5a21495874a64b7d",
+        "robots_verdict": true,
+        "robots_status": 200
+      }
+    }
+  ]
+}

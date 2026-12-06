@@ -1,0 +1,831 @@
+{
+  "_comment": "Fixture pairs confirmed live on 2026-12-06 for the platforms the catalog held unverified. Merge into docs/fixtures-catalog.json.",
+  "fixtures": [
+    {
+      "platform": "akniga",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "anaconda",
+      "exists": "conda-forge",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "arxiv",
+      "exists": "0000-0002-9322-3515",
+      "absent": "9999-9999-9999-9999",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "ask different",
+      "exists": "bmike",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "ask ubuntu",
+      "exists": "Rinzwind",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "bit.ly",
+      "exists": "john",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "bitbucket",
+      "exists": "atlassian",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "blogspot",
+      "exists": "kaikore",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "buzzfeed",
+      "exists": "janelytvynenko",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "carrd.co",
+      "exists": "liam",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "cgtrader",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "chamsko",
+      "exists": "test",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "cheezburger",
+      "exists": "BarMorHazut",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "chemistry",
+      "exists": "ron",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "chomikuj.pl",
+      "exists": "test",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "coda",
+      "exists": "huizer",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "codeforces",
+      "exists": "tourist",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "coderwall",
+      "exists": "john",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "codewars",
+      "exists": "example",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "couchsurfing",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "crates.io",
+      "exists": "dtolnay",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "crevado",
+      "exists": "john",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "crowdin",
+      "exists": "erga",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "dating.ru",
+      "exists": "john",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "dcinside",
+      "exists": "anrbrb",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "deviantart",
+      "exists": "rattybike",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "disqus",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "domestika.org",
+      "exists": "zenzuke",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "donationpay",
+      "exists": "rareimpact",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "duolingo",
+      "exists": "duolingo",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "english language",
+      "exists": "Sven Yargs",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "filmweb",
+      "exists": "adam",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "fl.ru",
+      "exists": "makediffdev",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "flipboard",
+      "exists": "cosmopolitan",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "flowcode",
+      "exists": "slotrhouse",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "gamesradar",
+      "exists": "jordan-gerblick",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "gaming q&a",
+      "exists": "Raven Dreamer",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "giphy (channel)",
+      "exists": "teddy_99",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "gitee",
+      "exists": "wizzer",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "gloria.tv",
+      "exists": "Irapuato",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "gofundme",
+      "exists": "adamcoussins",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "goldderby",
+      "exists": "dakardii",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "goodgame_russia",
+      "exists": "ejysarmat",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "googleplaystore",
+      "exists": "KONAMI",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "gumroad",
+      "exists": "ellietalksmoney",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "hex.pm",
+      "exists": "ericmj",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "houzz",
+      "exists": "liam",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "hugging face",
+      "exists": "hack",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "huggingface",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "ifttt",
+      "exists": "nr9992",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "intigriti",
+      "exists": "vampire01",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "itch.io",
+      "exists": "obliviist",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "jouwweb",
+      "exists": "voorbeeld",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "kaggle",
+      "exists": "charmq",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "kick",
+      "exists": "xqc",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "kongregate",
+      "exists": "test",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "kwejk.pl",
+      "exists": "test",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "kwork",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "launchpad",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "lemon8",
+      "exists": "dateandtravell",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "libretooth.gr (mastodon instance)",
+      "exists": "infolibre",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "linuxfr",
+      "exists": "adam",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "malpedia actors",
+      "exists": "USDoD",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "mathematics",
+      "exists": "Brian M. Scott",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "memrise",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "mssg.me",
+      "exists": "drrry",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "myanimelist",
+      "exists": "test",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "newmeet",
+      "exists": "Harmonie06",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "nkj",
+      "exists": "admin",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "nn.ru",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "nnru",
+      "exists": "lena",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "npm",
+      "exists": "sindresorhus",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "ok",
+      "exists": "ok",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "olhar digital",
+      "exists": "adam",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "open game art",
+      "exists": "ski",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "opencollective",
+      "exists": "sindresorhus",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "patreon",
+      "exists": "mubix",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "photography",
+      "exists": "Michael C",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "physics",
+      "exists": "John Rennie",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "popl",
+      "exists": "rpelite",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "poshmark",
+      "exists": "alice",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "promodj",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "read the docs",
+      "exists": "flask",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "replit",
+      "exists": "wuweijie",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "roblox",
+      "exists": "LeetPawn",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "rottentomatoes",
+      "exists": "ben-allen",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "rubygems",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "scratch",
+      "exists": "griffpatch",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "server fault",
+      "exists": "Michael Hampton",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "shopify",
+      "exists": "john",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "snapchat",
+      "exists": "djkhaled305",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "spark",
+      "exists": "green",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "stack overflow",
+      "exists": "Jon Skeet",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "star citizen",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "strava",
+      "exists": "jane",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "substack",
+      "exists": "janellehardacre",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "super user",
+      "exists": "grawity",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "theodysseyonline",
+      "exists": "ariellelewis",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "theyeshivaworld.com",
+      "exists": "tunaisafish",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "tiendanube",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "tistory",
+      "exists": "notice",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "travel",
+      "exists": "Mark Mayo",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "ultimate-guitar",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "unix & linux",
+      "exists": "slm",
+      "absent": "zzqtraceprobe9f3k2",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "uwu.ai",
+      "exists": "elite",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "viewbug",
+      "exists": "soulcraft",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "vk",
+      "exists": "ches_ches",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "watchmemore",
+      "exists": "ladykingaxxx",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "webador",
+      "exists": "test",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "webnode",
+      "exists": "radkabalcarova",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "weebly",
+      "exists": "dave",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "windy",
+      "exists": "blue",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "wix",
+      "exists": "support",
+      "absent": "noonewouldeverusethis7",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "xhamster",
+      "exists": "john",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "xvideos",
+      "exists": "nympho-nailer",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "youtube channel",
+      "exists": "OvylarockTHR",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "youtube user",
+      "exists": "MicahHoffman",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    },
+    {
+      "platform": "youtube user2",
+      "exists": "tactical-systems",
+      "absent": "zzq9x4k2m7p1v8t3w6y0",
+      "confirmed_at": "2026-12-06",
+      "source": "instinct/verify-rest live probe 2026-12-06, two requests per handle from one egress address"
+    }
+  ]
+}
