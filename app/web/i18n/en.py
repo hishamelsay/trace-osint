@@ -417,4 +417,5 @@ STRINGS = {
     "stat_working": 'sites that work',
     "stat_catalog_total": 'in the catalog',
     "stat_categories": 'categories',
+    "doc_stored_english": 'The sentence as recorded (English)',
 }

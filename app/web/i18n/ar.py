@@ -370,6 +370,7 @@ STRINGS = {
     "stat_working": 'مواقع شغالة',
     "stat_catalog_total": 'إجمالي الكتالوج',
     "stat_categories": 'تصنيفات',
+    "doc_stored_english": 'النص المسجّل بالإنجليزية',
 }
 
 #: The "what this does not cover" lists, keyed as in :data:`app.results.explain.MISSING`.
