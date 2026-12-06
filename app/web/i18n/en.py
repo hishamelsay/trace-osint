@@ -75,6 +75,9 @@ STRINGS = {
     # ---- home
     "home_title": "Check an identifier",
     "home_count": "{admitted} admitted platforms - {examined} examined",
+    # The headline number is the live catalog, not the written census below it: the census
+    # says what was examined by hand, this says what a scan can contact right now.
+    "home_count_live": "{enabled} platforms enabled - {catalog} in the catalog",
     "home_h1": "Check an identifier against public platforms, and see what was not checked.",
     "home_sample_link": "See a complete report",
     "home_sample_hint": "- a finished report on a placeholder handle, with its Not checked section, action log and PDF.",

@@ -11,7 +11,7 @@
 {% block content %}
 <section class="hero" id="hero">
   <div class="hero-bg" aria-hidden="true"></div>
-  <div class="count">{{ S['home_count'].format(admitted=catalog.admitted, examined=catalog.examined) }}</div>
+  <div class="count" id="live-count">{{ S['home_count_live'].format(enabled=catalog.username_enabled, catalog=catalog.username_catalog) }}</div>
   <h1>{{ S['home_h1'] }}</h1>
   <p class="lead">{{ S['home_lead'].format(examined=catalog.examined, admitted=catalog.admitted, qualified=catalog.qualified, capture_pending=catalog.capture_pending, excluded=catalog.excluded) }}</p>
   <p class="hint">{{ S["home_census_note"].format(catalog=catalog.username_catalog, enabled=catalog.username_enabled, email_on=catalog.email_enabled, email_all=catalog.email_total, phone_on=catalog.phone_enabled, phone_all=catalog.phone_total) }}</p>

@@ -79,3 +79,11 @@ def test_a_verified_platform_is_enabled_and_its_restriction_is_counted(monkeypat
         catalog = _catalog([], report)
         assert catalog["username_enabled"] == shipped + 1
         assert catalog["username_policy_warned"] == warned
+
+
+def test_the_headline_number_is_the_live_catalog(tmp_path):
+    """The page's biggest number must be the one the code computes, not the census."""
+    page = open("app/web/templates/home.html", encoding="utf-8").read()
+    hero = page.split('<section class="hero"', 1)[1].split("</section>", 1)[0]
+    assert "home_count_live" in hero
+    assert "catalog.username_enabled" in hero and "catalog.username_catalog" in hero
