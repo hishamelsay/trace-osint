@@ -189,46 +189,70 @@ def _quote(evidence: str) -> str:
     return evidence.replace('"', "'")
 
 
-def _missing_for(state: FindingState, verification: VerificationStatus) -> tuple[str, ...]:
-    """What the evidence does not cover, and what would make it stronger."""
-    if state is FindingState.FOUND:
-        if verification is VerificationStatus.VERIFIED:
-            return (
-                "a second, independent source has not confirmed the same identifier",
-                "the record shows the account exists, not who controls it",
-                "a deleted account looks the same as a live one until the next check",
-            )
-        return (
-            "the platform's own account record was not available for this check",
-            "a page can be a generic shell, a placeholder or a soft 404",
-            "the identifier appearing on a page does not establish ownership",
-        )
-    if state is FindingState.NOT_FOUND:
-        if verification is VerificationStatus.VERIFIED:
-            return (
-                "an absence is true at the time of the check; the account can be created later",
-                "no second source has confirmed the absence",
-            )
-        return (
-            "the absence marker was not the platform's own documented signal",
-            "the same shape is what the host answers for a route that does not exist, "
-            "so a wrong URL looks the same as an absence",
-            "a soft 404 and a real absence look the same at page level",
-        )
-    if state is FindingState.RATE_LIMITED:
-        return (
-            "the check never got an answer, so nothing was learned about the account",
-            "the platform asked for a wait before another attempt",
-        )
-    if state is FindingState.ERROR:
-        return (
-            "the request failed before the platform answered, so nothing was learned about the account",
-            "a failure to check is not a negative finding",
-        )
-    return (
+#: The "what this does not cover" lists, keyed so a rendering in another
+#: language can say the same thing in its own words (2026-12-06). The key is
+#: derived from the state and the verification status alone, so the English
+#: report and the Arabic one carry the same list for the same row.
+MISSING: dict[str, tuple[str, ...]] = {
+    "found_verified": (
+        "a second, independent source has not confirmed the same identifier",
+        "the record shows the account exists, not who controls it",
+        "a deleted account looks the same as a live one until the next check",
+    ),
+    "found_indicator": (
+        "the platform's own account record was not available for this check",
+        "a page can be a generic shell, a placeholder or a soft 404",
+        "the identifier appearing on a page does not establish ownership",
+    ),
+    "not_found_verified": (
+        "an absence is true at the time of the check; the account can be created later",
+        "no second source has confirmed the absence",
+    ),
+    "not_found_indicator": (
+        "the absence marker was not the platform's own documented signal",
+        "the same shape is what the host answers for a route that does not exist, "
+        "so a wrong URL looks the same as an absence",
+        "a soft 404 and a real absence look the same at page level",
+    ),
+    "rate_limited": (
+        "the check never got an answer, so nothing was learned about the account",
+        "the platform asked for a wait before another attempt",
+    ),
+    "error": (
+        "the request failed before the platform answered, so nothing was learned about the account",
+        "a failure to check is not a negative finding",
+    ),
+    "unknown": (
         "the response was not something this collector reads as evidence either way",
         "the account may exist; this check could not tell",
-    )
+    ),
+}
+
+
+def missing_key(state: FindingState, verification: VerificationStatus) -> str:
+    """The key of the list this state and verification status carries.
+
+    It is the one place the choice is made, so the English report and any other
+    edition print the same list for the same row.
+    """
+    if state is FindingState.FOUND:
+        return "found_verified" if verification is VerificationStatus.VERIFIED else "found_indicator"
+    if state is FindingState.NOT_FOUND:
+        return (
+            "not_found_verified"
+            if verification is VerificationStatus.VERIFIED
+            else "not_found_indicator"
+        )
+    if state is FindingState.RATE_LIMITED:
+        return "rate_limited"
+    if state is FindingState.ERROR:
+        return "error"
+    return "unknown"
+
+
+def _missing_for(state: FindingState, verification: VerificationStatus) -> tuple[str, ...]:
+    """What the evidence does not cover, and what would make it stronger."""
+    return MISSING[missing_key(state, verification)]
 
 
 def explain(

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from app.api.deps import (
@@ -43,10 +43,11 @@ from app.collectors.selfcheck import health_from_fixtures, health_from_payload
 from app.collectors.selfcheck_service import resolve_stored_report
 from app.core.states import TargetKind
 from app.db.schema_head import SCHEMA_HEAD
-from app.results.export import build_body, canonical_json, sha256_hex
-from app.results.email import email_panel
-from app.results.phone import phone_panel
-from app.web.i18n import en
+from app.results.export import build_body, build_pdf, canonical_json, sha256_hex
+from app.results.panels import panels_for
+from app.results.sample import sample_body
+from app.web import document
+from app.web.i18n import catalogue, en, is_supported
 
 WEB_DIR = Path(__file__).parent
 TEMPLATES = Jinja2Templates(directory=str(WEB_DIR / "templates"))
@@ -177,26 +178,6 @@ async def _audit_entries(audit: AuditRepoDep, investigation_id: str) -> list[dic
     return [AuditEntryOut.from_model(entry).model_dump(mode="json") for entry in entries]
 
 
-def _phone(investigation: Any) -> dict[str, Any] | None:
-    """The phone panel for a phone target, or nothing at all.
-
-    A phone target is checked against no platform (Decision B), so this panel is the
-    whole of what the run can say about one: what the number's own structure carries.
-    """
-    for target in investigation.targets:
-        if target.kind == TargetKind.PHONE.value:
-            return phone_panel(target.value)
-    return None
-
-
-async def _email(investigation: Any) -> dict[str, Any] | None:
-    """The email panel for an email target: the address's own facts, and its mail policies."""
-    for target in investigation.targets:
-        if target.kind == TargetKind.EMAIL.value:
-            return await email_panel(target.value)
-    return None
-
-
 @router.get("/", response_class=HTMLResponse)
 async def home_page(
     request: Request,
@@ -274,10 +255,14 @@ async def investigation_page(
     investigation = await repository.get(investigation_id)
     if investigation is None:
         return _not_found(request)
+    detail = InvestigationDetailOut.from_model(investigation).model_dump(mode="json")
+    # The same builder the export uses, so the page and the file cannot show different
+    # panels for the same run.
+    panels = await panels_for(detail["targets"])
     return _render(
         request,
         "investigation.html",
-        inv=InvestigationDetailOut.from_model(investigation).model_dump(mode="json"),
+        inv=detail,
         progress=await _progress(engine, investigation_id),
         plan=await _plan_record(audit, investigation_id),
         tasks=await _task_rows(request, investigation_id),
@@ -285,8 +270,8 @@ async def investigation_page(
             {"name": source.name, "category": source.category, "enabled": source.enabled}
             for source in await sources.list()
         ],
-        phone=_phone(investigation),
-        email=await _email(investigation),
+        phone=panels["phone"],
+        email=panels["email"],
         extras=None,
         nav="list",
     )
@@ -404,6 +389,35 @@ async def diff_page(
     )
 
 
+async def _document_body(
+    investigation: Any,
+    *,
+    investigation_id: str,
+    engine: EngineDep,
+    audit: AuditRepoDep,
+    settings: SettingsDep,
+) -> dict[str, Any]:
+    """The canonical body of one investigation, built the way the export builds it.
+
+    The document route and the export route share this, so the page a reader sees
+    and the file they download are the same bytes built from the same body. The
+    document does not write an audit entry of its own, and says so in its footer;
+    the JSON, PDF and HTML exports do record theirs.
+    """
+    detail = InvestigationDetailOut.from_model(investigation).model_dump(mode="json")
+    return build_body(
+        detail,
+        progress=await _progress(engine, investigation_id),
+        plan=await _plan_record(audit, investigation_id),
+        exported_at=_now(),
+        exported_by=investigation.operator,
+        app_version=settings.app_version,
+        schema_head=SCHEMA_HEAD,
+        audit=await _audit_entries(audit, investigation_id),
+        panels=await panels_for(detail["targets"]),
+    )
+
+
 @router.get("/investigations/{investigation_id}/document", response_class=HTMLResponse)
 async def export_document(
     request: Request,
@@ -412,47 +426,115 @@ async def export_document(
     engine: EngineDep,
     audit: AuditRepoDep,
     settings: SettingsDep,
+    lang: str = Query(default="en"),
 ) -> HTMLResponse:
     """The export document: the report as a file, with the hash of its JSON body.
 
-    The body is built by the same function the JSON export uses, so the hash in the
-    footer is the hash of that body and a reader can compare the two. The document
-    does not write an audit entry of its own, and says so in its footer; the JSON and
-    PDF exports do record theirs.
+    The body is built by the same function the JSON export uses and the document is
+    rendered by the same function the HTML download returns, so the hash in the
+    footer is the hash of that body and a reader can compare the two. ``lang=ar``
+    shows the Arabic edition of the same body.
     """
     investigation = await repository.get(investigation_id)
     if investigation is None:
         return _not_found(request)
-    detail = InvestigationDetailOut.from_model(investigation).model_dump(mode="json")
-    progress = await _progress(engine, investigation_id)
-    plan = await _plan_record(audit, investigation_id)
-    exported_at = _now()
-    body = build_body(
-        detail,
-        progress=progress,
-        plan=plan,
-        exported_at=exported_at,
-        exported_by=investigation.operator,
-        app_version=settings.app_version,
-        schema_head=SCHEMA_HEAD,
+    edition = lang if is_supported(lang) else "en"
+    body = await _document_body(
+        investigation, investigation_id=investigation_id, engine=engine, audit=audit, settings=settings
     )
-    return _render(
-        request,
-        "report.html",
-        inv=detail,
-        progress=progress,
-        plan=plan,
-        phone=_phone(investigation),
-        email=await _email(investigation),
-        extras=None,
-        audit=await _audit_entries(audit, investigation_id),
-        css=(STATIC_DIR / "trace.css").read_text(encoding="utf-8"),
-        export={
-            "sha256": sha256_hex(canonical_json(body)),
-            "schema_head": SCHEMA_HEAD,
-            "exported_at": exported_at,
-            "exported_by": investigation.operator,
-            "app_version": settings.app_version,
+    digest = sha256_hex(canonical_json(body))
+    other = "ar" if edition == "en" else "en"
+    links = [
+        {
+            "href": "/investigations/%s/document?lang=%s" % (investigation_id, other),
+            "label": catalogue(other)["strings"]["other_language"],
         },
-        nav="list",
+        {
+            "href": "/api/investigations/%s/export?format=pdf&lang=%s" % (investigation_id, edition),
+            "label": catalogue(edition)["strings"]["download_pdf"],
+        },
+        {
+            "href": "/api/investigations/%s/export?format=html&lang=%s" % (investigation_id, edition),
+            "label": catalogue(edition)["strings"]["download_html"],
+        },
+    ]
+    return HTMLResponse(
+        content=document.build_html(body, sha256=digest, lang=edition, links=links).decode("utf-8")
+    )
+
+
+# ------------------------------------------------------------------ the sample report
+
+
+def _sample_body(request: Request) -> dict[str, Any]:
+    """The sample body, built per request from the fixed fixture.
+
+    The version and schema head come from this application instance, not from a
+    stored copy, so the sample prints what this build reports and cannot age into
+    contradicting ``/api/health``.
+    """
+    settings = request.app.state.settings
+    return sample_body(app_version=settings.app_version, schema_head=SCHEMA_HEAD)
+
+
+@router.get("/sample", response_class=HTMLResponse)
+async def sample_page(request: Request, lang: str = Query(default="en")) -> HTMLResponse:
+    """A complete report for a placeholder handle, so a reviewer can see the product.
+
+    Nothing is scanned and nothing is stored: the body is a fixture, and it carries
+    the sample mark every rendering prints above the first result.
+    """
+    return _sample_document(request, lang=lang, download=False)
+
+
+@router.get("/sample/ar", response_class=HTMLResponse)
+async def sample_page_arabic(request: Request) -> HTMLResponse:
+    """The Arabic edition of the sample report."""
+    return _sample_document(request, lang="ar", download=False)
+
+
+@router.get("/sample/pdf")
+async def sample_pdf(request: Request, lang: str = Query(default="en")) -> Response:
+    """The sample report as the PDF a reviewer would be handed."""
+    return _sample_file(request, lang=lang, fmt="pdf")
+
+
+@router.get("/sample/ar/pdf")
+async def sample_pdf_arabic(request: Request) -> Response:
+    """The Arabic sample report as a PDF, with the font embedded in it."""
+    return _sample_file(request, lang="ar", fmt="pdf")
+
+
+def _sample_document(request: Request, *, lang: str, download: bool) -> Response:
+    edition = lang if is_supported(lang) else "en"
+    body = _sample_body(request)
+    digest = sha256_hex(canonical_json(body))
+    other = "ar" if edition == "en" else "en"
+    strings = catalogue(edition)["strings"]
+    links = [
+        {"href": "/sample?lang=%s" % other, "label": catalogue(other)["strings"]["other_language"]},
+        {"href": "/sample/ar/pdf" if edition == "ar" else "/sample/pdf", "label": strings["download_pdf"]},
+    ]
+    payload = document.build_html(body, sha256=digest, lang=edition, links=links)
+    headers = {"X-Export-SHA256": digest}
+    if download:
+        headers["Content-Disposition"] = 'attachment; filename="trace-sample%s.html"' % (
+            "" if edition == "en" else ".ar"
+        )
+    return Response(content=payload, media_type="text/html; charset=utf-8", headers=headers)
+
+
+def _sample_file(request: Request, *, lang: str, fmt: str) -> Response:
+    edition = lang if is_supported(lang) else "en"
+    body = _sample_body(request)
+    digest_of_body = sha256_hex(canonical_json(body))
+    payload = build_pdf(body, catalogue(edition), sha256=digest_of_body)
+    return Response(
+        content=payload,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'inline; filename="trace-sample%s.pdf"'
+            % ("" if edition == "en" else ".ar"),
+            "X-Export-SHA256": sha256_hex(payload),
+        },
     )

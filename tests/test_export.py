@@ -131,13 +131,24 @@ async def test_an_unknown_investigation_is_not_found(client: AsyncClient) -> Non
 
 
 async def test_an_unknown_format_is_refused_with_the_options(client: AsyncClient, db: Database) -> None:
-    """The two formats are the whole list, and the refusal says so."""
+    """The three formats are the whole list, and the refusal says so."""
     investigation_id = await finished_scan(db)
 
     response = await client.get("/api/investigations/%s/export?format=docx" % investigation_id)
 
     assert response.status_code == 400
-    assert "json or pdf" in response.json()["error"]["message"]
+    assert "json, pdf or html" in response.json()["error"]["message"]
+    assert response.json()["error"]["details"]["allowed"] == ["json", "pdf", "html"]
+
+
+async def test_an_unknown_language_is_refused_with_the_options(client: AsyncClient, db: Database) -> None:
+    """The report exists in two editions; a third is refused rather than guessed at."""
+    investigation_id = await finished_scan(db)
+
+    response = await client.get("/api/investigations/%s/export?format=pdf&lang=fr" % investigation_id)
+
+    assert response.status_code == 400
+    assert response.json()["error"]["details"]["allowed"] == ["en", "ar"]
 
 
 async def test_a_deleted_investigation_exports_its_log_and_refuses_a_pdf(

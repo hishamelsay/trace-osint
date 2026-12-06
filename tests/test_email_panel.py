@@ -6,6 +6,7 @@ import dns.exception
 import dns.resolver
 import pytest
 
+from app.results import panels
 from app.results.email import (
     MX_FOUND,
     MX_NOT_FOUND,
@@ -152,7 +153,7 @@ async def test_the_page_renders_the_email_panel(client, db, monkeypatch) -> None
             "notes": ["Nothing here says whether an account exists."],
         }
 
-    monkeypatch.setattr(pages, "email_panel", fake_panel)
+    monkeypatch.setattr(panels, "email_panel", fake_panel)
     created = await client.post(
         "/api/investigations",
         json={"targets": [{"kind": "email", "value": "hisham@example.com"}]},
@@ -290,7 +291,7 @@ async def test_the_report_document_carries_mx_spf_and_dmarc(client, monkeypatch)
             "notes": ["Nothing here says whether an account exists."],
         }
 
-    monkeypatch.setattr(pages, "email_panel", fake_panel)
+    monkeypatch.setattr(panels, "email_panel", fake_panel)
     created = await client.post(
         "/api/investigations",
         json={"targets": [{"kind": "email", "value": "hisham@example.com"}]},
@@ -329,7 +330,7 @@ async def test_an_email_run_with_no_phone_still_prints_its_own_panel(client, mon
             "notes": ["Nothing here says whether an account exists."],
         }
 
-    monkeypatch.setattr(pages, "email_panel", fake_panel)
+    monkeypatch.setattr(panels, "email_panel", fake_panel)
     created = await client.post(
         "/api/investigations",
         json={"targets": [{"kind": "email", "value": "someone@example.com"}]},

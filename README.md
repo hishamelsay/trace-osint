@@ -362,12 +362,35 @@ layer.
 | POST | `/api/investigations` | Validate targets, persist an investigation |
 | GET | `/api/investigations` | Paginated list, newest first |
 | GET | `/api/investigations/{id}` | One investigation with targets and findings |
+| GET | `/api/investigations/{id}/export?format=json\|pdf\|html&lang=en\|ar` | The report as a file, in either edition |
+| GET | `/sample` | A sample report for a placeholder handle, so a reviewer can see the product |
 
 Errors always return the same envelope:
 
 ```json
 {"error": {"code": "not_found", "message": "...", "request_id": "...", "details": null}}
 ```
+
+## The report surface (2026-12-06)
+
+One canonical JSON body, three renderings, two editions.
+
+- `GET /api/investigations/{id}/export?format=json` is the body: canonical bytes a
+  reader can hash. `format=pdf` and `format=html` are built from it and print its
+  SHA-256, so any file can be checked against the data it came from.
+- The counts are computed once, in `build_body`, and read by every rendering through
+  `app/results/report_view.py`. No rendering counts for itself.
+- `lang=ar` is the Arabic edition of the PDF and the HTML file: right-to-left, Amiri
+  embedded in the PDF (`app/web/fonts/`, SIL OFL), Western digits throughout, and
+  identifiers, platform names and URLs left in Latin script. The Arabic strings are in
+  `app/web/i18n/ar.py`; `tests/test_report_surface.py` fails if a key the report reads
+  is missing there.
+- `GET /sample` shows a complete report for the placeholder handle `example-user-0000`,
+  labelled as a sample on the page, so a reviewer can see the product without running a
+  scan. It stores nothing.
+- The PDF is verified by eye: `pdftoppm -r 110 -png report.pdf page` and read the pages.
+  Arabic that renders as disconnected letters or reversed order does not show up in a
+  text extraction, so a text assertion is not a substitute for looking.
 
 ## Scope and ethics
 

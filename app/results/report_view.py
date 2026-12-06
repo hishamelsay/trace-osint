@@ -1,0 +1,324 @@
+"""One view of the export body, for every rendering (2026-12-06).
+
+The JSON body is canonical and every file is built from it: the PDF, the HTML
+document and the JSON itself. This module is the step between the two. It reads
+the body once and derives the things a rendering needs - which findings are in
+which group, the identifier each row belongs to, the list of what the evidence
+does not cover - so no rendering derives a fact of its own.
+
+Why it exists: the PDF and the page had each grown their own copy of the same
+arithmetic (counts, groups, the row's identifier), and a fix in one of them did
+not reach the other. A rendering here may choose words and layout; it may not
+count, group, or decide what a row is about.
+
+Nothing in this module reads a database, the network or a clock: the body in,
+the view out, the same view for every edition of the report. The one thing that
+does vary by edition is the wording of the "does not cover" lists, which is
+passed in as a table keyed by :func:`app.results.explain.missing_key`.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+from app.results.explain import MISSING, missing_key
+
+#: The three outcomes a finding can be in, in the order the report prints them.
+OUTCOME_KEYS = ("found", "not_found", "could_not_check")
+
+
+def outcome(state: str) -> str:
+    """One of three words, from any of the five stored states."""
+    word = str(state).split(".")[-1]
+    if word == "FOUND":
+        return "found"
+    if word == "NOT_FOUND":
+        return "not_found"
+    return "could_not_check"
+
+
+def _state_word(state: str) -> str:
+    """The stored state without its class prefix, for a string key."""
+    return str(state).split(".")[-1].lower()
+
+
+
+#: How an email panel's four policy blocks name their state.
+_PANEL_STATE_PREFIX = "email_mx_"
+
+
+def _flag(word: str) -> str:
+    """A stored boolean as a catalogue key, so every edition translates its own yes."""
+    return "yes" if word else "no"
+
+
+def _email_rows(panel: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The email panel as label/value rows, in the order a reader asks for them."""
+    rows: list[dict[str, Any]] = [
+        {"label_key": "email_address", "value": str(panel.get("normalized") or ""), "mono": True},
+        {"label_key": "email_domain", "value": str(panel.get("domain") or ""), "mono": True},
+    ]
+    role = panel.get("role") or {}
+    rows.append(
+        {
+            "label_key": "email_role",
+            "flag_key": _flag(bool(role.get("is_role"))),
+            "value": str(role.get("detail") or ""),
+        }
+    )
+    for field in ("mx", "spf", "dmarc", "rdap"):
+        block = panel.get(field) or {}
+        state = str(block.get("state") or "unknown")
+        extra: list[str] = []
+        records = block.get("records") or []
+        if field == "mx":
+            extra = [
+                "%s %s" % (record.get("priority"), record.get("host"))
+                for record in records
+                if record.get("host")
+            ]
+        elif block.get("record"):
+            extra = [str(block["record"])]
+        elif field == "rdap":
+            extra = [
+                "%s: %s" % (fact.get("label"), fact.get("value"))
+                for fact in (block.get("facts") or [])
+            ]
+        rows.append(
+            {
+                "label_key": "email_" + field,
+                "state_key": _PANEL_STATE_PREFIX + state,
+                "value": str(block.get("detail") or ""),
+                "extra": extra,
+                "mono_extra": True,
+            }
+        )
+    disposable = panel.get("disposable") or {}
+    rows.append(
+        {
+            "label_key": "email_disposable",
+            "flag_key": _flag(bool(disposable.get("is_disposable"))),
+            "value": str(disposable.get("detail") or ""),
+        }
+    )
+    return rows
+
+
+def _phone_rows(panel: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The phone panel as label/value rows. Nothing here is a platform answer."""
+    rows: list[dict[str, Any]] = []
+    for label, field, mono in (
+        ("phone_number", "normalized", True),
+        ("phone_country", "country", False),
+        ("phone_region", "region", False),
+        ("phone_line", "line_type", False),
+        ("phone_carrier", "carrier", False),
+        ("phone_timezone", "timezone", False),
+    ):
+        value = panel.get(field)
+        if value in (None, ""):
+            continue
+        rows.append({"label_key": label, "value": str(value), "mono": mono})
+    if panel.get("valid") is not None:
+        rows.append({"label_key": "phone_valid", "flag_key": _flag(bool(panel.get("valid"))), "value": ""})
+    if panel.get("disclaimer"):
+        rows.append({"label_key": "phone_disclaimer", "value": str(panel["disclaimer"])})
+    return rows
+
+
+def _panels(body: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The identifier panels the body carries, as rows every rendering can print."""
+    stored = body.get("panels") or {}
+    out: list[dict[str, Any]] = []
+    phone = stored.get("phone")
+    if phone:
+        out.append(
+            {
+                "key": "phone",
+                "title_key": "phone_h",
+                "rows": _phone_rows(phone),
+                "notes": [str(note) for note in (phone.get("notes") or [])],
+            }
+        )
+    email = stored.get("email")
+    if email:
+        out.append(
+            {
+                "key": "email",
+                "title_key": "email_h",
+                "rows": _email_rows(email),
+                "notes": [str(note) for note in (email.get("notes") or [])],
+            }
+        )
+    return out
+
+
+def build_view(body: Mapping[str, Any], *, missing: Mapping[str, tuple[str, ...]] = MISSING) -> dict[str, Any]:
+    """Everything a rendering needs, derived from the body and nothing else.
+
+    The counts are read from ``body["summary"]``, which
+    :func:`app.results.export.build_body` computes once from the stored findings.
+    A body without them is a body that did not come from that function, and it
+    fails here rather than letting a rendering count for itself.
+    """
+    investigation = body["investigation"]
+    findings = list(investigation.get("findings") or [])
+    targets = list(investigation.get("targets") or [])
+    summary = body["summary"]
+    progress = body.get("progress")
+    plan = body.get("plan")
+
+    counts = {
+        "found": int(summary["found"]),
+        "not_found": int(summary["not_found"]),
+        "could_not_check": int(summary["could_not_check"]),
+        "total": int(summary["total"]),
+    }
+
+    target_by_id = {target.get("id"): target for target in targets}
+    groups: dict[str, list[dict[str, Any]]] = {key: [] for key in OUTCOME_KEYS}
+    for finding in findings:
+        state = str(finding.get("state", ""))
+        target = target_by_id.get(finding.get("target_id")) or {}
+        source = finding.get("source") or {}
+        groups[outcome(state)].append(
+            {
+                "platform": str(source.get("name") or ""),
+                "category": str(source.get("category") or ""),
+                "identifier": str(target.get("value") or ""),
+                "kind": str(target.get("kind") or "").split(".")[-1].lower(),
+                "url": finding.get("public_url") or "",
+                "confidence": finding.get("confidence"),
+                "evidence": (finding.get("evidence_summary") or "").strip() or None,
+                "state_word": _state_word(state),
+                "verification": str(finding.get("verification_status") or "").split(".")[-1].lower(),
+                "missing": tuple(
+                    missing[missing_key(_finding_state(state), _verification(finding))]
+                ),
+            }
+        )
+    for rows in groups.values():
+        rows.sort(key=lambda row: (row["platform"], row["identifier"]))
+
+    skipped = (plan or {}).get("skipped_pairs")
+    if skipped is None and progress is not None:
+        skipped = progress.get("skipped_pairs")
+
+    status = str(investigation.get("status", "")).split(".")[-1].lower()
+    total_tasks = (progress or {}).get("total_tasks")
+    no_answer = (
+        int(progress.get("failed_tasks", 0))
+        + int(progress.get("interrupted_tasks", 0))
+        + int(progress.get("cancelled_tasks", 0))
+        if progress is not None
+        else 0
+    )
+
+    phone_only = bool(targets) and all(
+        str(target.get("kind") or "").split(".")[-1].lower() == "phone" for target in targets
+    )
+
+    if status in ("pending", "running", "cancelled", "failed"):
+        band = status
+    elif progress is not None and total_tasks == 0:
+        band = "nothing"
+    elif no_answer:
+        band = "no_answer"
+    else:
+        band = None
+
+    return {
+        "status": status,
+        "counts": counts,
+        "checks_queued": total_tasks,
+        "no_answer": no_answer,
+        # The words and keys that depend on a count. A rendering may print them; it may
+        # not decide them, or one edition says "1 checks" while another says "check".
+        "no_answer_noun_key": "check_one" if no_answer == 1 else "check_other",
+        "nothing_body_key": "nothing_body_phone" if phone_only else "nothing_body",
+        "complete_line_key": (
+            "doc_complete_line_one"
+            if (total_tasks == 1 and status == "completed")
+            else "doc_complete_line"
+        ),
+        "panels": _panels(body),
+        "band": band,
+        "band_numbers": {
+            "failed": int((progress or {}).get("failed_tasks", 0)),
+            "interrupted": int((progress or {}).get("interrupted_tasks", 0)),
+            "cancelled": int((progress or {}).get("cancelled_tasks", 0)),
+        },
+        "targets": [
+            {
+                "value": str(target.get("value") or ""),
+                "kind": str(target.get("kind") or "").split(".")[-1].lower(),
+            }
+            for target in targets
+        ],
+        "phone_only": phone_only,
+        "groups": [
+            {"key": key, "rows": groups[key]} for key in OUTCOME_KEYS if groups[key]
+        ],
+        "operator": str(investigation.get("operator") or ""),
+        "created_at": investigation.get("created_at"),
+        "not_checked": {
+            "plan_available": plan is not None,
+            "not_asked_total": int(body["not_checked"]["not_asked_targets"]),
+            "not_asked": [
+                {
+                    "value": str(item.get("value") or ""),
+                    "kind": str(item.get("kind") or "").split(".")[-1].lower(),
+                }
+                for item in ((plan or {}).get("not_asked") or [])
+            ],
+            "skipped": skipped,
+            "skipped_sources": [
+                {"source": str(item.get("source") or ""), "kind": str(item.get("kind") or "")}
+                for item in ((plan or {}).get("skipped") or [])
+                if item.get("source")
+            ],
+            "skipped_word_key": "pair_one" if skipped == 1 else "pair_other",
+            "notasked_word_key": (
+                "identifier_one"
+                if int(body["not_checked"]["not_asked_targets"]) == 1
+                else "identifier_other"
+            ),
+            "phone_note": bool(phone_only),
+            "unselected": (
+                list(investigation.get("selected_sources"))
+                if investigation.get("selected_sources") is not None
+                else None
+            ),
+        },
+        "audit": [
+            {
+                "when": entry.get("created_at"),
+                "actor": str(entry.get("actor") or ""),
+                "action": str(entry.get("action") or ""),
+                "summary": str(entry.get("summary") or ""),
+                "redacted": entry.get("redacted_at") is not None,
+            }
+            for entry in (body.get("audit") or [])
+        ],
+        "sample": body.get("sample"),
+        "export": dict(body["export"]),
+        "disclaimer": body.get("disclaimer"),
+    }
+
+
+def _finding_state(state: str):  # type: ignore[no-untyped-def]
+    """The stored state as the enum the explanation table is keyed on."""
+    from app.core.states import FindingState
+
+    return FindingState(str(state).split(".")[-1])
+
+
+def _verification(finding: Mapping[str, Any]):  # type: ignore[no-untyped-def]
+    """The stored verification status as its enum, defaulting to inconclusive."""
+    from app.core.states import VerificationStatus
+
+    word = str(finding.get("verification_status") or "").split(".")[-1]
+    try:
+        return VerificationStatus(word)
+    except ValueError:
+        return VerificationStatus.INCONCLUSIVE

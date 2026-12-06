@@ -11,6 +11,8 @@ its own LANG and DIR; no template changes. Rules:
 Data that is not text we own (platform names, categories, identifiers, evidence sentences from the engine,
 audit summaries) is shown as received. Translating those is a backend concern.
 """
+from app.results.export import DISCLAIMER
+
 LANG = "en"
 DIR = "ltr"
 
@@ -34,6 +36,8 @@ STRINGS = {
     "pill_cancelled": "Partial: cancelled", "pill_failed": "Failed",
     "target_one": "target", "target_other": "targets",
     "check_one": "check", "check_other": "checks",
+    "pair_one": "pair", "pair_other": "pairs",
+    "identifier_one": "identifier", "identifier_other": "identifiers",
     "result_one": "result", "result_other": "results",
     "investigation_one": "investigation", "investigation_other": "investigations",
     "untitled": "Untitled", "untitled_investigation": "Untitled investigation",
@@ -233,13 +237,14 @@ STRINGS = {
 
     # ---- report document (HTML export and PDF)
     "doc_checks_queued": "checks queued",
-    "doc_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} {checks}.",
+    "doc_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} checks.",
+    "doc_complete_line_one": "Scan complete: {found} found, {cnc} could not be checked, out of one check.",
     "doc_partial_line": "This report covers the {n} results stored so far. The run did not finish cleanly, so the counts are a lower bound.",
     "banner_pending": "Never run. Nothing was contacted. An empty list is not a negative result.",
     "banner_running": "Still running. This report shows what has finished so far.",
     "banner_cancelled": "Cancelled before it finished. Checks that had not run are missing, not negative.",
     "banner_failed": "The run failed. Results are partial. A gap is not Not found.",
-    "banner_noanswer": "Complete, but {n} checks gave no answer. These are not negative results.",
+    "banner_noanswer": "Complete, but {n} of the checks gave no answer.",
     "doc_col_collected": "Collected",
     "doc_nc_not_asked": "Identifiers no platform could check",
     "doc_nc_skipped": "Pairs left out of the plan",
@@ -249,6 +254,7 @@ STRINGS = {
     "doc_nc_unselected": "Platforms this run did not request",
     "doc_nc_plan_missing": "The plan record is not available, so these cannot be listed.",
     "action_log": "Action log",
+    "action_log_empty": "No action was recorded for this investigation.",
     "action_log_note": "Every recorded action for this investigation, oldest first. Names are self-declared, not authenticated. Entries of a deleted investigation are kept as tombstones.",
     "col_when": "When", "col_actor": "Actor", "col_action": "Action", "col_summary": "Summary",
     "redacted": "Content removed with a deleted investigation",
@@ -296,6 +302,32 @@ STRINGS = {
         # the kind tag in the search card, lower case on purpose (it labels what will be sent)
         "k_username": "username", "k_email": "email", "k_phone": "phone",
     },
+
+    # ---- report document, both editions (2026-12-06)
+    # The PDF builder and the HTML document read these through one catalogue; the Arabic
+    # module carries the same keys. A key added here and not there is caught by
+    # tests/test_report_language.py, not by a reviewer noticing English on an Arabic page.
+    "doc_title": "Report",
+    "status_completed": "completed", "status_pending": "not started", "status_running": "running",
+    "status_cancelled": "cancelled", "status_failed": "failed",
+    "doc_meta_line": "{status} · {operator} ({operator_note}) · created {created} · exported {exported} by {exported_by}",
+    "sec_could_not_check": "Could not check",
+    "none_inline": "none",
+    "doc_recorded_evidence": "Recorded evidence:",
+    "doc_does_not_cover": "What this does not cover:",
+    "limits_h": "Limits of this report",
+    "limits_p": "Not every platform was asked, and no platform was asked more than once in this run. A check that gave no answer is not a negative result, and a run that was cancelled or failed is a lower bound, not a total. A platform can change or delete an account after the check, so an account may exist now that did not then, or the reverse. Nothing here establishes who controls an account, and no score is a probability. The operator name is whatever the caller typed, not something the system verified. The hash shows this document matches its JSON export; it does not show the database was unedited.",
+    "disclaimer": DISCLAIMER,
+    "footer_meta": "schema {schema} · app {app} · {id}",
+    "page_footer": "page {n}",
+    "sample_title": "Sample report",
+    "sample_link": "Sample report",
+    "sample_band_head": "Sample report — handle {handle}",
+    "sample_band_body": "This is a demonstration page, not the result of a real check. The handle is a placeholder from the reserved example namespace; it is not a real person, and the results below are sample data recorded to show what the report looks like. Nothing is sent to any platform when this page opens.",
+    "download_pdf": "Download the PDF",
+    "download_html": "Download the HTML file",
+    "other_language": "العربية",
+    "report_language_switch": "Report language",
 
     # ---- keys the PDF builder (app/results/export.py) still reads; kept from the pre-design
     # strings module so the PDF and this document say the same thing. Not for new markup.

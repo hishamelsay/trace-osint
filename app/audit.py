@@ -129,6 +129,7 @@ async def record_run_started(
     operator: str = UNATTRIBUTED_OPERATOR,
     skipped_pairs: int = 0,
     not_asked: Sequence[tuple[str, str]] = (),
+    skipped: Sequence[tuple[str, str]] = (),
 ) -> AuditEntry:
     """Log the start of a run, what it will check, and what it will not.
 
@@ -162,6 +163,7 @@ async def record_run_started(
             "operator": operator,
             "total_tasks": total_tasks,
             "skipped_pairs": skipped_pairs,
+            "skipped": [{"source": source, "kind": kind} for source, kind in skipped],
             "not_asked": [{"kind": kind, "value": value} for kind, value in not_asked],
         },
     )
@@ -381,21 +383,30 @@ async def record_export(
     sha256: str,
     byte_size: int,
     operator: str = UNATTRIBUTED_OPERATOR,
+    language: str | None = None,
 ) -> AuditEntry:
     """Log one export, before the file is handed over.
 
     The hash is the point: it is the only thing that ties a file someone is holding to
     the run it claims to describe. It is written first, so a file that was handed over
     always has an entry behind it.
+
+    ``language`` names the edition when the format has one (the PDF and the HTML file
+    exist in English and Arabic). It is recorded so a reader of the log can tell which
+    of two files of the same run they are looking at.
     """
+    edition = "" if language in (None, "en") else " in %s" % language
+    detail = {"format": fmt, "sha256": sha256, "byte_size": byte_size}
+    if language is not None:
+        detail["language"] = language
     return await audit.append(
         action="investigation.exported",
         investigation_id=investigation_id,
         actor=operator,
         summary=(
-            "The investigation was exported as %s (%d bytes). The SHA-256 of the file body "
+            "The investigation was exported as %s%s (%d bytes). The SHA-256 of the file body "
             "is %s, and it is the hash a reader can recompute from the file itself."
-            % (fmt, byte_size, sha256)
+            % (fmt, edition, byte_size, sha256)
         ),
-        detail={"format": fmt, "sha256": sha256, "byte_size": byte_size},
+        detail=detail,
     )

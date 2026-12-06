@@ -1,0 +1,527 @@
+"""The report surface: one body, three renderings, two editions, one sample (2026-12-06).
+
+What is held here is the thing that went wrong before this file existed: the PDF and
+the page each kept their own arithmetic, so a fix in one did not reach the other. Every
+test below compares the renderings with each other or with the body they came from, and
+none of them trusts a rendering to know a number the body did not give it.
+
+The Arabic edition is checked structurally here - direction, script, digits, embedded
+font - and by eye on the rendered page, which is the only way a reversed or
+disconnected letter shows up. A text extraction of a shaped Arabic PDF returns glyph
+order, not sentence order, so an assertion on extracted Arabic proves nothing about
+how the page looks; that check lives in the evidence attached to the change.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import re
+
+import pytest
+from httpx import AsyncClient
+from pypdf import PdfReader
+
+from app.results.export import build_pdf, canonical_json, sha256_hex
+from app.results.report_view import build_view
+from app.core.config import get_settings
+from app.db.schema_head import SCHEMA_HEAD
+from app.results.sample import SAMPLE_HANDLE, sample_body
+from app.web import document
+from app.web.i18n import ar, catalogue
+from app.db.session import Database
+from tests.test_scan_adapter import finished_scan
+
+
+def _sample() -> dict:
+    """The sample body as the app builds it: this build's version and schema head."""
+    return sample_body(app_version=get_settings().app_version, schema_head=SCHEMA_HEAD)
+
+#: An Arabic-Indic or Eastern Arabic-Indic digit. The Arabic edition uses Western digits
+#: everywhere, so one of these appearing means the edition mixes two numeral systems.
+ARABIC_INDIC = re.compile(r"[\u0660-\u0669\u06f0-\u06f9]")
+
+#: An Arabic letter, for "this edition really is in Arabic".
+ARABIC_LETTER = re.compile(r"[\u0620-\u064a]")
+
+COUNTED_SENTENCE = "Scan complete: {found} found, {cnc} could not be checked, out of {total} checks."
+
+
+def _pdf_text(payload: bytes) -> str:
+    """The text layer of a PDF, page by page. Reliable for Latin; not for shaped Arabic."""
+    reader = PdfReader(__import__("io").BytesIO(payload))
+    return "\n".join(page.extract_text() or "" for page in reader.pages)
+
+
+def _normalised(text: str) -> str:
+    """One line, single spaces: a sentence that wrapped in the PDF still matches."""
+    return re.sub(r"\s+", " ", text).strip()
+
+
+# --------------------------------------------------------------- three formats, one run
+
+
+async def test_all_three_formats_come_back_for_the_same_run(client: AsyncClient, db: Database) -> None:
+    """json, pdf and html are each a file, from one finished investigation."""
+    investigation_id = await finished_scan(db)
+
+    for fmt, media in (("json", "application/json"), ("pdf", "application/pdf"), ("html", "text/html")):
+        response = await client.get("/api/investigations/%s/export?format=%s" % (investigation_id, fmt))
+        assert response.status_code == 200, (fmt, response.text)
+        assert response.headers["content-type"].startswith(media)
+        assert "attachment" in response.headers["content-disposition"]
+        assert response.headers["x-export-sha256"] == hashlib.sha256(response.content).hexdigest()
+
+
+async def test_the_three_renderings_carry_the_same_counts(client: AsyncClient, db: Database) -> None:
+    """The one test that stops the renderings drifting apart.
+
+    The counts are read from the body, the body is read by the PDF and the HTML file,
+    and each rendering prints the same sentence with the same three numbers.
+    """
+    investigation_id = await finished_scan(db)
+
+    as_json = await client.get("/api/investigations/%s/export" % investigation_id)
+    body = as_json.json()
+    summary = body["summary"]
+    assert summary == {"found": 1, "not_found": 1, "could_not_check": 0, "total": 2}
+
+    sentence = COUNTED_SENTENCE.format(
+        found=summary["found"], cnc=summary["could_not_check"], total=2
+    )
+
+    as_pdf = await client.get("/api/investigations/%s/export?format=pdf" % investigation_id)
+    assert sentence in _normalised(_pdf_text(as_pdf.content))
+
+    as_html = await client.get("/api/investigations/%s/export?format=html" % investigation_id)
+    html = as_html.text
+    assert sentence in _normalised(html)
+    # and the three numbers are on the page as their own block, not only in the sentence
+    assert '<div class="s-found"><b>%d</b>' % summary["found"] in html
+    assert "<b>%d</b><span>Not found</span>" % summary["not_found"] in html
+    assert '<div class="s-cnc"><b>%d</b>' % summary["could_not_check"] in html
+
+
+async def test_the_html_file_prints_the_hash_of_the_json_body(
+    client: AsyncClient, db: Database
+) -> None:
+    """A reader can check the saved file against the JSON it came from."""
+    investigation_id = await finished_scan(db)
+
+    as_json = await client.get("/api/investigations/%s/export" % investigation_id)
+    body_digest = sha256_hex(canonical_json(as_json.json()))
+
+    as_html = await client.get("/api/investigations/%s/export?format=html" % investigation_id)
+    assert body_digest in as_html.text
+    # the JSON body's own hash, not the hash of the HTML file
+    assert as_html.headers["x-export-sha256"] != body_digest
+
+
+async def test_the_downloaded_file_and_the_page_are_one_rendering(
+    client: AsyncClient, db: Database
+) -> None:
+    """The page a reader sees is the file they download, minus the links that leave it.
+
+    The links are the language switch and the two downloads; they exist because the
+    page is served, and a saved file is handed none. Everything else must be the same
+    bytes, or the two have started to drift.
+    """
+    investigation_id = await finished_scan(db)
+
+    # The page first: an export writes its own audit entry, and that entry is part of the
+    # next body built for the same investigation. Reading the page after a download would
+    # compare a log that grew in between, which is the log working, not a drift.
+    as_page = await client.get("/investigations/%s/document" % investigation_id)
+    as_file = await client.get("/api/investigations/%s/export?format=html" % investigation_id)
+    assert as_page.status_code == 200, as_page.text
+
+    # The page carries the language switch and the two downloads, and both were built a
+    # moment apart, so the export time and the hash of the body differ. Nothing else may.
+    def comparable(text: str) -> str:
+        text = re.sub(r'<nav class="doc-links">.*?</nav>', "", text, flags=re.S)
+        text = re.sub(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", "<when>", text)
+        return re.sub(r"\b[0-9a-f]{64}\b", "<hash>", text)
+
+    assert comparable(as_page.text) == comparable(as_file.text)
+
+
+async def test_the_html_file_asks_no_server_for_anything(client: AsyncClient, db: Database) -> None:
+    """Styles inlined, no stylesheet link, no script source, no image, no @import.
+
+    A saved report has to open the same way in five years on a machine that has never
+    run this project. A URL printed as text is content; a URL a browser would fetch is
+    a dependency, and there is none.
+    """
+    investigation_id = await finished_scan(db)
+
+    response = await client.get("/api/investigations/%s/export?format=html" % investigation_id)
+    html = response.text
+
+    assert "<link" not in html
+    assert "@import" not in html
+    assert "url(http" not in html
+    assert not re.search(r"<script[^>]+src=", html)
+    assert not re.search(r"<img[^>]+src=", html)
+    # the stylesheet is in the file, so the page is styled with nothing else
+    assert "<style>" in html and "--found-bg" in html
+
+
+async def test_the_document_is_complete(client: AsyncClient, db: Database) -> None:
+    """Every section a reader needs is in the file: results, what was not checked,
+    the action log, the method, the limits and the hash."""
+    investigation_id = await finished_scan(db)
+
+    response = await client.get("/api/investigations/%s/export?format=html" % investigation_id)
+    html = response.text
+
+    for heading in ("Profiles found", "Not checked", "Action log", "Method", "Limits of this report"):
+        assert heading in html
+    assert "SHA-256 of the JSON export body" in html
+    # the finding and its evidence are both there
+    assert "github" in html and "github answered for octocat" in html
+
+
+# --------------------------------------------------------------------- the Arabic edition
+
+
+async def test_the_arabic_html_is_right_to_left_and_in_arabic(
+    client: AsyncClient, db: Database
+) -> None:
+    """Direction, script, digits and Latin identifiers, on the file itself."""
+    investigation_id = await finished_scan(db)
+
+    response = await client.get(
+        "/api/investigations/%s/export?format=html&lang=ar" % investigation_id
+    )
+    html = response.text
+
+    assert 'lang="ar"' in html
+    assert 'dir="rtl"' in html
+    assert ARABIC_LETTER.search(html)
+    # the method and limits sections are the Arabic ones, not the English ones left behind
+    assert catalogue("ar")["strings"]["method_p"] in html
+    assert catalogue("ar")["strings"]["limits_p"] in html
+    assert "Each platform is asked directly" not in html
+    # one numeral system, and the identifiers stay in Latin script
+    assert ARABIC_INDIC.search(html) is None
+    assert "octocat" in html and "https://github.test/octocat" in html
+
+
+def test_the_arabic_report_is_not_a_word_for_word_copy() -> None:
+    """The Arabic catalogue is written in Arabic, and it says as much as the English one.
+
+    This is a check on the shape of the translation, not its taste: every key the
+    English catalogue has for the document exists in Arabic, and the limits and method
+    sections are long enough to be a paragraph rather than a caption.
+    """
+    english = catalogue("en")["strings"]
+    arabic = catalogue("ar")["strings"]
+
+    for key in ("method_p", "limits_p", "disclaimer", "proves_username", "proves_phone"):
+        assert key in ar.STRINGS, key
+        assert ARABIC_LETTER.search(arabic[key]), key
+        assert len(arabic[key]) > len(english[key]) * 0.6, key
+
+    # every "does not cover" list exists in Arabic, with the same keys and as many items
+    for key, items in catalogue("en")["missing"].items():
+        assert key in ar.MISSING, key
+        assert len(ar.MISSING[key]) == len(items), key
+
+
+def test_every_key_the_document_reads_exists_in_arabic() -> None:
+    """A key the report reads and the Arabic catalogue lacks would print English.
+
+    The template and the PDF builder both name their keys literally, so the keys are
+    read from the source rather than guessed at: a string added to the report and not
+    to the Arabic catalogue fails here instead of on a supervisor's screen.
+    """
+    from pathlib import Path
+
+    template = Path("app/web/templates/report.html").read_text(encoding="utf-8")
+    builder = Path("app/results/export.py").read_text(encoding="utf-8")
+    used = set(re.findall(r"S\[['\"]([a-z_0-9]+)['\"]\]", template))
+    used |= set(re.findall(r"strings\[['\"]([a-z_0-9]+)['\"]\]", builder))
+    # keys built at the point of use: the state, the kind and the reason of a row
+    used |= {
+        "kind_username",
+        "kind_email",
+        "kind_phone",
+        "doc_cnc_rate_limited",
+        "doc_cnc_error",
+        "doc_cnc_unknown",
+        "sec_found",
+        "sec_not_found",
+        "sec_could_not_check",
+        "status_completed",
+        "status_running",
+        "status_pending",
+        "status_cancelled",
+        "status_failed",
+    }
+
+    missing = sorted(key for key in used if key not in ar.STRINGS)
+    assert missing == []
+
+
+async def test_the_arabic_pdf_embeds_its_font(client: AsyncClient, db: Database) -> None:
+    """A reader whose machine has no Arabic typeface still sees Arabic.
+
+    The font file travels inside the PDF (/FontFile2) and its name is in the file. The
+    English edition uses the standard fonts and embeds nothing.
+    """
+    investigation_id = await finished_scan(db)
+
+    arabic = await client.get("/api/investigations/%s/export?format=pdf&lang=ar" % investigation_id)
+    english = await client.get("/api/investigations/%s/export?format=pdf" % investigation_id)
+
+    assert arabic.content.startswith(b"%PDF")
+    assert b"/FontFile2" in arabic.content
+    assert b"Amiri" in arabic.content
+    assert b"Amiri" not in english.content
+    assert arabic.content != english.content
+
+
+async def test_both_editions_read_their_numbers_from_the_body() -> None:
+    """Change the body and both editions change: neither keeps a count of its own."""
+    body = _sample()
+    assert body["summary"]["found"] == 3
+
+    changed = copy.deepcopy(body)
+    changed["summary"]["found"] = 7
+
+    for lang in ("en", "ar"):
+        before = build_pdf(body, catalogue(lang), sha256=sha256_hex(canonical_json(body)))
+        after = build_pdf(changed, catalogue(lang), sha256=sha256_hex(canonical_json(changed)))
+        assert before != after, lang
+        html_before = document.build_html(body, sha256="a", lang=lang)
+        html_after = document.build_html(changed, sha256="a", lang=lang)
+        assert html_before != html_after, lang
+
+    assert b"<b>7</b>" in document.build_html(changed, sha256="a", lang="en")
+    assert "<b>7</b>".encode() in document.build_html(changed, sha256="a", lang="ar")
+
+
+# --------------------------------------------------------------------------- the sample
+
+
+async def test_the_sample_page_shows_a_complete_report_for_a_placeholder_handle(
+    client: AsyncClient, db: Database
+) -> None:
+    """A reviewer can see the product without running a scan, and is told it is a sample."""
+    response = await client.get("/sample")
+
+    assert response.status_code == 200, response.text
+    html = response.text
+    assert SAMPLE_HANDLE in html
+    assert "Sample report" in html
+    assert "not the result of a real check" in html
+    # a complete report, not a screenshot of one
+    for heading in ("Profiles found", "Not found", "Could not check", "Not checked", "Method"):
+        assert heading in html
+    # and it says what it is at the top, before any result
+    assert html.index("Sample report") < html.index("Profiles found")
+
+
+async def test_the_sample_page_stores_nothing(client: AsyncClient, db: Database) -> None:
+    """The sample is a fixture: visiting it creates no investigation and writes no rows."""
+    from app.db.repositories import InvestigationRepository
+
+    await client.get("/sample")
+    await client.get("/sample/ar")
+    await client.get("/sample/pdf")
+
+    async with db.transaction() as session:
+        assert await InvestigationRepository(session).count() == 0
+
+
+async def test_the_sample_exists_in_both_editions_and_as_a_pdf(client: AsyncClient) -> None:
+    """Three addresses a reviewer can be given: English, Arabic, and a file to print."""
+    arabic = await client.get("/sample/ar")
+    assert arabic.status_code == 200, arabic.text
+    assert 'dir="rtl"' in arabic.text and ARABIC_LETTER.search(arabic.text)
+    assert SAMPLE_HANDLE in arabic.text
+
+    pdf = await client.get("/sample/pdf")
+    assert pdf.status_code == 200
+    assert pdf.content.startswith(b"%PDF")
+
+    arabic_pdf = await client.get("/sample/ar/pdf")
+    assert arabic_pdf.status_code == 200
+    assert b"Amiri" in arabic_pdf.content
+
+
+async def test_the_sample_page_says_the_handle_is_not_a_person(client: AsyncClient) -> None:
+    """The one thing a sample must never be ambiguous about."""
+    html = (await client.get("/sample")).text
+
+    assert "it is not a real person" in html
+    assert "sample data" in html
+
+
+async def test_the_sample_prints_the_version_of_the_running_build(client: AsyncClient) -> None:
+    """A sample that ages into contradicting /health is worse than no sample.
+
+    The fixture stores no version: the route passes the running application's. This
+    test is the tripwire, so a future change that pins one in the fixture, or lets
+    the two drift apart, fails here rather than in a committee member's hands.
+    """
+    body = _sample()
+    assert body["export"]["schema_head"] == SCHEMA_HEAD
+
+    health = (await client.get("/api/health")).json()
+    version = health["version"]
+    assert version
+    assert body["export"]["app_version"] == version
+
+    for path in ("/sample", "/sample?lang=ar"):
+        html = (await client.get(path)).text
+        assert version in html, path
+        assert SCHEMA_HEAD in html, path
+
+
+async def test_the_sample_body_is_built_by_the_export_builder() -> None:
+    """The sample is a body from build_body, marked as a sample, not a special case."""
+    body = _sample()
+
+    assert body["sample"]["handle"] == SAMPLE_HANDLE
+    assert body["export"]["schema"] == 2
+    assert body["summary"]["total"] == len(body["investigation"]["findings"])
+    assert body["audit"]
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_sample_is_stable(lang: str) -> None:
+    """A sample whose bytes changed on every look could not be quoted in a report."""
+    first = document.build_html(
+        _sample(),
+        sha256="0" * 64,
+        lang=lang,
+    )
+    second = document.build_html(
+        _sample(),
+        sha256="0" * 64,
+        lang=lang,
+    )
+    assert first == second
+
+
+# --------------------------------------------------------------- the identifier panels
+
+
+def _phone_body():
+    """A phone-only run: nothing was asked of any platform, and the panel is the result."""
+    from app.results.phone import phone_panel
+
+    body = copy.deepcopy(_sample())
+    body["investigation"]["targets"] = [
+        {"id": 1, "kind": "phone", "value": "+12025550100"},
+    ]
+    body["investigation"]["findings"] = []
+    body["summary"] = {"found": 0, "not_found": 0, "could_not_check": 0, "total": 0}
+    body["progress"] = {"total_tasks": 0, "failed_tasks": 0, "interrupted_tasks": 0, "cancelled_tasks": 0}
+    body["panels"] = {"email": None, "phone": phone_panel("+12025550100")}
+    return body
+
+
+def _email_body():
+    """An email run: one finding, and the address's own panel beside it."""
+    body = copy.deepcopy(_sample())
+    body["investigation"]["targets"] = [
+        {"id": 1, "kind": "email", "value": "someone@example.org"},
+    ]
+    body["panels"] = {
+        "email": {
+            "normalized": "someone@example.org",
+            "domain": "example.org",
+            "role": {"is_role": False, "detail": "not a functional mailbox"},
+            "disposable": {"is_disposable": False, "detail": "not on the list"},
+            "mx": {"state": "found", "detail": "One mail exchanger answers.", "records": [{"priority": 10, "host": "mx.example.org"}]},
+            "spf": {"state": "found", "detail": "A policy is published.", "record": "v=spf1 -all"},
+            "dmarc": {"state": "not_found", "detail": "No DMARC record.", "record": None},
+            "rdap": {"state": "unknown", "detail": "Registration data was not reachable.", "facts": []},
+            "notes": ["Everything on this panel is about the address and its domain."],
+        },
+        "phone": None,
+    }
+    return body
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_identifier_panels_reach_every_rendering(lang: str) -> None:
+    """The page showed the panels and the PDF did not. They now come from the body."""
+    strings = catalogue(lang)["strings"]
+
+    phone = _phone_body()
+    assert phone["panels"]["phone"], "the fixture must carry the panel it tests"
+    html = document.build_html(phone, sha256="a", lang=lang)
+    assert strings["phone_h"].encode() in html
+    assert b"phone_h" not in html
+
+    email = _email_body()
+    html = document.build_html(email, sha256="a", lang=lang)
+    assert strings["email_h"].encode() in html
+    assert b"mx.example.org" in html
+
+    # The Arabic PDF's text layer comes out in glyph order, so the panel is checked in
+    # the image and in the HTML for that edition; the Latin values are checked here.
+    if lang == "en":
+        text = _pdf_text(build_pdf(phone, catalogue(lang), sha256=sha256_hex(canonical_json(phone))))
+        assert "phone_h" not in text
+        assert "+12025550100" in text, "the number itself must be in the PDF"
+        text = _pdf_text(build_pdf(email, catalogue(lang), sha256=sha256_hex(canonical_json(email))))
+        assert "mx.example.org" in text
+        assert "v=spf1 -all" in text
+
+
+def test_a_phone_only_run_says_nothing_was_contacted_and_shows_the_panel() -> None:
+    """The live phone export had no banner and no panel. Both come from the body now."""
+    body = _phone_body()
+    strings = catalogue("en")["strings"]
+
+    html = document.build_html(body, sha256="a", lang="en").decode()
+    assert strings["nothing_body_phone"] in html
+    assert strings["phone_h"] in html
+
+    text = _pdf_text(build_pdf(body, catalogue("en"), sha256=sha256_hex(canonical_json(body))))
+    assert strings["nothing_body_phone"][:40] in text
+    assert "phone_h" not in text
+
+
+def test_one_check_and_no_checks_do_not_print_bad_plurals() -> None:
+    """The live email export printed "out of 1 checks" and "out of 0 checks"."""
+    body = _email_body()
+    body["progress"] = {"total_tasks": 1, "failed_tasks": 0, "interrupted_tasks": 0, "cancelled_tasks": 0}
+    html = document.build_html(body, sha256="a", lang="en").decode()
+    assert "out of one check" in html
+    assert "out of 1 checks" not in html
+
+    body = _phone_body()
+    html = document.build_html(body, sha256="a", lang="en").decode()
+    assert "out of 0 checks" not in html
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_three_renderings_agree_on_a_one_check_and_a_zero_check_run(lang: str) -> None:
+    """The parity promise holds for the runs the live site actually produced."""
+    for body in (_email_body(), _phone_body()):
+        view = build_view(body, missing=catalogue(lang)["missing"])
+        sentence = view["counts"]
+        text = _pdf_text(build_pdf(body, catalogue(lang), sha256=sha256_hex(canonical_json(body))))
+        html = document.build_html(body, sha256="a", lang=lang).decode()
+        for key in ("found", "not_found", "could_not_check"):
+            assert str(sentence[key]) in text, (key, lang)
+        if not view["phone_only"]:
+            assert '<b>%d</b>' % sentence["found"] in html
+
+
+def test_the_not_checked_section_names_the_platform_it_left_out() -> None:
+    """A count of skipped pairs does not tell a reader which platform was skipped."""
+    body = _sample()
+    body["plan"] = dict(body.get("plan") or {})
+    body["plan"]["skipped"] = [{"source": "mastodon", "kind": "phone"}]
+    body["plan"]["skipped_pairs"] = 1
+
+    html = document.build_html(body, sha256="a", lang="en").decode()
+    assert "mastodon" in html
+    text = _pdf_text(build_pdf(body, catalogue("en"), sha256=sha256_hex(canonical_json(body))))
+    assert "mastodon (phone)" in text

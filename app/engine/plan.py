@@ -123,6 +123,16 @@ class TaskPlan:
         return len(self.targets) * len(self.sources) - self._total
 
     @property
+    def skipped(self) -> tuple[tuple[str, str], ...]:
+        """The pairs left out, as (source name, target kind), so a report can name them."""
+        out: list[tuple[str, str]] = []
+        for target in self.targets:
+            for source in self.sources:
+                if not self.kind_support(source, target.kind):
+                    out.append((str(getattr(source, "name", "")), str(target.kind)))
+        return tuple(out)
+
+    @property
     def unplannable_kinds(self) -> tuple[str, ...]:
         """Kinds in this plan that no approved source can answer for."""
         return tuple(

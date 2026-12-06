@@ -373,6 +373,7 @@ There is no per-result event yet: the counters are authoritative and the named r
 come from `GET /api/investigations/{id}/tasks` or `GET /api/scan/{id}`. A WebSocket is
 not provided and is not planned; the frontend should consume SSE.
 
+<<<<<<< HEAD
 ## Routes added after this reference was last revised
 
 Listed so a reader of this file knows they exist; `/docs` carries their schemas.
@@ -385,3 +386,43 @@ Listed so a reader of this file knows they exist; `/docs` carries their schemas.
 | GET | `/api/audit?limit=&offset=` | The newest entries across every investigation, with the total count. |
 | GET | `/api/audit/actions` | The closed vocabulary of audit actions, each with a plain-language description. |
 | GET | `/api/sources/catalog` | Every catalog entry, including the ones that ship disabled, with the reason for the state it is in. |
+=======
+## Report export (2026-12-06)
+
+`GET /api/investigations/{id}/export?format=json|pdf|html&lang=en|ar`
+
+One canonical JSON body, three renderings, two editions. The JSON is the body itself:
+sorted keys, fixed separators, UTF-8, one trailing newline, so the same run exported
+twice produces the same bytes. The PDF and the HTML file are built from that body and
+both print its SHA-256, so a file someone saved can be checked against the JSON it came
+from.
+
+| Format | Media type | What it is |
+| --- | --- | --- |
+| `json` | `application/json` | The canonical body: investigation, progress, plan, `summary`, `audit`, `not_checked`, `disclaimer` |
+| `pdf` | `application/pdf` | A4, one section per outcome, the recorded evidence and what it does not cover, the action log, method, limits |
+| `html` | `text/html` | One complete file: the stylesheet inlined, no request to any server, opens offline |
+
+- `lang=ar` renders the Arabic edition of the PDF and the HTML file. The JSON body is
+  the same in both, because it is the data. The Arabic PDF embeds Amiri
+  (`app/web/fonts/`, SIL OFL) and is shaped and ordered right to left by ReportLab's
+  HarfBuzz support; identifiers, platform names and URLs stay in Latin script.
+- `X-Export-SHA256` is the hash of the returned file, and the audit entry written
+  before the file is handed over records the same hash, the format and the language.
+- A run that has not finished is refused with 409. A deleted investigation exports its
+  audit log alone, in JSON; the PDF and the HTML file refuse with a sentence that says
+  why rather than printing an empty report.
+- `summary` is computed once, in `build_body`, and every rendering prints those numbers.
+  No rendering counts for itself, which is what `tests/test_report_surface.py` checks.
+
+Pages that render the same document without the download header:
+
+| Path | What it is |
+| --- | --- |
+| `GET /investigations/{id}/document?lang=en|ar` | The document, served inline |
+| `GET /sample`, `/sample/ar` | A complete sample report for the reserved placeholder handle `example-user-0000`, labelled as a sample on the page |
+| `GET /sample/pdf`, `/sample/ar/pdf` | The same sample as a PDF |
+
+The sample is a fixture built by `build_body` (`app/results/sample.py`): visiting it
+creates no investigation and writes no row.
+>>>>>>> report surface: HTML export, Arabic edition, sample report

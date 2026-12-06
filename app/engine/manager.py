@@ -575,6 +575,7 @@ class InvestigationEngine:
                     not_asked=[
                         (target.kind, target.value) for target in plan.unplannable_targets
                     ],
+                    skipped=plan.skipped,
                 ),
             )
             self._runs[investigation_id] = run

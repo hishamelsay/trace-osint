@@ -1,14 +1,29 @@
-"""The report export: one investigation as a canonical JSON body and a PDF (2026-12-05).
+"""The report export: one canonical JSON body and the files built from it (2026-12-06).
 
-Two files, one run, and a hash that ties them. The JSON body is canonical - sorted
-keys, fixed separators, UTF-8, one trailing newline - so the same run exported twice
-produces the same bytes and a reader can recompute the hash themselves. The PDF is
-built from the same body and prints that hash in its footer, so a printed page can be
-checked against the file it came from.
+One body, three renderings. The JSON is canonical - sorted keys, fixed separators,
+UTF-8, one trailing newline - so the same run exported twice produces the same
+bytes and a reader can recompute the hash themselves. The PDF and the standalone
+HTML document are both built from that body, and both print its SHA-256, so a
+printed page or a saved file can be checked against the JSON it came from.
 
-What the export does not do: it does not add a score, an identity line, or a single
-finding the API would not report. Every number in it is read from the stored rows, and
-the words for each outcome come from one strings dict shared with the HTML document.
+Nothing a rendering prints is computed by the rendering. The counts, the grouping
+and the identifier each row is about are derived once, in
+:func:`app.results.report_view.build_view`, from the body. That is what stops the
+PDF and the page from drifting apart: they have no arithmetic of their own to
+drift with.
+
+Two editions. The strings come in as a catalogue, and the catalogue carries the
+language and the direction, so the Arabic edition is a second catalogue and a
+second font, not a second builder. The Arabic PDF embeds its font (Amiri, SIL OFL)
+instead of assuming the reader's machine has one, and every paragraph in it is
+shaped and ordered right to left by ReportLab's HarfBuzz support. Identifiers,
+platform names and URLs stay in Latin script; the report's own sentences are
+Arabic.
+
+What the export does not do: it does not add a score, an identity line, or a
+single finding the API would not report. Every number in it is read from the
+stored rows, and the words for each outcome come from one strings catalogue
+shared by every rendering.
 """
 
 from __future__ import annotations
@@ -16,18 +31,42 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+from pathlib import Path
 from typing import Any, Mapping
 
-#: Version of the export body, so a reader can tell two shapes apart.
-SCHEMA_VERSION = 1
+from app.results.report_view import build_view, outcome
 
-#: Printed on every export, in the body and in the PDF.
+#: Version of the export body, so a reader can tell two shapes apart.
+#:
+#: 2 (2026-12-06): the body carries ``summary`` (the counts every rendering
+#: prints), ``audit`` (the action log the document prints) and ``sample`` (null
+#: on a real run). A reader of a version 1 body has the findings but not the
+#: counts, and must count for itself; that is exactly what this version removes.
+SCHEMA_VERSION = 2
+
+#: Printed on every export, in the body and in every rendering.
 DISCLAIMER = (
     "This report is the record of checks made against public platforms. Found means the "
     "platform answered for that identifier. Not found means the platform answered and did "
     "not know it. Could not check is neither: it is a question that was asked and not "
     "answered, or not asked at all. Results are leads, not proof of identity."
 )
+
+#: The Arabic font, embedded in the PDF so the file renders the same on a machine
+#: that has never seen an Arabic typeface. Amiri, SIL Open Font License 1.1; the
+#: licence travels with the file in the same directory.
+ARABIC_FONT_DIR = Path(__file__).resolve().parent.parent / "web" / "fonts"
+ARABIC_FONT = ARABIC_FONT_DIR / "Amiri-Regular.ttf"
+ARABIC_FONT_BOLD = ARABIC_FONT_DIR / "Amiri-Bold.ttf"
+
+
+def _counts(findings: list[Mapping[str, Any]]) -> dict[str, int]:
+    """Found / not found / could not check, counted once, here, for every rendering."""
+    counts = {"found": 0, "not_found": 0, "could_not_check": 0}
+    for finding in findings:
+        counts[outcome(finding.get("state", ""))] += 1
+    counts["total"] = counts["found"] + counts["not_found"] + counts["could_not_check"]
+    return counts
 
 
 def build_body(
@@ -39,8 +78,21 @@ def build_body(
     exported_by: str,
     app_version: str,
     schema_head: str,
+    panels: Mapping[str, Any] | None = None,
+    audit: list[Mapping[str, Any]] | None = None,
+    sample: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """The export body: the stored investigation, the plan, and how this file was made."""
+    """The export body: the stored investigation, its counts, and how this file was made.
+
+    ``audit`` is the investigation's own action log, oldest first, as the audit
+    route reports it. It travels in the body because the document prints it: a
+    rendering that went looking for it separately would be printing something the
+    hash does not cover.
+
+    ``sample`` marks a body that was built for the sample page. It is null on a
+    real run, and a rendering that sees it says so on every page it prints.
+    """
+    findings = list(dict(investigation).get("findings") or [])
     return {
         "export": {
             "schema": SCHEMA_VERSION,
@@ -50,14 +102,23 @@ def build_body(
             "app_version": app_version,
             "schema_head": schema_head,
         },
+        # The identifier panels are facts about the target, not about the export, so they
+        # sit beside the investigation rather than in its envelope.
+        "panels": {
+            "email": (panels or {}).get("email"),
+            "phone": (panels or {}).get("phone"),
+        },
         "investigation": dict(investigation),
         "progress": dict(progress) if progress is not None else None,
         "plan": dict(plan) if plan is not None else None,
+        "summary": _counts(findings),
         "not_checked": {
             "skipped_pairs": (plan or {}).get("skipped_pairs", 0),
             "not_asked_targets": (plan or {}).get("not_asked_targets", 0),
             "plan_available": plan is not None,
         },
+        "audit": [dict(entry) for entry in (audit or [])],
+        "sample": dict(sample) if sample is not None else None,
         "disclaimer": DISCLAIMER,
     }
 
@@ -73,186 +134,345 @@ def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _outcome(state: str) -> str:
-    """One of three words, from any of the five stored states."""
-    word = str(state).split(".")[-1]
-    if word == "FOUND":
-        return "found"
-    if word == "NOT_FOUND":
-        return "not_found"
-    return "cnc"
+def register_arabic_font() -> tuple[str, str]:
+    """Register the embedded Arabic face and return (regular, bold) font names.
+
+    Idempotent: registering the same file twice is a no-op in ReportLab, and the
+    names are fixed so a second call returns the same pair.
+    """
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    names = ("TraceArabic", "TraceArabic-Bold")
+    if names[0] not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont(names[0], str(ARABIC_FONT)))
+        pdfmetrics.registerFont(TTFont(names[1], str(ARABIC_FONT_BOLD)))
+        pdfmetrics.registerFontFamily(
+            names[0], normal=names[0], bold=names[1], italic=names[0], boldItalic=names[1]
+        )
+    return names
 
 
-def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: str) -> bytes:
-    """The PDF, in the same order and words as the HTML document."""
+def build_pdf(
+    body: Mapping[str, Any],
+    catalogue: Mapping[str, Any],
+    *,
+    sha256: str,
+) -> bytes:
+    """The PDF, in the same order and words as the HTML document.
+
+    ``catalogue`` is one language's report strings, direction and "does not cover"
+    table (see :func:`app.web.i18n.catalogue`). The Arabic edition is the same
+    builder with the Arabic catalogue: the font, the direction and the shaping
+    follow from it, so the two editions cannot diverge in structure.
+
+    Latin runs - identifiers, platform names, URLs, the recorded evidence sentence
+    and the hash - are laid out in their own left-to-right paragraphs. Inside a
+    right-to-left paragraph a URL's slashes and a quoted sentence's brackets are
+    reordered by the bidi algorithm, which is how a correct sentence comes out
+    looking wrong; giving them their own paragraph keeps the Arabic around them
+    right-to-left and the Latin inside them left-to-right.
+    """
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import (
-        KeepTogether,
-        Paragraph,
-        SimpleDocTemplate,
-        Spacer,
-        Table,
-        TableStyle,
-    )
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-    investigation = body["investigation"]
-    findings = list(investigation.get("findings") or [])
-    targets = list(investigation.get("targets") or [])
-    buckets: dict[str, list[dict[str, Any]]] = {"found": [], "not_found": [], "cnc": []}
-    for finding in findings:
-        buckets[_outcome(finding.get("state", ""))].append(finding)
+    strings = catalogue["strings"]
+    rtl = str(catalogue.get("dir", "ltr")) == "rtl"
+    view = build_view(body, missing=catalogue["missing"])
+    if rtl:
+        regular, bold = register_arabic_font()
+    else:
+        regular, bold = "Helvetica", "Helvetica-Bold"
+    wrap = "RTL" if rtl else None
+    align = TA_RIGHT if rtl else TA_LEFT
+    shaping = 1 if rtl else 0
 
     styles = getSampleStyleSheet()
-    body_style = ParagraphStyle("body", parent=styles["BodyText"], fontName="Helvetica", fontSize=9.5, leading=13)
-    small = ParagraphStyle("small", parent=body_style, fontSize=8, leading=11, textColor=colors.HexColor("#555555"))
-    head = ParagraphStyle("head", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=17, leading=21, spaceAfter=4)
-    sub = ParagraphStyle("sub", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=11.5, leading=15, spaceBefore=10, spaceAfter=4)
+    body_style = ParagraphStyle(
+        "body",
+        parent=styles["BodyText"],
+        fontName=regular,
+        fontSize=10.5 if rtl else 9.5,
+        leading=17.5 if rtl else 13,
+        alignment=align,
+        wordWrap=wrap,
+        shaping=shaping,
+    )
+    small = ParagraphStyle(
+        "small",
+        parent=body_style,
+        fontSize=9 if rtl else 8,
+        leading=15.5 if rtl else 11,
+        textColor=colors.HexColor("#444444"),
+    )
+    note = ParagraphStyle(
+        "note",
+        parent=small,
+        fontSize=8.5 if rtl else 7.5,
+        leading=13.5 if rtl else 10,
+        textColor=colors.HexColor("#555555"),
+    )
+    head = ParagraphStyle(
+        "head",
+        parent=styles["Heading1"],
+        fontName=bold,
+        fontSize=18 if rtl else 17,
+        leading=27 if rtl else 21,
+        alignment=align,
+        wordWrap=wrap,
+        shaping=shaping,
+        spaceAfter=4,
+    )
+    sub = ParagraphStyle(
+        "sub",
+        parent=styles["Heading2"],
+        fontName=bold,
+        fontSize=12.5 if rtl else 11.5,
+        leading=20 if rtl else 15,
+        alignment=align,
+        wordWrap=wrap,
+        shaping=shaping,
+        spaceBefore=12,
+        spaceAfter=5,
+        # A heading alone at the foot of a page reads as a mistake; keep it with
+        # the first rows it introduces.
+        keepWithNext=1,
+    )
+    # Latin runs: their own paragraph, so the bidi algorithm has nothing to reorder
+    # across and a URL keeps its slashes in the order a reader expects.
+    latin = ParagraphStyle(
+        "latin",
+        parent=note,
+        fontName="Helvetica",
+        wordWrap="LTR",
+        alignment=TA_LEFT,
+    )
+    latin_mono = ParagraphStyle(
+        "latin_mono",
+        parent=latin,
+        fontName="Courier",
+        fontSize=7.2 if not rtl else 7.6,
+        leading=10.5,
+    )
 
     out: list[Any] = []
-    values = ", ".join(str(target.get("value")) for target in targets) or strings["report_for"]
-    out.append(Paragraph("%s %s" % (strings["report_for"], _escape(values)), head))
+
+    # The sample band comes first: a reader who prints one page of this must see
+    # that it is a sample before they see a single result.
+    sample = view["sample"]
+    if sample:
+        out.append(
+            _band(
+                [
+                    Paragraph(
+                        _escape(strings["sample_band_head"].format(handle=sample.get("handle", ""))),
+                        small,
+                    ),
+                    Paragraph(_escape(strings["sample_band_body"]), note),
+                ],
+                background="#eef4ff",
+                border="#5b7fb9",
+            )
+        )
+        out.append(Spacer(1, 8))
+
+    values = ", ".join(str(target["value"]) for target in view["targets"]) or strings["report_for"]
+    out.append(Paragraph("%s %s" % (_escape(strings["report_for"]), _escape(values)), head))
     out.append(
         Paragraph(
-            "%s &middot; %s %s &middot; created %s &middot; exported %s by %s"
-            % (
-                _escape(str(investigation.get("status", "")).lower()),
-                _escape(str(investigation.get("operator", ""))),
-                _escape(strings["operator_note"]),
-                _escape(str(investigation.get("created_at", ""))[:19].replace("T", " ")),
-                _escape(str(body["export"]["exported_at"])[:19].replace("T", " ")),
-                _escape(str(body["export"]["exported_by"])),
+            _escape(
+                strings["doc_meta_line"].format(
+                    status=strings["status_" + view["status"]],
+                    operator=view["operator"],
+                    operator_note=strings["operator_note"],
+                    created=str(view["created_at"] or "")[:19].replace("T", " "),
+                    exported=str(body["export"]["exported_at"])[:19].replace("T", " "),
+                    exported_by=str(body["export"]["exported_by"]),
+                )
             ),
             small,
         )
     )
-    out.append(Spacer(1, 6))
+    out.append(Spacer(1, 8))
 
-    status = str(investigation.get("status", "")).lower()
-    band = {
-        "pending": strings["banner_pending"],
-        "running": strings["banner_running"],
-        "cancelled": strings["banner_cancelled"],
-        "failed": strings["banner_failed"],
-    }.get(status)
-    if band is None:
-        no_answer = len(buckets["cnc"])
-        band = (
-            strings["banner_noanswer_head"].format(
-                n=no_answer, noun="check" if no_answer == 1 else "checks"
-            )
-            + strings["banner_notneg"]
-            if no_answer
-            else None
-        )
-    if band:
-        out.append(_band(band, body_style))
+    band_text = _band_text(view, strings)
+    if band_text:
+        out.append(_band([Paragraph(_escape(band_text), body_style)]))
+        out.append(Spacer(1, 8))
 
-    phone_only = bool(targets) and all(str(target.get("kind")) == "phone" for target in targets)
-    out.append(Paragraph(_escape(strings["proves_phone"] if phone_only else strings["proves_username"]), body_style))
-    out.append(Spacer(1, 6))
     out.append(
         Paragraph(
-            _escape(
-                strings["complete_line"].format(
-                    found=len(buckets["found"]),
-                    cnc=len(buckets["cnc"]),
-                    total=len(findings),
-                    checks="check" if len(findings) == 1 else "checks",
-                )
-                if status == "completed"
-                else strings["partial_line"].format(n=len(findings))
-            ),
+            _escape(strings["proves_phone"] if view["phone_only"] else strings["proves_username"]),
             body_style,
         )
     )
+    out.append(Spacer(1, 10))
 
-    # The row's identifier is the target's value, not its database id: printing the id
-    # put a number under "Identifier" while the URL beside it carried the handle.
-    target_values = {target.get("id"): str(target.get("value", "")) for target in targets}
-
-    def rows(items: list[dict[str, Any]], with_reason: bool) -> Table:
-        data = [["Platform", "Identifier", "Reason" if with_reason else "Link"]]
-        for finding in items:
-            source = (finding.get("source") or {}).get("name", "")
-            detail = (
-                strings["cnc_" + str(finding.get("state", "")).split(".")[-1].lower()]
-                if with_reason
-                and "cnc_" + str(finding.get("state", "")).split(".")[-1].lower() in strings
-                else (finding.get("public_url") or finding.get("evidence_summary") or "")
-            )
-            identifier = target_values.get(finding.get("target_id")) or str(finding.get("target_id", ""))
-            data.append([str(source), identifier, str(detail)[:90]])
-        table = Table(data, colWidths=[42 * mm, 30 * mm, 90 * mm], repeatRows=1)
-        table.setStyle(
-            TableStyle(
-                [
-                    ("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 8.5),
-                    ("FONT", (0, 1), (-1, -1), "Helvetica", 8.5),
-                    ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#dddddd")),
-                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                    ("TOPPADDING", (0, 0), (-1, -1), 3),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-                ]
+    counts = view["counts"]
+    if view["band"] == "nothing":
+        pass  # the band above already says it; a second copy reads as a bug
+    elif view["status"] == "completed" and view["checks_queued"] == 0:
+        out.append(
+            Paragraph(
+                _escape("%s %s" % (strings["nothing_head"], strings[view["nothing_body_key"]])),
+                body_style,
             )
         )
-        return table
+    elif view["status"] == "completed":
+        out.append(
+            Paragraph(
+                _escape(
+                    strings[view["complete_line_key"]].format(
+                        found=counts["found"],
+                        cnc=counts["could_not_check"],
+                        total=(
+                            view["checks_queued"]
+                            if view["checks_queued"] is not None
+                            else counts["total"]
+                        ),
+                    )
+                ),
+                body_style,
+            )
+        )
+    else:
+        out.append(
+            Paragraph(_escape(strings["doc_partial_line"].format(n=counts["total"])), body_style)
+        )
+    out.append(Spacer(1, 8))
 
-    for key, heading in (
-        ("found", strings["sec_found"]),
-        ("not_found", strings["sec_not_found"]),
-        ("cnc", strings["sec_cnc"]),
-    ):
-        if not buckets[key]:
-            continue
-        out.append(KeepTogether([Paragraph(_escape(heading), sub), rows(buckets[key], key == "cnc")]))
+    if not view["phone_only"]:
+        out.append(_counts_table(counts, strings, body_style, rtl=rtl))
+        out.append(Spacer(1, 10))
 
-    not_checked = body["not_checked"]
-    out.append(Paragraph(_escape(strings["not_checked"]), sub))
+        for group in view["groups"]:
+            heading = {
+                "found": strings["sec_found"],
+                "not_found": strings["sec_not_found"],
+                "could_not_check": strings["sec_could_not_check"],
+            }[group["key"]]
+            out.append(
+                Paragraph(
+                    "%s <font color='#777777'>%d</font>" % (_escape(heading), len(group["rows"])),
+                    sub,
+                )
+            )
+            out.append(
+                _rows_table(
+                    group, strings, note=note, latin=latin, latin_mono=latin_mono, rtl=rtl, bold=bold
+                )
+            )
+
+    for panel in view["panels"]:
+        out.append(Paragraph(_escape(strings[panel["title_key"]]), sub))
+        out.append(
+            _panel_table(panel["rows"], strings, note=note, latin=latin, rtl=rtl, bold=bold)
+        )
+        for line in panel["notes"]:
+            out.append(Paragraph(_escape(line), latin))
+
+    not_checked = view["not_checked"]
+    out.append(Paragraph(_escape(strings["nc_title"]), sub))
     out.append(Paragraph(_escape(strings["nc_intro"]), small))
     if not_checked["plan_available"]:
+        if not_checked["not_asked"]:
+            out.append(Paragraph(_escape(strings["doc_nc_not_asked"]) + ":", small))
+            out.append(
+                Paragraph(
+                    _escape(
+                        ", ".join(
+                            "%s (%s)" % (item["value"], strings["kind_" + item["kind"]])
+                            for item in not_checked["not_asked"]
+                        )
+                    ),
+                    latin,
+                )
+            )
+        else:
+            out.append(
+                Paragraph(
+                    _escape(strings["doc_nc_not_asked"])
+                    + ": "
+                    + _escape(strings["none_inline"]),
+                    small,
+                )
+            )
+        if not_checked.get("phone_note"):
+            out.append(Paragraph(_escape(strings["doc_nc_phone_note"]), small))
         out.append(
             Paragraph(
                 _escape(
                     strings["doc_not_checked_line"].format(
-                        skipped=not_checked["skipped_pairs"],
-                        notasked=not_checked["not_asked_targets"],
-                        skipped_word=(
-                            "pair" if not_checked["skipped_pairs"] == 1 else "pairs"
-                        ),
-                        notasked_word=(
-                            "identifier"
-                            if not_checked["not_asked_targets"] == 1
-                            else "identifiers"
-                        ),
+                        skipped=not_checked["skipped"],
+                        notasked=not_checked["not_asked_total"],
+                        skipped_word=strings[not_checked["skipped_word_key"]],
+                        notasked_word=strings[not_checked["notasked_word_key"]],
                     )
                 ),
                 small,
             )
         )
+        if not_checked["skipped_sources"]:
+            out.append(
+                Paragraph(
+                    _escape(strings["doc_nc_skipped"]) + ":",
+                    small,
+                )
+            )
+            out.append(
+                Paragraph(
+                    _escape(
+                        ", ".join(
+                            "%s (%s)" % (item["source"], item["kind"])
+                            for item in not_checked["skipped_sources"]
+                        )
+                    ),
+                    latin,
+                )
+            )
     else:
-        out.append(Paragraph(_escape(strings["nc_plan_missing"]), small))
+        out.append(Paragraph(_escape(strings["doc_nc_plan_missing"]), small))
+    out.append(Paragraph(_escape(strings["doc_nc_unselected"]) + ":", small))
+    if not_checked["unselected"] is None:
+        out.append(Paragraph(_escape(strings["none_inline"]), small))
+    else:
+        out.append(Paragraph(_escape(", ".join(not_checked["unselected"])), latin_mono))
+
+    out.append(Paragraph(_escape(strings["action_log"]), sub))
+    out.append(Paragraph(_escape(strings["action_log_note"]), small))
+    if view["audit"]:
+        out.append(
+            _audit_table(view["audit"], strings, note=note, latin=latin, rtl=rtl, bold=bold)
+        )
+    else:
+        out.append(Paragraph(_escape(strings["action_log_empty"]), small))
 
     out.append(Paragraph(_escape(strings["method_h"]), sub))
     out.append(Paragraph(_escape(strings["method_p"]), small))
-    out.append(Spacer(1, 6))
-    out.append(Paragraph(_escape(DISCLAIMER), small))
-    out.append(Spacer(1, 4))
+    out.append(Paragraph(_escape(strings["limits_h"]), sub))
+    out.append(Paragraph(_escape(strings["limits_p"]), small))
+    out.append(Spacer(1, 8))
+    out.append(Paragraph(_escape(strings["disclaimer"]), note))
+    out.append(Spacer(1, 8))
+    out.append(Paragraph(_escape(strings["footer_hash"]) + ":", small))
+    out.append(Paragraph(_escape(sha256), latin_mono))
     out.append(
         Paragraph(
-            "%s: <font face='Courier'>%s</font><br/>schema %s &middot; app %s &middot; %s"
-            % (
-                _escape(strings["footer_hash"]),
-                _escape(sha256),
-                _escape(str(body["export"]["schema_head"])),
-                _escape(str(body["export"]["app_version"])),
-                _escape(str(investigation.get("id", ""))),
+            _escape(
+                strings["footer_meta"].format(
+                    schema=body["export"]["schema_head"],
+                    app=body["export"]["app_version"],
+                    id=body["investigation"].get("id", ""),
+                )
             ),
-            small,
+            note,
         )
     )
+    out.append(Paragraph(_escape(strings["footer_limits"]), note))
 
     buffer = io.BytesIO()
     document = SimpleDocTemplate(
@@ -262,11 +482,298 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
         rightMargin=18 * mm,
         topMargin=16 * mm,
         bottomMargin=16 * mm,
-        title="TRACE %s %s" % (strings["report_for"], values),
+        title="%s %s" % (strings["report_for"], values),
         author="TRACE",
+        lang=str(catalogue.get("lang", "en")),
     )
-    document.build(out)
+    footer = _page_footer(strings, font=regular, rtl=rtl)
+    document.build(out, onFirstPage=footer, onLaterPages=footer)
     return buffer.getvalue()
+
+
+def _band_text(view: Mapping[str, Any], strings: Mapping[str, Any]) -> str | None:
+    """The one sentence a reader must see when the run is not a plain completed run."""
+    band = view["band"]
+    if band == "pending":
+        return strings["banner_pending"]
+    if band == "running":
+        return strings["banner_running"]
+    if band == "cancelled":
+        return strings["banner_cancelled"]
+    if band == "failed":
+        return strings["banner_failed"]
+    if band == "nothing":
+        return "%s %s" % (strings["nothing_head"], strings[view["nothing_body_key"]])
+    if band == "no_answer":
+        numbers = view["band_numbers"]
+        return "%s %s" % (
+            strings["banner_noanswer_head"].format(n=view["no_answer"], noun=strings[view["no_answer_noun_key"]]),
+            strings["banner_noanswer_body"].format(
+                failed=numbers["failed"],
+                interrupted=numbers["interrupted"],
+                cancelled=numbers["cancelled"],
+            ),
+        )
+    return None
+
+
+def _page_footer(strings: Mapping[str, Any], *, font: str, rtl: bool) -> Any:
+    """A quiet line at the bottom of every page: the page number, in the edition's font."""
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+
+    def draw(canvas: Any, document: Any) -> None:
+        canvas.saveState()
+        canvas.setFont(font, 8)
+        canvas.setFillColor(colors.HexColor("#888888"))
+        width, _height = document.pagesize
+        # A canvas draw does not shape or reorder text, so the Arabic footer would come
+        # out as disconnected, reversed letters. The RTL edition prints the number alone.
+        text = str(document.page) if rtl else strings["page_footer"].format(n=document.page)
+        if rtl:
+            canvas.drawRightString(width - 18 * mm, 10 * mm, text)
+        else:
+            canvas.drawString(18 * mm, 10 * mm, text)
+        canvas.restoreState()
+
+    return draw
+
+
+def _counts_table(
+    counts: Mapping[str, int],
+    strings: Mapping[str, Any],
+    style: Any,
+    *,
+    rtl: bool,
+) -> Any:
+    """The three numbers, in one row, in the order the document reads them."""
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, Table, TableStyle
+
+    cells = [
+        (str(counts["found"]), strings["found"]),
+        (str(counts["not_found"]), strings["not_found"]),
+        (str(counts["could_not_check"]), strings["cnc"]),
+    ]
+    if rtl:
+        cells = list(reversed(cells))
+    data = [
+        [Paragraph("<font size='16'>%s</font>" % number, style) for number, _word in cells],
+        [Paragraph(_escape(word), style) for _number, word in cells],
+    ]
+    table = Table(data, colWidths=[58 * mm] * 3)
+    table.setStyle(
+        TableStyle(
+            [
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#111111")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f7f9fa")),
+                ("BOX", (0, 0), (-1, -1), 0.4, colors.HexColor("#dddddd")),
+                ("INNERGRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#e8e8e8")),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
+    return table
+
+
+def _panel_table(
+    rows: list[Mapping[str, Any]],
+    strings: Mapping[str, Any],
+    *,
+    note: Any,
+    latin: Any,
+    rtl: bool,
+    bold: str,
+) -> Any:
+    """An identifier panel: a label column and a value column, in the edition's direction.
+
+    The label is the catalogue's; the value is what the panel recorded, which is why a
+    value can stay in the words the collector wrote even in the Arabic edition.
+    """
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, Table, TableStyle
+
+    data: list[list[Any]] = []
+    for row in rows:
+        parts: list[str] = []
+        if row.get("flag_key"):
+            parts.append(str(strings[row["flag_key"]]) + ".")
+        if row.get("state_key"):
+            parts.append(str(strings[row["state_key"]]) + ".")
+        if row.get("value"):
+            parts.append(str(row["value"]))
+        value_cell: list[Any] = [Paragraph(_escape(" ".join(parts).strip()), latin)]
+        for extra in row.get("extra") or []:
+            value_cell.append(Paragraph(_escape(str(extra)), note))
+        label = Paragraph(_escape(str(strings[row["label_key"]])), note)
+        data.append([value_cell, label] if rtl else [label, value_cell])
+
+    widths = [45 * mm, 115 * mm]
+    if rtl:
+        widths = list(reversed(widths))
+    table = Table(data, colWidths=widths, repeatRows=0)
+    table.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LINEBELOW", (0, 0), (-1, -1), 0.4, colors.HexColor("#dddddd")),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
+    return table
+
+
+def _rows_table(
+    group: Mapping[str, Any],
+    strings: Mapping[str, Any],
+    *,
+    note: Any,
+    latin: Any,
+    latin_mono: Any,
+    rtl: bool,
+    bold: str,
+) -> Any:
+    """One group of findings: a header row, then a row and its notes per finding."""
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, Table, TableStyle
+
+    headers = [
+        strings["col_platform"],
+        strings["col_identifier"],
+        strings["col_reason"] if group["key"] == "could_not_check" else strings["col_link"],
+        strings["col_confidence"],
+    ]
+    widths = [38 * mm, 32 * mm, 68 * mm, 22 * mm]
+    if rtl:
+        headers = list(reversed(headers))
+        widths = list(reversed(widths))
+    data: list[list[Any]] = [[Paragraph(_escape(header), note) for header in headers]]
+    spans: list[tuple[Any, ...]] = []
+    shaded: list[int] = []
+
+    for row in group["rows"]:
+        reason_key = "doc_cnc_" + row["state_word"]
+        if group["key"] == "could_not_check":
+            detail = strings[reason_key] if reason_key in strings else row["category"]
+        else:
+            # Found and Not found both show the address that was checked: for a Not found
+            # row that address is where the platform said it had no account.
+            detail = None
+        cells: list[Any] = [
+            Paragraph(_escape(row["platform"]), latin),
+            Paragraph(_escape(row["identifier"]), latin_mono),
+            (
+                Paragraph(_escape(detail), note)
+                if detail is not None
+                else Paragraph(_escape(row["url"]), latin_mono)
+            ),
+            Paragraph(
+                _escape(
+                    "%.2f" % row["confidence"]
+                    if row["confidence"] is not None
+                    else strings["none_recorded"]
+                ),
+                latin if row["confidence"] is not None else note,
+            ),
+        ]
+        if rtl:
+            cells = list(reversed(cells))
+        data.append(cells)
+        if group["key"] == "found":
+            shaded.append(len(data) - 1)
+
+        notes: list[Any] = []
+        if row["evidence"]:
+            notes.append(Paragraph(_escape(strings["doc_recorded_evidence"]), note))
+            notes.append(Paragraph(_escape(row["evidence"]), latin))
+        if row["missing"]:
+            notes.append(
+                Paragraph(
+                    _escape(strings["doc_does_not_cover"])
+                    + " "
+                    + _escape("; ".join(row["missing"])),
+                    note,
+                )
+            )
+        if notes:
+            data.append([notes, "", "", ""])
+            spans.append(("SPAN", (0, len(data) - 1), (-1, len(data) - 1)))
+
+    table = Table(data, colWidths=widths, repeatRows=1)
+    style: list[tuple[Any, ...]] = [
+        ("FONT", (0, 0), (-1, 0), bold, 8),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.5, colors.HexColor("#bbbbbb")),
+        ("LINEBELOW", (0, 1), (-1, -1), 0.2, colors.HexColor("#e2e2e2")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+    ]
+    for index in shaded:
+        style.append(("BACKGROUND", (0, index), (-1, index), colors.HexColor("#f1f8f5")))
+    table.setStyle(TableStyle(style + spans))
+    return table
+
+
+def _audit_table(
+    entries: list[Mapping[str, Any]],
+    strings: Mapping[str, Any],
+    *,
+    note: Any,
+    latin: Any,
+    rtl: bool,
+    bold: str,
+) -> Any:
+    """The action log: what was recorded for this investigation, oldest first."""
+    from reportlab.lib import colors
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, Table, TableStyle
+
+    headers = [
+        strings["col_when"],
+        strings["col_actor"],
+        strings["col_action"],
+        strings["col_summary"],
+    ]
+    widths = [30 * mm, 26 * mm, 42 * mm, 62 * mm]
+    if rtl:
+        headers = list(reversed(headers))
+        widths = list(reversed(widths))
+    data: list[list[Any]] = [[Paragraph(_escape(header), note) for header in headers]]
+    for entry in entries:
+        cells: list[Any] = [
+            Paragraph(_escape(str(entry["when"] or "")[:19].replace("T", " ")), latin),
+            Paragraph(_escape(entry["actor"]), latin),
+            Paragraph(_escape(entry["action"]), latin),
+            Paragraph(
+                _escape(strings["redacted"] if entry["redacted"] else entry["summary"]),
+                note if not entry["redacted"] else note,
+            ),
+        ]
+        if rtl:
+            cells = list(reversed(cells))
+        data.append(cells)
+    table = Table(data, colWidths=widths, repeatRows=1)
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONT", (0, 0), (-1, 0), bold, 8),
+                ("LINEBELOW", (0, 0), (-1, 0), 0.5, colors.HexColor("#bbbbbb")),
+                ("LINEBELOW", (0, 1), (-1, -1), 0.2, colors.HexColor("#e2e2e2")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
+    return table
 
 
 def _escape(text: str) -> str:
@@ -279,21 +786,25 @@ def _escape(text: str) -> str:
     )
 
 
-def _band(text: str, style: Any) -> Any:
+def _band(
+    flowables: list[Any],
+    *,
+    background: str = "#fff4e5",
+    border: str = "#c98a2b",
+) -> Any:
     """The incompleteness band: full width, above the content, impossible to miss."""
     from reportlab.lib import colors
-    from reportlab.platypus import Paragraph, Table, TableStyle
-
     from reportlab.lib.units import mm
+    from reportlab.platypus import Table, TableStyle
 
     # The frame is A4 minus the two 18 mm margins: 174 mm. Handing the table a number
     # in points made the callout a 21 mm strip that wrapped seven lines deep.
-    table = Table([[Paragraph(_escape(text), style)]], colWidths=[174 * mm])
+    table = Table([[flowables]], colWidths=[174 * mm])
     table.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fff4e5")),
-                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#c98a2b")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(background)),
+                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor(border)),
                 ("LEFTPADDING", (0, 0), (-1, -1), 8),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 8),
                 ("TOPPADDING", (0, 0), (-1, -1), 6),

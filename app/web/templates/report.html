@@ -1,151 +1,156 @@
-{#- REPORT DOCUMENT (HTML export; the PDF follows the same order and wording).
-    Standalone: no app chrome, 900px wide, own palette block, theme defaults to the OS preference with a toggle.
+{#- REPORT DOCUMENT (the HTML export and the page the server shows).
+    Standalone: no app chrome, own palette block, the stylesheet inlined, no request to any
+    server or third party. It is built from the canonical JSON body through report_view, so
+    the PDF, this file and the JSON cannot disagree about a single number.
     Context:
-      S      strings dict (i18n/en.py STRINGS). lang, dir: from the same module. Every visible word comes
-             from S or from data, so a second language needs a second dict, not new markup.
-      css    the contents of static/trace.css, inlined so the file is self-contained.
-      inv, progress, plan, phone, extras: as in investigation.html
-      audit  list of AuditEntryOut for this investigation, ALL pages, oldest first
-      export {sha256, schema_head?, exported_at, exported_by, app_version}
-    Honesty copy follows brief section 7. No exposure estimate, no identity lines. -#}
+      S      one language's strings (app.web.i18n.catalogue)
+      lang, dir  the same catalogue's language and writing direction
+      view   app.results.report_view.build_view(body): counts, groups, notes, audit
+      export view.export: {sha256, schema_head, exported_at, exported_by, app_version}
+      css    the contents of static/trace.css, inlined
+      links  optional list of {href, label} for a served page; omitted in a downloaded file
+    No script reads the network. Honesty copy follows brief section 7: no exposure estimate,
+    no identity lines. -#}
 <!doctype html>
-<html lang="{{ lang|default('en') }}" dir="{{ dir|default('ltr') }}" data-theme="dark">
+{#- The document defaults to the light theme: it is a report to read and to print,
+    not an application. The toggle still switches, and a reader who prefers dark keeps it. -#}
+<html lang="{{ lang }}" dir="{{ dir }}" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ S['rep_for'] }} {{ inv.targets|map(attribute='value')|join(', ') }}</title>
-<script>(function(){try{var t=localStorage.getItem("th-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<title>{{ S['doc_title'] }} {{ S['rep_for'] }} {{ view.targets|map(attribute='value')|join(', ') }}</title>
 <style>{{ css|safe }}
-body{max-width:900px;margin:0 auto;padding:24px}
-.doc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-@media print{.tog{display:none}}
-/* the document is laid out for 900px; on a phone its wide tables scroll instead of clipping */
-@media (max-width:640px){body>table{display:block;overflow-x:auto}td.act-name{white-space:normal}}
+body.doc{max-width:900px;margin:0 auto;padding:24px}
+.doc-head{display:flex;align-items:center;gap:18px;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.doc-links{display:flex;gap:14px;font-size:13px;flex-wrap:wrap}
+.doc-links a{color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:1px}
+.doc-links a:hover{color:var(--txt);border-color:var(--acc)}
+.band-sample{border-color:#5b7fb9;border-left-color:#5b7fb9;background:color-mix(in srgb, #5b7fb9 16%, var(--panel))}
+.band-sample strong{color:#9cc0ff}
+:root[data-theme="light"] .band-sample strong{color:#26457a}
+.doc-note{font-size:12.5px;color:var(--mut);margin:2px 0 0}
+table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-top:0}
+[dir="rtl"] body, [dir="rtl"] table, [dir="rtl"] th, [dir="rtl"] td{text-align:right}
+[dir="rtl"] .band{border-left:0;border-right:6px solid var(--warn)}
+[dir="rtl"] .band-sample{border-right-color:#5b7fb9}
+[dir="rtl"] .stats>div{border-left:0;border-right:1px solid var(--line)}
+[dir="rtl"] .stats>div:first-child{border-right:0}
+[dir="rtl"] .doc-links{direction:rtl}
+.ltr{unicode-bidi:isolate;direction:ltr;display:inline-block}
+[dir="rtl"] .doc-table .ltr{text-align:left}
+@media print{.tog,.doc-links{display:none}body.doc{max-width:none;padding:0}}
+@media (max-width:640px){body.doc>table{display:block;overflow-x:auto}}
 </style>
 </head>
-<body>
-{% from "_macros.html" import ts, outcome, status_pill, pl, kind, cnc_reason with context %}
-{% set s = inv.status|string|lower %}
-{% set ns = namespace(found=0, nf=0, cnc=0) %}
-{% for f in inv.findings %}{% set o = outcome(f.state) %}{% if o == 'found' %}{% set ns.found = ns.found + 1 %}{% elif o == 'not_found' %}{% set ns.nf = ns.nf + 1 %}{% else %}{% set ns.cnc = ns.cnc + 1 %}{% endif %}{% endfor %}
-{% set no_answer = (progress.failed_tasks + progress.interrupted_tasks + progress.cancelled_tasks) if progress else 0 %}
-{% set phone_only = inv.targets|length > 0 and (inv.targets|rejectattr('kind', 'equalto', 'phone')|list|length == 0) %}
-{% set tmap = {} %}{% for t in inv.targets %}{% set _ = tmap.update({t.id: t}) %}{% endfor %}
-
+<body class="doc">
+{% set s = view.status %}
 <div class="doc-head">
   <span class="brand">{{ S['app_name'] }}</span>
+  {% if links %}<nav class="doc-links">{% for link in links %}<a href="{{ link.href }}">{{ link.label }}</a>{% endfor %}</nav>{% endif %}
   <button class="tog" id="theme-toggle" type="button" aria-label="{{ S['theme_toggle'] }}">
     <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
   </button>
 </div>
 
-{% if s != 'completed' or no_answer or (progress and progress.total_tasks == 0) %}
+{% if view.sample %}
+<div class="band band-sample" role="status"><div style="padding:12px 16px">
+  <strong>{{ S['sample_band_head'].format(handle=view.sample.handle) }}</strong>
+  <div class="doc-note">{{ S['sample_band_body'] }}</div>
+</div></div>
+{% endif %}
+
+<h1>{{ S['rep_for'] }} {% for t in view.targets %}<span class="mono ltr">{{ t.value }}</span>{{ ', ' if not loop.last }}{% endfor %}</h1>
+<p class="hint">{{ S['doc_meta_line'].format(status=S['status_' ~ s], operator=view.operator, operator_note=S['operator_note'], created=(view.created_at or '')[:19]|replace('T',' '), exported=(view.export.exported_at or '')[:19]|replace('T',' '), exported_by=view.export.exported_by) }}</p>
+
+{% if view.band %}
 <div class="band" role="status"><div style="padding:12px 16px"><strong>
-  {%- if s == 'pending' %}{{ S['banner_pending'] }}{% elif s == 'running' %}{{ S['banner_running'] }}{% elif s == 'cancelled' %}{{ S['banner_cancelled'] }}{% elif s == 'failed' %}{{ S['banner_failed'] }}{% elif progress and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body_phone'] if phone else S['nothing_body'] }}{% else %}{{ S['banner_noanswer_head'].format(n=no_answer, noun=pl(no_answer, 'check')) }} {{ S['banner_noanswer_body'].format(failed=(progress.failed_tasks if progress else 0), interrupted=(progress.interrupted_tasks if progress else 0), cancelled=(progress.cancelled_tasks if progress else 0)) }}{% endif -%}
+  {%- if view.band == 'pending' %}{{ S['banner_pending'] }}
+  {%- elif view.band == 'running' %}{{ S['banner_running'] }}
+  {%- elif view.band == 'cancelled' %}{{ S['banner_cancelled'] }}
+  {%- elif view.band == 'failed' %}{{ S['banner_failed'] }}
+  {%- elif view.band == 'nothing' %}{{ S['nothing_head'] }} {{ S[view.nothing_body_key] }}
+  {%- else %}{{ S['banner_noanswer_head'].format(n=view.no_answer, noun=S[view.no_answer_noun_key]) }} {{ S['banner_noanswer_body'].format(failed=view.band_numbers.failed, interrupted=view.band_numbers.interrupted, cancelled=view.band_numbers.cancelled) }}
+  {%- endif -%}
 </strong></div></div>
 {% endif %}
 
-<h1>{{ S['rep_for'] }} {% for t in inv.targets %}<span class="mono">{{ t.value }}</span>{{ ', ' if not loop.last }}{% endfor %}</h1>
-<p class="hint">{{ status_pill(inv.status) }} {% for k in inv.targets|map(attribute='kind')|map('string')|unique %}<span class="kind">{{ kind(k) }}</span> {% endfor %}
-  {{ ts(inv.created_at) }}{% if progress %} · {{ S['rep_checks_queued'].format(n=progress.total_tasks, noun=pl(progress.total_tasks, 'check')) }}{% endif %} · {{ inv.operator }} ({{ S['operator_note'] }})</p>
-<p class="proves"><b>{{ (S['proves_phone'] if phone_only else S['proves_username']).split(':')[0] }}:</b>{{ (S['proves_phone'] if phone_only else S['proves_username']).split(':',1)[1] }}</p>
+<p class="proves"><b>{{ (S['proves_phone'] if view.phone_only else S['proves_username']).split(':')[0] }}:</b>{{ (S['proves_phone'] if view.phone_only else S['proves_username']).split(':',1)[1] }}</p>
 
-{% if not phone_only %}
-<div class="stats">
-  <div class="s-found"><b>{{ ns.found }}</b><span>{{ S['found'] }}</span></div>
-  <div><b>{{ ns.nf }}</b><span>{{ S['not_found'] }}</span></div>
-  <div class="s-cnc"><b>{{ ns.cnc }}</b><span>{{ S['cnc'] }}</span></div>
+{% if not view.phone_only %}
+<div class="stats" style="--n:3">
+  <div class="s-found"><b>{{ view.counts.found }}</b><span>{{ S['found'] }}</span></div>
+  <div><b>{{ view.counts.not_found }}</b><span>{{ S['not_found'] }}</span></div>
+  <div class="s-cnc"><b>{{ view.counts.could_not_check }}</b><span>{{ S['cnc'] }}</span></div>
 </div>
-<p class="hint">{% if s == 'completed' and progress and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body_phone'] if phone else S['nothing_body'] }}{% elif s == 'completed' %}{{ S['doc_complete_line'].format(found=ns.found, cnc=ns.cnc, total=(progress.total_tasks if progress else inv.findings|length), checks=pl((progress.total_tasks if progress else inv.findings|length), 'check')) }}{% else %}{{ S['doc_partial_line'].format(n=inv.findings|length) }}{% endif %}</p>
+<p class="hint">{% if view.band == 'nothing' %}{% elif s == 'completed' and view.checks_queued == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}{% elif s == 'completed' %}{{ S[view.complete_line_key].format(found=view.counts.found, cnc=view.counts.could_not_check, total=(view.checks_queued if view.checks_queued is not none else view.counts.total)) }}{% else %}{{ S['doc_partial_line'].format(n=view.counts.total) }}{% endif %}</p>
 
-{% for key in ['found','cnc','not_found'] %}
-  {% set grp = [] %}{% for f in inv.findings %}{% if outcome(f.state) == key %}{% set _ = grp.append(f) %}{% endif %}{% endfor %}
-  {% if grp %}
-  <h3 style="margin-top:28px">{{ S['sec_' ~ key] }} <span class="mono">{{ grp|length }}</span></h3>
-  <table>
-    <thead><tr><th scope="col">{{ S['col_platform'] }}</th><th scope="col">{{ S['col_identifier'] }}</th>
-      {% if key == 'found' %}<th scope="col">{{ S['col_link'] }}</th><th scope="col" class="num">{{ S['col_confidence'] }}</th>{% elif key == 'cnc' %}<th scope="col">{{ S['col_reason'] }}</th>{% else %}<th scope="col">{{ S['col_category'] }}</th><th scope="col" class="num">{{ S['col_confidence'] }}</th>{% endif %}</tr></thead>
-    <tbody>
-    {% for f in grp|sort(attribute='source.name') %}
-      {% set t = tmap.get(f.target_id) %}
-      <tr {% if key == 'found' %}style="background:var(--found-bg)"{% endif %} class="{{ 'open' if key == 'cnc' }}">
-        <td><b style="font-weight:600">{{ f.source.name if f.source else '' }}</b><small>{{ f.source.category if f.source else '' }}</small></td>
-        <td>{% if t %}<span class="kind">{{ kind(t.kind) }}</span> <span class="mono">{{ t.value }}</span>{% endif %}</td>
-        {% if key == 'found' %}<td class="mono">{{ f.public_url or '' }}</td><td class="num">{{ '%.2f'|format(f.confidence) if f.confidence is not none else '' }}</td>
-        {% elif key == 'cnc' %}{% set ck = (f.state|string).split('.')[-1]|lower %}<td>{{ S['doc_cnc_' ~ ck] if ('doc_cnc_' ~ ck) in S else cnc_reason(f.state) }}</td>
-        {% else %}<td>{{ f.source.category if f.source else '' }}</td><td class="num">{{ '%.2f'|format(f.confidence) if f.confidence is not none else '' }}</td>{% endif %}
-      </tr>
-      {% if f.confidence_explanation %}<tr><td colspan="4" class="hint" style="border-top:0;padding-top:0">{{ f.confidence_explanation.summary }}{% if f.confidence_explanation.evidence %} <span class="mono">{{ f.confidence_explanation.evidence }}</span>{% endif %}</td></tr>{% endif %}
-    {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
+{% for group in view.groups %}
+<h3 style="margin-top:28px">{{ S['sec_' ~ group.key] }} <span class="mono">{{ group.rows|length }}</span></h3>
+<table class="doc-table">
+  <thead><tr><th scope="col">{{ S['col_platform'] }}</th><th scope="col">{{ S['col_identifier'] }}</th>
+    <th scope="col">{{ S['col_reason'] if group.key == 'could_not_check' else S['col_link'] }}</th><th scope="col" class="num">{{ S['col_confidence'] }}</th></tr></thead>
+  <tbody>
+  {% for f in group.rows %}
+    <tr{% if group.key == 'found' %} style="background:var(--found-bg)"{% endif %}>
+      <td><b style="font-weight:600">{{ f.platform }}</b><small>{{ f.category }}</small></td>
+      <td><span class="kind">{{ S['kind_' ~ f.kind] }}</span> <span class="mono ltr">{{ f.identifier }}</span></td>
+      {% if group.key == 'could_not_check' %}<td>{{ S['doc_cnc_' ~ f.state_word] if ('doc_cnc_' ~ f.state_word) in S else '' }}</td>
+      {% else %}<td class="mono ltr">{{ f.url }}</td>{% endif %}
+      <td class="num">{{ '%.2f'|format(f.confidence) if f.confidence is not none else S['none_recorded'] }}</td>
+    </tr>
+    {% if f.evidence or f.missing %}
+    <tr><td colspan="4" class="note">
+      {% if f.evidence %}<span class="lbl">{{ S['doc_recorded_evidence'] }}</span> <span class="mono ltr">{{ f.evidence }}</span>{% endif %}
+      {% if f.missing %}<div>{{ S['doc_does_not_cover'] }} {{ f.missing|join('; ') }}</div>{% endif %}
+    </td></tr>
+    {% endif %}
+  {% endfor %}
+  </tbody>
+</table>
 {% endfor %}
 {% endif %}
 
-{% if phone %}
-<h3 style="margin-top:28px">{{ S['phone_h'] }}</h3>
-<dl class="defs">
-  {% if phone.normalized %}<dt>{{ S['phone_number'] }}</dt><dd class="mono">{{ phone.normalized }}</dd>{% endif %}
-  {% if phone.country %}<dt>{{ S['phone_country'] }}</dt><dd>{{ phone.country }}</dd>{% endif %}
-  {% if phone.region %}<dt>{{ S['phone_region'] }}</dt><dd>{{ phone.region }}</dd>{% endif %}
-  {% if phone.line_type %}<dt>{{ S['phone_line'] }}</dt><dd>{{ phone.line_type }}</dd>{% endif %}
-  {% if phone.carrier %}<dt>{{ S['phone_carrier'] }}</dt><dd>{{ phone.carrier }}</dd>{% endif %}
-  {% if phone.timezone %}<dt>{{ S['phone_timezone'] }}</dt><dd>{{ phone.timezone }}</dd>{% endif %}
-  {% if phone.valid is not none %}<dt>{{ S['phone_valid'] }}</dt><dd>{{ S['yes'] if phone.valid else S['no'] }}</dd>{% endif %}
-  {% if phone.disclaimer %}<dt>{{ S['phone_disclaimer'] }}</dt><dd>{{ phone.disclaimer }}</dd>{% endif %}
-</dl>
-{% endif %}
-{% if email %}
-<h3 style="margin-top:28px">{{ S['email_h'] }}</h3>
-<dl class="defs">
-  <dt>{{ S['email_address'] }}</dt><dd class="mono">{{ email.normalized }}</dd>
-  <dt>{{ S['email_domain'] }}</dt><dd class="mono">{{ email.domain }}</dd>
-  <dt>{{ S['email_role'] }}</dt><dd>{{ S['yes'] if email.role.is_role else S['no'] }}. {{ email.role.detail }}</dd>
-  <dt>{{ S['email_mx'] }}</dt><dd>{{ S['email_mx_' ~ email.mx.state] }}. {{ email.mx.detail }}
-    {% if email.mx.records %}<br>{% for r in email.mx.records %}<span class="mono">{{ r.priority }} {{ r.host }}</span>{{ ' · ' if not loop.last }}{% endfor %}{% endif %}
-  </dd>
-  <dt>{{ S['email_spf'] }}</dt><dd>{{ S['email_mx_' ~ email.spf.state] }}. {{ email.spf.detail }}
-    {% if email.spf.record %}<br><span class="mono">{{ email.spf.record }}</span>{% endif %}
-  </dd>
-  <dt>{{ S['email_dmarc'] }}</dt><dd>{{ S['email_mx_' ~ email.dmarc.state] }}. {{ email.dmarc.detail }}
-    {% if email.dmarc.record %}<br><span class="mono">{{ email.dmarc.record }}</span>{% endif %}
-  </dd>
-  <dt>{{ S['email_rdap'] }}</dt><dd>{{ S['email_mx_' ~ email.rdap.state] }}. {{ email.rdap.detail }}
-    {% for f in email.rdap.facts %}<br>{{ f.label }}: <span class="mono">{{ f.value }}</span>{% endfor %}
-    {% if email.rdap.disclaimer %}<br><span class="hint">{{ email.rdap.disclaimer }}</span>{% endif %}
-  </dd>
-  <dt>{{ S['email_disposable'] }}</dt><dd>{{ S['yes'] if email.disposable.is_disposable else S['no'] }}. {{ email.disposable.detail }}</dd>
-</dl>
-{% endif %}
-{% if extras %}
-  {% for grp in ['domain','registration'] %}
-    {% set items = extras|selectattr('group', 'equalto', grp)|list %}
-    {% if items %}<h3 style="margin-top:28px">{{ S['extras_domain_h'] if grp == 'domain' else S['extras_reg_h'] }}</h3><ul style="list-style:none;padding:0;margin:0">{% for it in items %}<li style="padding:8px 0;border-top:1px solid var(--line)"><b style="font-weight:600">{{ it.title }}</b>{% if it.detail %}<div class="hint">{{ it.detail }}</div>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% for panel in view.panels %}
+<h3 style="margin-top:28px">{{ S[panel.title_key] }}</h3>
+<table class="doc-table">
+  <tbody>
+  {% for row in panel.rows %}
+    <tr><th scope="row" style="width:32%">{{ S[row.label_key] }}</th>
+      <td>{% if row.get('flag_key') %}{{ S[row.flag_key] }}. {% endif %}{% if row.get('state_key') %}{{ S[row.state_key] }}. {% endif %}{{ row.value }}
+      {% for extra in row.get('extra') or [] %}<div class="mono ltr">{{ extra }}</div>{% endfor %}</td></tr>
   {% endfor %}
-{% endif %}
+  </tbody>
+</table>
+{% for line in panel.notes %}<p class="hint">{{ line }}</p>{% endfor %}
+{% endfor %}
 
 <h2 style="margin-top:44px">{{ S['nc_title'] }}</h2>
 <p class="mut">{{ S['nc_intro'] }}</p>
 <p><b>{{ S['doc_nc_not_asked'] }}.</b>
-  {% if plan is none %}<span class="warn">{{ S['doc_nc_plan_missing'] }}</span>
-  {% elif plan.not_asked %}</p><ul>{% for n in plan.not_asked %}<li><span class="kind">{{ kind(n.kind) }}</span> <span class="mono">{{ n.value }}</span></li>{% endfor %}</ul><p>
-  {% else %}{{ S['none'] }}{% endif %}</p>
-{% if phone %}<p class="hint">{{ S['doc_nc_phone_note'] }}</p>{% endif %}
-<p><b>{{ S['doc_nc_skipped'] }}.</b> {% set sp = plan.skipped_pairs if plan is not none else (progress.skipped_pairs if progress else none) %}{% if sp %}<span class="mono">{{ sp }}</span> {{ S['doc_nc_skipped_note'] }}{% elif sp == 0 %}{{ S['none'] }}{% else %}<span class="warn">{{ S['doc_nc_plan_missing'] }}</span>{% endif %}</p>
-<p><b>{{ S['doc_nc_unselected'] }}.</b> {% if inv.selected_sources is none %}{{ S['none'] }}{% else %}<span class="mono">{{ inv.selected_sources|join(', ') }}</span>{% endif %}</p>
+  {% if not view.not_checked.plan_available %}<span class="warn">{{ S['doc_nc_plan_missing'] }}</span>
+  {% elif view.not_checked.not_asked %}</p><ul>{% for n in view.not_checked.not_asked %}<li><span class="kind">{{ S['kind_' ~ n.kind] }}</span> <span class="mono ltr">{{ n.value }}</span></li>{% endfor %}</ul><p>
+  {% else %}{{ S['none_inline'] }}{% endif %}</p>
+{% if view.not_checked.phone_note %}<p class="hint">{{ S['doc_nc_phone_note'] }}</p>{% endif %}
+<p><b>{{ S['doc_nc_skipped'] }}.</b> {% if not view.not_checked.plan_available %}<span class="warn">{{ S['doc_nc_plan_missing'] }}</span>{% else %}<span class="mono">{{ view.not_checked.skipped }}</span> {{ S['doc_nc_skipped_note'] }}{% if view.not_checked.skipped_sources %} <span class="mono ltr">{% for item in view.not_checked.skipped_sources %}{{ item.source }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}{% endif %}</p>
+<p><b>{{ S['doc_nc_unselected'] }}.</b> {% if view.not_checked.unselected is none %}{{ S['none'] }}{% else %}<span class="mono ltr">{{ view.not_checked.unselected|join(', ') }}</span>{% endif %}</p>
+<p class="hint">{{ S['doc_not_checked_line'].format(skipped=view.not_checked.skipped, notasked=view.not_checked.not_asked_total, skipped_word=S[view.not_checked.skipped_word_key], notasked_word=S[view.not_checked.notasked_word_key]) }}</p>
 
 <h2 style="margin-top:44px">{{ S['action_log'] }}</h2>
 <p class="hint">{{ S['action_log_note'] }}</p>
-<table>
+{% if not view.audit %}<p class="hint">{{ S['action_log_empty'] }}</p>{% else %}
+<table class="doc-table">
   <thead><tr><th scope="col">{{ S['col_when'] }}</th><th scope="col">{{ S['col_actor'] }}</th><th scope="col">{{ S['col_action'] }}</th><th scope="col">{{ S['col_summary'] }}</th></tr></thead>
-  <tbody>{% for a in audit %}<tr><td>{{ ts(a.created_at) }}</td><td>{{ a.actor }}</td><td class="mono act-name">{{ a.action }}</td><td>{% if a.redacted_at %}<span class="none">{{ S['redacted'] }}</span>{% else %}{{ a.summary }}{% endif %}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for a in view.audit %}<tr><td>{{ (a.when or '')[:16]|replace('T',' ') }} {{ S['utc'] }}</td><td>{{ a.actor }}</td><td class="mono ltr">{{ a.action }}</td><td>{% if a.redacted %}<span class="none">{{ S['redacted'] }}</span>{% else %}{{ a.summary }}{% endif %}</td></tr>{% endfor %}</tbody>
 </table>
+{% endif %}
 
 <h2 style="margin-top:44px">{{ S['method_h'] }}</h2>
 <p class="mut">{{ S['method_p'] }}</p>
-<p class="hint" style="margin-top:28px">{{ S['app_name'] }} {{ export.app_version }}{% if export.schema_head %} · {{ S['schema_word'] }} {{ export.schema_head }}{% endif %} · {{ ts(export.exported_at) }} · {{ export.exported_by }}<br>
-  {{ S['footer_hash'] }}: <span class="mono">{{ export.sha256 }}</span><br>{{ S['footer_limits'] }}</p>
+<h2 style="margin-top:28px">{{ S['limits_h'] }}</h2>
+<p class="mut">{{ S['limits_p'] }}</p>
+<p class="hint" style="margin-top:28px">{{ S['disclaimer'] }}</p>
+<p class="hint" style="margin-top:18px">{{ S['app_name'] }} {{ view.export.app_version }}{% if view.export.schema_head %} · {{ S['schema_word'] }} {{ view.export.schema_head }}{% endif %} · {{ (view.export.exported_at or '')[:19]|replace('T',' ') }} {{ S['utc'] }} · {{ view.export.exported_by }}<br>
+  {{ S['footer_hash'] }}: <span class="mono ltr">{{ view.export.sha256 }}</span><br>{{ S['footer_limits'] }}</p>
 <script>(function(){var b=document.getElementById("theme-toggle");if(b){b.addEventListener("click",function(){var r=document.documentElement,n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("th-theme",n);}catch(e){}});}})();</script>
 </body>
 </html>

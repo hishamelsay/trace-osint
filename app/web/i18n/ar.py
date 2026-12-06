@@ -1,0 +1,213 @@
+"""Arabic strings for the report document (2026-12-06).
+
+The same keys as :mod:`app.web.i18n.en`, for the report only: the document, the
+PDF and the sample page. The rest of the interface is still English, so the keys
+this module does not carry fall back to English there; the report's own keys are
+covered here in full and ``tests/test_report_language.py`` fails if one is
+missing, so the Arabic edition cannot quietly print English in the middle of an
+Arabic page.
+
+Written as Arabic, not as a word-for-word rendering of the English. Three rules
+carried over from the English catalogue and held here:
+- the three outcomes are وُجد / لم يُوجد / لم يُمكن الفحص, and they are never
+  softened: «لم يُمكن الفحص» is neither a yes nor a no;
+- no claim the product cannot support. The limits section is as strong in Arabic
+  as in English, sentence for sentence;
+- technical identifiers, platform names, URLs and the hash stay in Latin script
+  and are laid out left to right inside the Arabic line.
+
+Digits are Western (0-9) everywhere in this edition, including the counts, the
+confidence scores and the timestamps, so one report never mixes two numeral
+systems. Placeholders use str.format names, e.g. {n}; values passed in are
+numbers or data, never markup.
+"""
+
+LANG = "ar"
+DIR = "rtl"
+
+STRINGS = {
+    # ---- shared words
+    "app_name": "TRACE",
+    "doc_title": "تقرير",
+    "rep_for": "تقرير عن",
+    "report_for": "تقرير عن",
+    "operator_note": "اسم مُعرَّف ذاتيًا، غير موثَّق",
+    "utc": "UTC",
+    "not_recorded": "غير مسجّل",
+    "none_recorded": "غير مسجّل",
+    "none": "لا شيء.",
+    "none_inline": "لا شيء",
+    "theme_toggle": "تبديل السمة اللونية",
+    "schema_word": "المخطط",
+    "confidence_word": "درجة الثقة",
+    "found": "وُجد",
+    "not_found": "لم يُوجد",
+    "cnc": "لم يُمكن الفحص",
+    "kind_username": "اسم مستخدم",
+    "kind_email": "بريد إلكتروني",
+    "kind_phone": "هاتف",
+    "status_completed": "مكتمل",
+    "status_pending": "لم يبدأ",
+    "status_running": "جارٍ",
+    "status_cancelled": "ملغى",
+    "status_failed": "فشل",
+
+    # ---- heading and meta
+    "doc_meta_line": "{status} · {operator} ({operator_note}) · أُنشئ في {created} · صُدِّر في {exported} بواسطة {exported_by}",
+    "proves_username": "ما يثبته هذا التقرير: حسابات مؤكَّدة على المنصّات التي فُحصت. وهو لا يقول شيئًا عن منصّات لم تُسأل.",
+    "proves_phone": "ما يثبته هذا التقرير: الرقم نفسه (الدولة، والمنطقة، ونوع الخط). وهو لا يبحث عن حسابات.",
+
+    # ---- the incompleteness band
+    "banner_pending": "لم يُشغَّل الفحص. لم يُتواصل مع أي منصّة. القائمة الفارغة ليست نتيجة سلبية.",
+    "banner_running": "الفحص ما زال جاريًا. ما يظهر هنا هو ما انتهى حتى الآن.",
+    "banner_cancelled": "أُلغي الفحص قبل أن يكتمل. الفحوص التي لم تُجرَ غائبة وليست سلبية.",
+    "banner_failed": "فشل الفحص. النتائج جزئية. الفراغ هنا ليس «لم يُوجد».",
+    "banner_noanswer": "اكتمل الفحص، لكن {n} من الفحوص لم تُجب.",
+    "banner_noanswer_body": "{failed} فشل، و{interrupted} انقطع، و{cancelled} أُلغي. وهذه ليست نتائج سلبية.",
+    "nothing_head": "لم يُفحص شيء.",
+    "nothing_body": "لا توجد منصّة مقبولة تستطيع الإجابة عن هذا النوع من المعرّفات، فلم يسأل الفحص أحدًا. والتقرير الفارغ هنا ليس نتيجة سلبية.",
+
+    # ---- the counts
+    "doc_complete_line": "اكتمل الفحص: {found} وُجد، و{cnc} لم يُمكن فحصه، من أصل {total} فحصًا.",
+    "doc_partial_line": "يغطّي هذا التقرير {n} نتيجة مسجّلة حتى الآن. لم ينتهِ الفحص نهاية سليمة، فالأرقام حدّ أدنى.",
+    "sec_found": "حسابات وُجدت",
+    "sec_not_found": "حسابات لم تُوجد",
+    "sec_could_not_check": "فحوص لم يُمكن إتمامها",
+    "doc_recorded_evidence": "الدليل المسجّل:",
+    "doc_does_not_cover": "ما لا يغطّيه هذا الدليل:",
+
+    # ---- table headings
+    "col_platform": "المنصّة",
+    "col_identifier": "المعرّف",
+    "col_link": "الرابط",
+    "col_reason": "السبب",
+    "col_category": "التصنيف",
+    "col_confidence": "الثقة",
+    "col_when": "الوقت",
+    "col_actor": "المُنفِّذ",
+    "col_action": "الإجراء",
+    "col_summary": "الخلاصة",
+    "doc_cnc_rate_limited": "رفضت المنصّة الطلب: طلبات كثيرة جدًا.",
+    "doc_cnc_error": "فشل الطلب.",
+    "doc_cnc_unknown": "كان الجواب ملتبسًا.",
+
+    # ---- what was not checked
+    "nc_title": "ما لم يُفحص",
+    "nc_intro": "ما لم يسأله الفحص أو لم يُكمله. وهو جزء من النتيجة لا هامش عليها.",
+    "doc_nc_not_asked": "معرّفات لا تستطيع أي منصّة مقبولة فحصها",
+    "doc_nc_skipped": "أزواج استُبعدت من الخطة",
+    "doc_nc_skipped_note": "لم تُرسل قطّ، لأن المنصّة لا تستطيع الإجابة عن هذا النوع من المعرّفات. ولا صفّ لها هنا، وغياب الصفّ يعني أن السؤال لم يُرسل، لا «لم يُوجد».",
+    "doc_nc_plan_missing": "سجلّ الخطة غير متاح، فلا يمكن سرد هذه البنود.",
+    "doc_nc_unselected": "منصّات لم يطلبها هذا الفحص",
+    "doc_not_checked_line": "استُبعد من الخطة {skipped} زوجًا و{notasked} معرّفًا. وكل ما استُبعد لم يُرسل، فليس له صفّ في هذا التقرير، وليس «لم يُوجد».",
+
+    # ---- the action log
+    "action_log": "سجلّ الإجراءات",
+    "action_log_empty": "لم يُسجَّل أي إجراء لهذا الفحص.",
+    "action_log_note": "كل إجراء مسجّل لهذا الفحص، من الأقدم إلى الأحدث. الأسماء مُعرَّفة ذاتيًا وغير موثَّقة. وتبقى قيود الفحص المحذوف أثرًا على أنه حُذف.",
+    "redacted": "حُذف المحتوى مع الفحص المحذوف",
+
+    # ---- method and limits
+    "method_h": "الطريقة",
+    "method_p": "تُسأل كل منصّة مباشرة، مرّة واحدة لكل معرّف. وتُقرأ الأجوبة على أنها «وُجد» أو «لم يُوجد» أو «لم يُمكن الفحص». و«لم يُمكن الفحص» ليس نعمًا ولا لا: هو سؤال طُرح ولم يُجَب، أو لم يُطرح. النتائج مؤشّرات، وليست إثباتًا للهوية. ودرجة الثقة تصف قوّة الدليل خلف نتيجة واحدة، وليست احتمال أن يعود حسابان إلى شخص واحد. ولا يُستخدم هذا الفحص إلا على حساباتك، أو على حسابات وافق أصحابها.",
+    "limits_h": "حدود هذا التقرير",
+    "limits_p": "لم تُسأل كل المنصّات، ولم تُسأل أي منصّة أكثر من مرّة في هذا الفحص. والفحص الذي لم يُجب ليس نتيجة سلبية، والفحص الملغى أو الفاشل حدّ أدنى لا حصر. وقد تغيّر منصّة حسابًا أو تحذفه بعد الفحص، فقد يكون الحساب موجودًا الآن ولم يكن موجودًا وقتها، أو العكس. ولا شيء في هذا التقرير يُثبت مَن يتحكّم بالحساب، ولا درجة ثقة احتمالًا. واسم المُنفِّذ هو ما كتبه الطالب، لا ما تحقّقت منه المنصّة.",
+    "disclaimer": "هذا التقرير سجلّ لفحوص أُجريت على منصّات عامة. «وُجد» يعني أن المنصّة أجابت عن هذا المعرّف. و«لم يُوجد» يعني أن المنصّة أجابت ولم تعرفه. و«لم يُمكن الفحص» ليس هذا ولا ذاك: سؤال طُرح ولم يُجَب، أو لم يُطرح أصلًا. النتائج مؤشّرات، وليست إثباتًا لهوية.",
+
+    # ---- footer
+    "footer_hash": "بصمة SHA-256 لجسم JSON",
+    "footer_limits": "اسم المُنفِّذ هو ما كتبه الطالب. والبصمة تُظهر أن هذا الملف يطابق تصدير JSON الخاص به، ولا تُظهر أن قاعدة البيانات لم تُعدَّل. وهذا الملف لا يحتوي قيد تصديره.",
+    "footer_meta": "المخطط {schema} · الإصدار {app} · {id}",
+    "page_footer": "صفحة {n}",
+
+    # ---- the sample page
+    "sample_title": "تقرير نموذجي",
+    "sample_band_head": "تقرير نموذجي — المعرّف «{handle}»",
+    "sample_band_body": "هذه صفحة عرض، وليست نتيجة فحص حقيقي. المعرّف مستعار من نطاق محفوظ للتوثيق ولا يخصّ شخصًا، والنتائج أدناه بيانات نموذجية أُعدّت لعرض شكل التقرير. ولا يُرسل شيء إلى أي منصّة عند فتح هذه الصفحة.",
+    "sample_link": "تقرير نموذجي",
+    "download_pdf": "نسخة PDF",
+    "download_html": "نسخة HTML",
+    "other_language": "English",
+    "report_language_switch": "لغة التقرير",
+    # --- the identifier panels, and the words a count chooses between
+    "phone_h": "بيانات الرقم",
+    "phone_number": "الرقم",
+    "phone_country": "الدولة (رمز التسجيل)",
+    "phone_region": "المنطقة",
+    "phone_line": "نوع الخط",
+    "phone_carrier": "المشغّل",
+    "phone_timezone": "المنطقة الزمنية للتخصيص",
+    "phone_valid": "صالح وفق الترقيم الدولي",
+    "phone_disclaimer": "ما يعنيه هذا",
+    "email_h": "بيانات العنوان ونطاقه",
+    "email_address": "العنوان",
+    "email_domain": "النطاق",
+    "email_role": "صندوق وظيفي",
+    "email_mx": "سجلات MX",
+    "email_spf": "سياسة SPF",
+    "email_dmarc": "سياسة DMARC",
+    "email_rdap": "بيانات تسجيل النطاق (RDAP)",
+    "email_disposable": "نطاق بريد مؤقت",
+    "email_mx_found": "موجود",
+    "email_mx_not_found": "غير موجود",
+    "email_mx_unknown": "تعذّر التحقق",
+    "yes": "نعم",
+    "no": "لا",
+    "col_category": "الفئة",
+    "extras_domain_h": "أمن بريد النطاق",
+    "extras_reg_h": "مؤشرات التسجيل",
+    "check_one": "فحص",
+    "check_other": "فحوص",
+    "pair_one": "زوج",
+    "pair_other": "أزواج",
+    "identifier_one": "معرّف",
+    "identifier_other": "معرّفات",
+    "doc_complete_line_one": "اكتمل الفحص: وُجد {found}، وتعذّر فحص {cnc}، من فحص واحد.",
+    "banner_noanswer_head": "اكتمل الفحص، لكن {n} {noun} بلا جواب.",
+    "nothing_body_phone": (
+        "لم يُتواصل مع أي جهة. يُحلَّل رقم الهاتف من بيانات مرجعية عن نطاق التخصيص، "
+        "فلهذا الفحص نتيجة تُعرض دون أن يُسأل أحد: اللوحة أدناه. لم يكن هناك ما يُسأل، "
+        "ولم يفشل أي سؤال."
+    ),
+    "doc_nc_phone_note": "يُحلَّل الرقم دون اتصال من بيانات مرجعية: لم تُسأل أي منصّة عنه، ولم يكن هناك ما يُسأل.",
+    "doc_not_checked_line": (
+        "ما تُرك خارج الخطة: {skipped} {skipped_word} و{notasked} {notasked_word}. "
+        "كل ما تُرك لم يُرسل قط، فليس له صف هنا، وليس نتيجة «لم يُوجد»."
+    ),
+}
+
+#: The "what this does not cover" lists, keyed as in :data:`app.results.explain.MISSING`.
+#: Same keys, same facts, written in Arabic rather than translated clause by clause.
+MISSING = {
+    "found_verified": (
+        "لم يؤكّد مصدر ثانٍ مستقلّ المعرّف نفسه",
+        "السجلّ يُظهر أن الحساب موجود، لا مَن يتحكّم به",
+        "الحساب المحذوف يبدو كالحساب الحيّ حتى الفحص التالي",
+    ),
+    "found_indicator": (
+        "سجلّ المنصّة نفسه لم يكن متاحًا لهذا الفحص",
+        "الصفحة قد تكون هيكلًا عامًا أو صفحة مؤقّتة أو خطأ 404 ناعمًا",
+        "ظهور المعرّف في صفحة لا يُثبت ملكيته",
+    ),
+    "not_found_verified": (
+        "الغياب صحيح في وقت الفحص؛ وقد يُنشأ الحساب بعده",
+        "لم يؤكّد مصدر ثانٍ هذا الغياب",
+    ),
+    "not_found_indicator": (
+        "علامة الغياب لم تكن إشارة المنصّة الموثّقة",
+        "المضيف يعطي الشكل نفسه لمسار غير موجود، فيبدو الرابط الخاطئ كالغياب",
+        "الخطأ 404 الناعم والغياب الحقيقي يتشابهان على مستوى الصفحة",
+    ),
+    "rate_limited": (
+        "لم يصل الفحص إلى جواب، فلم يُعرف شيء عن الحساب",
+        "طلبت المنصّة الانتظار قبل محاولة أخرى",
+    ),
+    "error": (
+        "فشل الطلب قبل أن تجيب المنصّة، فلم يُعرف شيء عن الحساب",
+        "تعذّر الفحص ليس نتيجة سلبية",
+    ),
+    "unknown": (
+        "لم يكن الجواب مما يقرأه الفاحص كدليل في أي من الاتجاهين",
+        "قد يكون الحساب موجودًا؛ ولم يستطع هذا الفحص تحديد ذلك",
+    ),
+}
