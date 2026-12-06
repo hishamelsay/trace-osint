@@ -17,6 +17,7 @@ the rows a reader can open.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -103,6 +104,23 @@ def _not_found(request: Request) -> HTMLResponse:
     return _render(request, "404.html", status_code=404, nav="")
 
 
+#: The terms classification, keyed by site name. It is the other half of enablement:
+#: a platform the self-check verified is still off while its own terms say no.
+POLICY_CLASSES = Path("docs/policy-classes.json")
+
+
+def _policy_classes() -> dict[str, str]:
+    """The class each candidate site got, or nothing when the map is not shipped."""
+    try:
+        data = json.loads(POLICY_CLASSES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    classes = data.get("classes") if isinstance(data, dict) else None
+    if not isinstance(classes, dict):
+        return {}
+    return {str(name).strip().lower(): str(value) for name, value in classes.items()}
+
+
 def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
     """The numbers the home page prints, read from the committed exclusion table.
 
@@ -116,6 +134,7 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
     username_platforms = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
     verdicts = verdict_map(settings.selfcheck_report_path) if settings is not None else {}
     verified_names = {name.strip().lower() for name, verdict in verdicts.items() if verdict == "verified"}
+    classes = _policy_classes()
     return {
         "admitted": examined["admitted"],
         "qualified": examined["qualified"],
@@ -137,7 +156,11 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
         "username_enabled": sum(
             1
             for platform in username_platforms
-            if platform.enabled_by_default or platform.name.lower() in verified_names
+            if platform.enabled_by_default
+            or (
+                platform.name.lower() in verified_names
+                and classes.get(platform.name.lower(), "") == "allow"
+            )
         ),
         "email_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "email" in platform.target_kinds),
         "email_enabled": sum(

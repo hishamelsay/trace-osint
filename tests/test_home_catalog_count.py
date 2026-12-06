@@ -13,6 +13,7 @@ import json
 from types import SimpleNamespace
 
 from app.collectors.registry import ALL_PLATFORMS
+from app.web import pages as pages_module
 from app.web.pages import _catalog
 
 USERNAME = [platform for platform in ALL_PLATFORMS if "username" in platform.target_kinds]
@@ -40,9 +41,10 @@ def test_the_catalog_count_is_the_whole_catalog_not_the_built_ins(tmp_path):
     assert catalog["username_catalog"] >= 14
 
 
-def test_a_verified_platform_is_counted_as_enabled(tmp_path):
+def test_a_verified_and_allowed_platform_is_counted_as_enabled(tmp_path, monkeypatch):
     shipped = sum(1 for platform in USERNAME if platform.enabled_by_default)
     imported = next(platform for platform in USERNAME if not platform.enabled_by_default)
+    monkeypatch.setattr(pages_module, "_policy_classes", lambda: {imported.name.lower(): "allow"})
 
     without = _catalog([], _report(tmp_path, {}))
     assert without["username_enabled"] == shipped
@@ -64,3 +66,19 @@ def test_without_a_report_the_page_still_counts_what_ships_enabled():
     assert catalog["username_enabled"] == sum(
         1 for platform in USERNAME if platform.enabled_by_default
     )
+
+
+def test_a_verified_platform_whose_terms_say_no_stays_off(monkeypatch, tmp_path):
+    """The self-check is one gate; the platform's own terms are the other."""
+    shipped = sum(1 for platform in USERNAME if platform.enabled_by_default)
+    imported = next(platform for platform in USERNAME if not platform.enabled_by_default)
+    report = _report(tmp_path, {imported.name: "verified"})
+
+    monkeypatch.setattr(pages_module, "_policy_classes", lambda: {imported.name.lower(): "deny"})
+    assert _catalog([], report)["username_enabled"] == shipped
+
+    monkeypatch.setattr(pages_module, "_policy_classes", lambda: {imported.name.lower(): "unknown"})
+    assert _catalog([], report)["username_enabled"] == shipped
+
+    monkeypatch.setattr(pages_module, "_policy_classes", lambda: {imported.name.lower(): "allow"})
+    assert _catalog([], report)["username_enabled"] == shipped + 1

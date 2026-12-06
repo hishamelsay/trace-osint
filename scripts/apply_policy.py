@@ -22,6 +22,10 @@ from pathlib import Path
 import openpyxl
 
 CATALOG = Path("docs/catalog-all.json")
+#: The classes alone, keyed by site name, so the web layer can gate the enabled count
+#: without loading the catalog's prose. A platform counts as enabled only when the
+#: self-check verified it *and* this map classes it allow.
+CLASSES = Path("docs/policy-classes.json")
 SHEET = "Candidates (306)"
 
 
@@ -76,6 +80,18 @@ def main(argv: list[str]) -> int:
         platform["policy_note"] = policy_note(row)
         touched += 1
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    CLASSES.write_text(
+        json.dumps(
+            {
+                "source": "trace-osint-candidate-policy-classification.xlsx, 2026-12-06",
+                "classes": {name: row["class"] for name, row in policy.items()},
+            },
+            ensure_ascii=False,
+            indent=1,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     print(f"policy written onto {touched} of {len(catalog['platforms'])} platforms: {counts}")
     return 0
 
