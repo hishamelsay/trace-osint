@@ -13,28 +13,32 @@ The file is a list of objects, or an object with a ``platforms`` list:
       {
         "name": "example",
         "category": "community",
-        "api_template": "https://example.com/api/users/{username}",
-        "profile_template": "https://example.com/{username}",
+        "api_template": "https://example.com/api/users/{value}",
+        "profile_template": "https://example.com/{value}",
         "detection": "json_object",
         "identifier_field": "username",
-        "target_kinds": ["username"],
-        "enabled_by_default": false
+        "policy_url": "https://example.com/terms",
+        "policy_note": "Public endpoint, no key, ordinary requests allowed.",
+        "rate_limit_note": "Not published.",
+        "base_url": "https://example.com",
+        "target_kinds": ["username"]
       }
     ]
 
-Two rules, both about not guessing:
+Three rules, all about not guessing:
 
-* Every field the :class:`~app.collectors.models.Platform` dataclass declares is read
-  from the entry when the entry carries it, and an entry that would silently inherit a
-  value from the base definition is refused: an inherited identifier field reads the
-  wrong key, and an inherited absence shape describes another site.
-* An entry that cannot be read is skipped and logged, never repaired. A platform that
-  cannot be read is not a platform, and a run must not contact a URL the file did not
-  spell out.
-
-Nothing here decides whether a platform is verified. A definition loaded from JSON is a
-candidate: it still has to pass the same self-check gate as every entry in the Python
-catalog before it can be enabled.
+* **No field is inherited from another platform.** A value is taken from the entry or
+  from the dataclass's own declared default, never from the first entry in the Python
+  catalog. Inheriting it would hand this platform another site's policy URL, its
+  absence capture and its identifier field - a definition that reads as verified while
+  describing somewhere else. A field the dataclass declares no default for has to be
+  spelled out, or the entry is refused.
+* **An entry that cannot be read is skipped and logged, never repaired.** A field this
+  build does not read is a typo, and a typo silently dropped is a rule that never runs,
+  so it refuses the entry instead of warning about it.
+* **A definition loaded from JSON is a candidate, never an enabled platform.** It still
+  has to pass the same self-check gate as every entry in the Python catalog, so an
+  entry that asks to be enabled by default is refused.
 """
 
 from __future__ import annotations
@@ -47,31 +51,64 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from app.collectors.models import Platform
-from app.collectors.platforms import PLATFORMS
 
 logger = logging.getLogger(__name__)
 
 #: The variable that names the file. Unset is the normal, deployed state.
 ENV = "TRACE_SITE_DEFINITIONS_JSON"
 
-#: Fields every entry must spell out.
-REQUIRED = ("name", "category", "api_template", "profile_template", "detection")
+
+def _declared() -> dict[str, Any]:
+    """Every field with the value the dataclass itself declares.
+
+    Fields the dataclass declares no default for are absent from this mapping, which is
+    what makes them required: there is no safe value this module could invent for a
+    policy URL or an identifier field.
+    """
+    values: dict[str, Any] = {}
+    for field in dataclasses.fields(Platform):
+        if field.default is not dataclasses.MISSING:
+            values[field.name] = field.default
+        elif field.default_factory is not dataclasses.MISSING:  # type: ignore[misc]
+            values[field.name] = field.default_factory()  # type: ignore[misc]
+    return values
 
 
-def _base() -> Platform:
-    """The definition whose declared fields this module has to satisfy."""
-    return PLATFORMS[0]
+def _coerce(name: str, value: Any, declared: dict[str, Any]) -> Any:
+    """Read one entry value in the shape the dataclass declares.
 
-
-def _field_names() -> frozenset[str]:
-    return frozenset(field.name for field in dataclasses.fields(_base()))
+    JSON has no tuple, so a tuple field arrives as a list; it is turned back into a
+    tuple here rather than left as a list that would compare unequal to every Python
+    definition. A value of the wrong shape is refused instead of passed through: a
+    platform built from a string where a list of statuses belongs is a platform whose
+    rules never match.
+    """
+    if name not in declared:
+        return value
+    template = declared[name]
+    if isinstance(template, bool):
+        if not isinstance(value, bool):
+            raise ValueError(f"{name} must be true or false")
+        return value
+    if isinstance(template, tuple):
+        if not isinstance(value, (list, tuple)):
+            raise ValueError(f"{name} must be a list")
+        items: list[Any] = []
+        for item in value:
+            items.append(tuple(item) if isinstance(item, (list, tuple)) else item)
+        return tuple(items)
+    if isinstance(template, str) and not isinstance(value, str):
+        raise ValueError(f"{name} must be a string")
+    return value
 
 
 def parse(entries: Iterable[Any]) -> tuple[Platform, ...]:
     """The usable definitions in ``entries``, and a warning for every one refused."""
-    base = _base()
-    known = _field_names()
-    required = tuple(name for name in REQUIRED if name in known)
+    declared = _declared()
+    known = frozenset(declared) | {
+        field.name for field in dataclasses.fields(Platform)
+    }
+    required = sorted(set(field.name for field in dataclasses.fields(Platform)) - set(declared))
     loaded: list[Platform] = []
     for index, entry in enumerate(entries):
         if not isinstance(entry, dict):
@@ -94,13 +131,25 @@ def parse(entries: Iterable[Any]) -> tuple[Platform, ...]:
                 "site definition has fields this build does not read",
                 extra={"index": index, "unknown": unknown},
             )
-        values = {key: value for key, value in entry.items() if key in known}
+            continue
+        if entry.get("enabled_by_default", False):
+            logger.warning(
+                "site definition asked to be enabled before the self-check ran",
+                extra={"index": index, "platform": entry.get("name")},
+            )
+            continue
+        values: dict[str, Any] = dict(declared)
         try:
-            loaded.append(dataclasses.replace(base, **values))
+            for name, value in entry.items():
+                values[name] = _coerce(name, value, declared)
+            # A definition read from a file is a candidate: the self-check decides
+            # whether it can be enabled, never the file.
+            values["enabled_by_default"] = False
+            loaded.append(Platform(**values))
         except Exception as exc:  # noqa: BLE001 - a refused definition is skipped, not fatal
             logger.warning(
                 "site definition was refused",
-                extra={"index": index, "name": entry.get("name"), "reason": str(exc)},
+                extra={"index": index, "platform": entry.get("name"), "reason": str(exc)},
             )
     return tuple(loaded)
 
