@@ -24,26 +24,26 @@ database schema, and the application refuses to start a database that is not mig
 
 ## Run it in a minute
 
-Three commands from a fresh clone. No database server, no environment file, no API
-key, no Docker. This is the path that was rehearsed in a throwaway clone, and what
-follows is what it printed.
+One command from a fresh clone. No database server, no environment file, no API key,
+no Docker, and no virtual environment to make first.
 
 ```bash
-python3.12 -m venv .venv
-./.venv/bin/python -m pip install -r requirements.txt
-./.venv/bin/python scripts/run_local.py
+python3.12 scripts/run_local.py
 ```
 
-1. `python3.12 -m venv .venv` creates the virtual environment in about two seconds.
-   Python 3.12 is what this is developed and tested on; the package metadata allows
-   3.11 or newer.
-2. `./.venv/bin/python -m pip install -r requirements.txt` installs the runtime set,
-   Alembic included, in about a dozen seconds. It prints the packages it adds and a
-   last line that begins `Successfully installed`.
-3. `./.venv/bin/python scripts/run_local.py` applies the whole migration chain to a
-   new `trace_local.db` in the project directory, exactly as the deployed instance
-   does, and then serves the app. It prints one line per revision, then the database
-   it chose and the address:
+What that one command does, in order:
+
+1. It checks the interpreter. Python 3.11 or newer is required; on an older one it
+   stops with the sentence at the end of this section instead of letting pip fail on
+   a pinned wheel that has no build for it.
+2. If the dependencies are not importable, it creates `.venv` beside the project with
+   the interpreter it is running under, installs `requirements.txt` into it, and
+   re-runs itself there. The first start does this; every start after it goes straight
+   to serving. `TRACE_NO_BOOTSTRAP=1` skips the step for a machine whose packages are
+   managed some other way.
+3. It applies the whole migration chain to a new `trace_local.db` in the project
+   directory, exactly as the deployed instance does, and then serves the app. It
+   prints one line per revision, then the database it chose and the address:
 
    ```
    TRACE OSINT - database: sqlite+aiosqlite:///./trace_local.db
@@ -51,13 +51,13 @@ python3.12 -m venv .venv
    ```
 
 The one thing that trips people is the interpreter. On a machine whose `python3` is
-older than 3.11, `python3 -m venv .venv` succeeds and the install then stops at
-`No matching distribution found for dnspython==2.9.2`, which says nothing about the
-real cause: the pinned dependency has no wheel for that interpreter. Name the
-version, as above. The same hazard has a second half: install
-a hand-picked subset of the requirements and leave Alembic out, and the third
-command dies at `ModuleNotFoundError: No module named 'alembic'`, because the local
-run applies the chain itself.
+older than 3.11, the install stops at `No matching distribution found for
+dnspython==2.9.2`, which says nothing about the real cause: the pinned dependency has
+no wheel for that interpreter. Name the version, as above; the script refuses an
+older interpreter with that same explanation rather than passing the pip error
+through. The same hazard has a second half: install a hand-picked subset of the
+requirements and leave Alembic out, and the run dies at `ModuleNotFoundError: No
+module named 'alembic'`, because the local run applies the chain itself.
 
 What you should see, in order:
 
@@ -76,11 +76,11 @@ What you should see, in order:
 Point it at PostgreSQL instead, with nothing else changed:
 
 ```bash
-TRACE_DATABASE_URL='postgresql+asyncpg://user:pass@host/db' ./.venv/bin/python scripts/run_local.py
+TRACE_DATABASE_URL='postgresql+asyncpg://user:pass@host/db' python3.12 scripts/run_local.py
 ```
 
 The migration chain is the same in both modes. Run the tests with
-`./.venv/bin/python -m pytest`; the PostgreSQL half of the audit guard has its own
+`./.venv/bin/python -m pytest` (the bootstrap leaves that environment in place); the PostgreSQL half of the audit guard has its own
 file and runs when `TRACE_TEST_POSTGRES_URL` points at a server.
 
 ## What this does not do yet
