@@ -195,3 +195,25 @@ async def test_the_not_checked_section_counts_its_skipped_pairs_once(
     assert "were never sent" not in section
     assert section.count("never sent") == 1
     assert "Left out of the plan:" not in section
+
+
+async def test_the_home_page_links_to_the_sample_document(client: AsyncClient) -> None:
+    """A supervisor can reach the sample from the site instead of guessing its URL.
+
+    The sample page and both Arabic editions existed and nothing linked to them, so for
+    anyone reading the site they did not exist. The link points at the page, not at the
+    PDF: the reader should arrive at the document, and the language switch takes them
+    onward from there.
+    """
+    response = await client.get("/")
+
+    assert response.status_code == 200, response.text
+    assert 'href="/sample"' in response.text
+    assert 'href="/sample/pdf"' not in response.text
+
+
+async def test_the_sample_page_still_answers(client: AsyncClient) -> None:
+    """The link the home page now carries goes somewhere real, in both editions."""
+    for path in ("/sample", "/sample/ar"):
+        page = await client.get(path)
+        assert page.status_code == 200, path
