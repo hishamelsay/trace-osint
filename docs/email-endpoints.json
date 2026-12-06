@@ -1,0 +1,68 @@
+{
+ "_licence": "Measured 2026-12-06. Candidate email-existence endpoints on sites already in the catalog.",
+ "rules": [
+  "A POST that would complete a signup is out of scope: it creates an account on someone else's service.",
+  "A page behind a CAPTCHA or bot challenge is out of scope: nothing here defeats or works around one.",
+  "A site that only answers by sending mail is out of scope: we control no mailbox to receive it.",
+  "No proxy, no header games, no retries against a challenge."
+ ],
+ "probes": {
+  "live": "support@github.com (a published mailbox)",
+  "ghost": "zzq9x4k2m7p1v8t3w6y0@example.com (cannot exist)"
+ },
+ "sites": [
+  {
+   "site": "gitlab",
+   "endpoint": "https://gitlab.com/users/check_email?email={email}",
+   "live_status": 301,
+   "ghost_status": 301,
+   "verdict": "no_signal",
+   "reason": "the endpoint redirects to /check_email for both addresses, so the answer carries no signal"
+  },
+  {
+   "site": "github-signup-check",
+   "endpoint": "https://github.com/signup_check/email?value={email}",
+   "live_status": 404,
+   "ghost_status": 404,
+   "verdict": "no_signal",
+   "reason": "the signup check endpoint no longer exists (404 for both)"
+  },
+  {
+   "site": "codeberg",
+   "endpoint": "https://codeberg.org/user/sign_up?email={email}",
+   "live_status": 200,
+   "ghost_status": 200,
+   "verdict": "out_of_scope",
+   "reason": "the site answers with its bot check ('Making sure you're not a bot'), which is a challenge; out of scope"
+  },
+  {
+   "site": "dockerhub",
+   "endpoint": "https://hub.docker.com/v2/users/check_email/?email={email}",
+   "live_status": 404,
+   "ghost_status": 404,
+   "verdict": "no_signal",
+   "reason": "the endpoint reads the value as a username, not an email; 'User not found' for both"
+  },
+  {
+   "site": "npm",
+   "endpoint": "https://www.npmjs.com/signup?email={email}",
+   "live_status": 403,
+   "ghost_status": 403,
+   "verdict": "out_of_scope",
+   "reason": "Cloudflare's interstitial answers both requests; out of scope"
+  },
+  {
+   "site": "gravatar",
+   "endpoint": "https://gravatar.com/{md5}.json",
+   "live_status": 200,
+   "ghost_status": 404,
+   "verdict": "distinguishes",
+   "reason": "a registered address returns its profile JSON, an unregistered one returns 'User not found'"
+  }
+ ],
+ "counts": {
+  "no_signal": 3,
+  "out_of_scope": 2,
+  "distinguishes": 1
+ }
+}
