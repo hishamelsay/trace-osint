@@ -17,7 +17,8 @@ import re
 def mask_identifier(kind: object, value: str) -> str:
     """Return the short form of an identifier for a public list.
 
-    A phone number keeps its first two and last two digits; an email address keeps
+    A phone number keeps about a third of its digits at each end, never fewer
+    than four at the front and three at the back; an email address keeps
     the first character of its local part and its domain; anything else - a
     username - is returned unchanged.
     """
@@ -27,10 +28,14 @@ def mask_identifier(kind: object, value: str) -> str:
     name = str(getattr(kind, "value", kind)).casefold()
     if "phone" in name:
         digits = re.sub(r"\D", "", text)
-        if len(digits) <= 4:
+        if len(digits) <= 7:
             return "…"
+        head = max(4, len(digits) // 3)
+        tail = max(3, len(digits) // 3)
+        if head + tail >= len(digits):
+            head, tail = 4, 3
         prefix = "+" if text.startswith("+") else ""
-        return f"{prefix}{digits[:2]}…{digits[-2:]}"
+        return f"{prefix}{digits[:head]}…{digits[-tail:]}"
     if "email" in name or "@" in text:
         local, _, domain = text.partition("@")
         if not domain:
