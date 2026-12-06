@@ -131,6 +131,10 @@ _TRANSPORT_CLASSES: Final[dict[str, str]] = {
     "ReadTimeoutError": "total_timeout",
     "TimeoutError": "total_timeout",
     "Timeout": "total_timeout",
+    # The request manager names a timeout it did not retry "timeout", and the class
+    # name is what it used to pass. Both mean the deadline expired with no answer.
+    "timeout": "total_timeout",
+    "TotalTimeout": "total_timeout",
     "ClientPayloadError": "connection_reset",
     "ServerDisconnectedError": "connection_reset",
     "ClientOSError": "connect_failure",

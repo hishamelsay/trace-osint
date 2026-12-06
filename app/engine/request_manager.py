@@ -339,6 +339,32 @@ class HttpRequestManager:
                     error=str(exc),
                     error_type="refused",
                 )
+            except (TotalTimeout, ConnectTimeout) as exc:
+                # A timeout is not retried. Waiting the full deadline three times turns
+                # one slow platform into 3x its deadline in the scan's wall time, and the
+                # second and third attempts almost never answer when the first did not:
+                # a host that could not answer in eight seconds is not going to answer in
+                # the next eight. One attempt, then the failure is recorded. A status
+                # worth retrying (429, 5xx) still is, below and in the retry policy.
+                logger.info(
+                    "timeout not retried",
+                    extra={
+                        "url": url,
+                        "label": label,
+                        "attempt": attempts,
+                        "error_type": type(exc).__name__,
+                    },
+                )
+                return FetchResult(
+                    url=url,
+                    status=None,
+                    body=b"",
+                    headers={},
+                    attempts=attempts,
+                    elapsed_seconds=time.perf_counter() - started,
+                    error=str(exc),
+                    error_type="timeout",
+                )
             except TransportFailure as exc:
                 last_error = exc
                 retry_after = None
