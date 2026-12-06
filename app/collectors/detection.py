@@ -222,6 +222,8 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
         return _server_failure(platform, handle, status, result.attempts)
 
     if status in platform.absent_http_statuses:
+        if platform.detection == "html_status":
+            return _absent_by_status(platform, handle, url, status)
         return _absent_404(platform, handle, url, result)
 
     if 300 <= status < 400:
@@ -239,6 +241,9 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
             ),
         )
 
+    if platform.detection == "html_status":
+        return _found_by_status(platform, handle, url, result)
+
     if platform.detection == "page":  # pragma: no cover - the model refuses this shape
         # Unreachable through the catalog: Platform refuses ``page`` when it is built.
         # Kept as a refusal rather than a reading, so a platform built around the model
@@ -255,6 +260,79 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
             ),
         )
     return _interpret_json(platform, handle, result, url)
+
+
+def _absent_by_status(platform: Platform, handle: str, url: str, status: int) -> Detection:
+    """A 404 on a platform whose status code a capture shows to be a discriminator.
+
+    The status is the platform's own machine answer about whether the address
+    resolves to an account. Nothing is read from the body, and the platform cannot be
+    built around this shape without the capture named in
+    ``status_discriminator_capture``, so a proxy's 404 is caught when the platform is
+    declared rather than when a person reads a wrong "does not exist" in a report.
+    """
+    return _absent(
+        platform,
+        handle,
+        url,
+        status,
+        "status_discriminator",
+        (
+            f"{platform.name} answered HTTP {status} for '{handle}'. Its recorded capture shows "
+            "an existing account answering 200 and a missing one answering this status, so the "
+            "status is read as the platform's own answer that no account is at that address. "
+            "Nothing is read from the page body. " + platform.status_discriminator_capture
+        ),
+    )
+
+
+def _found_by_status(platform: Platform, handle: str, url: str, result: FetchResult) -> Detection:
+    """A 200 on the profile address, with the body opened only to spot a challenge.
+
+    A login wall, a challenge page or a redirect away from the profile address is not
+    the platform saying the account exists, so it is recorded as unknown. The body is
+    never read for content: a page that names the handle proves nothing, which is why
+    the ``page`` shape was refused in the first place.
+    """
+    if _challenge_marker(result):
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "status_challenge",
+            (
+                f"{platform.name} answered HTTP 200 for '{handle}' with a challenge page rather "
+                "than the profile, so the status is not the platform's answer about the account "
+                "and nothing is recorded from it."
+            ),
+        )
+    final = urlparse(result.url or "")
+    asked = urlparse(url)
+    if final.netloc and final.netloc.casefold() != asked.netloc.casefold():
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "status_redirected_away",
+            (
+                f"{platform.name} answered HTTP 200 for '{handle}' at {final.netloc}, not at the "
+                "profile address it was asked for, which is what a login wall or a parked domain "
+                "does. The status is not an answer about the account."
+            ),
+        )
+    if final.path.rstrip("/") != asked.path.rstrip("/"):
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "status_redirected_away",
+            (
+                f"{platform.name} answered HTTP 200 for '{handle}' at a different path from the "
+                "profile address, which is what a login wall does. The status is not an answer "
+                "about the account."
+            ),
+        )
+    return _found(platform, handle, {}, url, None)
 
 
 # --------------------------------------------------------------------- absence

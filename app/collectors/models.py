@@ -22,7 +22,12 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 #: The response shapes the interpreter can read. ``page`` was one until round 7: it read
 #: "the handle appears in the body" as existence, which a "no such account" page also
 #: satisfies. It is refused rather than approximated.
-SUPPORTED_DETECTIONS: tuple[str, ...] = ("json_object", "json_array", "json_null_field")
+SUPPORTED_DETECTIONS: tuple[str, ...] = (
+    "json_object",
+    "json_array",
+    "json_null_field",
+    "html_status",
+)
 
 #: Default handle shape: letters, digits, dot, dash and underscore, 1-39 chars.
 DEFAULT_HANDLE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$"
@@ -82,6 +87,28 @@ class Platform:
                 f"platform {self.name!r} declares detection {self.detection!r}, which this "
                 f"collector does not support; supported shapes are {SUPPORTED_DETECTIONS}"
             )
+        if self.detection == "html_status":
+            # A status-only shape is admitted only where a capture on record shows the
+            # platform's own status code telling an existing account from a missing one.
+            # Without that capture the status is what a proxy or a wrong URL returns,
+            # so the platform cannot deny and must not be built around this shape.
+            if not self.status_discriminator_capture:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_status' without a "
+                    "status_discriminator_capture; a bare status is what a proxy, a CDN or a "
+                    "wrong URL returns, so the capture showing it discriminates is required"
+                )
+            if 404 not in self.absent_http_statuses:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_status' without 404 in "
+                    "absent_http_statuses; the status-only shape reads 404 as the absence"
+                )
+            if self.absent_body_fields or self.absent_content_types or self.absent_status_values:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_status' together with a "
+                    "body, media-type or platform-code absence shape; the status-only shape "
+                    "reads the status and nothing else"
+                )
         if self.protection not in PROTECTIONS:
             raise ValueError(
                 f"platform {self.name!r} declares protection {self.protection!r}, which is "
@@ -108,6 +135,7 @@ class Platform:
             "identifier_field": self.identifier_field,
             "identifier_path": list(self.identifier_path),
             "record_wrapper": list(self.record_wrapper),
+            "status_discriminator_capture": self.status_discriminator_capture,
             "scan_all_records": self.scan_all_records,
             "status_path": list(self.status_path),
             "absent_status_values": list(self.absent_status_values),
@@ -190,6 +218,11 @@ class Platform:
     #: the platform's own answer and not a failed check. The body must still match
     #: the declared absent shape - the status alone is never enough.
     absent_http_statuses: tuple[int, ...] = (404,)
+    #: For ``html_status`` only: the capture that shows this platform's status code
+    #: distinguishing an existing account from a missing one, from the network that
+    #: will run it. A platform without this sentence cannot be built around the
+    #: status-only shape, because a bare 404 is also what a proxy returns.
+    status_discriminator_capture: str = ""
     #: The challenge system the platform sits behind, when the capture shows one
     #: (:data:`PROTECTIONS`). A declared-protected platform answers a challenge with
     #: ``UNKNOWN`` and the reason recorded, and can never produce ``NOT_FOUND``: a

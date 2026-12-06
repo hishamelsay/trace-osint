@@ -172,6 +172,20 @@ def spec_for(platform: Platform) -> VerificationSpec:
             )
         )
 
+    if platform.detection == "html_status":
+        codes = ", ".join(str(code) for code in platform.absent_http_statuses)
+        negative.append(
+            Signal(
+                name="status_discriminator",
+                kind="negative",
+                reads=(
+                    f"HTTP {codes} on the profile address, a status the platform's own recorded "
+                    "capture shows it returning for an account that does not exist and not for "
+                    "one that does"
+                ),
+            )
+        )
+
     statuses_only = (
         bool(platform.absent_http_statuses)
         and not platform.absent_content_types

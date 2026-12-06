@@ -53,21 +53,19 @@ PLATFORMS: tuple[Platform, ...] = (
     Platform(
         name="github",
         category="code_hosting",
-        api_template="https://api.github.com/users/{value}",
+        api_template="https://github.com/{value}",
         profile_template="https://github.com/{value}",
-        base_url="https://api.github.com",
-        detection="json_object",
-        identifier_field="login",
-        absent_content_types=("application/json",),
-        absent_body_fields=(
-            ("message", r"Not Found"),
-            ("documentation_url", r"https://docs\.github\.com/rest.*"),
-            ("status", r"404"),
+        base_url="https://github.com",
+        detection="html_status",
+        status_discriminator_capture=(
+            "Captured 2026-12-06: /octocat and /torvalds answered 200 and a handle that cannot "
+            "exist answered 404, with no redirect and no challenge."
         ),
-        # Captured 2026-12-05 (phase3-evidence/phase324): a route that does not exist
-        # answers the same JSON object, so the shape cannot tell an absence from a
-        # wrong URL. The absence is therefore an indicator, not a verified finding.
-        absent_shape_shared_with_route=True,
+        # The REST endpoint is not used: it answers 403 from a shared egress address once the
+        # unauthenticated allowance of 60 requests an hour is gone, which is every run from a
+        # hosting provider's network. The profile page answers with a status that distinguishes
+        # present from absent, and it is the address a person would look at anyway.
+        identifier_field="",
         handle_pattern=r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
         policy_url="https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
         policy_note=(
