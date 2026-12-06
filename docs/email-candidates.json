@@ -79,17 +79,311 @@
    "gravatar-profile"
   ],
   "domain_validation_only": [
-   "disify"
+   "disify",
+   "kickbox-open",
+   "trumail",
+   "isitarealemail",
+   "mailboxvalidator",
+   "email-checker",
+   "captainverify",
+   "millionverifier",
+   "ipqualityscore",
+   "github-user-search",
+   "pwned-email",
+   "keybase",
+   "neverbounce"
   ],
-  "blocked_or_no_signal": [
-   "emailrep",
-   "haveibeenpwned",
+  "needs_key": [
+   "mailboxlayer",
+   "zerobounce",
+   "debounce",
+   "emaillistverify",
+   "verifalia",
+   "bouncer",
+   "snov",
    "hunter-verifier",
-   "keybase"
+   "haveibeenpwned",
+   "verifyemailaddress",
+   "emailable",
+   "clearout",
+   "atdata",
+   "sendgrid-validation"
   ],
-  "needs_key": {
-   "haveibeenpwned": "USD 3.95/month",
-   "hunter-verifier": "free tier 25 searches/month, paid from USD 34/month"
+  "rate_limited": [
+   "emailrep",
+   "abstract-email"
+  ],
+  "no_signal": [
+   "quickemailverification",
+   "emailhippo",
+   "prospeo",
+   "tomba",
+   "scrapeon"
+  ],
+  "note": "Thirty-six sources tested. Two distinguish an existing mailbox, and both are Gravatar. Every other free endpoint either answers the same for both addresses (it is validating the domain, not the mailbox) or refuses without a paid key."
+ },
+ "sweep_2026_12_06": {
+  "what": "A wider pass over 36 candidate email-lookup sources, two probes each: a published mailbox (support@github.com) and an address that cannot exist. Keyless only; no CAPTCHA, no proxy, no reset mail sent.",
+  "sources": [
+   {
+    "name": "gravatar-avatar",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 404,
+    "verdict": "distinguishes"
+   },
+   {
+    "name": "gravatar-profile",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 404,
+    "verdict": "distinguishes"
+   },
+   {
+    "name": "disify",
+    "kind": "domain",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "emailrep",
+    "kind": "mailbox",
+    "live_status": 429,
+    "ghost_status": 429,
+    "verdict": "rate_limited"
+   },
+   {
+    "name": "trumail",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "isitarealemail",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "mailboxvalidator",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "abstract-email",
+    "kind": "mailbox",
+    "live_status": 429,
+    "ghost_status": 400,
+    "verdict": "rate_limited"
+   },
+   {
+    "name": "mailboxlayer",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "kickbox-open",
+    "kind": "domain",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "neverbounce",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "zerobounce",
+    "kind": "mailbox",
+    "live_status": 403,
+    "ghost_status": 403,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "debounce",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "emaillistverify",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "quickemailverification",
+    "kind": "mailbox",
+    "live_status": 400,
+    "ghost_status": 400,
+    "verdict": "no_signal"
+   },
+   {
+    "name": "verifalia",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "bouncer",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "snov",
+    "kind": "mailbox",
+    "live_status": 403,
+    "ghost_status": 403,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "hunter-verifier",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "haveibeenpwned",
+    "kind": "breach",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "keybase",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "email-checker",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "captainverify",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "verifyemailaddress",
+    "kind": "mailbox",
+    "live_status": 403,
+    "ghost_status": 403,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "emailhippo",
+    "kind": "mailbox",
+    "live_status": "ClientConnectorDNSError",
+    "ghost_status": "ClientConnectorDNSError",
+    "verdict": "no_signal"
+   },
+   {
+    "name": "emailable",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "millionverifier",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "clearout",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "prospeo",
+    "kind": "mailbox",
+    "live_status": 400,
+    "ghost_status": 400,
+    "verdict": "no_signal"
+   },
+   {
+    "name": "tomba",
+    "kind": "mailbox",
+    "live_status": 400,
+    "ghost_status": 400,
+    "verdict": "no_signal"
+   },
+   {
+    "name": "scrapeon",
+    "kind": "mailbox",
+    "live_status": 404,
+    "ghost_status": 404,
+    "verdict": "no_signal"
+   },
+   {
+    "name": "atdata",
+    "kind": "mailbox",
+    "live_status": 403,
+    "ghost_status": 403,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "ipqualityscore",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "sendgrid-validation",
+    "kind": "mailbox",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "needs_key"
+   },
+   {
+    "name": "github-user-search",
+    "kind": "mailbox",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   },
+   {
+    "name": "pwned-email",
+    "kind": "breach",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "same_or_domain_only"
+   }
+  ],
+  "counts": {
+   "distinguishes": 2,
+   "same_or_domain_only": 13,
+   "rate_limited": 2,
+   "needs_key": 14,
+   "no_signal": 5
   }
  }
 }
