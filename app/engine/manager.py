@@ -29,6 +29,7 @@ from sqlalchemy import func, select
 
 from app.audit import record_run_cancelled, record_run_finished, record_run_started
 from app.collectors.platforms import platform_by_name
+from app.collectors.registry import platform_in_catalog
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import InvestigationStatus, TargetKind
@@ -928,7 +929,7 @@ class InvestigationEngine:
         for row in rows:
             if not row.enabled or not row.base_url:
                 continue
-            platform = platform_by_name(row.name)
+            platform = platform_in_catalog(row.name)
             template = platform.api_template if platform is not None else row.base_url
             host = (urlsplit(template).hostname or "").lower()
             if not host:

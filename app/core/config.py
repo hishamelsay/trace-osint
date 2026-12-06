@@ -16,6 +16,8 @@ Credentials never live in source: they belong in a git-ignored ``.env`` file
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from functools import lru_cache
 from typing import Literal
 
@@ -100,7 +102,12 @@ class Settings(BaseSettings):
     #: Where the last catalog self-check wrote its report. The health endpoint and
     #: the pages read it; with no report they report the fixtures' age and claim
     #: nothing as verified.
-    selfcheck_report_path: str = "reports/selfcheck-latest.json"
+    #: The report the pages read. It defaults to the measurement this build ships, so a
+    #: clean clone and a fresh deployment report the same verified count without a
+    #: hand-set variable; a deployment that runs its own self-check points this at it.
+    selfcheck_report_path: str = str(
+        Path(__file__).resolve().parents[2] / "docs" / "selfcheck-report.json"
+    )
     #: Whether the service runs the catalog self-check itself when its stored result
     #: is older than :attr:`selfcheck_max_age_hours`. Off on a checkout with no
     #: network; on in a deployment, which has no shell to run the script from.

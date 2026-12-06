@@ -57,6 +57,13 @@ logger = logging.getLogger(__name__)
 #: The variable that names the file. Unset is the normal, deployed state.
 ENV = "TRACE_SITE_DEFINITIONS_JSON"
 
+#: The reviewed catalog this build ships. It is read when no path is named, so a clean
+#: clone and a fresh deployment both start from the same reviewed definitions instead of
+#: needing a hand-set variable before the catalog is complete. An operator who wants a
+#: different file still names it, and an empty value (``TRACE_SITE_DEFINITIONS_JSON=``)
+#: still means "no imported definitions".
+DEFAULT_DEFINITIONS = Path(__file__).resolve().parents[2] / "docs" / "catalog-all.json"
+
 
 def _declared() -> dict[str, Any]:
     """Every field with the value the dataclass itself declares.
@@ -161,7 +168,13 @@ def parse(entries: Iterable[Any]) -> tuple[Platform, ...]:
 
 def load(path: str | None = None) -> tuple[Platform, ...]:
     """The platforms defined in the JSON file, or nothing when no file is named."""
-    target = path if path is not None else os.environ.get(ENV)
+    if path is not None:
+        target = path
+    else:
+        named = os.environ.get(ENV)
+        target = named if named is not None else (
+            str(DEFAULT_DEFINITIONS) if DEFAULT_DEFINITIONS.exists() else ""
+        )
     if not target:
         return ()
     try:

@@ -173,10 +173,17 @@ async def test_a_platform_run_stores_confirmed_and_absent_findings(
         await engine.shutdown()
 
     assert final.status == "completed"
-    assert final.successful_tasks == 2
-    assert [task.status for task in tasks] == ["completed", "completed"]
+    # One task per planned source, and every one of them finished.
+    assert final.successful_tasks == len(tasks)
+    assert [task.status for task in tasks] == ["completed"] * len(tasks)
 
-    by_state = {finding.state: finding for finding in findings}
+    # The plan asks every registered source, so the github rows are picked out by URL:
+    # this test is about the platform's own two answers, not about the plan's width.
+    by_state = {
+        finding.state: finding
+        for finding in findings
+        if (finding.public_url or "").startswith("https://github.com/")
+    }
     assert set(by_state) == {FindingState.FOUND.value, FindingState.NOT_FOUND.value}
 
     found = by_state[FindingState.FOUND.value]

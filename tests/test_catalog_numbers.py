@@ -55,14 +55,23 @@ def test_the_strip_separates_the_catalog_the_scan_and_the_verification():
 
 
 def test_the_contactable_count_is_what_startup_registers(settings):
-    """The number a run asks is counted through the registration the engine reads."""
+    """The number a run asks is the rows startup makes: shipped, plus what activation adds."""
+    from app.collectors.activation import activation_plan, read_classes
+    from app.collectors.selfcheck import verdict_map
+
     catalog = _catalog([], settings)
-    expected = sum(
-        1
+    shipped = {
+        platform.name
         for platform in registrable_platforms(ALL_PLATFORMS)
         if "username" in platform.target_kinds
+    }
+    plan = activation_plan(
+        [platform for platform in ALL_PLATFORMS if "username" in platform.target_kinds],
+        verdict_map(settings.selfcheck_report_path),
+        read_classes(),
     )
-    assert catalog["username_contactable"] == expected
+    expected = shipped | {platform.name for platform in plan["added"]}
+    assert catalog["username_contactable"] == len(expected)
 
 
 def test_a_run_never_promises_more_than_the_catalog_holds(settings):

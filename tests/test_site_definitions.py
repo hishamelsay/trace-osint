@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 
 from app.collectors.models import Platform
-from app.collectors.site_definitions import ENV, load, parse
+from app.collectors.site_definitions import DEFAULT_DEFINITIONS, ENV, load, parse
 
 #: Every field the dataclass declares no default for. A definition has to spell these
 #: out, because there is no safe value this module could invent for them.
@@ -43,8 +43,20 @@ def names(platforms: tuple[Platform, ...]) -> list[str]:
 
 
 class TestLoad:
-    def test_no_variable_means_no_platforms(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_no_variable_reads_the_shipped_catalog(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """A clean checkout reads the reviewed catalog without any setup step."""
         monkeypatch.delenv(ENV, raising=False)
+
+        loaded = load()
+
+        assert loaded, "the shipped catalog must load with no variable set"
+        assert loaded == load(str(DEFAULT_DEFINITIONS))
+
+    def test_an_empty_variable_means_no_imported_platforms(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """An operator can still ask for the built-ins alone, and that is explicit."""
+        monkeypatch.setenv(ENV, "")
 
         assert load() == ()
 

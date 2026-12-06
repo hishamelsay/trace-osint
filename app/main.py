@@ -118,7 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await activate_verified_sources(
                 database, verdicts=verdict_map(resolved.selfcheck_report_path)
             )
-            if resolved.activate_verified_sources
+            if resolved.register_catalog_sources and resolved.activate_verified_sources
             else ()
         )
         engine = create_engine(settings=resolved, database=database)

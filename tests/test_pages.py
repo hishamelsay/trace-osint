@@ -252,12 +252,15 @@ async def test_the_interface_renders_in_arabic_when_the_switch_asks(client: Asyn
         assert str(len(username)) in page.text and str(enabled) in page.text
 
 
-async def test_the_landing_page_prints_counts_the_code_computes(client: AsyncClient) -> None:
-    """Sites, categories and the enabled count come from the catalog, not a sentence."""
+async def test_the_landing_page_prints_counts_the_code_computes(client: AsyncClient, app) -> None:
+    """The three numbers come from the catalog, not a sentence in a template."""
     from app.collectors.registry import ALL_PLATFORMS
+    from app.web.pages import _catalog
 
+    catalog = _catalog([], app.state.settings)
     username = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
     page = await client.get("/")
 
     assert str(len(username)) in page.text
-    assert str(len({p.category for p in username})) in page.text
+    assert str(catalog["username_contactable"]) in page.text
+    assert str(catalog["username_verified"]) in page.text
