@@ -1,0 +1,341 @@
+{
+  "_license": "Site definitions derived from WhatsMyName (https://github.com/WebBreacher/WhatsMyName), Copyright (C) 2015-2026 Micah Hoffman, licensed CC BY-SA 4.0. This file is distributed under the same licence: https://creativecommons.org/licenses/by-sa/4.0/",
+  "platforms": [
+    {
+      "name": "35photo",
+      "category": "hobby",
+      "api_template": "https://35photo.pro/@{value}/",
+      "profile_template": "https://35photo.pro/@{value}/",
+      "base_url": "https://35photo.pro/@{value}/",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://35photo.pro/@mike007/ answered 200 and https://35photo.pro/@zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "3dtoday",
+      "category": "hobby",
+      "api_template": "https://3dtoday.ru/blogs/{value}",
+      "profile_template": "https://3dtoday.ru/blogs/{value}",
+      "base_url": "https://3dtoday.ru/blogs",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://3dtoday.ru/blogs/anforma answered 200 and https://3dtoday.ru/blogs/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "7dach",
+      "category": "social",
+      "api_template": "https://7dach.ru/profile/{value}",
+      "profile_template": "https://7dach.ru/profile/{value}",
+      "base_url": "https://7dach.ru/profile",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://7dach.ru/profile/lana answered 200 and https://7dach.ru/profile/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "alik",
+      "category": "social",
+      "api_template": "https://www.alik.cz/u/{value}",
+      "profile_template": "https://www.alik.cz/u/{value}",
+      "base_url": "https://www.alik.cz/u",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.alik.cz/u/igor answered 200 and https://www.alik.cz/u/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Ameblo",
+      "category": "blog",
+      "api_template": "https://ameblo.jp/{value}",
+      "profile_template": "https://ameblo.jp/{value}",
+      "base_url": "https://ameblo.jp",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://ameblo.jp/ereko-blog answered 200 and https://ameblo.jp/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "AmericanThinker",
+      "category": "political",
+      "api_template": "https://www.americanthinker.com/author/{value}/",
+      "profile_template": "https://www.americanthinker.com/author/{value}/",
+      "base_url": "https://www.americanthinker.com/author",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.americanthinker.com/author/james_g_robertson/ answered 200 and https://www.americanthinker.com/author/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Aparat",
+      "category": "video",
+      "api_template": "https://www.aparat.com/api/fa/v1/user/user/information/username/{value}",
+      "profile_template": "https://www.aparat.com/api/fa/v1/user/user/information/username/{value}",
+      "base_url": "https://www.aparat.com/api/fa/v1/user/user/information/username",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.aparat.com/api/fa/v1/user/user/information/username/unni_gilda answered 200 and https://www.aparat.com/api/fa/v1/user/user/information/username/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Arduino (Forum)",
+      "category": "tech",
+      "api_template": "https://forum.arduino.cc/u/{value}.json",
+      "profile_template": "https://forum.arduino.cc/u/{value}.json",
+      "base_url": "https://forum.arduino.cc/u",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://forum.arduino.cc/u/martinhouse.json answered 200 and https://forum.arduino.cc/u/zzq9x4k2m7p1v8t3w6y0.json (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Arsmate",
+      "category": "xx_nsfw_xx",
+      "api_template": "https://arsmate.com/api/creators/{value}",
+      "profile_template": "https://arsmate.com/api/creators/{value}",
+      "base_url": "https://arsmate.com/api/creators",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://arsmate.com/api/creators/Angelic answered 200 and https://arsmate.com/api/creators/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Artbreeder",
+      "category": "art",
+      "api_template": "https://www.artbreeder.com/{value}",
+      "profile_template": "https://www.artbreeder.com/{value}",
+      "base_url": "https://www.artbreeder.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.artbreeder.com/dolores answered 200 and https://www.artbreeder.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "ArtStation",
+      "category": "art",
+      "api_template": "https://www.artstation.com/api/v2/user_profiles/{value}.json",
+      "profile_template": "https://www.artstation.com/api/v2/user_profiles/{value}.json",
+      "base_url": "https://www.artstation.com/api/v2/user_profiles",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.artstation.com/api/v2/user_profiles/kongaxl_design.json answered 200 and https://www.artstation.com/api/v2/user_profiles/zzq9x4k2m7p1v8t3w6y0.json (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "asciinema",
+      "category": "coding",
+      "api_template": "https://asciinema.org/~{value}",
+      "profile_template": "https://asciinema.org/~{value}",
+      "base_url": "https://asciinema.org/~{value}",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://asciinema.org/~john answered 200 and https://asciinema.org/~zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "au.ru",
+      "category": "misc",
+      "api_template": "https://au.ru/user/{value}/",
+      "profile_template": "https://au.ru/user/{value}/",
+      "base_url": "https://au.ru/user",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://au.ru/user/Svetlana7/ answered 200 and https://au.ru/user/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Audiojungle",
+      "category": "music",
+      "api_template": "https://audiojungle.net/user/{value}",
+      "profile_template": "https://audiojungle.net/user/{value}",
+      "base_url": "https://audiojungle.net/user",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://audiojungle.net/user/john answered 200 and https://audiojungle.net/user/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Bandcamp",
+      "category": "music",
+      "api_template": "https://bandcamp.com/{value}",
+      "profile_template": "https://bandcamp.com/{value}",
+      "base_url": "https://bandcamp.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://bandcamp.com/alice answered 200 and https://bandcamp.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Bandlab",
+      "category": "music",
+      "api_template": "https://www.bandlab.com/api/v1.3/users/{value}",
+      "profile_template": "https://www.bandlab.com/api/v1.3/users/{value}",
+      "base_url": "https://www.bandlab.com/api/v1.3/users",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.bandlab.com/api/v1.3/users/rave_flawless answered 200 and https://www.bandlab.com/api/v1.3/users/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    }
+  ]
+}
