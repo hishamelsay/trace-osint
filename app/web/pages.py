@@ -123,7 +123,7 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
 
 def _kinds_supported(sources: list[Any]) -> list[str]:
     """The kinds of identifier at least one admitted platform can answer for."""
-    registry = CollectorRegistry.default()
+    registry = CollectorRegistry.with_identifiers()
     admitted = [source for source in sources if source.enabled]
     return [
         kind.value
