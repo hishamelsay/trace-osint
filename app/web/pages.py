@@ -93,15 +93,15 @@ def _not_found(request: Request) -> HTMLResponse:
 def _catalog(sources: list[Any]) -> dict[str, int]:
     """The numbers the home page prints, read from the committed exclusion table.
 
-    Every count but ``admitted`` comes from ``phase3-evidence/exclusions.json``, which
+    All four come from ``phase3-evidence/exclusions.json``, which
     ``scripts/build_exclusions.py`` generates from ``docs/collectors/EXCLUSIONS.md``.
-    ``admitted`` is counted from the sources this instance actually registered, so it
-    describes the running service rather than the document.
+    The registered-source list is not a second source for these numbers: it carries
+    platforms the table documents as held (reddit), so counting it said 13 admitted
+    where the evidence says 12.
     """
-    admitted = len({source.name for source in sources if source.enabled})
     examined = exclusions.counts()
     return {
-        "admitted": admitted,
+        "admitted": examined["admitted"],
         "qualified": examined["qualified"],
         "excluded": examined["excluded"],
         "examined": examined["examined"],
