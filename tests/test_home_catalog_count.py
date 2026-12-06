@@ -81,9 +81,23 @@ def test_a_verified_platform_is_enabled_and_its_restriction_is_counted(monkeypat
         assert catalog["username_policy_warned"] == warned
 
 
-def test_the_headline_number_is_the_live_catalog(tmp_path):
-    """The page's biggest number must be the one the code computes, not the census."""
+def test_the_strip_prints_the_numbers_the_code_computes(tmp_path):
+    """The four numbers on the landing page come from the catalog, never typed in."""
     page = open("app/web/templates/home.html", encoding="utf-8").read()
-    hero = page.split('<section class="hero"', 1)[1].split("</section>", 1)[0]
-    assert "home_count_live" in hero
-    assert "catalog.username_enabled" in hero and "catalog.username_catalog" in hero
+    strip = page.split('class="strip"', 1)[1].split('class="cards3"', 1)[0]
+    assert "catalog.username_enabled" in strip
+    assert "catalog.username_catalog" in strip
+    assert "catalog.states" in strip and "catalog.identifier_total" in strip
+
+
+def test_the_landing_page_is_sparse_and_the_method_page_holds_the_rest(tmp_path):
+    """A landing page that reads like documentation is not a landing page."""
+    home = open("app/web/templates/home.html", encoding="utf-8").read()
+    method = open("app/web/templates/method.html", encoding="utf-8").read()
+    for moved in ('id="how"', 'id="method"', 'id="ethics"', "home_census_note"):
+        assert moved not in home, f"{moved} still on the landing page"
+    for kept in ('id="how"', 'id="ethics"', "home_census_note"):
+        assert kept in method, f"{kept} did not move to the method page"
+    # Three cards, four numbers, one field: nothing else competes with the scan field.
+    assert home.count('<article class="mini">') == 3
+    assert home.count('role="listitem"') == 4

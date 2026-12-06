@@ -48,6 +48,7 @@ from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, build_pdf, canonical_json, sha256_hex
 from app.results.panels import panels_for
 from app.results import statistics
+from app.results.report_view import OUTCOME_KEYS
 from app.results.sample import sample_body
 from app.web import charts as charts_module
 from app.web import document
@@ -174,6 +175,11 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
             for platform in IDENTIFIER_PLATFORMS
             if "email" in platform.target_kinds and platform.enabled_by_default
         ),
+        # The strip on the home page prints four numbers. Two of them are the catalog's
+        # own counts; these two are the shape of a result (three outcomes, from the code
+        # that folds the five stored states) and the identifier sources a run can ask.
+        "states": len(OUTCOME_KEYS),
+        "identifier_total": len(IDENTIFIER_PLATFORMS),
         "phone_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "phone" in platform.target_kinds),
         "phone_enabled": sum(
             1
@@ -703,6 +709,26 @@ async def _statistics(
                 results=counted_phrase(edition, "result", confidence["total"])
             ),
         },
+    )
+
+
+@router.get("/method", response_class=HTMLResponse)
+async def method_page(request: Request, sources: SourceRepoDep, session: SessionDep) -> HTMLResponse:
+    """The method, the three outcomes and the numbers, on their own page.
+
+    The landing page is a product page: one headline, the scan field, four numbers and three
+    cards. Everything that explains the method lives here, so neither page has to be dense.
+    """
+    source_rows = await sources.list()
+    settings = request.app.state.settings
+    stored, _source = await resolve_stored_report(session, settings)
+    health = health_from_payload(stored) or health_from_fixtures()
+    return _render(
+        request,
+        "method.html",
+        nav="method",
+        catalog=_catalog(source_rows, settings),
+        catalog_health=health,
     )
 
 

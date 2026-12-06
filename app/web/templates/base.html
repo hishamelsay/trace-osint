@@ -4,7 +4,7 @@
     No user-facing text lives in this markup: it all comes from S. Blocks: title, banner (full width,
     ABOVE the page heading), content, scripts. -#}
 <!doctype html>
-<html lang="{{ lang|default('en') }}" dir="{{ dir|default('ltr') }}" data-theme="dark">
+<html lang="{{ lang|default('en') }}" dir="{{ dir|default('ltr') }}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
       try {
         var t = localStorage.getItem("th-theme");
         if (t !== "light" && t !== "dark") {
-          t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          t = "light";
         }
         document.documentElement.setAttribute("data-theme", t);
       } catch (e) { /* keep the dark default */ }
@@ -30,9 +30,9 @@
         {{ S['app_name'] }}
       </a>
       <nav class="nav" aria-label="{{ S['nav_main'] }}">
-        <a href="/#how">{{ S['nav_how'] }}</a>
-        <a href="/#method">{{ S['nav_method'] }}</a>
-        <a href="/#ethics">{{ S['nav_ethics'] }}</a>
+        <a href="/method#how">{{ S['nav_how'] }}</a>
+        <a href="/method">{{ S['nav_method'] }}</a>
+        <a href="/method#ethics">{{ S['nav_ethics'] }}</a>
         <a href="/investigations" {% if nav|default('') == 'history' %}aria-current="page"{% endif %}>{{ S['nav_history'] }}</a>
         <a href="/statistics" {% if nav|default('') == 'statistics' %}aria-current="page"{% endif %}>{{ S['nav_statistics'] }}</a>
       </nav>

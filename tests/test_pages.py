@@ -52,10 +52,10 @@ async def make_run(
 
 
 async def test_the_list_page_renders(client: AsyncClient, db: Database) -> None:
-    """The home page lists what exists."""
+    """The history page lists what exists."""
     await make_run(db, [("github", FindingState.FOUND)], label="Case 14")
 
-    response = await client.get("/")
+    response = await client.get("/investigations")
 
     assert response.status_code == 200, response.text
     assert "Case 14" in response.text
@@ -78,7 +78,11 @@ async def test_the_home_page_carries_the_search_card(client: AsyncClient, db: Da
     assert response.status_code == 200, response.text
     assert 'id="scan-form"' in response.text
     assert 'id="consent"' in response.text
-    assert "Case 14" in response.text
+    # The recent runs moved to /investigations when the landing page was made sparse: the
+    # card is what belongs here, and the list has its own page.
+    assert "Case 14" not in response.text
+    history = await client.get("/investigations")
+    assert "Case 14" in history.text
 
 
 async def test_a_finding_page_shows_its_evidence_and_what_it_does_not_cover(
@@ -205,7 +209,9 @@ async def test_the_home_page_links_to_the_sample_document(client: AsyncClient) -
     PDF: the reader should arrive at the document, and the language switch takes them
     onward from there.
     """
-    response = await client.get("/")
+    # The link lives on the method page now: the landing page is a product page, and the
+    # method page is where a reader is already reading about how a result is produced.
+    response = await client.get("/method")
 
     assert response.status_code == 200, response.text
     assert 'href="/sample"' in response.text
