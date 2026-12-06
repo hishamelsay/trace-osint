@@ -147,6 +147,13 @@ def _notes_without_repeats(
     return out
 
 
+def _counted_phrase(lang: str, noun: str, count: int) -> str:
+    """The numeral and its noun, in the one form the language prints."""
+    from app.web.i18n import counted_phrase
+
+    return counted_phrase(lang, noun, count)
+
+
 def _plural(lang: str, noun: str, count: int) -> str:
     """The counted noun, from the language tables, without importing the web layer."""
     from app.web.i18n import plural
@@ -174,6 +181,7 @@ def _audit_numbers(detail: Mapping[str, Any], lang: str = "en") -> dict[str, Any
         ("skipped_pairs", "pair"),
     ):
         numbers[key + "_word"] = _plural(lang, noun, numbers[key])
+        numbers[key + "_phrase"] = _counted_phrase(lang, noun, numbers[key])
     return numbers
 
 
@@ -402,6 +410,7 @@ def build_view(
         "panels": _panels(body),
         # The counted noun for the summary line, in this edition's language.
         "total_word": _plural(lang, "check", counts["total"]),
+        "total_phrase": _counted_phrase(lang, "check", counts["total"]),
         "band": band,
         "band_numbers": {
             "failed": int((progress or {}).get("failed_tasks", 0)),
@@ -438,6 +447,10 @@ def build_view(
                 if item.get("source")
             ],
             "skipped_word": _plural(lang, "pair", int(skipped or 0)),
+            "skipped_phrase": _counted_phrase(lang, "pair", int(skipped or 0)),
+            "notasked_phrase": _counted_phrase(
+                lang, "identifier", int(body["not_checked"]["not_asked_targets"])
+            ),
             "notasked_word": _plural(
                 lang, "identifier", int(body["not_checked"]["not_asked_targets"])
             ),

@@ -340,6 +340,7 @@ def build_pdf(
                             else counts["total"]
                         ),
                         total_word=view["total_word"],
+                        total_phrase=view["total_phrase"],
                     )
                 ),
                 body_style,
@@ -425,10 +426,8 @@ def build_pdf(
             Paragraph(
                 _escape(
                     strings["doc_not_checked_line"].format(
-                        skipped=not_checked["skipped"],
-                        notasked=not_checked["not_asked_total"],
-                        skipped_word=not_checked["skipped_word"],
-                        notasked_word=not_checked["notasked_word"],
+                        skipped_phrase=not_checked["skipped_phrase"],
+                        notasked_phrase=not_checked["notasked_phrase"],
                     )
                 ),
                 small,

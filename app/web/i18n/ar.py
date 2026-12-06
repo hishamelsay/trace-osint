@@ -76,7 +76,7 @@ STRINGS = {
     "nothing_body": "لا توجد منصّة مقبولة تستطيع الإجابة عن هذا النوع من المعرّفات، فلم يسأل الفحص أحدًا. والتقرير الفارغ هنا ليس نتيجة سلبية.",
 
     # ---- the counts
-    "doc_complete_line": "اكتمل الفحص: وُجد {found}، وتعذّر فحص {cnc}، من أصل {total} {total_word}.",
+    "doc_complete_line": "اكتمل الفحص: وُجد {found}، وتعذّر فحص {cnc}، من أصل {total_phrase}.",
     "doc_partial_line": "يغطّي هذا التقرير {n} نتيجة مسجّلة حتى الآن. لم ينتهِ الفحص نهاية سليمة، فالأرقام حدّ أدنى.",
     "sec_found": "حسابات وُجدت",
     "sec_not_found": "حسابات لم تُوجد",
@@ -183,25 +183,25 @@ STRINGS = {
     ),
     "doc_nc_phone_note": "يُحلَّل الرقم دون اتصال من بيانات مرجعية: لم تُسأل أي منصّة عنه، ولم يكن هناك ما يُسأل.",
     "doc_not_checked_line": (
-        "ما تُرك خارج الخطة: {skipped} {skipped_word} و{notasked} {notasked_word}. "
+        "ما تُرك خارج الخطة: {skipped_phrase} و{notasked_phrase}. "
         "كل ما تُرك لم يُرسل قط، فليس له صف هنا، وليس نتيجة «لم يُوجد»."
     ),
     # --- the action log, composed in this edition from the entry's own numbers
     "audit_investigation.created": "أُنشئ الفحص لمعرّف واحد، مع إقرار أساس المعالجة.",
     "audit_investigation.run_started": (
-        "بدأ التشغيل: {total_tasks} {total_tasks_word} في الخطة، وتُرك {skipped_pairs} {skipped_pairs_word} (هدف ومنصّة) "
+        "بدأ التشغيل: {total_tasks_phrase} في الخطة، وتُرك {skipped_pairs_phrase} (هدف ومنصّة) "
         "خارجها لأن المنصّة لا تستطيع الإجابة عن هذا النوع من المعرّفات. لم يُرسل شيء إلى "
         "المنصّات: كل فحص هو قراءة عامة واحدة."
     ),
     "audit_investigation.completed": (
-        "انتهى التشغيل: أُجيب عن {completed_tasks} من {total_tasks} {total_tasks_word} في التشغيل، "
+        "انتهى التشغيل: أُجيب عن {completed_tasks} من {total_tasks_phrase} في التشغيل، "
         "وفشل {failed_tasks}، وانقطع {interrupted_tasks}."
     ),
     "audit_investigation.failed": (
         "لم يكتمل التشغيل: أُجيب عن {completed_tasks} من {total_tasks}، وفشل {failed_tasks}، "
         "وانقطع {interrupted_tasks}."
     ),
-    "audit_investigation.cancelled": "أُلغي التشغيل بعد {completed_tasks} من {total_tasks} {total_tasks_word}.",
+    "audit_investigation.cancelled": "أُلغي التشغيل بعد {completed_tasks} من {total_tasks_phrase}.",
 }
 
 #: The "what this does not cover" lists, keyed as in :data:`app.results.explain.MISSING`.

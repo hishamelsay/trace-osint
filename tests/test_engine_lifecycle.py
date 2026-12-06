@@ -629,7 +629,14 @@ async def test_cancel_while_workers_are_executing(env: SimpleNamespace) -> None:
     try:
         investigation_id = await make_investigation(env, tuple(f"user{index}" for index in range(12)))
         await engine.submit(investigation_id)
-        await asyncio.sleep(0.12)
+        # Wait for the first answer to land rather than sleeping a fixed 120 ms. The sleep
+        # expired before any worker had committed whenever the machine was busy, and the
+        # test then failed for the machine's speed rather than for the engine's behaviour.
+        for _ in range(500):
+            rows = await read_tasks(env, investigation_id)
+            if any(row.status == "completed" for row in rows):
+                break
+            await asyncio.sleep(0.01)
         snapshot = await engine.cancel(investigation_id)
         await assert_cancelled_accounting(env, investigation_id, snapshot)
         assert snapshot.successful_tasks >= 1  # some work had landed before the stop

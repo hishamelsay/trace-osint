@@ -618,6 +618,32 @@ def test_arabic_agrees_the_counted_noun_in_four_bands() -> None:
     assert plural("en", "check", 9) == "checks"
 
 
+def test_a_counted_phrase_never_says_one_twice() -> None:
+    """Arabic carries one and two in the word, so a numeral in front of them doubles the
+    count: the action log printed "1 زوج واحد" for a single skipped pair."""
+    from app.web.i18n import counted_phrase
+
+    assert counted_phrase("ar", "pair", 1) == "زوج واحد"
+    assert counted_phrase("ar", "pair", 2) == "زوجان"
+    assert counted_phrase("ar", "pair", 3) == "3 أزواج"
+    assert counted_phrase("ar", "pair", 11) == "11 زوجًا"
+    assert counted_phrase("ar", "check", 1) == "فحص واحد"
+    assert counted_phrase("ar", "check", 12) == "12 فحصًا"
+    assert counted_phrase("en", "check", 1) == "1 check"
+    assert counted_phrase("en", "pair", 12) == "12 pairs"
+
+
+def test_the_arabic_document_does_not_print_a_one_twice() -> None:
+    """The rendered page, not just the function: the pair the sample skips is one."""
+    body = _sample()
+    body["plan"] = dict(body.get("plan") or {})
+    body["plan"]["skipped_pairs"] = 1
+    body["plan"]["skipped"] = [{"source": "mastodon", "kind": "phone"}]
+    arabic = document.build_html(body, sha256="a", lang="ar").decode()
+    assert "1 زوج واحد" not in arabic
+    assert "زوج واحد" in arabic
+
+
 def test_the_arabic_log_agrees_with_the_numbers_it_prints() -> None:
     """Nine checks take فحوص, not فحصًا: the sentence the sample actually renders."""
     body = _sample()

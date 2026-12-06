@@ -50,6 +50,21 @@ def plural(lang: str, noun: str, count: int) -> str:
     return forms[0] if count == 1 else forms[1]
 
 
+def counted_phrase(lang: str, noun: str, count: int) -> str:
+    """The numeral with its noun as one phrase, in the form this language needs.
+
+    English always prints the numeral. Arabic carries one and two in the word itself -
+    "فحص واحد" is "one check" and "فحصان" is "two checks" - so a numeral in front of those
+    two doubles the count: "1 فحص واحد" says one twice. There the word stands alone.
+    """
+    word = plural(lang, noun, count)
+    if not word:
+        return str(count)
+    if lang == "ar" and count in (1, 2):
+        return word
+    return f"{count} {word}"
+
+
 def catalogue(lang: str | None = None) -> dict[str, Any]:
     """The report catalogue for one language.
 
