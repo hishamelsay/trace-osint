@@ -115,6 +115,41 @@ class TaskOutcome:
     # closed vocabulary in ``app.collectors.detection``. None when no collector read
     # the response, or when the check did produce an answer.
     error_class: str | None = None
+    # The confidence band this answer falls in (verified, likely, indeterminate),
+    # recorded beside the signals so a report can print one with the other.
+    band: str | None = None
+    # What stated a rate limit, and how long it asked for, when the check was
+    # limited. Kept as its own fact rather than folded into the error text.
+    rate_limit_stated_by: str | None = None
+    retry_after_seconds: int | None = None
+
+    def result(self, *, redirect_rule: str = "refuse"):
+        """This outcome in the one normalised shape every consumer reads."""
+        from app.collectors.result import CheckResult, ConfidenceBand, RateLimit, band_for
+
+        verification = self.verification or VerificationStatus.INCONCLUSIVE
+        band = band_for(self.state, verification)
+        if self.band is not None and self.band in {member.value for member in ConfidenceBand}:
+            band = ConfidenceBand(self.band)
+        return CheckResult(
+            platform=self.task.source.name,
+            handle=self.task.target.value,
+            state=self.state,
+            band=band,
+            verification=verification,
+            confidence=self.confidence,
+            signals=self.signals,
+            rate_limit=RateLimit(
+                limited=self.state is FindingState.RATE_LIMITED,
+                stated_by=self.rate_limit_stated_by or "none",
+                retry_after_seconds=self.retry_after_seconds,
+            ),
+            error_class=self.error_class,
+            evidence=self.evidence or "",
+            public_url=self.public_url,
+            http_status=self.http_status,
+            redirect_rule=redirect_rule,
+        )
 
     @property
     def succeeded(self) -> bool:
@@ -154,6 +189,10 @@ class ProgressSnapshot:
     current_source: str | None = None
     started_at: datetime | None = None
     last_update: datetime = field(default_factory=utcnow)
+    #: The run-level warning, when one holds: an unusual share of the checks so far
+    #: ended in the same error class. None until one does, and None again if the
+    #: share falls back, so the field describes the run now rather than once.
+    warning: str | None = None
 
     @property
     def progress_percent(self) -> int:
@@ -176,6 +215,7 @@ class ProgressSnapshot:
             "skipped_pairs": self.skipped_pairs,
             "not_asked_targets": self.not_asked_targets,
             "current_source": self.current_source,
+            "warning": self.warning,
             "progress_percent": self.progress_percent,
             "last_update": self.last_update.isoformat(),
             "started_at": self.started_at.isoformat() if self.started_at else None,

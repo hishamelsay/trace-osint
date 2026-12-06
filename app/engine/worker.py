@@ -221,6 +221,11 @@ class SourceWorker:
             public_url=detection.public_url,
             signals=tuple(str(name) for name in detection.detail.get("signals_agreed", ())),
             error_class=detection.detail.get("error_class"),
+            band=detection.as_result(
+                platform=task.source.name, handle=task.target.value
+            ).band.value,
+            rate_limit_stated_by=detection.detail.get("rate_limit_stated_by"),
+            retry_after_seconds=detection.detail.get("retry_after_seconds"),
         )
 
     async def _probe_absence(

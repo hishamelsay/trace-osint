@@ -326,6 +326,13 @@ class ProgressOut(BaseModel):
             "that target kind. These were never sent, so they are not failures."
         ),
     )
+    warning: str | None = Field(
+        default=None,
+        description=(
+            "The run-level warning while it holds: an unusual share of the checks so far ended in "
+            "the same error class. Present on the live stream as well as in the report."
+        ),
+    )
     not_asked_targets: int = Field(
         default=0,
         description="Targets no approved source can check, so they were not asked anywhere.",

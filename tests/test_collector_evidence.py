@@ -52,6 +52,9 @@ DETAIL_KEYS = {
     "account_type",
     "retry_after",
     "retry_after_seconds",
+    # What stated the rate limit: the platform's status, or its own headers. A
+    # closed vocabulary, so it carries no platform-written text.
+    "rate_limit_stated_by",
     "content_type",
     "attempts",
     "exception",

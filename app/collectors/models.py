@@ -12,9 +12,12 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from typing import Any, Final, Mapping
+from typing import TYPE_CHECKING, Any, Final, Mapping
 
 from app.core.states import FindingState, VerificationStatus
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from app.collectors.result import CheckResult
 
 #: The response shapes the interpreter can read. ``page`` was one until round 7: it read
 #: "the handle appears in the body" as existence, which a "no such account" page also
@@ -30,6 +33,19 @@ DEFAULT_HANDLE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$"
 #: a challenge page is not the platform saying anything about the account. The
 #: vocabulary is closed so a reviewer can see every value a catalog entry may use.
 PROTECTIONS: tuple[str, ...] = ("", "cloudflare", "akamai", "datadome", "imperva")
+
+#: How a redirect is read. Kept beside the model because a platform declares it,
+#: and re-exported from :mod:`app.collectors.verification`, which builds the spec
+#: a reviewer reads. The two are the same tuple, not two copies.
+#:
+#: Neither value turns a redirect into a verdict. ``refuse`` records an unfollowed
+#: redirect as ``UNKNOWN`` with ``redirect_unexpected``. ``same_host_followed``
+#: declares that the platform's canonical redirects stay on its own host and are
+#: followed by the transport's validated redirect policy, so a hop that leaves the
+#: host is recorded as ``redirect_off_host`` - a wall or a parking page rather than
+#: the platform's own answer - and one that stays is recorded as the canonical
+#: redirect it is. Both remain ``UNKNOWN``.
+REDIRECT_POLICIES: tuple[str, ...] = ("refuse", "same_host_followed")
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +87,11 @@ class Platform:
                 f"platform {self.name!r} declares protection {self.protection!r}, which is "
                 f"not one of {PROTECTIONS}"
             )
+        if self.redirect_policy not in REDIRECT_POLICIES:
+            raise ValueError(
+                f"platform {self.name!r} declares redirect policy {self.redirect_policy!r}, "
+                f"which is not one of {REDIRECT_POLICIES}"
+            )
 
     @property
     def rule_fingerprint(self) -> str:
@@ -97,6 +118,7 @@ class Platform:
             "absent_shape_shared_with_route": self.absent_shape_shared_with_route,
             "handle_pattern": self.handle_pattern,
             "protection": self.protection,
+            "redirect_policy": self.redirect_policy,
         }
         canonical = json.dumps(rule, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
@@ -174,6 +196,15 @@ class Platform:
     #: challenge page is not the platform speaking about the account. Empty means no
     #: challenge was observed, not that the platform has none.
     protection: str = ""
+    #: A JSON endpoint to ask instead of the profile page, when the platform
+    #: publishes one. A documented API answer beats a parsed page every time, so a
+    #: platform whose page would have to be read sets this and is checked through
+    #: it. Empty means the catalog's ``api_template`` is already the JSON endpoint.
+    probe_template: str = ""
+    #: How a redirect from the endpoint is read (:data:`REDIRECT_POLICIES`).
+    #: A redirect is never the platform speaking about the account, so both values
+    #: record ``UNKNOWN``; they differ in what the evidence says the hop was.
+    redirect_policy: str = "refuse"
     #: Which catalog tier this entry belongs to is *computed* from its fixture and
     #: its last self-check (see :mod:`app.collectors.fixtures`), not declared here:
     #: a tier that cannot go stale would be a tier nobody can trust.
@@ -200,3 +231,18 @@ class Detection:
     def is_definitive(self) -> bool:
         """Whether the detection says something about the target itself."""
         return self.state in (FindingState.FOUND, FindingState.NOT_FOUND)
+
+    def as_result(
+        self, *, platform: str, handle: str, redirect_rule: str = "refuse"
+    ) -> "CheckResult":
+        """This detection in the one normalised shape every consumer reads.
+
+        Imported here rather than at module scope because the result contract is a
+        reading of a detection: the dependency runs one way, and a cycle between the
+        two modules would make the model import the projection that imports it.
+        """
+        from app.collectors.result import result_from_detection
+
+        return result_from_detection(
+            self, platform=platform, handle=handle, redirect_rule=redirect_rule
+        )

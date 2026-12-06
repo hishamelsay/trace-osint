@@ -37,6 +37,7 @@ import json
 import re
 from collections.abc import Mapping
 from typing import Any, Final
+from urllib.parse import urlparse
 
 from app.collectors.models import Detection, Platform
 from app.core.logging import get_logger
@@ -185,7 +186,9 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
     retry_after = _header(result.headers, "retry-after")
 
     if status == 429:
-        return _rate_limited(platform, handle, status, retry_after, result.attempts)
+        return _rate_limited(
+            platform, handle, status, retry_after, result.attempts, stated_by="status"
+        )
 
     if platform.protection and _challenge_marker(result):
         # Declared protected, and this response is the challenge rather than the
@@ -206,7 +209,11 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
 
     if status in (401, 403):
         if _headers_say_rate_limited(result.headers):
-            return _rate_limited(platform, handle, status, retry_after, result.attempts)
+            # The status is not 429, so the platform's own headers are what said the
+            # allowance is gone: that is recorded as the statement's source.
+            return _rate_limited(
+                platform, handle, status, retry_after, result.attempts, stated_by="header"
+            )
         if _challenge_marker(result):
             return _policy_block(platform, handle, status, result.attempts)
         return _refused(platform, handle, status)
@@ -218,16 +225,7 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
         return _absent_404(platform, handle, url, result)
 
     if 300 <= status < 400:
-        return _unknown(
-            platform,
-            handle,
-            status,
-            "redirect_unexpected",
-            (
-                f"{platform.name} answered HTTP {status} for '{handle}', a redirect this collector "
-                "does not treat as an existence signal. Whether the account exists is unknown."
-            ),
-        )
+        return _redirect(platform, handle, status, result)
 
     if status != 200:
         return _unknown(
@@ -925,9 +923,11 @@ def _rate_limited(
     status: int | None,
     retry_after: str | None,
     attempts: int | None,
+    *,
+    stated_by: str = "status",
 ) -> Detection:
     """The platform asked us to slow down. Never a statement about the account."""
-    detail: dict[str, Any] = {"attempts": attempts}
+    detail: dict[str, Any] = {"attempts": attempts, "rate_limit_stated_by": stated_by}
     wait = ""
     seconds = _retry_after_seconds(retry_after)
     if seconds is not None:
@@ -963,6 +963,48 @@ def _rate_limited(
             "error_class": "rate_limited",
             **detail,
         },
+    )
+
+
+def _redirect(platform: Platform, handle: str, status: int, result: FetchResult) -> Detection:
+    """A redirect that reached the interpreter, read under the platform's redirect rule.
+
+    The transport follows validated redirects up to its policy limit, so a redirect
+    here is either one the limit refused to follow or one that never carried a
+    Location. Neither says anything about the account. What the platform's rule adds
+    is which kind of hop it was: a canonical redirect that stayed on the platform's
+    own host, or one that left it, where a login wall, a captcha or a parking page
+    lives. The target itself is not stored - it is platform-written text - only
+    whether it stayed on the host.
+    """
+    stays_on_host = False
+    if platform.redirect_policy == "same_host_followed" and result.redirects:
+        last = result.redirects[-1]
+        try:
+            stays_on_host = urlparse(last).netloc.casefold() == urlparse(platform.base_url).netloc.casefold()
+        except ValueError:  # pragma: no cover - a malformed URL is not a host comparison
+            stays_on_host = False
+    if platform.redirect_policy == "same_host_followed" and not stays_on_host:
+        return _unknown(
+            platform,
+            handle,
+            status,
+            "redirect_off_host",
+            (
+                f"{platform.name} answered HTTP {status} for '{handle}' with a redirect that leaves "
+                "the platform's own host. A hop to another host is where a login wall or a parking "
+                "page lives, so nothing is read from it: whether the account exists is unknown."
+            ),
+        )
+    return _unknown(
+        platform,
+        handle,
+        status,
+        "redirect_unexpected",
+        (
+            f"{platform.name} answered HTTP {status} for '{handle}', a redirect this collector "
+            "does not treat as an existence signal. Whether the account exists is unknown."
+        ),
     )
 
 

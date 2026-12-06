@@ -85,8 +85,13 @@ class UsernameCollector:
         return None
 
     def url_for(self, handle: str) -> str:
-        """The API URL for one handle."""
-        return self._platform.api_template.replace("{value}", quote(handle, safe=""))
+        """The URL this platform is asked at: its probe endpoint when it declares one.
+
+        A documented JSON endpoint beats a parsed page, so a platform that publishes
+        one is asked there rather than at the page a person would open.
+        """
+        template = self._platform.probe_template or self._platform.api_template
+        return template.replace("{value}", quote(handle, safe=""))
 
     def profile_url(self, handle: str) -> str:
         """The public profile URL for one handle."""

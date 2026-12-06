@@ -625,11 +625,30 @@ class InvestigationEngine:
         try:
             self._publish(investigation_id, tracker.started(plan.first_source or "engine"))
             worker = self._worker()
+            announced: dict[str, str | None] = {"warning": None}
+
+            def on_progress(snapshot: ProgressSnapshot) -> None:
+                """Publish progress, and the run-level warning while it still matters.
+
+                A systematic failure is only actionable while the run is going, so the
+                warning is judged on the outcomes that have landed rather than on the
+                finished list. It is published as its own event once, and carried on
+                every snapshot afterwards so a late subscriber still sees it.
+                """
+                warning = warning_for(scheduler.outcomes_so_far())
+                snapshot.warning = warning
+                self._publish(investigation_id, snapshot)
+                if warning and warning != announced["warning"]:
+                    announced["warning"] = warning
+                    self._bus.publish(
+                        investigation_id, {"event": "warning", "data": {"warning": warning}}
+                    )
+
             scheduler = TaskScheduler(
                 worker=worker,
                 concurrency=int(getattr(self._settings, "max_concurrent_requests", 1)),
                 queue_size=int(getattr(self._settings, "task_queue_size", 64)),
-                on_progress=lambda snapshot: self._publish(investigation_id, snapshot),
+                on_progress=on_progress,
                 # The outcomes are kept so the run can be warned about as a whole:
                 # one error class covering an unusual share of them is a property of
                 # the run, not of the targets.

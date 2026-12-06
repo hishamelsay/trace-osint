@@ -90,12 +90,24 @@ class TaskScheduler:
         self._queue_size = queue_size
         self._on_progress = on_progress
         self._collect_outcomes = collect_outcomes
+        #: Outcomes as they land, so a caller watching progress can judge the run
+        #: while it is still running rather than only when it ends.
+        self._outcomes: list[TaskOutcome] = []
         self._stats: SchedulerStats | None = None
 
     @property
     def collect_outcomes(self) -> bool:
         """Whether finished outcomes are kept, or only counted."""
         return self._collect_outcomes
+
+    def outcomes_so_far(self) -> tuple[TaskOutcome, ...]:
+        """The outcomes that have landed, in completion order.
+
+        Read-only and live: a progress callback uses it to say what the run looks
+        like now, which is what lets a systematic failure be visible while there is
+        still time to stop it.
+        """
+        return tuple(self._outcomes)
 
     @property
     def queue_size(self) -> int:
@@ -136,6 +148,7 @@ class TaskScheduler:
         bound = max(1, min(self._queue_size, total))
         queue: asyncio.Queue[TaskSpec | None] = asyncio.Queue(maxsize=bound)
         outcomes: list[TaskOutcome] = []
+        self._outcomes = outcomes
         state = {"dispatched": 0, "depth": 0, "cancelled": False, "successful": 0, "failed": 0}
 
         def sample_depth() -> None:
