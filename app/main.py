@@ -29,13 +29,23 @@ from app.engine.init import create_engine
 DESCRIPTION = """
 TRACE OSINT is an asynchronous, passive-OSINT investigation service.
 
-Phase 1 provides the backend foundation: validated investigation intake, an
-asynchronous SQLite persistence layer, typed errors and structured logging.
-Phase 2 adds the asynchronous investigation engine: bounded global and per-host
-concurrency, an SSRF-safe HTTP request manager, retries with backoff and
-Retry-After handling, a task lifecycle with cancellation, durable progress and
-Server-Sent Events. Platform-specific scanning is a later phase and is not
-simulated here.
+It checks an identifier against the admitted public platforms and reports, per
+platform, one of five states: FOUND, NOT_FOUND, UNKNOWN, RATE_LIMITED or ERROR.
+Each platform is asked directly, once per identifier. A plan records the pairs
+that cannot be asked instead of hiding them, and a run whose every target kind
+no admitted platform can answer for is refused rather than created empty.
+
+Runs execute on an asynchronous engine with bounded global and per-host
+concurrency, an SSRF-safe request manager, retries with backoff and Retry-After
+handling, a task lifecycle with cancellation, durable progress and Server-Sent
+Events. Results export as HTML and PDF, and every action is written to an
+append-only audit log.
+
+This build admits twelve username platforms. Email and phone checks are
+implemented as key-gated adapters (Gravatar, Have I Been Pwned, Twilio Lookup)
+and ship disabled: GET /api/sources/catalog lists every platform with its status
+and the reason it is in that state. No adapter can report an absence as
+NOT_FOUND.
 """
 
 

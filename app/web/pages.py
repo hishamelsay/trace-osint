@@ -109,6 +109,9 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
             if platform.name in admitted_names
             and getattr(platform, "absent_shape_shared_with_route", False)
         ),
+        # The same two numbers the exclusion table in docs/collectors/PLATFORM_MATRIX.md is
+        # built from: the catalog plus every platform documented as excluded.
+        "excluded": len(EXCLUDED_PLATFORMS),
         "probed": len(PLATFORMS) + len(EXCLUDED_PLATFORMS),
     }
 

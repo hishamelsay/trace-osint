@@ -11,23 +11,60 @@ from __future__ import annotations
 from typing import Iterator, Mapping, Sequence
 
 from app.collectors.base import UsernameCollector
+from app.collectors.identifiers import (
+    Credentials,
+    GravatarCollector,
+    HaveIBeenPwnedCollector,
+    IdentifierCollector,
+    TwilioLookupCollector,
+)
 from app.collectors.models import Platform
+from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import PLATFORMS
+
+#: Every platform this build knows: the username catalog plus the identifier sources.
+ALL_PLATFORMS: tuple[Platform, ...] = PLATFORMS + IDENTIFIER_PLATFORMS
 from app.core.states import TargetKind
+
+
+#: Platforms whose rules differ from a username probe, and the collector that owns them.
+_SPECIAL_COLLECTORS = {
+    "gravatar": GravatarCollector,
+    "haveibeenpwned": HaveIBeenPwnedCollector,
+    "twilio_lookup": TwilioLookupCollector,
+}
 
 
 class CollectorRegistry:
     """Look up a collector by platform name."""
 
-    def __init__(self, platforms: Sequence[Platform] = PLATFORMS) -> None:
-        self._collectors: Mapping[str, UsernameCollector] = {
-            platform.name.lower(): UsernameCollector(platform) for platform in platforms
-        }
+    def __init__(
+        self,
+        platforms: Sequence[Platform] = ALL_PLATFORMS,
+        credentials: Credentials | None = None,
+    ) -> None:
+        self._collectors: Mapping[str, UsernameCollector] = {}
+        for platform in platforms:
+            special = _SPECIAL_COLLECTORS.get(platform.name.lower())
+            if special is None:
+                self._collectors[platform.name.lower()] = UsernameCollector(platform)
+            else:
+                self._collectors[platform.name.lower()] = special(platform, credentials)
 
     @classmethod
     def default(cls) -> "CollectorRegistry":
-        """The registry built from the shipped catalog."""
+        """The registry built from the username catalog.
+
+        The identifier sources are not part of it: they ship disabled and answer for
+        kinds this registry's callers do not plan for. ``with_identifiers`` adds them,
+        which is what the catalog endpoint uses.
+        """
         return cls(PLATFORMS)
+
+    @classmethod
+    def with_identifiers(cls, credentials: Credentials | None = None) -> "CollectorRegistry":
+        """Every platform, including the email and phone sources."""
+        return cls(ALL_PLATFORMS, credentials)
 
     def get(self, name: str) -> UsernameCollector | None:
         """Return the collector for a platform name, or None."""
@@ -56,6 +93,28 @@ class CollectorRegistry:
     def names(self) -> tuple[str, ...]:
         """Platform names the registry can serve."""
         return tuple(sorted(self._collectors))
+
+    def catalog_status(self) -> list[dict[str, str]]:
+        """Every catalog platform with the status this build reports for it.
+
+        A platform that ships disabled is listed with its reason, so "we decided not
+        to run this" and "this does not exist" never look the same to a reader.
+        """
+        rows: list[dict[str, str]] = []
+        for collector in self._collectors.values():
+            platform = collector.platform
+            if isinstance(collector, IdentifierCollector):
+                rows.append(collector.public_status())
+            else:
+                rows.append(
+                    {
+                        "name": platform.name,
+                        "kinds": ", ".join(platform.target_kinds),
+                        "status": "enabled" if platform.enabled_by_default else "disabled",
+                        "reason": platform.disabled_reason,
+                    }
+                )
+        return rows
 
     def platforms(self) -> tuple[Platform, ...]:
         """The catalog entries behind the registry."""

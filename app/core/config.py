@@ -44,7 +44,7 @@ class Settings(BaseSettings):
 
     # --- identity
     app_name: str = "TRACE OSINT"
-    app_version: str = "0.1.0"
+    app_version: str = "1.0.0"
     environment: Environment = "development"
     debug: bool = False
     api_prefix: str = "/api"

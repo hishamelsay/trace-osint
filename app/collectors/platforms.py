@@ -471,3 +471,9 @@ def platform_by_name(name: str) -> Platform | None:
 def names(platforms: Iterable[Platform] = PLATFORMS) -> tuple[str, ...]:
     """Names of the given platforms, in catalog order."""
     return tuple(platform.name for platform in platforms)
+
+
+# The identifier sources (email, phone) live beside their collectors, in
+# ``app.collectors.identifier_platforms``. They are deliberately *not* part of
+# ``PLATFORMS``: this tuple is the username catalog, every entry in it is a
+# username probe, and a test pins its shape. The registry merges the two.

@@ -63,6 +63,10 @@ class Platform:
     rate_limit_note: str
     base_url: str
     handle_pattern: str = DEFAULT_HANDLE_PATTERN
+    #: Which kinds of identifier this platform can answer for. A platform that can
+    #: look up an email address says so here, and only here: the collector reads it,
+    #: so a platform is never handed a kind it cannot answer for.
+    target_kinds: tuple[str, ...] = ("username",)
     identifier_path: tuple[str, ...] = ()
     requires_auth: bool = False
     notes: str = ""

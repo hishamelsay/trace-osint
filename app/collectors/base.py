@@ -10,7 +10,7 @@ per-host limits, and a second client would bypass all of that.
 from __future__ import annotations
 
 import re
-from typing import Protocol
+from typing import Mapping, Protocol
 from urllib.parse import quote
 
 from app.collectors.detection import interpret, profile_url
@@ -22,7 +22,9 @@ from app.engine.models import FetchResult
 class Fetcher(Protocol):
     """The one method a collector needs from the HTTP layer."""
 
-    async def fetch(self, url: str, *, label: str = "") -> FetchResult: ...
+    async def fetch(
+        self, url: str, *, label: str = "", headers: Mapping[str, str] | None = None
+    ) -> FetchResult: ...
 
 
 class UsernameCollector:
@@ -37,6 +39,8 @@ class UsernameCollector:
     def __init__(self, platform: Platform) -> None:
         self._platform = platform
         self._pattern = re.compile(platform.handle_pattern)
+        if platform.target_kinds:
+            self.supported_target_kinds = tuple(platform.target_kinds)
 
     @property
     def platform(self) -> Platform:
@@ -65,6 +69,18 @@ class UsernameCollector:
                 f"'{handle}' is not a valid {self._platform.name} handle "
                 f"(the platform accepts {self._platform.handle_pattern})"
             )
+        return None
+
+    def available(self) -> bool:
+        """Whether this build can make the check at all (a key, a credential)."""
+        return True
+
+    def unavailable_detection(self, handle: str) -> Detection:
+        """The answer for a check this build cannot make. Nothing is sent."""
+        return self.rejected(handle, "this build has no credential for the platform")
+
+    def request_headers(self) -> Mapping[str, str] | None:
+        """Extra headers a platform's own credential needs, or None."""
         return None
 
     def url_for(self, handle: str) -> str:
@@ -98,7 +114,7 @@ class UsernameCollector:
         *,
         fetcher: Fetcher,
         label: str = "",
-        kind: str = TargetKind.USERNAME.value,
+        kind: str | None = None,
     ) -> Detection:
         """Fetch and classify one handle.
 
@@ -111,6 +127,18 @@ class UsernameCollector:
         cannot give. (An all-digit phone number without a plus passes a username
         pattern, which is exactly how this would have bitten.)
         """
+        if kind is None:
+            # A collector with one kind defaults to it, so a caller cannot forget the
+            # kind and be silently refused. The kind is still checked below.
+            kind = (
+                self.supported_target_kinds[0]
+                if self.supported_target_kinds
+                else TargetKind.USERNAME.value
+            )
+        if not self.available():
+            # A keyed platform with no key must not contact the platform: the request
+            # would disclose the identifier for an answer it cannot give.
+            return self.unavailable_detection(self.normalise(handle))
         if not self.supports_kind(kind):
             raise ValueError(
                 f"the {self.name} collector cannot check a {kind} target "
@@ -120,5 +148,12 @@ class UsernameCollector:
         reason = self.invalid_reason(normalised)
         if reason is not None:
             return self.rejected(normalised, reason)
-        result = await fetcher.fetch(self.url_for(normalised), label=label or self.name)
+        extra = self.request_headers()
+        # Headers are passed only when the platform has its own credential, so a
+        # fetcher that speaks the plain interface keeps working unchanged.
+        result = await fetcher.fetch(
+            self.url_for(normalised),
+            label=label or self.name,
+            **({"headers": extra} if extra else {}),
+        )
         return self.interpret(normalised, result)

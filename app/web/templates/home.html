@@ -1,5 +1,5 @@
 {#- HOME: search card (creates an investigation) over recent investigations. No user-facing text here: all from S.
-    Context: S, lang, dir; catalog {admitted, possible, weak, probed} from the backend; sources [{id, name, category}] (SourceOut; no tier field exists);
+    Context: S, lang, dir; catalog {admitted, excluded, possible, weak, probed} from the backend; sources [{id, name, category}] (SourceOut; no tier field exists);
     kinds_supported (e.g. ["username"]); rows (see _history_rows.html); total.
     Form behaviour is in static/app.js; its messages come from S['js']. -#}
 {% extends "base.html" %}
@@ -13,7 +13,7 @@
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="count">{{ S['home_count'].format(admitted=catalog.admitted, probed=catalog.probed) }}</div>
   <h1>{{ S['home_h1'] }}</h1>
-  <p class="lead">{{ S['home_lead'].format(probed=catalog.probed, admitted=catalog.admitted, possible=catalog.possible, weak=catalog.weak) }}</p>
+  <p class="lead">{{ S['home_lead'].format(probed=catalog.probed, admitted=catalog.admitted, excluded=catalog.excluded, possible=catalog.possible, weak=catalog.weak) }}</p>
 
   <form class="card" id="scan-form" data-api="{{ api_prefix|default('/api') }}" data-kinds="{{ kinds_supported|join(',') }}" novalidate>
     <div class="field">

@@ -21,6 +21,21 @@ router = APIRouter(prefix="/sources", tags=["sources"])
 
 
 @router.get(
+    "/catalog",
+    summary="Every platform in the catalog, including the ones that ship disabled",
+    description=(
+        "The source list answers what this build will contact. This answers what is in "
+        "the catalog and why each entry is in the state it is in, including a platform "
+        "that ships disabled and the reason, so 'we decided not to' never looks like "
+        "'this does not exist'."
+    ),
+)
+async def catalog() -> list[dict[str, str]]:
+    """Every catalog platform with the status this build reports for it."""
+    return CollectorRegistry.with_identifiers().catalog_status()
+
+
+@router.get(
     "",
     response_model=SourceListOut,
     summary="List the registered platforms",

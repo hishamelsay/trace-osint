@@ -274,7 +274,9 @@ class HttpRequestManager:
         """The transport in use."""
         return self._transport
 
-    async def fetch(self, url: str, *, label: str = "") -> FetchResult:
+    async def fetch(
+        self, url: str, *, label: str = "", headers: Mapping[str, str] | None = None
+    ) -> FetchResult:
         """Fetch one approved URL, retrying temporary failures.
 
         Returns a :class:`FetchResult` for every outcome, including the ones
@@ -282,7 +284,13 @@ class HttpRequestManager:
         """
         parts = self._policy.check_url(url)
         host = (parts.hostname or "").lower().rstrip(".")
-        headers = {"User-Agent": self._user_agent, "Accept": "*/*"}
+        request_headers = {"User-Agent": self._user_agent, "Accept": "*/*"}
+        if headers:
+            # A platform that authenticates with a header (Twilio's Basic auth) needs
+            # its own credential on the request. It is merged here rather than in the
+            # collector, so the network policy, retries and per-host limits still own
+            # every request.
+            request_headers.update(headers)
         attempts = 0
         started = time.perf_counter()
         last_error: Exception | None = None
@@ -292,7 +300,10 @@ class HttpRequestManager:
             try:
                 async with self._controller.permit(host):
                     response = await self._transport.fetch(
-                        url, headers=headers, timeouts=self._timeouts, max_bytes=self._max_bytes
+                        url,
+                        headers=request_headers,
+                        timeouts=self._timeouts,
+                        max_bytes=self._max_bytes,
                     )
             except asyncio.CancelledError:
                 # Cancellation is never retried and never swallowed.

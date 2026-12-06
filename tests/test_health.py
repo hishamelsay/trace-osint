@@ -15,7 +15,9 @@ async def test_health_reports_real_database_probe(client) -> None:  # type: igno
     assert body["status"] == "ok"
     assert body["database"] == {"status": "ok", "dialect": "sqlite"}
     assert body["environment"] == "test"
-    assert body["version"] == "0.1.0"
+    from app import __version__
+
+    assert body["version"] == __version__
     assert body["uptime_seconds"] >= 0
 
 
