@@ -216,6 +216,14 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
                     strings["doc_not_checked_line"].format(
                         skipped=not_checked["skipped_pairs"],
                         notasked=not_checked["not_asked_targets"],
+                        skipped_word=(
+                            "pair" if not_checked["skipped_pairs"] == 1 else "pairs"
+                        ),
+                        notasked_word=(
+                            "identifier"
+                            if not_checked["not_asked_targets"] == 1
+                            else "identifiers"
+                        ),
                     )
                 ),
                 small,
