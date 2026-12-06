@@ -79,6 +79,14 @@ class TestTerms:
         assert "Micah Hoffman" in payload["_license"]
 
 
+def test_a_profile_address_that_uses_another_placeholder_still_imports() -> None:
+    entry = build([row(url="https://example.test/people/{u}")], terms_reviewed=False)["platforms"][0]
+
+    assert entry["api_template"] == "https://example.test/people/{value}"
+    assert entry["base_url"] == "https://example.test"
+    assert "https://example.test/people/someone answered 200" in entry["status_discriminator_capture"]
+
+
 def test_the_capture_names_the_handle_that_was_used() -> None:
     sentence = capture(row(known_used="octocat"))
 

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -42,6 +43,29 @@ ATTRIBUTION = (
 
 PASSING = ("passes the documented rule", "status signal only")
 
+#: The placeholder each source uses for the handle in a profile address.
+PLACEHOLDERS = ("{account}", "{u}")
+
+
+def fill(url: str, handle: str) -> str:
+    """Put a handle into a profile address, whichever placeholder the source used."""
+    for placeholder in PLACEHOLDERS:
+        url = url.replace(placeholder, handle)
+    return url
+
+
+def origin(url: str) -> str:
+    """The scheme and host of a profile address, which is what base_url means."""
+    match = re.match(r"^(https?://[^/]+)", url)
+    return match.group(1) if match else ""
+
+
+def template(url: str) -> str:
+    """Turn a profile address into a TRACE template."""
+    for placeholder in PLACEHOLDERS:
+        url = url.replace(placeholder, "{value}")
+    return url
+
 
 def load(results: Iterable[str]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
@@ -52,8 +76,8 @@ def load(results: Iterable[str]) -> list[dict[str, Any]]:
 
 def capture(row: dict[str, Any]) -> str:
     """The sentence TRACE requires, written from the two answers actually received."""
-    existing = row["url"].replace("{account}", row["known_used"])
-    impossible = row["url"].replace("{account}", "zzq9x4k2m7p1v8t3w6y0")
+    existing = fill(row["url"], row["known_used"])
+    impossible = fill(row["url"], "zzq9x4k2m7p1v8t3w6y0")
     return (
         f"Captured 2026-12-06: {existing} answered {row['existing']['status']} and {impossible} "
         f"(a handle that cannot exist) answered {row['impossible']['status']}, one request each "
@@ -66,13 +90,13 @@ def build(rows: list[dict[str, Any]], *, terms_reviewed: bool) -> dict[str, Any]
     for row in rows:
         if row["verdict"] not in PASSING:
             continue
-        profile = row["url"].replace("{account}", "{value}")
+        profile = template(row["url"])
         entry: dict[str, Any] = {
             "name": row["name"],
             "category": (row.get("cat") or "other").lower().replace(" ", "_"),
             "api_template": profile,
             "profile_template": profile,
-            "base_url": profile.split("/{value}")[0],
+            "base_url": origin(profile),
             "detection": "html_status",
             "identifier_field": "",
             "status_discriminator_capture": capture(row),

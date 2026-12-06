@@ -1,0 +1,719 @@
+{
+  "_license": "Site definitions derived from WhatsMyName (https://github.com/WebBreacher/WhatsMyName), Copyright (C) 2015-2026 Micah Hoffman, licensed CC BY-SA 4.0. This file is distributed under the same licence: https://creativecommons.org/licenses/by-sa/4.0/",
+  "platforms": [
+    {
+      "name": "FreeSound",
+      "category": "audio",
+      "api_template": "https://freesound.org/people/{value}/",
+      "profile_template": "https://freesound.org/people/{value}/",
+      "base_url": "https://freesound.org",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://freesound.org/people/Manu593/ answered 200 and https://freesound.org/people/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "SoundCloud",
+      "category": "audio",
+      "api_template": "https://soundcloud.com/{value}",
+      "profile_template": "https://soundcloud.com/{value}",
+      "base_url": "https://soundcloud.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://soundcloud.com/wakaflockaflame answered 200 and https://soundcloud.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Hacker Noon",
+      "category": "blog",
+      "api_template": "https://hackernoon.com/u/{value}",
+      "profile_template": "https://hackernoon.com/u/{value}",
+      "base_url": "https://hackernoon.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://hackernoon.com/u/john answered 200 and https://hackernoon.com/u/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Neocities",
+      "category": "blog",
+      "api_template": "https://neocities.org/site/{value}",
+      "profile_template": "https://neocities.org/site/{value}",
+      "base_url": "https://neocities.org",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://neocities.org/site/fauux answered 200 and https://neocities.org/site/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Pastebin",
+      "category": "blog",
+      "api_template": "https://pastebin.com/u/{value}",
+      "profile_template": "https://pastebin.com/u/{value}",
+      "base_url": "https://pastebin.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://pastebin.com/u/test answered 200 and https://pastebin.com/u/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Substack",
+      "category": "blog",
+      "api_template": "https://{value}.substack.com",
+      "profile_template": "https://{value}.substack.com",
+      "base_url": "https://{value}.substack.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://janellehardacre.substack.com answered 200 and https://zzq9x4k2m7p1v8t3w6y0.substack.com (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Zenn",
+      "category": "blog",
+      "api_template": "https://zenn.dev/{value}",
+      "profile_template": "https://zenn.dev/{value}",
+      "base_url": "https://zenn.dev",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://zenn.dev/john answered 200 and https://zenn.dev/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "AtCoder",
+      "category": "code",
+      "api_template": "https://atcoder.jp/users/{value}",
+      "profile_template": "https://atcoder.jp/users/{value}",
+      "base_url": "https://atcoder.jp",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://atcoder.jp/users/apiad answered 200 and https://atcoder.jp/users/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Gitea",
+      "category": "code",
+      "api_template": "https://gitea.com/{value}",
+      "profile_template": "https://gitea.com/{value}",
+      "base_url": "https://gitea.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://gitea.com/xin answered 200 and https://gitea.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Hugging Face",
+      "category": "code",
+      "api_template": "https://huggingface.co/{value}",
+      "profile_template": "https://huggingface.co/{value}",
+      "base_url": "https://huggingface.co",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://huggingface.co/hack answered 200 and https://huggingface.co/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Replit",
+      "category": "code",
+      "api_template": "https://replit.com/@{value}",
+      "profile_template": "https://replit.com/@{value}",
+      "base_url": "https://replit.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://replit.com/@wuweijie answered 200 and https://replit.com/@zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "SourceForge",
+      "category": "code",
+      "api_template": "https://sourceforge.net/u/{value}/profile",
+      "profile_template": "https://sourceforge.net/u/{value}/profile",
+      "base_url": "https://sourceforge.net",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://sourceforge.net/u/alice/profile answered 200 and https://sourceforge.net/u/zzq9x4k2m7p1v8t3w6y0/profile (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "DeviantArt",
+      "category": "design",
+      "api_template": "https://www.deviantart.com/{value}",
+      "profile_template": "https://www.deviantart.com/{value}",
+      "base_url": "https://www.deviantart.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.deviantart.com/rattybike answered 200 and https://www.deviantart.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Dribbble",
+      "category": "design",
+      "api_template": "https://dribbble.com/{value}",
+      "profile_template": "https://dribbble.com/{value}",
+      "base_url": "https://dribbble.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://dribbble.com/UI8 answered 200 and https://dribbble.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Figma",
+      "category": "design",
+      "api_template": "https://www.figma.com/@{value}",
+      "profile_template": "https://www.figma.com/@{value}",
+      "base_url": "https://www.figma.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.figma.com/@bob answered 200 and https://www.figma.com/@zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Untappd",
+      "category": "food",
+      "api_template": "https://untappd.com/user/{value}",
+      "profile_template": "https://untappd.com/user/{value}",
+      "base_url": "https://untappd.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://untappd.com/user/Welcomenetguy answered 200 and https://untappd.com/user/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Geocaching",
+      "category": "gaming",
+      "api_template": "https://www.geocaching.com/p/default.aspx?u={value}",
+      "profile_template": "https://www.geocaching.com/p/default.aspx?u={value}",
+      "base_url": "https://www.geocaching.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.geocaching.com/p/default.aspx?u=moun10bike answered 200 and https://www.geocaching.com/p/default.aspx?u=zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Roblox",
+      "category": "gaming",
+      "api_template": "https://www.roblox.com/user.aspx?username={value}",
+      "profile_template": "https://www.roblox.com/user.aspx?username={value}",
+      "base_url": "https://www.roblox.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.roblox.com/user.aspx?username=LeetPawn answered 200 and https://www.roblox.com/user.aspx?username=zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "itch.io",
+      "category": "gaming",
+      "api_template": "https://{value}.itch.io",
+      "profile_template": "https://{value}.itch.io",
+      "base_url": "https://{value}.itch.io",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://obliviist.itch.io answered 200 and https://zzq9x4k2m7p1v8t3w6y0.itch.io (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Gumroad",
+      "category": "money",
+      "api_template": "https://{value}.gumroad.com",
+      "profile_template": "https://{value}.gumroad.com",
+      "base_url": "https://{value}.gumroad.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://ellietalksmoney.gumroad.com answered 200 and https://zzq9x4k2m7p1v8t3w6y0.gumroad.com (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Open Collective",
+      "category": "money",
+      "api_template": "https://opencollective.com/{value}",
+      "profile_template": "https://opencollective.com/{value}",
+      "base_url": "https://opencollective.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://opencollective.com/john answered 200 and https://opencollective.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Patreon",
+      "category": "money",
+      "api_template": "https://www.patreon.com/{value}",
+      "profile_template": "https://www.patreon.com/{value}",
+      "base_url": "https://www.patreon.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.patreon.com/mubix answered 200 and https://www.patreon.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Poshmark",
+      "category": "money",
+      "api_template": "https://poshmark.com/closet/{value}",
+      "profile_template": "https://poshmark.com/closet/{value}",
+      "base_url": "https://poshmark.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://poshmark.com/closet/alice answered 200 and https://poshmark.com/closet/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Venmo",
+      "category": "money",
+      "api_template": "https://account.venmo.com/u/{value}",
+      "profile_template": "https://account.venmo.com/u/{value}",
+      "base_url": "https://account.venmo.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://account.venmo.com/u/John-Goolsby-8 answered 200 and https://account.venmo.com/u/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Bugcrowd",
+      "category": "security",
+      "api_template": "https://bugcrowd.com/{value}",
+      "profile_template": "https://bugcrowd.com/{value}",
+      "base_url": "https://bugcrowd.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://bugcrowd.com/BlackMist answered 200 and https://bugcrowd.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "HackerOne",
+      "category": "security",
+      "api_template": "https://hackerone.com/{value}",
+      "profile_template": "https://hackerone.com/{value}",
+      "base_url": "https://hackerone.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://hackerone.com/born2hack answered 200 and https://hackerone.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "About.me",
+      "category": "social",
+      "api_template": "https://about.me/{value}",
+      "profile_template": "https://about.me/{value}",
+      "base_url": "https://about.me",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://about.me/john answered 200 and https://about.me/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Flipboard",
+      "category": "social",
+      "api_template": "https://flipboard.com/@{value}",
+      "profile_template": "https://flipboard.com/@{value}",
+      "base_url": "https://flipboard.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://flipboard.com/@cosmopolitan answered 200 and https://flipboard.com/@zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Lobsters",
+      "category": "social",
+      "api_template": "https://lobste.rs/~{value}",
+      "profile_template": "https://lobste.rs/~{value}",
+      "base_url": "https://lobste.rs",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://lobste.rs/~john answered 200 and https://lobste.rs/~zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "MyAnimeList",
+      "category": "social",
+      "api_template": "https://myanimelist.net/profile/{value}",
+      "profile_template": "https://myanimelist.net/profile/{value}",
+      "base_url": "https://myanimelist.net",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://myanimelist.net/profile/test answered 200 and https://myanimelist.net/profile/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "OpenStreetMap",
+      "category": "social",
+      "api_template": "https://www.openstreetmap.org/user/{value}",
+      "profile_template": "https://www.openstreetmap.org/user/{value}",
+      "base_url": "https://www.openstreetmap.org",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://www.openstreetmap.org/user/kemkim answered 200 and https://www.openstreetmap.org/user/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "VK",
+      "category": "social",
+      "api_template": "https://vk.com/{value}",
+      "profile_template": "https://vk.com/{value}",
+      "base_url": "https://vk.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://vk.com/ches_ches answered 200 and https://vk.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Vimeo",
+      "category": "video",
+      "api_template": "https://vimeo.com/{value}",
+      "profile_template": "https://vimeo.com/{value}",
+      "base_url": "https://vimeo.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://vimeo.com/john answered 200 and https://vimeo.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    },
+    {
+      "name": "Speaker Deck",
+      "category": "writing",
+      "api_template": "https://speakerdeck.com/{value}",
+      "profile_template": "https://speakerdeck.com/{value}",
+      "base_url": "https://speakerdeck.com",
+      "detection": "html_status",
+      "identifier_field": "",
+      "status_discriminator_capture": "Captured 2026-12-06: https://speakerdeck.com/petecheslock answered 200 and https://speakerdeck.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+      "absent_http_statuses": [
+        404
+      ],
+      "target_kinds": [
+        "username"
+      ],
+      "policy_url": "",
+      "policy_note": "",
+      "rate_limit_note": "",
+      "notes": "Imported by scripts/import_wmn_candidates.py after the two-half test.",
+      "enabled_by_default": false
+    }
+  ]
+}
