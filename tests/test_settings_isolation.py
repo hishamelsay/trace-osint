@@ -100,10 +100,10 @@ async def test_b_phone_region_is_read_from_the_application(tmp_path: Path) -> No
     async with client_for(american) as client:
         response = await client.post("/api/investigations", json=payload)
 
-    # No admitted platform checks phone numbers, so no run is created; the refusal
-    # still reports the number as this application's region parsed it.
-    assert response.status_code == 400
-    assert response.json()["error"]["details"]["targets"][0]["value"] == "+14152678901"
+    # A phone run is created (the offline panel is its result), and the stored target is
+    # the number as this application's region parsed it.
+    assert response.status_code == 201, response.text
+    assert response.json()["targets"][0]["value"] == "+14152678901"
 
     async with client_for(egyptian) as client:
         response = await client.post("/api/investigations", json=payload)
@@ -142,23 +142,22 @@ async def test_c_two_applications_do_not_leak_configuration(tmp_path: Path) -> N
             # The phone region differs: a US number parses for the first only.
             us_payload = {"targets": [{"kind": "phone", "value": "4152678901"}]}
             gb_payload = {"targets": [{"kind": "phone", "value": "02079460958"}]}
-            # A phone run is refused (nothing checks phones), and the refusal reports the
-            # number parsed with the receiving application's own region.
+            # The number is parsed with the receiving application's own region.
             us_first = (await first_client.post("/api/investigations", json=us_payload)).json()
-            assert us_first["error"]["details"]["targets"][0]["value"] == "+14152678901"
+            assert us_first["targets"][0]["value"] == "+14152678901"
             assert (await first_client.post("/api/investigations", json=gb_payload)).status_code == 422
             gb_second = (await second_client.post("/api/investigations", json=gb_payload)).json()
-            assert gb_second["error"]["details"]["targets"][0]["value"] == "+442079460958"
+            assert gb_second["targets"][0]["value"] == "+442079460958"
             assert (await second_client.post("/api/investigations", json=us_payload)).status_code == 422
 
-            # One checkable run each, so each application wrote to its own database.
+            # One more run each, so each application wrote to its own database.
             one = {"targets": [{"kind": "username", "value": "alpha"}]}
             assert (await first_client.post("/api/investigations", json=one)).status_code == 201
             assert (await second_client.post("/api/investigations", json=one)).status_code == 201
             first_list = (await first_client.get("/api/investigations")).json()
             second_list = (await second_client.get("/api/investigations")).json()
-            assert first_list["total"] == 1
-            assert second_list["total"] == 2
+            assert first_list["total"] == 2
+            assert second_list["total"] == 3
 
 
 async def test_request_handling_never_reads_the_process_settings(
@@ -181,7 +180,7 @@ async def test_request_handling_never_reads_the_process_settings(
             "/api/investigations",
             json={"targets": [{"kind": "username", "value": "octocat"}]},
         )
-        refused = await client.post(
+        phone = await client.post(
             "/api/investigations",
             json={"targets": [{"kind": "phone", "value": "4152678901"}]},
         )
@@ -191,6 +190,6 @@ async def test_request_handling_never_reads_the_process_settings(
     assert created.status_code == 201
     assert created.json()["targets"][0]["value"] == "octocat"
     assert fetched.status_code == 200
-    # The refusal reports the number as this application's region parsed it.
-    assert refused.status_code == 400
-    assert refused.json()["error"]["details"]["targets"][0]["value"] == "+14152678901"
+    # The stored target is the number as this application's region parsed it.
+    assert phone.status_code == 201, phone.text
+    assert phone.json()["targets"][0]["value"] == "+14152678901"

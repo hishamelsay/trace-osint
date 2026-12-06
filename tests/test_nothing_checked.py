@@ -13,6 +13,9 @@ import json
 import re
 
 import pytest
+from sqlalchemy import update
+
+from app.db.models import Source
 from httpx import AsyncClient
 
 from app.core.states import InvestigationStatus, TargetKind
@@ -44,25 +47,43 @@ async def make_quiet_run(db: Database, *, status: str = "completed") -> str:
         return investigation.id
 
 
-async def test_an_email_run_is_refused_before_it_exists(client: AsyncClient) -> None:
-    """The API says why, and leaves no run behind."""
+async def _turn_every_source_off(db) -> None:  # type: ignore[no-untyped-def]
+    async with db.transaction() as session:
+        await session.execute(update(Source).values(enabled=False))
+
+
+async def test_a_run_is_refused_before_it_exists_when_nothing_can_answer(
+    client: AsyncClient, db
+) -> None:  # type: ignore[no-untyped-def]
+    """The API says why, and leaves no run behind.
+
+    A phone number is no longer refused on its own: the offline panel is its result, so
+    a phone-only run is created and completes (see ``tests/test_phone_only_run.py``).
+    The refusal keeps the case that truly has no answer, which is no admitted platform
+    and no panel: here every source is switched off.
+    """
+    await _turn_every_source_off(db)
     response = await client.post(
         "/api/investigations",
-        json={"targets": [{"kind": "email", "value": "person@example.com"}]},
+        json={"targets": [{"kind": "username", "value": "octocat"}]},
     )
 
     assert response.status_code == 400, response.text
     error = response.json()["error"]
     assert error["code"] == "bad_request"
     assert NOTHING_BODY in error["message"]
-    assert error["details"]["kinds"] == ["email"]
+    assert error["details"]["kinds"] == ["username"]
+    assert error["details"]["admitted_platforms"] == 0
 
     listed = await client.get("/api/investigations")
     assert listed.json()["total"] == 0
 
 
-@pytest.mark.parametrize("kind,value", [("phone", "+201001234567"), ("email", "a@b.co")])
-async def test_every_unanswerable_kind_is_refused(client: AsyncClient, kind: str, value: str) -> None:
+@pytest.mark.parametrize("kind,value", [("email", "person@example.com"), ("username", "octocat")])
+async def test_every_unanswerable_kind_is_refused(
+    client: AsyncClient, db, kind: str, value: str
+) -> None:  # type: ignore[no-untyped-def]
+    await _turn_every_source_off(db)
     response = await client.post("/api/investigations", json={"targets": [{"kind": kind, "value": value}]})
 
     assert response.status_code == 400, response.text

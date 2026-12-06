@@ -18,10 +18,45 @@
       {% if phone.region %}<dt>{{ S['phone_region'] }}</dt><dd>{{ phone.region }}</dd>{% endif %}
       {% if phone.line_type %}<dt>{{ S['phone_line'] }}</dt><dd>{{ phone.line_type }}</dd>{% endif %}
       {% if phone.carrier %}<dt>{{ S['phone_carrier'] }}</dt><dd>{{ phone.carrier }}</dd>{% endif %}
+      {% if phone.timezone %}<dt>{{ S['phone_timezone'] }}</dt><dd>{{ phone.timezone }}</dd>{% endif %}
       {% if phone.valid is not none %}<dt>{{ S['phone_valid'] }}</dt><dd>{{ S['yes'] if phone.valid else S['no'] }}</dd>{% endif %}
     </dl>
     {% if phone.notes %}<ul>{% for n in phone.notes %}<li class="hint">{{ n }}</li>{% endfor %}</ul>{% endif %}
     {% if phone.links %}<p class="hint">{% for l in phone.links %}<a href="{{ l.url }}" target="_blank" rel="noreferrer noopener">{{ l.name }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+  </section>
+  {% endif %}
+  {% if email %}
+  <section class="panel" aria-labelledby="em">
+    <h3 id="em">{{ S['email_h'] }}</h3>
+    <p class="hint">{{ S['email_help'] }}</p>
+    <dl class="defs kv">
+      {% if email.normalized %}<dt>{{ S['email_address'] }}</dt><dd class="mono">{{ email.normalized }}</dd>{% endif %}
+      {% if email.domain %}<dt>{{ S['email_domain'] }}</dt><dd class="mono">{{ email.domain }}</dd>{% endif %}
+      <dt>{{ S['email_role'] }}</dt><dd>{{ S['yes'] if email.role.is_role else S['no'] }} <span class="hint">{{ email.role.detail }}</span></dd>
+    </dl>
+    <h4>{{ S["email_mx"] }}: {{ S['email_mx_' ~ email.mx.state] }}</h4>
+    <p class="hint">{{ email.mx.detail }}</p>
+    {% if email.mx.records %}
+    <table class="grid"><thead><tr><th scope="col">{{ S['email_mx_priority'] }}</th><th scope="col">{{ S['email_mx_host'] }}</th></tr></thead>
+      <tbody>{% for r in email.mx.records %}<tr><td class="mono">{{ r.priority }}</td><td class="mono">{{ r.host }}</td></tr>{% endfor %}</tbody></table>
+    {% endif %}
+    <h4>{{ S["email_spf"] }}: {{ S['email_mx_' ~ email.spf.state] }}</h4>
+    <p class="hint">{{ email.spf.detail }}</p>
+    {% if email.spf.record %}<p class="mono">{{ email.spf.record }}</p>{% endif %}
+    <h4>{{ S["email_dmarc"] }}: {{ S['email_mx_' ~ email.dmarc.state] }}</h4>
+    <p class="hint">{{ email.dmarc.detail }}</p>
+    {% if email.dmarc.record %}<p class="mono">{{ email.dmarc.record }}</p>{% endif %}
+    <h4>{{ S["email_rdap"] }}: {{ S['email_mx_' ~ email.rdap.state] }}</h4>
+    <p class="hint">{{ email.rdap.detail }}</p>
+    {% if email.rdap.facts %}
+    <dl class="defs kv">
+      {% for f in email.rdap.facts %}<dt>{{ f.label }}</dt><dd class="mono">{{ f.value }}</dd>{% endfor %}
+    </dl>
+    {% endif %}
+    {% if email.rdap.disclaimer %}<p class="hint">{{ email.rdap.disclaimer }}</p>{% endif %}
+    <dl class="defs kv">
+      <dt>{{ S['email_disposable'] }}</dt><dd>{{ S['yes'] if email.disposable.is_disposable else S['no'] }} <span class="hint">{{ email.disposable.detail }}</span></dd>
+    </dl>
   </section>
   {% endif %}
   {% for grp in ['domain','registration'] %}
@@ -58,7 +93,7 @@
 {% elif s == 'running' %}{% call band() %}{{ S['banner_running_html']|safe }} <a href="/investigations/{{ inv.id }}/live">{{ S['banner_watch_live'] }}</a>{% endcall %}
 {% elif s == 'cancelled' %}{% call band() %}{{ S['banner_cancelled_html']|safe }}{% endcall %}
 {% elif s == 'failed' %}{% call band() %}{{ S['banner_failed_html']|safe }}{% endcall %}
-{% elif s == 'completed' and progress and progress.total_tasks == 0 %}{% call band() %}<strong>{{ S['nothing_head'] }}</strong> {{ S['nothing_body'] }}{% endcall %}
+{% elif s == 'completed' and progress and progress.total_tasks == 0 %}{% call band() %}<strong>{{ S['nothing_head'] }}</strong> {{ S['nothing_body_phone'] if phone else S['nothing_body'] }}{% endcall %}
 {% elif no_answer %}{% call band() %}<strong>{{ S['banner_noanswer_head'].format(n=no_answer, noun=pl(no_answer, 'check')) }}</strong> {{ S['banner_noanswer_body'].format(failed=progress.failed_tasks, interrupted=progress.interrupted_tasks, cancelled=progress.cancelled_tasks) }}{% endcall %}
 {% endif %}
 {% endblock %}
@@ -90,7 +125,7 @@
   <div><b>{{ ns.nf }}</b><span>{{ S['not_found'] }}</span></div>
   <div class="s-cnc"><b>{{ ns.cnc }}</b><span>{{ S['cnc'] }}</span></div>
 </div>
-<p class="hint">{% if s == 'completed' and progress and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}{% elif s == 'completed' %}{% if progress %}{{ S['rep_complete_line'].format(found=ns.found, cnc=ns.cnc, total=progress.total_tasks) }}{% else %}{{ S['rep_complete_line_nototal'].format(found=ns.found, cnc=ns.cnc) }}{% endif %}{% else %}{{ S['rep_partial_line'].format(n=inv.findings|length) }}{% endif %}</p>
+<p class="hint">{% if s == 'completed' and progress and progress.total_tasks == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body_phone'] if phone else S['nothing_body'] }}{% elif s == 'completed' %}{% if progress %}{{ S['rep_complete_line'].format(found=ns.found, cnc=ns.cnc, total=progress.total_tasks) }}{% else %}{{ S['rep_complete_line_nototal'].format(found=ns.found, cnc=ns.cnc) }}{% endif %}{% else %}{{ S['rep_partial_line'].format(n=inv.findings|length) }}{% endif %}</p>
 
 <section class="panel" aria-labelledby="cov">
   <h3 id="cov">{{ S['rep_covered'] }}</h3>
@@ -143,7 +178,7 @@
 
   <p><b>{{ S['nc_not_asked'] }}</b>
   {% if plan is none %}<span class="warn">{{ S['nc_plan_missing'] }}{% if progress %} {{ S['nc_engine_reports'].format(n=progress.not_asked_targets) }}{% endif %}</span></p>
-  {% elif plan.not_asked %}</p><ul>{% for n in plan.not_asked %}<li><span class="kind">{{ kind(n.kind) }}</span> <span class="mono">{{ n.value }}</span> <span class="hint">{{ S['nc_asked_nowhere'] }}</span></li>{% endfor %}</ul>
+  {% elif plan.not_asked %}</p><ul>{% for n in plan.not_asked %}<li><span class="kind">{{ kind(n.kind) }}</span> <span class="mono">{{ n.value }}</span> <span class="hint">{{ S['nc_asked_nowhere_phone'] if n.kind == 'phone' else S['nc_asked_nowhere'] }}</span></li>{% endfor %}</ul>
   {% else %}{{ S['nc_every_asked'] }}</p>{% endif %}
 
   {% set sp = (plan.skipped_pairs if plan is not none else (progress.skipped_pairs if progress else none)) %}

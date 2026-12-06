@@ -61,15 +61,13 @@ def test_the_three_identifier_platforms_declare_their_kind() -> None:
     assert _platform("twilio_lookup").target_kinds == (TargetKind.PHONE.value,)
 
 
-def test_none_of_them_is_registered_by_default() -> None:
-    """Disabled means not registered, so it is never asked on a fresh install."""
+def test_only_the_free_source_that_cannot_deny_is_registered() -> None:
+    """Gravatar is on because it needs no key and cannot produce NOT_FOUND."""
     registered = {platform.name for platform in registrable_platforms()}
-    assert not registered & {"gravatar", "haveibeenpwned", "twilio_lookup"}
-    assert all(
-        not platform.enabled_by_default
-        for platform in ALL_PLATFORMS
-        if platform.name in {"gravatar", "haveibeenpwned", "twilio_lookup"}
-    )
+    assert "gravatar" in registered
+    assert not registered & {"haveibeenpwned", "twilio_lookup"}
+    assert not _platform("haveibeenpwned").enabled_by_default
+    assert not _platform("twilio_lookup").enabled_by_default
 
 
 async def test_gravatar_found_is_an_indicator_not_a_record() -> None:
@@ -151,7 +149,8 @@ def test_the_catalog_lists_all_three_with_a_status_and_a_reason() -> None:
     ):
         assert name in rows
         assert rows[name]["kinds"] == kind
-        assert rows[name]["status"] == "disabled"
+        expected = "enabled" if name == "gravatar" else "disabled"
+        assert rows[name]["status"] == expected
         assert rows[name]["reason"]
 
 

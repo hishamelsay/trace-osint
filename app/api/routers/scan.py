@@ -44,7 +44,7 @@ from app.api.schemas import TargetIn
 from app.audit import record_investigation_created
 from app.api.validation import normalise_targets
 from app.core.errors import AppError, NotFoundError
-from app.core.identifiers import describe_number
+from app.results.phone import phone_panel
 from app.results.domain import check_domain, fetch_rdap
 from app.core.states import FindingState, InvestigationStatus
 
@@ -231,7 +231,10 @@ async def read_scan(
         payload["not_asked"] = progress.get("not_asked_targets")
 
     if payload["kind"] == "phone" and payload["target"]:
-        payload["phone"] = describe_number(payload["target"])
+        # The same panel the run page and the report print: the number's own facts, the
+        # time zone its range sits in, and the disclaimer that says this is allocation
+        # data rather than a live carrier query.
+        payload["phone"] = phone_panel(payload["target"])
 
     return JSONResponse(status_code=200, content=payload)
 

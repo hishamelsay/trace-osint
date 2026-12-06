@@ -10,10 +10,12 @@ from __future__ import annotations
 import pytest
 from httpx import AsyncClient
 
+from app.collectors.bootstrap import CATALOG
 from app.collectors.platforms import PLATFORMS
 
 #: What a fresh installation registers: the catalog's enabled platforms.
-ADMITTED = {platform.name for platform in PLATFORMS if platform.enabled_by_default}
+# Enabled catalog entries: the username platforms plus gravatar, which ships enabled.
+ADMITTED = {platform.name for platform in CATALOG if platform.enabled_by_default}
 
 
 async def test_the_platform_count_comes_from_the_catalog(client: AsyncClient) -> None:

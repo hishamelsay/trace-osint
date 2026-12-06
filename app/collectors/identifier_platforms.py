@@ -32,13 +32,11 @@ IDENTIFIER_PLATFORMS: tuple[Platform, ...] = (
         notes=(
             "Confirms that a profile exists for an address. A miss is UNKNOWN: Gravatar "
             "answers the same 404 for an address with no profile and for a hash it has "
-            "never seen."
+            "never seen. **What the check sends:** the MD5 hash of the address, not the "
+            "address itself, to gravatar.com - Gravatar's own documented lookup, so the "
+            "request carries a pseudonymous identifier rather than the address in clear."
         ),
-        enabled_by_default=False,
-        disabled_reason=(
-            "Off by default until a run is reviewed: it can confirm a profile and can never "
-            "report an address as absent, so it cannot carry a NOT_FOUND."
-        ),
+        enabled_by_default=True,
     ),
     Platform(
         name="haveibeenpwned",

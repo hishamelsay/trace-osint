@@ -1,0 +1,419 @@
+"""The email panel: the address's own facts, and its domain's mail policies."""
+
+from __future__ import annotations
+
+import dns.exception
+import dns.resolver
+import pytest
+
+from app.results.email import (
+    MX_FOUND,
+    MX_NOT_FOUND,
+    MX_UNKNOWN,
+    dmarc_block,
+    email_panel,
+    mx_block,
+    rdap_block,
+    spf_block,
+)
+
+
+def _resolver(records):
+    async def resolve(domain: str):
+        return records
+
+    return resolve
+
+
+def _txt(records):
+    """A TXT resolver that answers with these records, keyed by the name asked for."""
+
+    async def resolve(name: str):
+        if isinstance(records, dict):
+            if name not in records:
+                raise dns.resolver.NXDOMAIN()
+            return records[name]
+        return records
+
+    return resolve
+
+
+def _rdap(status=404, body=""):
+    """An RDAP fetcher that answers with this status and body, and records the URL."""
+
+    async def fetch(url: str):
+        fetch.urls.append(url)
+        return status, body
+
+    fetch.urls = []
+    return fetch
+
+
+def _raiser(error):
+    async def resolve(domain: str):
+        raise error
+
+    return resolve
+
+
+async def test_found_reports_every_exchanger_with_its_priority() -> None:
+    block = await mx_block(
+        "example.com", resolve=_resolver([(10, "mx1.example.com"), (20, "mx2.example.com")])
+    )
+    assert block["state"] == MX_FOUND
+    assert block["records"] == [
+        {"priority": 10, "host": "mx1.example.com"},
+        {"priority": 20, "host": "mx2.example.com"},
+    ]
+    assert "2 mail exchanger" in block["detail"]
+
+
+async def test_a_domain_that_resolves_without_mx_is_not_a_dead_address() -> None:
+    block = await mx_block("example.com", resolve=_raiser(dns.resolver.NoAnswer()))
+    assert block["state"] == MX_NOT_FOUND
+    assert block["records"] == []
+    assert "A record" in block["detail"]
+    assert "not evidence that the address is dead" in block["detail"]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        dns.exception.Timeout(),
+        dns.resolver.NoNameservers(),
+        dns.resolver.NXDOMAIN(),
+        OSError("network down"),
+    ],
+)
+async def test_a_failed_lookup_is_unknown_and_never_not_found(error) -> None:
+    block = await mx_block("example.com", resolve=_raiser(error))
+    assert block["state"] == MX_UNKNOWN
+    assert block["state"] != MX_NOT_FOUND
+    assert block["records"] == []
+
+
+async def test_the_panel_names_the_domain_and_the_local_part() -> None:
+    panel = await email_panel("Hisham@Example.COM", resolve=_resolver([(5, "mx.example.com")]), resolve_text=_txt([]), fetch=_rdap())
+    assert panel["normalized"] == "hisham@example.com"
+    assert panel["domain"] == "example.com"
+    assert panel["local_part"] == "hisham"
+    assert panel["role"]["is_role"] is False
+    assert panel["mx"]["state"] == MX_FOUND
+
+
+async def test_a_role_mailbox_is_stated_as_a_property_of_the_address() -> None:
+    for local in ("admin", "postmaster", "noreply", "no-reply", "abuse"):
+        panel = await email_panel(f"{local}@example.com", resolve=_resolver([(5, "mx.example.com")]), resolve_text=_txt([]), fetch=_rdap())
+        assert panel["role"]["is_role"] is True, local
+        assert "role" in panel["role"]["detail"]
+
+
+async def test_a_throwaway_provider_is_named_and_the_list_is_called_incomplete() -> None:
+    panel = await email_panel("someone@mailinator.com", resolve=_resolver([(5, "mx.example.com")]), resolve_text=_txt([]), fetch=_rdap())
+    assert panel["disposable"]["is_disposable"] is True
+    assert "incomplete" in panel["disposable"]["detail"]
+
+    ordinary = await email_panel("someone@example.com", resolve=_resolver([(5, "mx.example.com")]), resolve_text=_txt([]), fetch=_rdap())
+    assert ordinary["disposable"]["is_disposable"] is False
+    assert "static and incomplete" in ordinary["disposable"]["detail"]
+
+
+async def test_the_panel_never_claims_to_know_whether_an_account_exists() -> None:
+    panel = await email_panel("someone@example.com", resolve=_resolver([(5, "mx.example.com")]), resolve_text=_txt([]), fetch=_rdap())
+    assert any("whether an account exists" in note for note in panel["notes"])
+
+
+async def test_the_page_renders_the_email_panel(client, db, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """An email run shows the panel next to the other identifier blocks."""
+    from app.web import pages
+
+    async def fake_panel(address: str, **_kwargs):
+        return {
+            "normalized": address,
+            "local_part": address.split("@")[0],
+            "domain": address.split("@")[1],
+            "role": {"is_role": False, "detail": "not a functional mailbox"},
+            "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "mx": {
+                "state": "found",
+                "records": [{"priority": 10, "host": "mx.example.com"}],
+                "detail": "The domain publishes 1 mail exchanger.",
+            },
+            "spf": {"state": "found", "record": "v=spf1 include:_spf.example.com -all", "detail": "SPF is published."},
+            "dmarc": {"state": "not_found", "record": "", "detail": "No DMARC policy is published."},
+            "rdap": {
+                "state": "found",
+                "detail": "The registry published a record for the domain.",
+                "domain": "example.com",
+                "url": "https://rdap.example/domain/example.com",
+                "facts": [{"label": "Registrar", "value": "Example Registrar"}],
+                "disclaimer": "RDAP is the registration data a registry publishes.",
+            },
+            "notes": ["Nothing here says whether an account exists."],
+        }
+
+    monkeypatch.setattr(pages, "email_panel", fake_panel)
+    created = await client.post(
+        "/api/investigations",
+        json={"targets": [{"kind": "email", "value": "hisham@example.com"}]},
+    )
+    assert created.status_code == 201, created.text
+    page = await client.get(f"/investigations/{created.json()['id']}")
+    assert page.status_code == 200, page.text
+    body = page.text
+    assert "Email analysis" in body
+    assert "Mail exchangers" in body
+    assert "mx.example.com" in body
+    assert "SPF policy" in body
+    assert "Registration (RDAP)" in body
+    assert "Example Registrar" in body
+    assert "v=spf1 include:_spf.example.com -all" in body
+    assert "DMARC policy" in body
+
+
+# ---- SPF and DMARC
+#
+# Same three states as MX, and the same reading: an absent policy is a fact about the
+# domain's mail setup. It is never reported as a verdict on the address.
+
+
+async def test_spf_present_reports_the_policy_text() -> None:
+    block = await spf_block(
+        "example.com",
+        resolve=_txt(["v=spf1 include:_spf.example.com ~all", "google-site-verification=abc"]),
+    )
+    assert block["state"] == MX_FOUND
+    assert block["record"] == "v=spf1 include:_spf.example.com ~all"
+    assert "allowed to send mail" in block["detail"]
+
+
+async def test_spf_absent_says_absent_and_does_not_touch_the_address() -> None:
+    block = await spf_block("example.com", resolve=_txt(["google-site-verification=abc"]))
+    assert block["state"] == MX_NOT_FOUND
+    assert block["record"] == ""
+    assert "not a verdict on the address" in block["detail"]
+
+
+async def test_two_spf_records_are_reported_as_a_misconfiguration() -> None:
+    block = await spf_block(
+        "example.com", resolve=_txt(["v=spf1 -all", "v=spf1 include:mail.example.com ~all"])
+    )
+    assert block["state"] == MX_FOUND
+    assert "2 SPF records" in block["detail"]
+    assert "misconfiguration" in block["detail"]
+
+
+async def test_dmarc_is_read_from_its_own_name_and_the_policy_is_explained() -> None:
+    seen: list[str] = []
+
+    async def resolve(name: str):
+        seen.append(name)
+        return ["v=DMARC1; p=reject; rua=mailto:dmarc@example.com"]
+
+    block = await dmarc_block("example.com", resolve=resolve)
+    assert seen == ["_dmarc.example.com"]
+    assert block["state"] == MX_FOUND
+    assert "p=reject" in block["detail"]
+    assert "refuse" in block["detail"]
+    assert "aggregate reports" in block["detail"]
+
+
+async def test_dmarc_absent_at_its_own_name_is_absent_not_unknown() -> None:
+    async def resolve(name: str):
+        raise dns.resolver.NXDOMAIN()
+
+    block = await dmarc_block("example.com", resolve=resolve)
+    assert block["state"] == MX_NOT_FOUND
+    assert block["record"] == ""
+    assert "_dmarc.example.com" in block["detail"]
+
+
+@pytest.mark.parametrize("error", [dns.exception.Timeout(), dns.resolver.NoNameservers(), OSError("down")])
+async def test_a_failed_txt_lookup_is_unknown_for_both_policies(error) -> None:
+    for block in (
+        await spf_block("example.com", resolve=_raiser(error)),
+        await dmarc_block("example.com", resolve=_raiser(error)),
+    ):
+        assert block["state"] == MX_UNKNOWN
+        assert block["record"] == ""
+        assert block["state"] != MX_NOT_FOUND
+
+
+async def test_the_panel_carries_both_policies_beside_the_exchangers() -> None:
+    panel = await email_panel(
+        "hisham@example.com",
+        resolve=_resolver([(10, "mx.example.com")]),
+        resolve_text=_txt(
+            {
+                "example.com": ["v=spf1 -all"],
+                "_dmarc.example.com": ["v=DMARC1; p=none"],
+            }
+        ),
+        fetch=_rdap(),
+    )
+    assert panel["mx"]["state"] == MX_FOUND
+    assert panel["spf"]["state"] == MX_FOUND
+    assert panel["dmarc"]["state"] == MX_FOUND
+    assert panel["dmarc"]["record"] == "v=DMARC1; p=none"
+
+
+async def test_the_report_document_carries_mx_spf_and_dmarc(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The exported report prints the three domain policies beside the address facts."""
+    from app.web import pages
+
+    async def fake_panel(address: str, **_kwargs):
+        return {
+            "normalized": address,
+            "local_part": address.split("@")[0],
+            "domain": address.split("@")[1],
+            "role": {"is_role": False, "detail": "not a functional mailbox"},
+            "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "mx": {
+                "state": "found",
+                "records": [{"priority": 10, "host": "mx.example.com"}],
+                "detail": "The domain publishes 1 mail exchanger.",
+            },
+            "spf": {"state": "found", "record": "v=spf1 -all", "detail": "SPF is published."},
+            "dmarc": {
+                "state": "found",
+                "record": "v=DMARC1; p=reject",
+                "detail": "The domain publishes a DMARC policy asking for p=reject.",
+            },
+            "rdap": {
+                "state": "found",
+                "detail": "The registry published a record for the domain.",
+                "domain": "example.com",
+                "url": "https://rdap.example/domain/example.com",
+                "facts": [{"label": "Registrar", "value": "Example Registrar"}],
+                "disclaimer": "RDAP is the registration data a registry publishes.",
+            },
+            "notes": ["Nothing here says whether an account exists."],
+        }
+
+    monkeypatch.setattr(pages, "email_panel", fake_panel)
+    created = await client.post(
+        "/api/investigations",
+        json={"targets": [{"kind": "email", "value": "hisham@example.com"}]},
+    )
+    assert created.status_code == 201, created.text
+    page = await client.get(f"/investigations/{created.json()['id']}/document")
+    assert page.status_code == 200, page.text
+    body = page.text
+    assert "mx.example.com" in body
+    assert "v=spf1 -all" in body
+    assert "v=DMARC1; p=reject" in body
+
+
+async def test_an_email_run_with_no_phone_still_prints_its_own_panel(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The email block is not nested inside the phone one: an email run shows it alone."""
+    from app.web import pages
+
+    async def fake_panel(address: str, **_kwargs):
+        return {
+            "normalized": address,
+            "local_part": address.split("@")[0],
+            "domain": address.split("@")[1],
+            "role": {"is_role": False, "detail": "not a functional mailbox"},
+            "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "mx": {"state": "not_found", "records": [], "detail": "No MX is published."},
+            "spf": {"state": "not_found", "record": "", "detail": "No SPF is published."},
+            "dmarc": {"state": "unknown", "record": "", "detail": "The TXT lookup timed out."},
+            "rdap": {
+                "state": "unknown",
+                "detail": "The registry could not be asked.",
+                "domain": "example.com",
+                "url": None,
+                "facts": [],
+                "disclaimer": "RDAP is the registration data a registry publishes.",
+            },
+            "notes": ["Nothing here says whether an account exists."],
+        }
+
+    monkeypatch.setattr(pages, "email_panel", fake_panel)
+    created = await client.post(
+        "/api/investigations",
+        json={"targets": [{"kind": "email", "value": "someone@example.com"}]},
+    )
+    assert created.status_code == 201, created.text
+    page = await client.get(f"/investigations/{created.json()['id']}/document")
+    assert page.status_code == 200, page.text
+    body = page.text
+    assert "Phone analysis" not in body
+    assert "Email analysis" in body
+    assert "None published" in body
+    assert "Could not check" in body
+
+
+# ---- RDAP, folded into the same panel
+#
+# The registration data sits with the other three domain facts, and it keeps the same
+# three states: a registry that could not be asked is unknown with its reason in place,
+# never a row that quietly disappears.
+
+RDAP_RECORD = {
+    "handle": "2336799_DOMAIN_COM-VRSN",
+    "status": ["client transfer prohibited"],
+    "events": [
+        {"eventAction": "registration", "eventDate": "2007-10-09T18:20:50Z"},
+        {"eventAction": "expiration", "eventDate": "2028-10-09T18:20:50Z"},
+        {"eventAction": "last changed", "eventDate": "2024-09-07T09:12:11Z"},
+    ],
+    "entities": [
+        {
+            "roles": ["registrar"],
+            "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "MarkMonitor Inc."]]],
+        }
+    ],
+    "nameservers": [{"ldhName": "DNS1.P08.NSONE.NET"}, "DNS2.P08.NSONE.NET"],
+}
+
+
+async def test_rdap_present_asks_the_registry_and_prints_the_few_facts_that_matter() -> None:
+    import json
+
+    fetch = _rdap(200, json.dumps(RDAP_RECORD))
+    block = await rdap_block("example.com", fetch=fetch)
+
+    assert block["state"] == "found"
+    assert fetch.urls == ["https://rdap.verisign.com/com/v1/domain/example.com"]
+    facts = {fact["label"]: fact["value"] for fact in block["facts"]}
+    assert facts["Registrar"] == "MarkMonitor Inc."
+    assert facts["Registered"] == "2007-10-09T18:20:50Z"
+    assert facts["Expires"] == "2028-10-09T18:20:50Z"
+    # parse_record lower-cases nameserver names, the way a registry's own comparison does.
+    assert facts["Nameservers"] == "dns1.p08.nsone.net, dns2.p08.nsone.net"
+    assert "does not say who owns" in block["disclaimer"]
+
+
+async def test_rdap_absent_is_a_state_of_its_own_and_not_a_missing_row() -> None:
+    block = await rdap_block("example.com", fetch=_rdap(404, ""))
+
+    assert block["state"] == "not_found"
+    assert block["facts"] == []
+    assert block["detail"]
+
+
+async def test_a_registry_that_cannot_be_asked_says_so_in_place() -> None:
+    async def fetch(url: str):
+        raise OSError("network down")
+
+    block = await rdap_block("example.com", fetch=fetch)
+
+    assert block["state"] == "unknown"
+    assert block["facts"] == []
+    assert "network down" in block["detail"] or "could not" in block["detail"].lower()
+
+
+async def test_the_panel_carries_rdap_beside_mx_spf_and_dmarc() -> None:
+    import json
+
+    panel = await email_panel(
+        "hisham@example.com",
+        resolve=_resolver([(10, "mx.example.com")]),
+        resolve_text=_txt({"example.com": ["v=spf1 -all"], "_dmarc.example.com": ["v=DMARC1; p=none"]}),
+        fetch=_rdap(200, json.dumps(RDAP_RECORD)),
+    )
+    assert panel["rdap"]["state"] == "found"
+    assert panel["mx"]["state"] == "found"
+    assert panel["spf"]["state"] == "found"
+    assert panel["dmarc"]["state"] == "found"

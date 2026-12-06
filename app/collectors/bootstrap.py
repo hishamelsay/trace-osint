@@ -28,7 +28,12 @@ from __future__ import annotations
 from typing import Sequence
 
 from app.collectors.models import Platform
+from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import PLATFORMS
+
+#: Everything the catalog ships, username probes and identifier sources alike. The
+#: ``enabled_by_default`` flag on each entry is what decides registration.
+CATALOG: tuple[Platform, ...] = PLATFORMS + IDENTIFIER_PLATFORMS
 from app.core.logging import get_logger
 from app.db.repositories import SourceRepository
 from app.db.session import Database
@@ -37,14 +42,14 @@ logger = get_logger(__name__)
 
 
 def registrable_platforms(
-    platforms: Sequence[Platform] = PLATFORMS,
+    platforms: Sequence[Platform] = CATALOG,
 ) -> tuple[Platform, ...]:
     """The catalog platforms a new installation should register."""
     return tuple(platform for platform in platforms if platform.enabled_by_default)
 
 
 async def register_catalog_sources(
-    database: Database, platforms: Sequence[Platform] = PLATFORMS
+    database: Database, platforms: Sequence[Platform] = CATALOG
 ) -> tuple[str, ...]:
     """Register every enabled catalog platform, idempotently.
 

@@ -42,7 +42,7 @@ from app.api.validation import normalise_operator, normalise_source_selection, n
 from app.audit import record_deletion, record_investigation_created
 from app.collectors.registry import CollectorRegistry
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateLimitedError
-from app.core.states import InvestigationStatus
+from app.core.states import InvestigationStatus, TargetKind
 from app.results.diff import DiffResult, RunContext, RunSide, build_diff
 from app.core.logging import get_logger
 from app.engine.exceptions import (
@@ -55,6 +55,11 @@ from app.engine.exceptions import (
 logger = get_logger(__name__)
 
 router = APIRouter(prefix="/investigations", tags=["investigations"])
+
+
+#: Kinds whose run has an answer without a platform being asked: the result is a panel
+#: computed offline from the identifier itself. See :func:`create_investigation`.
+PANEL_KINDS = frozenset({TargetKind.PHONE.value})
 
 
 @router.post(
@@ -85,13 +90,22 @@ async def create_investigation(
     specs = normalise_targets(payload.targets, settings)
     source_rows = await sources.list()
     selected = normalise_source_selection(payload.sources, source_rows)
-    registry = CollectorRegistry.default()
+    # The same registry the engine plans with: the identifier sources answer for email
+    # and phone, and gravatar ships enabled, so a check that used the username-only
+    # registry would refuse a run the engine can actually carry out.
+    registry = CollectorRegistry.with_identifiers()
     admitted = [source for source in source_rows if source.enabled]
     checkable = {
         spec.kind.value
         for spec in specs
         if any(registry.supports_kind(source.name, spec.kind.value) for source in admitted)
     }
+    # A phone number is not only something a platform could be asked about: the offline
+    # panel is an analysis of the number itself, produced without contacting anyone. A
+    # run that refuses to exist hides a result the tool can honestly produce, so a kind
+    # with a panel of its own counts as answerable. The refusal stays for a kind with no
+    # panel and no admitted platform: there the run really has no answer to give.
+    checkable |= {spec.kind.value for spec in specs if spec.kind.value in PANEL_KINDS}
     if not checkable:
         raise BadRequestError(
             "No admitted platform can answer for this kind of identifier, so nothing would be "

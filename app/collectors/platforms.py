@@ -46,6 +46,7 @@ from __future__ import annotations
 
 from typing import Iterable
 
+from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.models import Platform
 
 PLATFORMS: tuple[Platform, ...] = (
@@ -460,7 +461,9 @@ EXCLUDED_PLATFORMS: tuple[tuple[str, str], ...] = (
     ),
 )
 
-_BY_NAME = {platform.name: platform for platform in PLATFORMS}
+# The lookup covers the identifier sources too: a stored source row can be one of
+# them, and a caller that resolves a row to its platform must not come back empty.
+_BY_NAME = {platform.name: platform for platform in PLATFORMS + IDENTIFIER_PLATFORMS}
 
 
 def platform_by_name(name: str) -> Platform | None:

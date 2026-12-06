@@ -125,8 +125,10 @@ class InvestigationEngine:
         self._lock = asyncio.Lock()
         self._shutdown_guard = asyncio.Lock()
         self._transport_close_task: asyncio.Task[None] | None = None
-        # The platform catalog is static, so one registry serves every run.
-        self._collectors = CollectorRegistry.default()
+        # The platform catalog is static, so one registry serves every run. It includes
+        # the identifier sources: an email address is only ever handed to a platform that
+        # declares it answers for email, and gravatar is enabled, so the engine needs it.
+        self._collectors = CollectorRegistry.with_identifiers()
         self._started = False
         self._shutting_down = False
         self._shutdown_complete = False

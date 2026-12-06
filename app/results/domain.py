@@ -136,13 +136,18 @@ def parse_record(payload: dict[str, Any]) -> dict[str, Any]:
         when = event.get("eventDate")
         if action and when:
             dates[action] = str(when)
+    # A registry publishes nameservers as objects with an ldhName. A bare string is not
+    # what the spec says, but it costs nothing to read one: a panel must not fail on a
+    # record a registry chose to send in a simpler shape.
     nameservers = [
-        str(server.get("ldhName", "")).lower()
+        str(server.get("ldhName") if isinstance(server, dict) else server).lower()
         for server in payload.get("nameservers", []) or []
-        if server.get("ldhName")
+        if (server.get("ldhName") if isinstance(server, dict) else server)
     ]
     registrar = None
     for entity in payload.get("entities", []) or []:
+        if not isinstance(entity, dict):
+            continue
         if "registrar" in (entity.get("roles") or []):
             registrar = _vcard_name(entity) or entity.get("handle")
             break

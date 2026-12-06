@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import pytest
 
+from app.collectors.bootstrap import CATALOG
 from app.collectors.platforms import PLATFORMS
 from app.core.config import Settings
 from app.db.repositories import InvestigationRepository, SourceRepository, TargetSpec
@@ -28,7 +29,9 @@ from app.core.states import TargetKind
 API = "/api/investigations"
 
 #: What a fresh installation should register: the catalog's enabled platforms.
-ENABLED = tuple(platform.name for platform in PLATFORMS if platform.enabled_by_default)
+# The catalog, not the username tuple: gravatar ships enabled and is registered, so a
+# count taken from PLATFORMS alone would be wrong by one.
+ENABLED = tuple(platform.name for platform in CATALOG if platform.enabled_by_default)
 
 
 def source_spec(name: str) -> SourceSpec:

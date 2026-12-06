@@ -22,6 +22,42 @@ run that could not ask about a target says so instead of reporting an absence. T
 application never fabricates a finding. Alembic is the only authority over the
 database schema, and the application refuses to start a database that is not migrated.
 
+## Quickstart
+
+Needs Python 3.12 and nothing else: no database server, no environment file, no API
+key.
+
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements-dev.txt
+./.venv/bin/python scripts/run_local.py
+```
+
+Open <http://127.0.0.1:8000/>. The first run creates `trace_local.db` in the project
+directory, applies the migration chain exactly as the deployed instance does, and
+starts the app.
+
+What you should see, in order:
+
+1. The home page: a search card, the platform counts, and the runs already in that
+   database (none on a fresh file).
+2. Type `octocat`, tick the permission box, press **Check**. The run page streams each
+   check as it happens.
+3. The report: **Found**, **Not found** or **Could not check** per platform, the
+   evidence sentence behind each answer, and the list of pairs nobody asked - the
+   platforms that cannot answer for that kind of identifier, and the ones the plan
+   left out.
+
+Point it at PostgreSQL instead, with nothing else changed:
+
+```bash
+TRACE_DATABASE_URL='postgresql+asyncpg://user:pass@host/db' ./.venv/bin/python scripts/run_local.py
+```
+
+The migration chain is the same in both modes. Run the tests with
+`./.venv/bin/python -m pytest`; the PostgreSQL half of the audit guard has its own
+file and runs when `TRACE_TEST_POSTGRES_URL` points at a server.
+
 ## What this does not do yet
 
 - **Email and phone analysis on a default install.** Three identifier sources exist -

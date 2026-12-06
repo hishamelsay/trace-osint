@@ -97,7 +97,9 @@ def expected_url(name: str, handle: str = HANDLE) -> str:
 async def test_every_catalog_source_is_asked_through_its_template(app, client, db, settings) -> None:
     """Stored rows in, template URLs at the transport out - the defect's own test."""
     registry = await app.state.engine._load_registry()
-    assert len(registry.sources) == EXPECTED_ANSWERS
+    # Registered sources include gravatar, which answers for email and is therefore
+    # never planned for a username run: the plan below still has EXPECTED_ANSWERS pairs.
+    assert len(registry.sources) == EXPECTED_ANSWERS + 1
 
     created = await client.post(
         API, json={"targets": [{"kind": "username", "value": HANDLE}]}
@@ -120,7 +122,16 @@ async def test_every_catalog_source_is_asked_through_its_template(app, client, d
         transport=recorder,
     )
     worker = SourceWorker(request_manager=manager, database=db)
-    for index, spec in enumerate(registry.sources):
+    # Only the sources that declare they answer for a username: gravatar is registered
+    # for email, and handing it a handle would be the defect this test exists to catch.
+    from app.collectors.registry import CollectorRegistry
+
+    collectors = CollectorRegistry.with_identifiers()
+    asked = [
+        spec for spec in registry.sources if collectors.supports_kind(spec.name, "username")
+    ]
+    assert len(asked) == EXPECTED_ANSWERS
+    for index, spec in enumerate(asked):
         await worker.execute(
             TaskSpec(
                 index=index,

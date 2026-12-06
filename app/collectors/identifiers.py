@@ -128,8 +128,9 @@ class GravatarCollector(IdentifierCollector):
 
     def status_reason(self) -> str:
         return (
-            "Free and unauthenticated. Confirms a profile exists for an address and "
-            "never reports one as absent."
+            "Free and unauthenticated. Confirms a profile exists for an address and never "
+            "reports one as absent. The request carries the MD5 hash of the address, not "
+            "the address itself."
         )
 
     def hash_for(self, address: str) -> str:

@@ -42,6 +42,8 @@ from app.collectors.selfcheck import health_from_fixtures, health_from_report
 from app.core.states import TargetKind
 from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, canonical_json, sha256_hex
+from app.results.email import email_panel
+from app.results.phone import phone_panel
 from app.web.i18n import en
 
 WEB_DIR = Path(__file__).parent
@@ -173,6 +175,26 @@ async def _audit_entries(audit: AuditRepoDep, investigation_id: str) -> list[dic
     return [AuditEntryOut.from_model(entry).model_dump(mode="json") for entry in entries]
 
 
+def _phone(investigation: Any) -> dict[str, Any] | None:
+    """The phone panel for a phone target, or nothing at all.
+
+    A phone target is checked against no platform (Decision B), so this panel is the
+    whole of what the run can say about one: what the number's own structure carries.
+    """
+    for target in investigation.targets:
+        if target.kind == TargetKind.PHONE.value:
+            return phone_panel(target.value)
+    return None
+
+
+async def _email(investigation: Any) -> dict[str, Any] | None:
+    """The email panel for an email target: the address's own facts, and its mail policies."""
+    for target in investigation.targets:
+        if target.kind == TargetKind.EMAIL.value:
+            return await email_panel(target.value)
+    return None
+
+
 @router.get("/", response_class=HTMLResponse)
 async def home_page(
     request: Request,
@@ -261,7 +283,8 @@ async def investigation_page(
             {"name": source.name, "category": source.category, "enabled": source.enabled}
             for source in await sources.list()
         ],
-        phone=None,
+        phone=_phone(investigation),
+        email=await _email(investigation),
         extras=None,
         nav="list",
     )
@@ -417,7 +440,8 @@ async def export_document(
         inv=detail,
         progress=progress,
         plan=plan,
-        phone=None,
+        phone=_phone(investigation),
+        email=await _email(investigation),
         extras=None,
         audit=await _audit_entries(audit, investigation_id),
         css=(STATIC_DIR / "trace.css").read_text(encoding="utf-8"),
