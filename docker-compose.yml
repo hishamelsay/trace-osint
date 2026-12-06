@@ -1,0 +1,28 @@
+# One command:  docker compose up --build
+#
+# Then open http://127.0.0.1:8000/ for the pages, or /docs for the API.
+# The database is a SQLite file on the named volume, so `docker compose down`
+# keeps the investigations and `docker compose down -v` does not.
+
+services:
+  trace:
+    build: .
+    image: trace-osint:local
+    ports:
+      - "8000:8000"
+    environment:
+      TRACE_ENVIRONMENT: production
+      TRACE_DATABASE_URL: sqlite+aiosqlite:////data/trace.db
+      TRACE_LOG_FORMAT: json
+      # TRACE_DEFAULT_PHONE_REGION: EG
+      # TRACE_MAX_TARGETS_PER_INVESTIGATION: "5"
+      # Optional, and off unless set: the key-gated identifier sources.
+      # HIBP_API_KEY: ""
+      # TWILIO_ACCOUNT_SID: ""
+      # TWILIO_AUTH_TOKEN: ""
+    volumes:
+      - trace-data:/data
+    restart: unless-stopped
+
+volumes:
+  trace-data:

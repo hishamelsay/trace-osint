@@ -1,0 +1,108 @@
+// TRACE OSINT - the layers as the code is laid out, not as a phase proposed them.
+// Render: dot -Tpng -Gdpi=150 docs/architecture.dot -o docs/architecture.png
+digraph trace {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.32,
+         pad=0.2, bgcolor="white", splines=spline, newrank=true];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [color="#4a5b7d", arrowsize=0.65, penwidth=1.0, fontname="Helvetica",
+         fontsize=9, fontcolor="#33415c"];
+
+  client [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#33415c" BGCOLOR="#dde6f3">
+      <TR><TD><B>browser</B>  |  <B>API client</B></TD></TR>
+    </TABLE>>];
+
+  web [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8fa3c4" BGCOLOR="#f6f8fb">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#e2e9f4"><B>Web layer</B>   app/web</TD></TR>
+      <TR><TD ALIGN="LEFT">server-rendered pages  -  Jinja2 templates, one strings dict</TD></TR>
+      <TR><TD ALIGN="LEFT">live view  -  consumes the SSE stream</TD></TR>
+      <TR><TD ALIGN="LEFT">document route  -  the HTML report</TD></TR>
+    </TABLE>>];
+
+  api [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8fa3c4" BGCOLOR="#f2f5fa">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#e2e9f4"><B>API layer</B>   app/api</TD></TR>
+      <TR><TD ALIGN="LEFT">routers: health, investigations, scan, sources,</TD></TR>
+      <TR><TD ALIGN="LEFT">observations, audit, export</TD></TR>
+      <TR><TD ALIGN="LEFT">schemas + validation from the instance's own settings</TD></TR>
+      <TR><TD ALIGN="LEFT">request id, access log, one error envelope</TD></TR>
+    </TABLE>>];
+
+  engine [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8fa3c4" BGCOLOR="#eef3f9">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#dde7f3"><B>Engine</B>   app/engine</TD></TR>
+      <TR><TD ALIGN="LEFT">manager: submit, cancel, progress</TD></TR>
+      <TR><TD ALIGN="LEFT">plan &rarr; scheduler: bounded queue, fixed consumers</TD></TR>
+      <TR><TD ALIGN="LEFT">worker: one (target, source)</TD></TR>
+      <TR><TD ALIGN="LEFT">request manager: allowlist, DNS pinning, retries,</TD></TR>
+      <TR><TD ALIGN="LEFT">per-host interval, size cap</TD></TR>
+      <TR><TD ALIGN="LEFT">event bus: SSE snapshot, progress, heartbeat, done</TD></TR>
+    </TABLE>>];
+
+  report [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#c39a9a" BGCOLOR="#fbf1f1">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#f2dede"><B>Report layer</B>   app/results</TD></TR>
+      <TR><TD ALIGN="LEFT">one canonical body (build_body)</TD></TR>
+      <TR><TD ALIGN="LEFT">JSON + sha256</TD></TR>
+      <TR><TD ALIGN="LEFT">PDF, printing the same hash</TD></TR>
+      <TR><TD ALIGN="LEFT">HTML document: same body, same strings</TD></TR>
+    </TABLE>>];
+
+  collectors [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#7fa98f" BGCOLOR="#eef7f1">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#dcebe2"><B>Collector layer</B>   app/collectors</TD></TR>
+      <TR><TD ALIGN="LEFT">registry: 13 catalog entries, 12 enabled (reddit off)</TD></TR>
+      <TR><TD ALIGN="LEFT">verdict policy: the platform's own absent shape,</TD></TR>
+      <TR><TD ALIGN="LEFT">or UNKNOWN; indicator at 0.5</TD></TR>
+      <TR><TD ALIGN="LEFT">runner: bounded, offline paths</TD></TR>
+    </TABLE>>];
+
+  ident [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#bda877" BGCOLOR="#f7f4ee">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#efe8da"><B>Identifier analysers</B></TD></TR>
+      <TR><TD ALIGN="LEFT">normalisation: username, email, phone</TD></TR>
+      <TR><TD ALIGN="LEFT">phonenumbers: allocation metadata, offline</TD></TR>
+      <TR><TD ALIGN="LEFT">gravatar / haveibeenpwned / twilio:</TD></TR>
+      <TR><TD ALIGN="LEFT">key-gated, off by default</TD></TR>
+      <TR><TD ALIGN="LEFT">RDAP domain panel: one registry question</TD></TR>
+    </TABLE>>];
+
+  platforms [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#33415c" BGCOLOR="#dde6f3">
+      <TR><TD ALIGN="LEFT"><B>public platforms</B></TD></TR>
+      <TR><TD ALIGN="LEFT">13 endpoints,</TD></TR>
+      <TR><TD ALIGN="LEFT">one bounded GET each</TD></TR>
+    </TABLE>>];
+
+  store [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#8f8fa0" BGCOLOR="#f4f4f6">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#e6e6ea"><B>Storage</B>   app/db + migrations/</TD></TR>
+      <TR><TD ALIGN="LEFT">repositories (eager-loaded, lazy="raise")</TD></TR>
+      <TR><TD ALIGN="LEFT">SQLAlchemy 2 async, one commit per request</TD></TR>
+      <TR><TD ALIGN="LEFT">Alembic: 10 revisions, sole authority over the schema</TD></TR>
+      <TR><TD ALIGN="LEFT">schema guard: refuses to start off-head</TD></TR>
+      <TR><TD ALIGN="LEFT">append-only audit log: triggers refuse update and delete</TD></TR>
+    </TABLE>>];
+
+  { rank=same; client; }
+  { rank=same; web; }
+  { rank=same; api; }
+  { rank=same; engine; report; }
+  { rank=same; collectors; ident; }
+  { rank=same; platforms; store; }
+
+  client     -> web        [label="  HTTP"];
+  client     -> api        [label="  JSON"];
+  web        -> api        [label="  reads what the API reports", style=dashed];
+  web        -> report     [label="  document", style=dashed];
+  api        -> engine     [label="  start, cancel, stream"];
+  api        -> report     [label="  export"];
+  api        -> ident      [label="  scan", style=dashed];
+  engine     -> collectors [label="  one response at a time"];
+  collectors -> platforms  [label="  one GET"];
+  collectors -> ident      [label="  kind rules", style=dashed];
+  api        -> store      [label="  rows", style=dashed];
+  engine     -> store      [label="  task rows, findings", style=dashed];
+  report     -> store      [label="  reads stored rows", style=dashed];
+}

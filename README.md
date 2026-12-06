@@ -4,33 +4,38 @@ An asynchronous, passive-OSINT investigation service for academic use. It
 accepts a username, email address or phone number, and (from Phase 3) checks
 public sources concurrently and reports what was observed.
 
-**Current status: Phase 3.4 - the collector layer, the audit log and the results
-surface are implemented and hardened.** Twelve of the thirteen catalogued platforms are checked through
-the investigation workflow (Reddit stays disabled: its endpoint answers the same 403
-for an existing and an unknown handle), a run can be limited to chosen sources, and every finding
-carries the sentence it was derived from plus an explanation of its confidence that is
-composed from that sentence. Every investigative action is written to an append-only
-audit log that the database itself refuses to rewrite or delete, deleting an
-investigation removes what it recorded and leaves a tombstone, and the same handle
-checked by two investigations is stored once with a change history. A platform enters
-the catalog only with a captured existing/absent pair and a comparison against a bogus
-route under the same API prefix; where the two are the same shape, the absence is
-recorded as an indicator rather than a verified fact. The application never fabricates
-a finding. Alembic is the only authority over the database schema, and the application
-refuses to start a database that is not migrated.
+**Current status: Phase 4 - the collector layer, the audit log, the results surface
+and the operator record are implemented and hardened.** Twelve of the thirteen
+catalogued platforms are checked through the investigation workflow (Reddit stays
+disabled: its endpoint answers the same 403 for an existing and an unknown handle), a
+run can be limited to chosen sources, and every finding carries the sentence it was
+derived from plus an explanation of its confidence that is composed from that
+sentence. Every investigative action is written to an append-only audit log that the
+database itself refuses to rewrite or delete, deleting an investigation removes what
+it recorded and leaves a tombstone, and the same handle checked by two investigations
+is stored once with a change history. A platform enters the catalog only with a
+captured existing/absent pair and a comparison against a bogus route under the same
+API prefix; where the two are the same shape, the absence is recorded as an indicator
+rather than a verified fact. Every audit entry names who asked, or says
+`unattributed` when nobody was named; a scan declares its basis before it runs; and a
+run that could not ask about a target says so instead of reporting an absence. The
+application never fabricates a finding. Alembic is the only authority over the
+database schema, and the application refuses to start a database that is not migrated.
 
 ## What this does not do yet
 
-- **Email and phone analysis.** The target kinds exist and are planned against sources
-  that can answer for them, but no approved source is wired for either yet, so a run
-  whose targets are only an email or a phone number finishes with no findings and no
-  message to the user. The kind is named in the response rather than silently dropped.
+- **Email and phone analysis on a default install.** Three identifier sources exist -
+  `gravatar` (email), `haveibeenpwned` (email) and `twilio_lookup` (phone) - and all
+  three ship with `enabled_by_default=False`: gravatar waits for a reviewed run, and the
+  other two need a key this build does not have. A run whose targets are only an email
+  or a phone number therefore finishes with no findings, and the kind is named in the
+  response rather than silently dropped. None of the three can report an absence as
+  `NOT_FOUND`: a miss is `UNKNOWN`.
 - **No authentication.** The API has no user accounts, tokens or access control. It is
   a single-operator tool and must not be exposed to a network until that changes.
-- **No dashboard or reports.** Results are read through the JSON API; the dashboard,
-  report export and scheduled re-checks are later phases.
 - **No cross-investigation aggregation.** Duplicate results are collapsed and their
-  history kept, but there is no view that aggregates several investigations.
+  history kept, and two runs can be compared, but there is no view that aggregates
+  several investigations.
 - **No scheduled monitoring.** A check runs when a run is started; nothing re-checks a
   handle on a timer yet, and the shape-drift canary that would catch a platform
   changing its absence response is specified but not built.
@@ -54,7 +59,23 @@ refuses to start a database that is not migrated.
 | Alembic owns the schema; startup verifies the revision and refuses to run otherwise | Implemented in Phase 1.2 |
 | Username collectors for twelve verified platforms, with per-platform detection rules | Implemented in Phase 3.1, expanded in Phase 3.2 |
 | Source selection per investigation; the enabled catalog registers itself at startup | Implemented in Phase 3.1 |
-| Email/phone analysis, dashboard, reports | Phases 4-8 |
+| Server-rendered pages: home, history, one investigation, live progress, audit trail, diff, document | Implemented 2026-12-05 |
+| Report export: one canonical JSON body, a PDF that prints its hash, the HTML document | Implemented 2026-12-05 |
+| Append-only audit log, enforced by database triggers | Implemented in Phase 3.4 |
+| Email/phone identifier sources (gravatar, haveibeenpwned, twilio) | Implemented, disabled until a key is set |
+| Container image and compose file | Implemented 2026-12-06 |
+
+## Architecture
+
+![The layers of the application](docs/architecture.png)
+
+The diagram is the code's own layout rather than a plan for one: the web layer and
+the API in front, the engine with its single outbound request path and its SSE
+progress, the collector layer with the verdict policy that decides what a response
+is allowed to mean, the identifier analysers, the storage layer with the migrations
+that own the schema, and the report layer that renders one canonical body three
+ways. Its source is `docs/architecture.dot`; `dot -Tpng docs/architecture.dot -o
+docs/architecture.png` regenerates it.
 
 ## Requirements
 
@@ -83,7 +104,7 @@ cp .env.example .env                   # TRACE_DATABASE_URL, TRACE_ENVIRONMENT, 
 # 3. apply the migration chain
 ./.venv/bin/alembic upgrade head
 # 4. verify the revision the database records
-./.venv/bin/alembic current            # must print 0004_investigation_selected_sources (head)
+./.venv/bin/alembic current            # must print 0010_audit_guard_jsonb (head)
 # 5. (optional) register the platform catalog before the application starts
 ./.venv/bin/python -m scripts.register_platforms   # idempotent; skips disabled platforms
 # 6. start the application
@@ -110,22 +131,23 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 1457 tests
+./.venv/bin/python -m pytest -q            # 1699 tests
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
 ## Project layout
 
 ```
-app/            application package (api, core, db)
-tests/          1457 tests across 31 modules
-scripts/        evidence harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
+app/            application package: api, core, db, engine, collectors, results, web
+tests/          1699 tests across 58 modules
+scripts/        dev server, evidence capture, schema head generator, dev schema utility,
+                and the harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
                 process per case), capture_evidence_221.sh
-migrations/     Alembic environment and versions
-docs/           architecture, API reference, decisions
-scripts/        dev server, evidence capture, schema head generator, dev schema utility
+migrations/     Alembic environment and 10 versions
+docs/           architecture, API reference, decisions, collector documentation
 alembic.ini     migration configuration
+Dockerfile      one container, one command; docker-compose.yml runs it
 ```
 
 ## Configuration and settings isolation
@@ -163,9 +185,11 @@ GET  /api/investigations/{id}/progress  live counters while running, persisted c
 GET  /api/investigations/{id}/events    Server-Sent Events: snapshot, progress, heartbeat, done
 ```
 
-A source is contactable only after an operator registers it in the `sources`
-table with a base URL. The engine ships with no platform list, so nothing
-external is scanned in this phase.
+A source is contactable only after it exists in the `sources` table. Since Phase
+3.1 the application copies the enabled platform catalog into that table when it
+starts (`app/collectors/bootstrap.py`), so a fresh database can run without the
+optional registration step; a source whose name the catalog does not know stays
+a transport check with no collector, exactly as it behaved in Phase 2.
 
 ### Hardening (Phase 2.1)
 
@@ -317,11 +341,29 @@ scraping. A matching username never establishes that two accounts belong to the
 same person, and the API says so where confidence is exposed. See
 `docs/decisions.md` for the reviewer decisions this project must keep.
 
+## What this project refuses to do
+
+Every row below is a decision with a reason behind it, not a feature that is
+missing. The code has no path to any of them, and the last column says where the
+reason is recorded.
+
+| Refused | Why, in one line | Where it is recorded |
+| --- | --- | --- |
+| Breach data | It needs a paid feed, and the question of whether this project may hold and display breach records about people who did not ask to be in them has not been answered. | `docs/decisions.md`, Decision AA. The `haveibeenpwned` entry in `app/collectors/identifier_platforms.py` ships disabled with that reason. |
+| Identity correlation | A public page naming a handle is evidence about the page, not about who is behind it, and no field in the schema could hold the claim. | `docs/decisions.md`, Decision C and Decision AA; `app/core/states.py` (`CONFIDENCE_SEMANTICS`) |
+| Exposure scoring | A score is a judgement about a person built from facts that cannot carry it; the counted states, each with its own evidence, are the stronger claim. | `docs/decisions.md`, Decision AA |
+| Password-reset probing | It is an active check against someone else's account system that can send mail to a person who never asked for it, and this build only reads published pages. | `docs/decisions.md`, Decision E (no unauthorised discovery or bypass). No such code path exists, so there is no separate record to point at. |
+| Subdomain enumeration | It asks for hosts that were never published to be found, which is active discovery rather than the passive read every check here makes. | `docs/decisions.md`, Decision AA and Decision E |
+| CAPTCHA and bot-protection bypass | A challenge is recorded as a blocked check and the check stops; a platform that cannot be read without defeating one is out of the catalog. | `docs/decisions.md`, Decision E; `docs/collectors/SECURITY_PRIVACY.md`; the `npm` and `twitch` entries in `EXCLUDED_PLATFORMS` |
+| Platforms whose terms did not settle | Seventeen documented platforms are held until the operator answers the terms question, and no collector is written for them in the meantime. | `docs/collectors/PLATFORM_MATRIX.md`, Phase 3.6, "Held out until the user answers"; `docs/roadmap.md`, Phase 5 |
+
 ## Documentation
 
 - `docs/architecture.md` - layers, packages, configuration and data flow
+- `docs/architecture.dot`, `docs/architecture.png` - the diagram above and the source it is rendered from
 - `docs/api.md` - endpoints, payloads and error codes
 - `docs/decisions.md` - decisions carried forward to later phases
+- `docs/collectors/` - the platform matrix, the detection policy, the security notes and the evidence rules
 
 ## Deployment
 
@@ -342,3 +384,17 @@ Two things about the free tier are worth knowing before you open the link:
 The start command applies the migration chain (`alembic upgrade head`) before
 starting uvicorn, because the application refuses to serve a database that is
 not at the schema head it ships.
+
+### Run it in a container
+
+```bash
+docker compose up --build          # then http://127.0.0.1:8000/
+```
+
+The image is `python:3.12-slim` plus the pinned runtime dependencies: no test
+suite, no evidence captures and no virtual environment inside it. Its start
+command runs `alembic upgrade head` and then uvicorn, in that order, for the same
+reason the deployed start command does. The database is a SQLite file on the
+`trace-data` volume, so `docker compose down` keeps the investigations and
+`docker compose down -v` does not. One worker, as above: the event bus behind the
+live progress stream does not span processes.

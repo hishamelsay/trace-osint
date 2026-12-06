@@ -17,7 +17,12 @@ contacts a real platform.
 | Source selection | `tests/test_source_selection.py` | Is a selection validated, stored and planned exactly? | none |
 | Live evidence capture | `scripts/capture_platform_evidence.py` | Do the platforms still answer the way the catalog says? | the real platforms, run deliberately |
 
-Everything except the capture runs in the suite: 572 collector tests (67 detection, 2 integration, 102 failure classification, 81 edge cases, 47 evidence, 273 generated) and 17 selection tests, plus 81 absent-shape tests in `tests/test_absent_shape_rule.py` (Phase 3.2.3). The capture is not part of the suite:
+Everything except the capture runs in the suite: 1,037 collector tests (109
+detection and catalog, 2 integration, 111 failure classification, 158 edge cases,
+69 evidence, 588 generated) and 17 selection tests, plus 81 absent-shape tests in
+`tests/test_absent_shape_rule.py` (Phase 3.2.3). The whole suite collects 1,699
+tests, of which 143 are marked integration and are the ones `-m "not integration"`
+deselects. The counts here are measured from the suite, not estimated. The capture is not part of the suite:
 it is a manual, repeatable capture whose output is committed as evidence, so a
 reviewer can see the state of the world the code was written against and can
 re-run it to see what changed.
@@ -86,9 +91,13 @@ The capture is written to a new file, never over the previous one: the diff is
 the evidence, and it needs both sides. `build_capture_diff.py` rewrites
 `CAPTURE_DIFF.md` and `capture-diff.json` from the two files.
 
-Thirty-two public GET requests: two existing handles, one handle that cannot
+When this was written, in Phase 3.0 with six catalog entries, the capture was
+thirty-two public GET requests: two existing handles, one handle that cannot
 exist, and the policy page for each of the six platforms (24), plus eight probes
-covering the nine excluded platforms (twitter is the same service as x). Read the
+covering the nine excluded platforms (twitter is the same service as x). The
+committed `phase3-evidence/platform-probes.json` still holds exactly those probes.
+Every later phase has its own capture script and its own evidence file, listed in
+`docs/collectors/README.md`. Read the
 diff against the committed evidence file. A change in a
 status or a shape means the catalog entry needs updating, and the fixtures in
 `tests/test_collectors.py` need to follow.

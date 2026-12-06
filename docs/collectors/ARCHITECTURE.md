@@ -3,6 +3,11 @@
 How a username check is structured, where it sits in the engine, and the one
 rule that keeps it safe: the collector never makes an HTTP request itself.
 
+> Written in Phase 3.0, when the catalog held six entries. The layer has since
+> gained the identifier sources, the absent-shape verdict policy in `detection.py`
+> and startup registration. The module table below is current; the policy itself is
+> in `DETECTION_RELIABILITY.md`.
+
 ## Modules
 
 `app/collectors/` is a self-contained layer. It depends on `app.core.states` and
@@ -12,7 +17,10 @@ the application; the engine depends on it, never the other way round.
 | Module | Responsibility |
 | --- | --- |
 | `models.py` | `Platform` (the full description of a source) and `Detection` (the answer to one check) |
-| `platforms.py` | The catalog: six approved platforms, nine excluded ones with reasons |
+| `platforms.py` | The username catalog: thirteen approved entries, twenty-two excluded ones with reasons |
+| `identifier_platforms.py` | The three identifier sources (email and phone), each disabled by default with the reason beside it |
+| `identifiers.py` | The key-gated collectors for those three, and the patterns an email address and a phone number have to match |
+| `bootstrap.py` | Copies the enabled catalog into the `sources` table at startup, skipping disabled entries and never modifying an existing row |
 | `detection.py` | The whole detection policy: one function from (platform, handle, response) to `Detection` |
 | `base.py` | `UsernameCollector`: handle normalisation, per-platform validation, URL construction, delegation to the interpreter |
 | `registry.py` | `CollectorRegistry`: name → collector, built from the catalog, never from a request |
@@ -123,7 +131,8 @@ refresh, and a source registered in the database does not become collectable
 until a collector exists for its name.
 
 Which platforms a fresh installation actually checks is decided by
-`Platform.enabled_by_default`: five of the six are on, reddit is off with its
-reason recorded, and `scripts/register_platforms.py` skips the disabled one
-unless an operator asks for it explicitly. The registry still serves every
-catalog entry, so disabling is a default rather than a removal.
+`Platform.enabled_by_default`: twelve of the thirteen are on, reddit is off with
+its reason recorded, and both `app/collectors/bootstrap.py` and
+`scripts/register_platforms.py` skip the disabled entry unless an operator asks
+for it explicitly. The registry still serves every catalog entry, so disabling is
+a default rather than a removal.

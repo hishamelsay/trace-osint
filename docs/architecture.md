@@ -4,8 +4,12 @@
 
 ```
 browser / API client
-        |  HTTP + JSON
+        |  HTTP + JSON, and the SSE stream
+app/web            server-rendered pages, templates, one strings dict
 app/api            routers, schemas, validation, dependencies, request middleware
+app/engine         the run: plan, bounded dispatch, the one outbound request path, SSE bus
+app/collectors     the platform catalog, the verdict policy, the identifier sources
+app/results        the canonical export body, the PDF, the diff, the confidence explanation
 app/core           configuration, logging, errors, result states, identifier rules
 app/db             models, session management, repositories
 migrations/        Alembic environment and versioned schema changes
@@ -13,7 +17,13 @@ migrations/        Alembic environment and versioned schema changes
 
 Dependencies point downward only. A router may call a repository; a repository
 never imports a router, and nothing outside `app/core/config.py` reads the
-environment.
+environment. `docs/architecture.png` draws the same stack with the data flow
+between the layers; its source is `docs/architecture.dot`.
+
+This file was written in Phase 1 and extended through Phase 3.1. The later layers
+have their own documents: `docs/engine.md` for the run, `docs/collectors/` for the
+catalog and the verdict policy, and the README for the pages, the audit log and the
+export.
 
 ## Packages
 
@@ -25,12 +35,16 @@ environment.
 | `app/api/validation.py` | Validation that needs the running application's settings |
 | `app/api/deps.py` | Session, repository and settings dependencies |
 | `app/api/middleware.py` | Request id, access log, response header |
+| `app/engine` | The run: `manager`, `plan`, `scheduler`, `worker`, `request_manager`, `events` |
+| `app/collectors` | The catalog, `detection.interpret`, the registry, the runner, the identifier sources |
+| `app/results` | `build_body`/`build_pdf`, the run diff, the RDAP domain panel, the confidence explanation |
+| `app/web` | The pages, their templates, and the one strings dict they render from |
 | `app/core/config.py` | Typed settings from environment and `.env` |
 | `app/core/logging.py` | JSON or text logging, request correlation, redaction |
 | `app/core/errors.py` | Typed exceptions and the single error envelope |
 | `app/core/states.py` | The five result states and their semantics |
 | `app/core/identifiers.py` | Username, email and phone normalisation |
-| `app/db/models.py` | `Investigation`, `Target`, `Source`, `Finding` |
+| `app/db/models.py` | `Investigation`, `Target`, `Source`, `Finding`, `EngineTask`, `FindingObservation`, `FindingChange`, `InvestigationDeletion`, `AuditEntry` |
 | `app/db/session.py` | Async engine, session factory, transactions, ping, `create_schema` for tests only |
 | `app/db/schema_guard.py` | Startup revision check: reads the database, classifies it, refuses or allows |
 | `app/db/schema_head.py` | Generated: the head revision and the known revisions this code ships |
@@ -80,13 +94,25 @@ investigations 1---n targets 1---n findings n---1 sources
 ```
 
 * `investigations` - one run, status machine (`pending` -> `running` ->
-  `completed` / `failed` / `cancelled`), optional label.
+  `completed` / `failed` / `cancelled`), optional label, the operator who asked,
+  and the basis the operator declared.
 * `targets` - a validated identifier, unique per investigation and kind.
 * `sources` - a public site or API, unique by name, switchable.
 * `findings` - one target against one source, unique per pair, carrying the
   state, verification status, confidence, evidence text and collection time.
   `confidence` is bounded to 0..1 by the repository and by a database check
   constraint (`ck_findings_confidence_range`).
+
+The tables added after Phase 1, each in its own migration:
+
+* `engine_tasks` - one row per (target, source) of a run, written before the first
+  request, with its own terminal state.
+* `finding_observations` - the canonical result of one check, so the same handle
+  checked by two investigations is stored once with a change history.
+* `finding_changes` - the earlier values of a finding and the run that wrote them.
+* `investigation_deletions` - the tombstone a deletion leaves behind.
+* `audit_log` - append-only: database triggers refuse every update and delete
+  except the one redaction that writes the fixed tombstone.
 
 ## Schema and migrations
 

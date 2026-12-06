@@ -7,18 +7,27 @@ response shape) rather than assumed.
 
 Status as of the commit that added this file.
 
+> **Where this stands now, 2026-12-06.** The entries below are kept as they were
+> written. Since then the demo gaps landed (history, diff, export, live progress),
+> the server-rendered pages landed, and the export grew a PDF built from the same
+> body. Phase 9 is partly there: the repository deploys on Render from `main` and
+> now ships a Dockerfile and a compose file, while the runbook it asks for is still
+> missing. The schema head quoted below has moved twice and is now
+> `0010_audit_guard_jsonb`.
+
 ## Phase 4 - target-kind routing and operator identity: DONE
 
 A source that cannot answer for a target kind never receives the value, and the run
 records that it did not ask rather than leaving an empty result to be read as a
 finding of absence. Every audit entry names the operator who asked.
 
-## Demo gaps - history, diff, export, live progress: NOT STARTED
+## Demo gaps - history, diff, export, live progress: DONE (2026-12-05)
 
 Four gaps between what the engine stores and what a person can see. The
 specification is `TRACE_demo_gaps_spec-85c90143.md`, held outside the repository.
-All four build from data that already exists and none needs a schema change; the
-schema head is 0008_investigation_operator, so a later one would be 0009.
+All four build from data that already exists and none needs a schema change. The
+head was `0008_investigation_operator` when this was written and is
+`0010_audit_guard_jsonb` now.
 
 - **History** (route fix, ~2h): `finding_changes` already stores the evidence text
   and the URL on both sides; `ObservationChangeOut` leaves them out.
@@ -41,13 +50,18 @@ trace the SSE task-event hook end to end.
 
 Done: both kinds are validated, normalised (email lowercase, phone to E.164) and
 routed; the plan refuses to send a kind a source cannot answer; the API accepts all
-three kinds.
+three kinds. Three identifier sources now exist and answer for those kinds:
+`gravatar` and `haveibeenpwned` for an email address, `twilio_lookup` for a phone
+number. All three ship with `enabled_by_default=False`, and none of them can report
+an absence as `NOT_FOUND`.
 
-Missing: no platform in the catalog declares an email or phone detection shape, so
-no source can currently answer for either kind. The work is evidence first: find
-platforms that answer a lookup by email or phone with a documented absence shape,
-capture the pair the way wave 2 was captured, and only then write the collectors.
-It also needs the same terms decision the username platforms are waiting on.
+Missing: the three are off by default, so a default build still has no source that
+answers for an email or a phone. Gravatar waits for a reviewed run; the other two
+need a key this build does not have, and breach data is deferred by Decision AA.
+The rest of the phase is evidence first: find platforms that answer a lookup by
+email or phone with a documented absence shape, capture the pair the way wave 2 was
+captured, and only then write the collectors. It also needs the same terms decision
+the username platforms are waiting on.
 
 Estimate: 12-18h, and it is blocked on evidence rather than on code.
 
@@ -62,38 +76,34 @@ for a stored finding or is frozen at collection.
 
 Estimate: 6-10h.
 
-## Phase 7 - server-rendered UI: NOT STARTED
+## Phase 7 - server-rendered UI: DONE (2026-12-05)
 
-Scope, decided: FastAPI plus Jinja2 templates, four screens and no more - the
-investigation list, live progress while a run is going, the difference between two
-runs, and an export button. No React, no build step, no second source of truth: the
-templates render what the API already returns.
+Scope, decided and built: FastAPI plus Jinja2 templates, no React, no build step, no
+second source of truth. The pages render what the API already returns: the home page
+and its search card, the investigation list, one investigation as a report, its live
+progress, its audit trail, the difference between two runs, and the standalone
+document.
 
-Sequenced after the diff and the export exist as endpoints, because the UI only
-renders them, and the progress screen is the UI for the live-progress gap.
+## Phase 8 - reporting inside the application: DONE for the export and the PDF
 
-Estimate: 8-10h.
+Done: a PDF for a person and a JSON record, tied by a SHA-256, and the HTML document
+built from the same canonical body. All three carry the sections the phase asked for
+- the targets, what was asked and not asked, the findings with their evidence, and
+the audit trail - because all three are rendered from one body rather than from
+their own queries.
 
-## Phase 8 - reporting inside the application: PARTIAL after the export
+Still open: an Arabic edition, below.
 
-Done once the export exists: a PDF for a person and a JSON record, tied by a
-SHA-256.
+## Phase 9 - packaging, deployment and runbook: PARTIAL
 
-Missing: a templated report with sections (targets, what was asked and not asked,
-findings with their evidence, the audit trail), rather than a dump of one run.
-`reportlab` and `jinja2` are already pinned.
+Done: the repository deploys on Render from `main`, the start command applies the
+migration chain before serving, the configuration is documented in `.env.example`
+and the README, and a Dockerfile with a compose file runs the whole thing with one
+command.
 
-Estimate: 6-8h on top of the export.
-
-## Phase 9 - packaging, deployment and runbook: NOT STARTED
-
-Missing: packaging, a deployment story (one process, one database, the migrations
-run at start), configuration documented as an operator would need it, and a runbook
-for the things that go wrong (a source disabled, a run stuck, the schema head
-mismatched).
-
-Estimate: 6-10h, and it needs decisions that are not mine: where it is hosted, and
-whether authentication is in scope before it is exposed anywhere.
+Missing: the runbook - what an operator does when a source is disabled, a run is
+stuck, or the schema head is mismatched. The hosting question is answered (Render);
+whether authentication is in scope before it is exposed anywhere is not.
 
 ## What nothing depends on, and what blocks
 

@@ -3,8 +3,9 @@
 Phase 2 turns the stored investigation into real work: for every target and
 every approved source, the engine performs one bounded HTTP request, records
 what happened, and reports progress while it runs. It does not decide whether an
-account exists; platform-specific rules arrive with the scanners in a later
-phase.
+account exists: that decision belongs to the collector layer
+(`app/collectors/detection.py`, Phase 3), which the worker calls with the response
+it fetched.
 
 ## Modules
 

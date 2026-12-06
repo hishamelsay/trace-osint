@@ -1,4 +1,8 @@
-# API reference (Phase 1.1)
+# API reference
+
+Started in Phase 1.1 and extended with each phase that added a route; every
+section says which phase it came from. The interactive schema at `/docs` is
+authoritative for payloads.
 
 Base path: `/api`. Interactive documentation: `/docs`, schema: `/openapi.json`.
 
@@ -8,15 +12,16 @@ Base path: `/api`. Interactive documentation: `/docs`, schema: `/openapi.json`.
 {
   "status": "ok",
   "app": "TRACE OSINT",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "environment": "development",
   "uptime_seconds": 12.4,
   "database": {"status": "ok", "dialect": "sqlite"}
 }
 ```
 
-The database field is the result of a real `SELECT 1`. If it fails the endpoint
-returns `503` with `code: "database_unavailable"`.
+The database field is the result of a real `SELECT 1`; if it fails the endpoint
+returns `503` with `code: "database_unavailable"`. `version` is
+`TRACE_APP_VERSION`, defaulting to `1.0.0`.
 
 ## POST /api/investigations
 
@@ -367,3 +372,16 @@ progress route after `done` and on reconnect.
 There is no per-result event yet: the counters are authoritative and the named rows
 come from `GET /api/investigations/{id}/tasks` or `GET /api/scan/{id}`. A WebSocket is
 not provided and is not planned; the frontend should consume SSE.
+
+## Routes added after this reference was last revised
+
+Listed so a reader of this file knows they exist; `/docs` carries their schemas.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| DELETE | `/api/investigations/{id}` | Removes the run, its targets, its findings and its queued task rows in one transaction. An observation shared with another run is kept, and the audit log keeps a tombstone rather than a hole. |
+| GET | `/api/investigations/{id}/export?format=json\|pdf` | The canonical JSON body, or a PDF built from the same body. The SHA-256 of the returned file is in the `X-Export-SHA256` header and in the audit entry; a run that has not finished is refused with `409`. |
+| GET | `/api/investigations/{id}/audit` | The audit entries written for one run, newest first. |
+| GET | `/api/audit?limit=&offset=` | The newest entries across every investigation, with the total count. |
+| GET | `/api/audit/actions` | The closed vocabulary of audit actions, each with a plain-language description. |
+| GET | `/api/sources/catalog` | Every catalog entry, including the ones that ship disabled, with the reason for the state it is in. |

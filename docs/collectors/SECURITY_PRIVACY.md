@@ -1,26 +1,40 @@
-# Security and privacy considerations (Phase 3.0)
+# Security and privacy considerations
 
 What the collector touches, what it refuses to touch, and which controls stop a
 request from becoming something else.
 
+> Started in Phase 3.0 and kept current: the declared-basis section was added in
+> Phase 4, and the credential position below covers the identifier sources added
+> with the email and phone adapters.
+
 ## What is contacted, and how
 
-- **Public endpoints only, unauthenticated.** No account, API key, token, cookie
-  or session is used for any of the six platforms. `Platform.requires_auth` is
-  `False` for every entry, and there is no code path that adds a credential.
+- **Public endpoints only.** The thirteen username entries take no account, API
+  key, token, cookie or session: `Platform.requires_auth` is `False` for every one
+  of them, and no code path adds a credential to their requests. The three
+  identifier sources are the one exception, and it is written down here rather
+  than implied: gravatar needs no credential, `haveibeenpwned` and
+  `twilio_lookup` are key-gated through `Credentials` in
+  `app/collectors/identifiers.py` (HIBP_API_KEY, TWILIO_ACCOUNT_SID,
+  TWILIO_AUTH_TOKEN), and all three ship with `enabled_by_default=False`, so a
+  default build holds no credential and calls none of them.
 - **One request per platform per handle.** No pagination, no crawling, no
   enumeration of nearby handles, no polling loop.
 - **Only the platforms that can answer for the target's kind.** A target is a
   username, an email address or a phone number, and a platform declares the
   kinds it can check. A pair the platform cannot answer for is not planned at
-  all, so the value is never URL-encoded into a request to it. Today every
-  catalog platform declares `username` only: an email address or a phone number
-  produces no task and no request against any of them, because sending it would
-  disclose the value and the only possible answer would be a transport status.
-- **A descriptive User-Agent.** Requests identify themselves as
-  `trace-osint-collector-research/0.1 (public account-existence check)` so an
-  operator on the other side can see what is happening and block it if they
-  want.
+  all, so the value is never URL-encoded into a request to it. The thirteen
+  username entries declare `username` only, so an email address or a phone number
+  produces no task against any of them; the three identifier sources declare
+  `email` or `phone` and ship disabled. On a default build an email or a phone
+  therefore produces no request at all, because sending it to a platform that
+  cannot answer would disclose the value for a transport status.
+- **A descriptive User-Agent.** The application sends `TRACE_USER_AGENT`, which
+  defaults to `TraceOSINT/0.1 (academic research project)`, so an operator on the
+  other side can see what is happening and block it if they want. The capture
+  scripts in `scripts/` send
+  `trace-osint-collector-research/0.1 (public account-existence check)` instead,
+  and the committed evidence records which string asked for each probe.
 - **The platform sees the tool's egress address and that string.** It does not
   see the user, the investigation, or any other target.
 
@@ -85,12 +99,15 @@ A collector never opens a socket of its own: `UsernameCollector.check` takes a
 - No fallback when a platform blocks the request: a `403`, a `429` or a challenge
   page is recorded as a blocked check, and the check stops there.
 - No guessing. A platform whose response cannot distinguish exists from
-  not-exists is excluded rather than approximated (nine are, with the observed
-  reason recorded).
-- No unverified platform runs by default. Five of the six catalog entries were
-  verified end to end against the live endpoints; reddit was not, so it carries
-  `enabled_by_default=False` with the reason and the registration script skips
-  it. Checking it takes a deliberate `--include-disabled`.
+  not-exists is excluded rather than approximated (twenty-two are, with the
+  observed reason recorded).
+- No breach data. `haveibeenpwned` is in the catalog with its reason and is
+  switched off: holding and displaying breach records about people who did not
+  ask to be in them is the question Decision AA leaves unanswered.
+- No unverified platform runs by default. Twelve of the thirteen catalog entries
+  were verified end to end against the live endpoints; reddit was not, so it
+  carries `enabled_by_default=False` with the reason and the registration script
+  skips it. Checking it takes a deliberate `--include-disabled`.
 
 ## Policy position
 

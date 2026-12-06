@@ -8,13 +8,21 @@ recorded as an answer.** A block, a challenge page, a rate limit, a server error
 and a transport failure all mean "no information about the account", and they are
 stored that way.
 
+> **Status.** This document was written in Phase 3.1, when the catalog held six
+> entries. The sections through "Failure classification (Phase 3.1)" describe that
+> phase and its capture, and they are kept as the record of it. The policy in force
+> is the one in the Phase 3.2.1, 3.2.3 and 3.4 sections below and in
+> `app/collectors/detection.py`. The decision table and the confidence model in this
+> file have been corrected to match it, and the catalog now holds thirteen entries,
+> twelve of them enabled.
+
 ## The three fields
 
 | Field | Question it answers | Values |
 | --- | --- | --- |
 | `state` | What did the platform say about this handle? | `FOUND`, `NOT_FOUND`, `UNKNOWN`, `RATE_LIMITED`, `ERROR` |
 | `verification_status` | How well is that supported? | `VERIFIED` (the platform itself answered), `INDICATOR` (a page suggests it), `INCONCLUSIVE` (nothing usable) |
-| `confidence` | How strong is the evidence for existence at that moment? | `0.95` confirmed record, `0.9` clean absence, `0.6`/`0.5` page indicators, `null` otherwise |
+| `confidence` | How strong is the evidence for existence at that moment? | `0.95` confirmed record, `0.9` verified absence, `0.5` a weaker indicator (an absence the platform's own bogus route also answers, or a page-level hit), `0.6` a page-level absence marker, `null` otherwise |
 
 `confidence` is about the evidence for **existence**. It is not the probability
 that the account belongs to a particular person, and no field in the schema
@@ -28,9 +36,9 @@ not calibrated probabilities.**
 | Score | What it encodes |
 | --- | --- |
 | `0.95` | the platform's own API record named this handle |
-| `0.9` | the platform's own clean absence answer: 404, empty array, null record |
+| `0.9` | the platform's own clean absence answer, verified: an empty array, a null record, a platform status code, or a `404` in the absent shape the catalog records and that the platform's own bogus-route answer does not share |
 | `0.6` | a page-level not-found marker (reserved; no catalog platform uses it) |
-| `0.5` | a page that mentions the handle (reserved; no catalog platform uses it) |
+| `0.5` | an absence in the platform's own `404` shape that its bogus-route answer also returns (github), or a page that mentions the handle (reserved; no catalog platform uses it) |
 | `null` | no evidence either way |
 
 What these numbers do not mean:
@@ -58,7 +66,9 @@ pinned by `tests/test_collectors.py`.
 | `403` with `x-ratelimit-remaining: 0` or `retry-after` | `RATE_LIMITED` | `INCONCLUSIVE` | – |
 | `401`, or `403` without rate-limit headers | `ERROR` | `INCONCLUSIVE` | – |
 | `500` and above | `ERROR` | `INCONCLUSIVE` | – |
-| `404` | `NOT_FOUND` | `VERIFIED` | `0.9` |
+| `404` in the platform's declared absent shape, distinct from its bogus-route answer | `NOT_FOUND` | `VERIFIED` | `0.9` |
+| `404` in the declared shape, but the platform's own bogus route answers the same body (github) | `NOT_FOUND` | `INDICATOR` | `0.5` |
+| any other `404`: bare, HTML, a proxy or block page, or the right keys with the wrong wording | `UNKNOWN` | `INCONCLUSIVE` | – (`absent_shape_unverified`) |
 | any other status (3xx, other 2xx) | `UNKNOWN` | `INCONCLUSIVE` | – |
 | `200`, body is not JSON | `UNKNOWN` | `INCONCLUSIVE` | – |
 | `200`, JSON array, empty | `NOT_FOUND` | `VERIFIED` | `0.9` |
@@ -71,11 +81,15 @@ pinned by `tests/test_collectors.py`.
 | `200`, page mentioning the handle | `FOUND` | `INDICATOR` | `0.5` |
 | handle fails the platform's own pattern | `UNKNOWN` | `INCONCLUSIVE` | – (no request is made) |
 
+The three `404` rows are the Phase 3.2.1 rule, set out in full below. The single
+`404 -> NOT_FOUND, verified, 0.9` row this table carried in Phase 3.1 was the
+defect that rule fixed: it read any 404 as a verified absence.
+
 No catalog platform uses the `page` shape. It exists for a future platform whose
 only signal is HTML, and it is capped at `INDICATOR` precisely because a page
 cannot prove existence the way an API record can.
 
-## Measured reliability
+## Measured reliability (Phase 3.1, the six-entry catalog)
 
 Observed on 2026-12-05 (`phase3-evidence/platform-probes.json`), one existing and
 one impossible handle per platform, plain HTTP client, no authentication.
@@ -94,6 +108,11 @@ the two shapes that are easy to get wrong: Hacker News answers `null` as the
 whole body, and Keybase answers a not-found code with the record key missing
 entirely. Both are now covered by fixtures taken from the observed bodies.
 
+The capture above is the Phase 3.1 one and covers the six entries that existed
+then. The seven entries admitted in Phase 3.2 and the wave-2 candidates each have
+their own recorded pair and verdict in `PLATFORM_MATRIX.md`, and the absent shape
+of every entry is measured in `phase3-evidence/phase321/ABSENT_SHAPE_MATRIX.md`.
+
 Reddit's result is the reason the assessment matters: a collector that treated a
 `403` as "not found" would have produced two confident false negatives per check
 against a live platform. It records `ERROR` instead.
@@ -110,7 +129,7 @@ the one asked about.
 | A platform answering `200` for any handle | Excluded from the catalog: telegram, tiktok, discord, facebook, instagram were observed doing exactly this | Low, because those platforms are out |
 | Case differences (`Alice` vs `alice`) | Compared case-insensitively, because platforms treat handles as case-insensitive | Negligible |
 | A handle that was renamed and now belongs to someone else | Cannot be detected from a single check; the platform returns the new owner's record | **Real**, unfixable at this layer |
-| Two different people using the same handle on different platforms | Not a collector question: the output is six existence facts, never a claim that they are one person | **Real**, and the schema has no field that could merge them |
+| Two different people using the same handle on different platforms | Not a collector question: the output is one existence fact per platform checked - thirteen in the current catalog - and never a claim that they are one person | **Real**, and the schema has no field that could merge them |
 
 ## False negatives
 
@@ -128,7 +147,7 @@ definite answer was possible.
 
 ## What the reliability assessment does not claim
 
-- No precision or recall figure is claimed for the six platforms. The capture
+- No precision or recall figure is claimed for the catalog. The capture
   verifies the response shapes and the two end states per platform; it is not a
   statistical evaluation against a ground-truth dataset, and presenting one
   number as if it were would be fabricated precision.
