@@ -84,7 +84,7 @@ def test_a_verified_platform_is_enabled_and_its_restriction_is_counted(monkeypat
 def test_the_counts_line_prints_the_numbers_the_code_computes(tmp_path):
     """The muted line above the headline is counted from the catalog, never typed in."""
     page = open("app/web/templates/home.html", encoding="utf-8").read()
-    line = page.split('class="counts"', 1)[1].split("</p>", 1)[0]
+    line = page.split('class="strip', 1)[1].split("</div>\n  </div>", 1)[0]
     for source in ("catalog.username_catalog", "catalog.categories", "catalog.username_enabled"):
         assert source in line, f"{source} is not what the counts line prints"
 
@@ -101,4 +101,4 @@ def test_the_landing_page_is_sparse_and_the_method_page_holds_the_rest(tmp_path)
         assert kept in method, f"{kept} did not move to the method page"
     # Four how-it-works cards, one field, one counts line: nothing else competes.
     assert home.count("<div><svg") == 4
-    assert home.count('class="counts"') == 1
+    assert home.count('class="strip strip-3"') == 1

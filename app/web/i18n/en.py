@@ -414,4 +414,7 @@ STRINGS = {
     "home_card4_d": 'Append-only log, hashed export.',
     "stats_catalog_line": 'The catalog today: {sites} sites in {categories} categories, {enabled} enabled.',
     "stats_coverage_scope": "The coverage panel below is a different count: the phase-3 exclusion audit of {examined} platforms, dated 2026-12-06. It records how that audit ended for each platform, not today's total.",
+    "stat_working": 'sites that work',
+    "stat_catalog_total": 'in the catalog',
+    "stat_categories": 'categories',
 }

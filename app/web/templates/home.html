@@ -12,8 +12,6 @@
 <section class="hero hero-min" id="hero">
   <div class="hero-bg" aria-hidden="true"></div>
 
-  <p class="counts" id="live-counts">{{ S['home_counts'].format(sites=catalog.username_catalog, categories=catalog.categories, enabled=catalog.username_enabled) }}</p>
-
   <h1 class="min-h1">{{ S['home_h1_short'] }}</h1>
   <p class="min-sub">{{ S['home_sub'] }}</p>
 
@@ -57,6 +55,12 @@
   </form>
 
   <p class="hintline">{{ S['home_after'] }} <a href="/sample">{{ S['home_sample_link'] }}</a> <a href="/investigations">{{ S['home_view_history'] }}</a></p>
+
+  <div class="strip strip-3" role="list">
+    <div role="listitem"><b>{{ catalog.username_enabled }}</b><span>{{ S['stat_working'] }}</span></div>
+    <div role="listitem"><b>{{ catalog.username_catalog }}</b><span>{{ S['stat_catalog_total'] }}</span></div>
+    <div role="listitem"><b>{{ catalog.categories }}</b><span>{{ S['stat_categories'] }}</span></div>
+  </div>
 
   <hr class="rule">
 

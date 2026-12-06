@@ -259,5 +259,5 @@ async def test_the_landing_page_prints_counts_the_code_computes(client: AsyncCli
     username = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
     page = await client.get("/")
 
-    assert f"{len(username)} sites" in page.text
-    assert f"{len({p.category for p in username})} categories" in page.text
+    assert str(len(username)) in page.text
+    assert str(len({p.category for p in username})) in page.text

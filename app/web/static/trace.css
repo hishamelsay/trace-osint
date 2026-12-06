@@ -422,3 +422,7 @@ section.doc + section.doc{margin-top:0}
    options row sits on the card's own padding. */
 .hero-min .scan .err,.hero-min .scan .err:empty{display:none}
 .hero-min .scan .opts-min{margin-bottom:0}
+
+/* The three numbers, horizontal, working count first. */
+.strip-3{grid-template-columns:repeat(3,1fr);max-width:720px;margin:40px auto 0}
+.strip-3 b{font-size:40px}
