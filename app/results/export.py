@@ -423,21 +423,18 @@ def build_pdf(
             )
         if not_checked.get("phone_note"):
             out.append(Paragraph(_escape(strings["doc_nc_phone_note"]), small))
-        out.append(
-            Paragraph(
-                _escape(
-                    strings["doc_not_checked_line"].format(
-                        skipped_phrase=not_checked["skipped_phrase"],
-                        notasked_phrase=not_checked["notasked_phrase"],
-                    )
-                ),
-                small,
-            )
+        skipped_line = (
+            strings["doc_nc_skipped"]
+            + ". "
+            + not_checked["skipped_phrase"]
+            + " "
+            + strings["doc_nc_skipped_note"]
         )
+        out.append(Paragraph(_escape(skipped_line), small))
         if not_checked["skipped_sources"]:
             out.append(
                 Paragraph(
-                    _escape(strings["doc_nc_skipped"]) + ":",
+                    _escape(strings["doc_nc_skipped_names_intro"]),
                     small,
                 )
             )

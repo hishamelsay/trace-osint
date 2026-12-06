@@ -111,7 +111,6 @@ STRINGS = {
     "doc_nc_plan_missing": "سجلّ الخطة غير متاح، فلا يمكن سرد هذه البنود.",
     "doc_nc_unselected": "المنصّات التي طلبها هذا الفحص",
     "doc_nc_selection_missing": "لم يسجّل هذا الفحص المنصّات التي طلبها.",
-    "doc_not_checked_line": "استُبعد من الخطة {skipped} زوجًا و{notasked} معرّفًا. وكل ما استُبعد لم يُرسل، فليس له صفّ في هذا التقرير، وليس «لم يُوجد».",
 
     # ---- the action log
     "action_log": "سجلّ الإجراءات",
@@ -183,10 +182,6 @@ STRINGS = {
         "ولم يفشل أي سؤال."
     ),
     "doc_nc_phone_note": "يُحلَّل الرقم دون اتصال من بيانات مرجعية: لم تُسأل أي منصّة عنه، ولم يكن هناك ما يُسأل.",
-    "doc_not_checked_line": (
-        "ما تُرك خارج الخطة: {skipped_phrase} و{notasked_phrase}. "
-        "كل ما تُرك لم يُرسل قط، فليس له صف هنا، وليس نتيجة «لم يُوجد»."
-    ),
     # --- the action log, composed in this edition from the entry's own numbers
     "audit_investigation.created": "أُنشئ الفحص لمعرّف واحد، مع إقرار أساس المعالجة.",
     "audit_investigation.run_started": (

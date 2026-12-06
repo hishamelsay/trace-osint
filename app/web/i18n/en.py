@@ -260,7 +260,6 @@ STRINGS = {
     "doc_nc_skipped_join": "; ",
     "doc_nc_skipped_names_intro": "Left out for that reason:",
     # one sentence a person would write, for the document's not-checked line
-    "doc_not_checked_line": "Left out of the plan: {skipped_phrase} and {notasked_phrase}. Anything left out was never sent, so it has no row here, and it is not a Not found.",
     "doc_nc_unselected": "Platforms this run requested",
     "doc_nc_selection_missing": "The run did not record which platforms it requested.",
     "doc_nc_plan_missing": "The plan record is not available, so these cannot be listed.",
