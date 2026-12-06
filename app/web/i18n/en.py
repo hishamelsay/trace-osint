@@ -82,7 +82,7 @@ STRINGS = {
     "home_sample_link": "See a complete report",
     "home_sample_hint": "- a finished report on a placeholder handle, with its Not checked section, action log and PDF.",
     "home_lead": "Each platform is asked directly. Answers are Found, Not found or Could not check. Of the {examined} platforms examined, {admitted} are admitted, {qualified} qualified but have no collector yet, {capture_pending} capture pending, and {excluded} are documented as excluded.",
-    "home_census_note": "Those counts are a written census, not a live scan: the exclusion table records what was examined by hand. A username run asks {queried} of the {catalog} platforms in the catalog, {verified} of them are verified, and {email_on} of {email_all} email lookups and {phone_on} of {phone_all} phone lookups are registered.",
+    "home_census_note": "Those counts are a written census, not a live scan: the exclusion table records what was examined by hand. A username run asks {queried} platforms, the self-check has verified {verified} of the {catalog} in the catalog, and {email_on} of {email_all} email lookups and {phone_on} of {phone_all} phone lookups are registered.",
     "home_catalog_health": "The last self-check this service ran over its own registered sources (not the catalog total above): {sentence}",
     "home_input_label": "Username, email or phone number",
     "home_placeholder": 'Username, email address or phone number',
@@ -432,7 +432,7 @@ STRINGS = {
     "lang_switch_to_en": 'English',
     "home_counts": '{sites} sites, {categories} categories, {enabled} enabled',
     "home_card4_d": 'Append-only log, hashed export.',
-    "stats_catalog_line": 'A run asks {queried} of the {sites} sites in the catalog ({categories} categories); {verified} of them are verified by the self-check.',
+    "stats_catalog_line": 'A run asks {queried} sites; the self-check has verified {verified} of the {sites} in the catalog ({categories} categories).',
     "stats_coverage_scope": "The coverage panel below is a different count: the phase-3 exclusion audit of {examined} platforms, dated 2026-12-06. It records how that audit ended for each platform, not today's total.",
     "stat_scans_now": 'asked per scan',
     # The three numbers answer three different questions, and the note says which, so a

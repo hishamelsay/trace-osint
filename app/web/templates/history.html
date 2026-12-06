@@ -28,4 +28,13 @@
 {% else %}
   <p class="empty">{{ S['hist_empty_html']|safe }}</p>
 {% endif %}
+
+{#- The three catalog numbers, the same three in the same order as the landing page and
+    the statistics page, counted by the same function. A reader who moves between the
+    list and the page beside it should not have to reconcile two totals. -#}
+<div class="strip strip-3" role="list" id="history-strip">
+  <div role="listitem"><b>{{ catalog.username_contactable }}</b><span>{{ S['stat_scans_now'] }}</span></div>
+  <div role="listitem"><b>{% if catalog.username_verified is none %}&mdash;{% else %}{{ catalog.username_verified }}{% endif %}</b><span>{{ S['stat_verified'] }}</span></div>
+  <div role="listitem"><b>{{ catalog.username_catalog }}</b><span>{{ S['stat_catalog_total'] }}</span></div>
+</div>
 {% endblock %}

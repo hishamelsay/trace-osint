@@ -454,6 +454,37 @@ def _email_body():
 
 
 @pytest.mark.parametrize("lang", ["en", "ar"])
+def test_a_long_breach_list_still_exports_a_pdf(lang: str) -> None:
+    """The live email export answered 500 when the address had a long breach list.
+
+    Every breach name was a paragraph inside one table cell, so a list of a few hundred
+    names made a cell taller than the page and ReportLab refused the table it could not
+    split: ``LayoutError``, and the reader got a server error instead of their report.
+    Each name is its own row now, so the table paginates at any length.
+    """
+    body = _email_body()
+    items = [{"name": "Breach-%03d" % index, "date": "2013-10-04"} for index in range(215)]
+    body["panels"]["email"]["breaches"] = {
+        "state": "found",
+        "count": 215,
+        "items": items,
+        "source": "XposedOrNot",
+    }
+
+    pdf = build_pdf(body, catalogue(lang), sha256=sha256_hex(canonical_json(body)))
+
+    assert pdf.startswith(b"%PDF")
+    assert len(pdf) > 5000
+    if lang == "en":
+        # The Arabic text layer comes out in glyph order; the English one can be read
+        # back, and every name has to be in it: a report that dropped the tail of its
+        # own list would be printing less than the count beside it.
+        text = _pdf_text(pdf)
+        assert "Breach-000" in text and "Breach-214" in text
+        assert text.count("Breach-") == 215
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
 def test_the_identifier_panels_reach_every_rendering(lang: str) -> None:
     """The page showed the panels and the PDF did not. They now come from the body."""
     strings = catalogue(lang)["strings"]
