@@ -687,3 +687,33 @@ def test_a_recorded_selection_is_printed_as_the_platforms_it_requested() -> None
     assert "github, gitlab" in html
     text = _pdf_text(build_pdf(body, catalogue("en"), sha256=sha256_hex(canonical_json(body))))
     assert "github, gitlab" in text
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_not_checked_section_states_the_skipped_pairs_once(lang: str) -> None:
+    """One fact, one sentence: the skipped pairs are counted once, in the phrase form.
+
+    The merge of the report patch left the old hint line under the new phrase, three
+    lines apart, saying the same number and the same reason again. A document whose
+    argument is that it does not repeat itself cannot carry both.
+    """
+    import html as html_module
+
+    body = _sample()
+    markup = document.build_html(body, sha256="a", lang=lang).decode()
+    strings = catalogue(lang)["strings"]
+    start = markup.find(strings["nc_title"])
+    assert start >= 0
+    section = markup[start : markup.find(strings["action_log"], start)]
+    text = re.sub(r"\s+", " ", html_module.unescape(re.sub(r"<[^>]+>", " ", section)))
+
+    skipped = build_view(
+        body,
+        missing=catalogue(lang)["missing"],
+        strings=strings,
+        lang=catalogue(lang)["lang"],
+    )["not_checked"]["skipped_phrase"]
+    assert skipped in text
+    # The sentence appears once; the removed hint line and its wording are gone.
+    assert text.count(skipped) == 1
+    assert "Left out of the plan:" not in text

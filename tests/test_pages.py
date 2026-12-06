@@ -141,3 +141,57 @@ async def test_an_unknown_investigation_page_is_not_found(client: AsyncClient) -
     response = await client.get("/investigations/" + "0" * 32)
 
     assert response.status_code == 404
+
+
+async def _with_plan(db: Database, skipped_pairs: int) -> str:
+    """A finished run whose plan entry says how many pairs it left out."""
+    investigation_id = await make_run(db, [("github", FindingState.FOUND)])
+    from app.audit import record_run_started
+    from app.db.repositories.audit import AuditRepository
+
+    async with db.transaction() as session:
+        await record_run_started(
+            AuditRepository(session),
+            investigation_id=investigation_id,
+            total_tasks=11,
+            skipped_pairs=skipped_pairs,
+        )
+    return investigation_id
+
+
+def _section(markup: str, heading_id: str = "not-checked") -> str:
+    """One section of a rendered page as a reader meets it: tags gone, spaces collapsed."""
+    import html as html_module
+    import re as re_module
+
+    start = markup.find(heading_id)
+    assert start >= 0, "the section is on the page"
+    body = markup[start : start + 2000]
+    text = re_module.sub(r"<[^>]+>", " ", body)
+    return re_module.sub(r"\s+", " ", html_module.unescape(text)).strip()
+
+
+@pytest.mark.parametrize(
+    ("skipped_pairs", "phrase"),
+    [(1, "1 pair never sent"), (2, "2 pairs never sent"), (3, "3 pairs never sent")],
+)
+async def test_the_not_checked_section_counts_its_skipped_pairs_once(
+    client: AsyncClient, db: Database, skipped_pairs: int, phrase: str
+) -> None:
+    """One sentence, with the noun the count needs, and no second copy of the fact.
+
+    The page used to print the count bare in front of a plural verb ("1 were never
+    sent") while the document printed a different sentence for the same number. Both now
+    print the one counted phrase and the one note, so a reader cannot meet the same fact
+    twice in two wordings, or a number and a verb that disagree.
+    """
+    investigation_id = await _with_plan(db, skipped_pairs)
+
+    response = await client.get(f"/investigations/{investigation_id}")
+
+    assert response.status_code == 200, response.text
+    section = _section(response.text)
+    assert phrase in section
+    assert "were never sent" not in section
+    assert section.count("never sent") == 1
+    assert "Left out of the plan:" not in section

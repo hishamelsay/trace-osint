@@ -181,11 +181,11 @@
   {% elif plan.not_asked %}</p><ul>{% for n in plan.not_asked %}<li><span class="kind">{{ kind(n.kind) }}</span> <span class="mono">{{ n.value }}</span> <span class="hint">{{ S['nc_asked_nowhere_phone'] if n.kind == 'phone' else S['nc_asked_nowhere'] }}</span></li>{% endfor %}</ul>
   {% else %}{{ S['nc_every_asked'] }}</p>{% endif %}
 
-  {% set sp = (plan.skipped_pairs if plan is not none else (progress.skipped_pairs if progress else none)) %}
+  {% set sp = skipped_pairs %}
   <p><b>{{ S['nc_skipped'] }}</b>
   {% if sp is none %}<span class="warn">{{ S['nc_not_recorded'] }}</span>
   {% elif sp == 0 %}{{ S['none'] }}
-  {% else %}{{ S['nc_skipped_note'].format(n=sp) }} <span class="hint">{{ S['nc_skipped_api'] }}</span>{% endif %}</p>
+  {% else %}<span class="mono">{{ skipped_phrase }}</span> {{ S['doc_nc_skipped_note'] }} <span class="hint">{{ S['nc_skipped_api'] }}</span>{% endif %}</p>
 
   <p><b>{{ S['nc_unselected'] }}</b>
   {% if inv.selected_sources is none %}{{ S['nc_all_requested'] }}</p>

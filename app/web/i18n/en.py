@@ -160,7 +160,6 @@ STRINGS = {
     "nc_asked_nowhere_phone": "analysed offline from the number itself, so no platform was asked",
     "doc_nc_phone_note": "The number is analysed offline from reference data: no platform was asked about it, and there was nothing to ask.",
     "nc_skipped": "Pairs left out of the plan.",
-    "nc_skipped_note": "{n} were never sent, because the platform cannot answer for that kind of identifier. They have no row. No row means no question was sent, not Not found.",
     "nc_skipped_api": "The API returns only the count.",
     "nc_not_recorded": "Not recorded.",
     "nc_unselected": "Platforms this run did not request.",

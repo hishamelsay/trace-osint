@@ -47,7 +47,7 @@ from app.results.export import build_body, build_pdf, canonical_json, sha256_hex
 from app.results.panels import panels_for
 from app.results.sample import sample_body
 from app.web import document
-from app.web.i18n import catalogue, en, is_supported
+from app.web.i18n import catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
 
 WEB_DIR = Path(__file__).parent
@@ -263,12 +263,24 @@ async def investigation_page(
     # The same builder the export uses, so the page and the file cannot show different
     # panels for the same run.
     panels = await panels_for(detail["targets"])
+    plan = await _plan_record(audit, investigation_id)
+    progress = await _progress(engine, investigation_id)
+    # One count, read here, so the page cannot print a number its own sentence disagrees
+    # with. The plan's record wins; the engine's progress is the fallback when the plan
+    # entry is gone.
+    skipped_pairs = (
+        plan.get("skipped_pairs") if plan is not None else (progress or {}).get("skipped_pairs")
+    )
     return _render(
         request,
         "investigation.html",
         inv=detail,
-        progress=await _progress(engine, investigation_id),
-        plan=await _plan_record(audit, investigation_id),
+        progress=progress,
+        plan=plan,
+        skipped_pairs=skipped_pairs,
+        # The counted noun is the language's decision, not the template's: "1 pair" and
+        # "3 pairs", so the sentence never reads "1 were never sent".
+        skipped_phrase=counted_phrase(LANG, "pair", int(skipped_pairs or 0)),
         tasks=await _task_rows(request, investigation_id),
         registered_sources=[
             {"name": source.name, "category": source.category, "enabled": source.enabled}
