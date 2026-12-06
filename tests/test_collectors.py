@@ -198,12 +198,14 @@ def test_catalog_is_reviewable_data() -> None:
         assert re.compile(platform.handle_pattern)
         if not platform.enabled_by_default:
             assert platform.disabled_reason, f"{platform.name} needs a reason for being disabled"
-    # The signed-off default set: every verified platform on, and two deliberately off -
-    # reddit because its endpoint is not operational, huggingface because its shapes have
-    # not been captured from the deployed host yet. Adding a third name here is a decision,
-    # not a side effect: this line is the list of platforms a run will not contact.
+    # The signed-off default set: every verified platform on, and one deliberately off -
+    # reddit because its endpoint is not operational. Hugging Face was the second name
+    # here until the deployed host re-asked its fixtures and answered the absent handle
+    # with the same bytes the capture recorded, which is what admitted it. Adding a name
+    # to this list is a decision, not a side effect: it is the list of platforms a run
+    # will not contact.
     disabled = [platform.name for platform in PLATFORMS if not platform.enabled_by_default]
-    assert disabled == ["reddit", "huggingface"]
+    assert disabled == ["reddit"]
     reddit = platform_by_name("reddit")
     assert reddit is not None
     assert "403" in reddit.disabled_reason

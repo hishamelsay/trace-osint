@@ -159,6 +159,13 @@ def test_a_content_type_that_merely_contains_the_media_type_is_not_an_absence(na
 
 
 GATEWAY_BODIES: dict[str, list[dict[str, Any]]] = {
+    "huggingface": [
+        # The route 404 under the same prefix, in the platform's own words, and the
+        # platform's bogus-route answer: both carry an "error" key and neither is the
+        # absent shape, so neither is an absence.
+        {"error": "Sorry, we can't find the page you are looking for."},
+        {"error": "Invalid username or password."},
+    ],
     # A gateway that answers 404 with its own body, in the platform's vocabulary.
     "dockerhub": [
         {"message": "User not found"},

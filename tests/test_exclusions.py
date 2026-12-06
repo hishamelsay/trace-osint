@@ -49,7 +49,16 @@ def test_the_table_is_committed_and_parses() -> None:
     rows = rows_from_table()
 
     assert len(rows) == 88
-    assert {verdict for _platform, verdict in rows} == {"ADMITTED", "QUALIFIED", "PENDING", "EXCLUDED"}
+    assert {verdict for _platform, verdict in rows} <= {
+        "ADMITTED",
+        "QUALIFIED",
+        "PENDING",
+        "EXCLUDED",
+    }
+    # The fourth bucket keeps its row in the Counts section even at zero: a bucket that
+    # vanishes when it is empty is a word someone has to remember, not a state of the
+    # census. It went to zero when the deployed host confirmed the one platform in it.
+    assert "| CAPTURE PENDING" in TABLE.read_text(encoding="utf-8")
 
 
 def test_the_generated_artefact_matches_the_table() -> None:
@@ -99,21 +108,23 @@ async def test_the_home_page_prints_the_table_counts(client: AsyncClient) -> Non
 def test_a_status_flip_moves_the_sentence_through_the_generator(tmp_path) -> None:
     """The chain, not the string: table -> generator -> artefact -> page.
 
-    Flipping Hugging Face from PENDING to ADMITTED in the table must move the page's
-    sentence to 13 admitted / 0 capture pending with no other edit. That is the whole
-    claim of the fourth bucket: it is a state of the census, not a word someone typed.
+    Moving Hugging Face back from ADMITTED to PENDING in the table must move the page's
+    sentence to 12 admitted / 1 capture pending with no other edit. That is the whole
+    claim of the fourth bucket: it is a state of the census, not a word someone typed,
+    and it has to work in both directions - the bucket is empty today because the host
+    confirmed the platform, not because the bucket was removed.
     """
     import subprocess
     import sys
 
     table = TABLE.read_text(encoding="utf-8")
-    flipped = table.replace("| 41 | huggingface | W2 | PENDING |", "| 41 | huggingface | W2 | ADMITTED |")
+    flipped = table.replace("| 41 | huggingface | W2 | ADMITTED |", "| 41 | huggingface | W2 | PENDING |")
     flipped = flipped.replace(
-        "| CAPTURE PENDING (shapes recorded off-host; waiting on a capture from the deployed host) | **1** |",
         "| CAPTURE PENDING (shapes recorded off-host; waiting on a capture from the deployed host) | **0** |",
+        "| CAPTURE PENDING (shapes recorded off-host; waiting on a capture from the deployed host) | **1** |",
     )
-    flipped = flipped.replace("| ADMITTED (registered in the catalog and enabled) | **12** |",
-                              "| ADMITTED (registered in the catalog and enabled) | **13** |")
+    flipped = flipped.replace("| ADMITTED (registered in the catalog and enabled) | **13** |",
+                              "| ADMITTED (registered in the catalog and enabled) | **12** |")
     assert flipped != table
 
     # Regenerate from the flipped table in a scratch copy of the tree.
@@ -130,6 +141,6 @@ def test_a_status_flip_moves_the_sentence_through_the_generator(tmp_path) -> Non
     assert out.returncode == 0, out.stdout + out.stderr
     counts = json.loads(scratch.read_text(encoding="utf-8"))["counts"]
 
-    assert counts["admitted"] == 13
-    assert counts["capture_pending"] == 0
+    assert counts["admitted"] == 12
+    assert counts["capture_pending"] == 1
     assert counts["examined"] == 88

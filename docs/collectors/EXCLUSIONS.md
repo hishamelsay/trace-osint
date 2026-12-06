@@ -10,20 +10,20 @@ file, so the page and the table cannot hold the same fact independently.
 
 Source: repository bundle `trace-osint-0da1460-66682c92.bundle` (HEAD `0da1460`, "Round 10"), cloned read-only into a scratch directory and never modified. Every row below is built by a script from the JSON evidence files named in its last column. The counts are computed from the rows by that script, and an `awk` re-count is given under the table.
 
-**Short answer.** 12 of 88 platforms pass today, 19 if the 7 qualified ones got collectors, and 34 is the most any reading of the evidence allows. The ceiling is low, and the rows below say why.
+**Short answer.** 13 of 88 platforms pass today, 20 if the 7 qualified ones got collectors, and 34 is the most any reading of the evidence allows. The ceiling is low, and the rows below say why.
 
 ## Counts (computed from the rows)
 
 | Measure | Count |
 |---|---|
 | Platforms examined, each once | **88** |
-| ADMITTED (registered in the catalog and enabled) | **12** |
+| ADMITTED (registered in the catalog and enabled) | **13** |
 | QUALIFIED, NOT REGISTERED (passes the recorded rules, no collector exists) | **7** |
-| CAPTURE PENDING (shapes recorded off-host; waiting on a capture from the deployed host) | **1** |
+| CAPTURE PENDING (shapes recorded off-host; waiting on a capture from the deployed host) | **0** |
 | EXCLUDED | **68** |
 | First examined in W0 Phase 3.0 | 14 (admitted 5, qualified 0, excluded 9) |
 | First examined in W1 Phase 3.2 | 20 (admitted 7, qualified 2, excluded 11) |
-| First examined in W2 Phase 3.5 | 43 (admitted 0, qualified 6, excluded 37) |
+| First examined in W2 Phase 3.5 | 43 (admitted 1, qualified 5, excluded 37) |
 | First examined in W3 Phase 3.6 (identifier-keyed) | 11 (admitted 0, qualified 0, excluded 11) |
 
 Excluded rows by primary criterion (each row has one primary criterion, chosen by the fixed order in "How to read the table"; the second column counts rows where the criterion fails at all, primary or not):
@@ -47,7 +47,7 @@ Excluded rows by failure class (primary): A-asserted 3, E-adapter 1, G-gap 6, H-
 ## How to read the table
 
 - **One row per platform.** 88 distinct platforms were probed. Aliases are merged: `chess.com` is `chesscom`, `mastodon.social` is `mastodon`; `twitter` is the same service as `x` and was never probed separately, so it has no row. A platform re-probed in a later wave stays in the wave that first examined it, and the Observation and Evidence cells cite the later probe too. Wave 2 ran 62 probe rows, 19 of which re-probe platforms from W0 or W1, so it adds 43 new platforms.
-- **Status.** ADMITTED means one of the 13 catalog entries that is enabled. Reddit is a 13th catalog entry but disabled and non-operational, so it is EXCLUDED here. QUALIFIED means the Phase 3.6 text lists the platform as admitted, but `PLATFORM_MATRIX.md` says "No collector is added for these 8", so nothing can run against it.
+- **Status.** ADMITTED means one of the 14 catalog entries that is enabled. Reddit is the 14th catalog entry but disabled and non-operational, so it is EXCLUDED here. QUALIFIED means the Phase 3.6 text lists the platform as admitted, but `PLATFORM_MATRIX.md` says "No collector is added for these 8", so nothing can run against it.
 - **Criterion failed.** Criteria 1 to 4 are the four in `PLATFORM_MATRIX.md` ("Public and unauthenticated", "Unambiguous existence signal", "Policy that permits the request", "Existence only"). Criterion 2 is split by what was observed. `handle-keyed` (criterion 4 here) is the Phase 3.6 finding that a platform keyed by an id, workspace or company number cannot answer a username question. The primary criterion is the first failing one in this order: C1, C2a, C4, C2b, C2e, C2d, C3p, C2c, C3h, C0, C9. The "also" list gives the others. The order is my presentation choice, not a ranking in the repo.
 - **Class.** S-access, S-signal, S-model: a property of the platform response or of the tool's input model, measured. P-prohibited: a quoted clause forbids automated access. H-held: the clause does not settle it and the repo holds the platform for a user decision. G-gap: the evidence is incomplete (the existing-handle probe did not resolve), so a re-probe could change the result. E-adapter: the platform gives a signal that the collector does not read yet. A-asserted: the exclusion rests on a sentence in the docs, with one absent-handle probe and no existing-handle pair or clause quote recorded.
 - **Evidence.** Paths are relative to the repository root. `rows[i]`, `results[i]`, `platforms[i]`, `verdicts[i]` and `candidates[i]` are zero-based array indexes. All probes were unauthenticated. No platform was probed from a second network, so nothing here shows how an answer changes with the network.
@@ -96,7 +96,7 @@ Excluded rows by failure class (primary): A-asserted 3, E-adapter 1, G-gap 6, H-
 | 38 | rubygems | W2 | QUALIFIED | none | qualified | Probes: existing 200 application/json `{"id":203724,"handle":"dhh"}`; absent 404 application/json `{"error":"Not Found"}`; bogus route 404 text/html title 'Page not found / RubyGems.org' | phase3-evidence/phase35/candidates.json rows[7]; phase3-evidence/phase35/candidate-verdicts.json verdicts[15]; phase3-evidence/phase36/inputs/terms-findings.json rows[17] |
 | 39 | crates.io | W2 | EXCLUDED | 2 Signal: absence not separable from a wrong route | S-signal | A bogus route under the same prefix answers the same shape as an absent account (route_matches_absent=true). Probes: existing 200 application/json `{"user":{"id":396,"login":"carols10cents","name":"Carol (Nic`; absent 404 application/json `{"errors":[{"detail":"Not Found"}]}`; bogus route 404 application/json `{"errors":[{"detail":"Not Found"}]}` | phase3-evidence/phase35/candidates.json rows[8]; phase3-evidence/phase35/candidate-verdicts.json verdicts[30]; phase3-evidence/phase36/inputs/terms-findings.json rows[4]; phase3-evidence/phase36/inputs/clause-reads.json rows.crates.io |
 | 40 | packagist | W2 | QUALIFIED | none (indicator-only signal) | qualified | Probes: existing 200 text/html title 'Packagist.org'; absent 404 text/html title 'Packagist.org'; bogus route 404 text/html title 'Packagist.org' | phase3-evidence/phase35/candidates.json rows[9]; phase3-evidence/phase35/candidate-verdicts.json verdicts[22]; phase3-evidence/phase36/inputs/terms-findings.json rows[16] |
-| 41 | huggingface | W2 | PENDING | none recorded off-host; the host capture is the gate | pending | Probes off-host 2026-12-06 (phase3-evidence/platform-candidates-2026-12-06T07-14-00Z.json): existing 200 application/json `{"_id":"5dd96eb166059660ed1ee413","user":"julien-c","type":"user"`; absent 404 application/json `{"error":"This user does not exist"}`; bogus route 401 application/json `{"error":"Invalid username or password."}`. Not confirmed from the deployed host yet: the host's self-check re-asks both handles and its verdict is what admits it. An organization handle answers 404 on the user route and 200 on /api/organizations/, so an org is never Not found for a person. | phase3-evidence/platform-candidates-2026-12-06T07-14-00Z.json results[0,1,2]; phase3-evidence/phase35/candidates.json rows[10] |
+| 41 | huggingface | W2 | ADMITTED | none | admitted | Probes off-host 2026-12-06 (phase3-evidence/platform-candidates-2026-12-06T07-14-00Z.json): existing 200 application/json `{"_id":"5dd96eb166059660ed1ee413","user":"julien-c","type":"user"`; absent 404 application/json `{"error":"This user does not exist"}`; bogus route 401 application/json `{"error":"Invalid username or password."}`. The deployed host re-asked both fixtures on 2026-12-06 and answered the absent handle with HTTP 404, application/json, 36 bytes, body digest b6dd23fcee6b008d - the same bytes the capture recorded - so the absent shape is declared from the host's own answer rather than from the capture alone. An organization handle answers 404 on the user route and 200 on /api/organizations/, so an org is never Not found for a person. | phase3-evidence/platform-candidates-2026-12-06T07-14-00Z.json results[0,1,2]; phase3-evidence/phase35/candidates.json rows[10] |
 | 42 | kaggle | W2 | EXCLUDED | 3 Policy: quoted clause prohibits automated access | P-prohibited | Class prohibits_automated_access; quoted live clause. Probes: existing 200 text/html title 'Jeremy Howard / Kaggle'; absent 404 text/html title 'Kaggle: Your Home for Data Science'; bogus route 404 text/html title 'Kaggle: Your Home for Data Science' | phase3-evidence/phase35/candidates.json rows[11]; phase3-evidence/phase35/candidate-verdicts.json verdicts[21]; phase3-evidence/phase36/inputs/terms-findings.json rows[15]; phase3-evidence/phase36/inputs/clause-reads.json rows.kaggle |
 | 43 | leetcode | W2 | EXCLUDED | 1 Public, unauthenticated access | S-access | Pack reading: both 403 Cloudflare 'Just a moment' challenge; not attempted around. Probes: existing 403 text/html title 'Just a moment...'; absent 403 text/html title 'Just a moment...' | phase3-evidence/phase35/candidates.json rows[12]; phase3-evidence/phase35/candidate-verdicts.json verdicts[45] |
 | 44 | codepen | W2 | EXCLUDED | 1 Public, unauthenticated access | S-access | Pack reading: both 403 Cloudflare 'Just a moment' challenge; not attempted around. Probes: existing 403 text/html title 'Just a moment...'; absent 403 text/html title 'Just a moment...' | phase3-evidence/phase35/candidates.json rows[13]; phase3-evidence/phase35/candidate-verdicts.json verdicts[39] |
@@ -153,7 +153,7 @@ Re-count from the table (run in the repository root of this file's directory): `
 
 | Reading | Platforms | Share of 88 | 95% Wilson interval (see caveat) |
 |---|---|---|---|
-| Passes today (ADMITTED, enabled) | 12 | 13.6% | 8% to 22% |
+| Passes today (ADMITTED, enabled) | 13 | 14.8% | 9% to 24% |
 | Passes the recorded rules, if collectors were written (ADMITTED + QUALIFIED) | 20 | 22.7% | 15% to 33% |
 | No structural or prohibited failure recorded (adds 14 undecided rows) | 34 | 38.6% | 29% to 49% |
 
@@ -201,14 +201,14 @@ Pass rate by wave (admitted plus qualified, counting the wave that first examine
 What the evidence supports:
 
 - **Inside the examined set:** between 12 and 34 of 88, most plausibly 20 if the 8 qualified rows get collectors. Of those 8, 3 (sourceforge, packagist, write.as) are indicator-only (HTTP status on an HTML page), so their absence could only be recorded at the weaker level. Six of the 8 carry a `handle_rule` gap in `platform_docs` (no rule published, or only a partial one), and the repo says it will not invent a rule, and all 8 have a `tos_quote` gap, meaning no terms sentence was read for them. The 8 are therefore "no restricting clause found", not "terms confirmed to permit".
-- **The 12 admitted rows also carry caveats.** github absence is capped at indicator 0.5; for the seven W1 platforms the repo says rate limits and policy pages were not re-observed ("unverified for this batch"); the codeberg policy page served a consent interstitial and was not read.
+- **The 13 admitted rows also carry caveats.** github absence is capped at indicator 0.5; for the seven W1 platforms the repo says rate limits and policy pages were not re-observed ("unverified for this batch"); the codeberg policy page served a consent interstitial and was not read.
 - **Outside the examined set: nothing can be computed.** The 88 platforms were chosen by probe agents as likely candidates (a developer pack, a social/gaming pack, an academic and government pack), not sampled. Developer platforms with documented public APIs are over-represented, and every social-network giant tested (x, instagram, facebook, tiktok, linkedin, snapchat, threads, pinterest, discord, twitch) failed. The pass rate in this set cannot be projected onto "the internet" or onto "all username platforms". The evidence also cannot say how many unprobed platforms of the passing kind exist.
 - **Direction of travel.** Yield fell from W1 to W2 and was zero in W3, which fits the better candidates being probed first. It is also consistent with W1 and W2 using different probe agents and stricter rules in W2, so it is a pattern in the data and not a demonstrated law.
 - **Plausible number:** a catalog of roughly 12 working sources today and about 20 once the qualified rows are built, with additions limited to developer-oriented sites that publish an unauthenticated JSON lookup keyed by username and do not forbid automated reads. More social-network coverage is not reachable without credentials or evasion.
 
 ### 5. One sentence for the supervisor
 
-> The number is not a hundred because of the 88 platforms we probed, only 12 gave an unauthenticated, handle-keyed, unambiguous answer that their rules allow us to read (and 8 more could after more work), while 21 hid the answer behind a login or bot wall, 13 are keyed by something other than a username, and the rest give the same page for everyone, forbid automated lookups, or are waiting on evidence we have not yet collected.
+> The number is not a hundred because of the 88 platforms we probed, only 13 gave an unauthenticated, handle-keyed, unambiguous answer that their rules allow us to read (and 7 more could after more work), while 21 hid the answer behind a login or bot wall, 13 are keyed by something other than a username, and the rest give the same page for everyone, forbid automated lookups, or are waiting on evidence we have not yet collected.
 
 ## Where the repository's own write-ups disagree with its evidence
 

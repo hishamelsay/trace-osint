@@ -348,6 +348,13 @@ PLATFORMS: tuple[Platform, ...] = (
             "posts is requested, and no authentication is used."
         ),
         rate_limit_note="429 is reported as rate limited, never as an absence.",
+        # Declared from the deployed host's own 404 on 2026-12-06, not from the capture
+        # alone: the host answered application/json, 36 bytes, body digest
+        # b6dd23fcee6b008d, which is the same body the off-host probe recorded. The shape
+        # was undeclared because the platform was never in the catalog, not because its
+        # absence could not be read, and the host is what makes that true.
+        absent_content_types=("application/json",),
+        absent_body_fields=(("error", r"This user does not exist"),),
         notes=(
             "Observed off-host 2026-12-06: 200 with 'user' naming the account, 404 "
             "{\"error\":\"This user does not exist\"}, and a bogus route 401 "
@@ -355,13 +362,9 @@ PLATFORMS: tuple[Platform, ...] = (
             "is separable from a wrong route. A lowercase handle 307-redirects to its uppercase "
             "form, so the answer is compared case-insensitively. Organizations answer 404 on this "
             "route and 200 on /api/organizations/{value}/overview, so an organization is recorded "
-            "as a different answer and never as Not found for a person."
-        ),
-        enabled_by_default=False,
-        disabled_reason=(
-            "Admitted only after a capture from the deployed host. The shapes here were probed "
-            "from the build network on 2026-12-06; the host's self-check re-asks them before this "
-            "platform is enabled."
+            "as a different answer and never as Not found for a person. The deployed host "
+            "re-asked both fixtures on 2026-12-06 and answered the absent handle with the same "
+            "404 body, byte for byte, which is what admitted this platform."
         ),
     ),
 )

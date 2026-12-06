@@ -52,7 +52,7 @@ digraph trace {
   collectors [label=<
     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#7fa98f" BGCOLOR="#eef7f1">
       <TR><TD ALIGN="LEFT" BGCOLOR="#dcebe2"><B>Collector layer</B>   app/collectors</TD></TR>
-      <TR><TD ALIGN="LEFT">registry: 13 catalog entries, 12 enabled (reddit off)</TD></TR>
+      <TR><TD ALIGN="LEFT">registry: 14 catalog entries, 13 enabled (reddit off)</TD></TR>
       <TR><TD ALIGN="LEFT">verdict policy: the platform's own absent shape,</TD></TR>
       <TR><TD ALIGN="LEFT">or UNKNOWN; indicator at 0.5</TD></TR>
       <TR><TD ALIGN="LEFT">runner: bounded, offline paths</TD></TR>
