@@ -89,3 +89,56 @@ def test_the_census_does_not_move() -> None:
 def test_every_excluded_lookup_carries_a_reason() -> None:
     assert len(EXCLUDED_IDENTIFIER_LOOKUPS) == 4
     assert all(reason.strip() for _, reason in EXCLUDED_IDENTIFIER_LOOKUPS)
+
+
+def test_the_budget_refuses_before_the_limit_and_recovers_after_an_hour() -> None:
+    from app.collectors.email_chain import HourlyBudget
+
+    now = [0.0]
+    budget = HourlyBudget(limit=5, reserve=2, clock=lambda: now[0])
+    assert [budget.try_spend() for _ in range(4)] == [True, True, True, False]
+    assert budget.remaining == 0
+    now[0] = 3601.0
+    assert budget.try_spend() is True
+
+
+def test_default_budget_holds_back_a_reserve_of_the_observed_limit() -> None:
+    from app.collectors.email_chain import HourlyBudget
+
+    budget = HourlyBudget(clock=lambda: 0.0)
+    assert sum(budget.try_spend() for _ in range(200)) == 80
+
+
+def test_a_claim_and_a_platform_confirmation_are_different_rows() -> None:
+    from app.collectors.email_chain import (
+        OWNER_CLAIM, PLATFORM_FOUND, PLATFORM_UNKNOWN, UNCHECKED_CLAIM, build_rows,
+        budget_exhausted_detection,
+    )
+
+    accounts = linked_accounts(
+        _record(
+            ADDRESS,
+            [
+                {"service_type": "github", "url": "https://github.com/octocat"},
+                {"service_type": "gitlab", "url": "https://gitlab.com/octo"},
+                {"service_type": "linkedin", "url": "https://www.linkedin.com/in/x"},
+            ],
+        )
+    )
+    rows = build_rows(accounts, {"github": FindingState.FOUND, "gitlab": FindingState.UNKNOWN})
+    kinds = [(r.kind, r.platform) for r in rows]
+    assert kinds == [
+        (OWNER_CLAIM, "github"), (PLATFORM_FOUND, "github"),
+        (OWNER_CLAIM, "gitlab"), (PLATFORM_UNKNOWN, "gitlab"),
+        (UNCHECKED_CLAIM, None),
+    ]
+    # Only a platform row can say an account exists; the claim row never does.
+    assert "confirms" not in next(r for r in rows if r.kind == OWNER_CLAIM).note
+    assert budget_exhausted_detection(ADDRESS).state is FindingState.UNKNOWN
+
+
+def test_without_a_platform_result_a_mapped_account_stays_a_claim() -> None:
+    from app.collectors.email_chain import OWNER_CLAIM, build_rows
+
+    accounts = linked_accounts(_record(ADDRESS, [{"service_type": "github", "url": "https://github.com/octocat"}]))
+    assert [r.kind for r in build_rows(accounts)] == [OWNER_CLAIM]
