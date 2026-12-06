@@ -14,6 +14,7 @@
   <div class="count">{{ S['home_count'].format(admitted=catalog.admitted, examined=catalog.examined) }}</div>
   <h1>{{ S['home_h1'] }}</h1>
   <p class="lead">{{ S['home_lead'].format(examined=catalog.examined, admitted=catalog.admitted, qualified=catalog.qualified, capture_pending=catalog.capture_pending, excluded=catalog.excluded) }}</p>
+  <p class="hint">{{ S["home_census_note"].format(catalog=catalog.username_catalog, enabled=catalog.username_enabled, email_on=catalog.email_enabled, email_all=catalog.email_total, phone_on=catalog.phone_enabled, phone_all=catalog.phone_total) }}</p>
   {% if catalog_health %}<p class="hint" id="catalog-health">{{ S['home_catalog_health'].format(sentence=catalog_health.sentence) }}</p>{% endif %}
   <p class="hint" id="home-sample"><a href="/sample">{{ S['home_sample_link'] }}</a> {{ S['home_sample_hint'] }}</p>
 
