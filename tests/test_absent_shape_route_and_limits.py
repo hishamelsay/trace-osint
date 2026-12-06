@@ -122,10 +122,14 @@ def test_a_distinct_route_404_keeps_the_verified_absence(name: str) -> None:
 
 
 def nested(depth: int) -> bytes:
-    body: Any = "leaf"
-    for _ in range(depth):
-        body = {"a": body}
-    return json.dumps(body).encode()
+    """A JSON body nested ``depth`` levels deep, built as text.
+
+    Built as text rather than with ``json.dumps`` on a nested dict: the encoder is
+    itself recursive, so at this depth it raises before the body ever reaches the
+    interpreter, and the test would be measuring the fixture builder instead of the
+    guard it is here to prove.
+    """
+    return b'{"a":' * depth + b'"leaf"' + b"}" * depth
 
 
 def test_a_deeply_nested_404_body_is_unknown_and_does_not_raise() -> None:
