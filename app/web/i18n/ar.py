@@ -143,6 +143,7 @@ STRINGS = {
     # ---- the site's own chrome, for the pages that exist in Arabic
     "nav_main": "الرئيسية",
     "nav_home_label": "الصفحة الرئيسية لـ TRACE",
+    "home_census_note": "هذه الأعداد إحصاء مكتوب في جدول الاستبعاد، لا نتيجة فحص حي: الجدول يسجّل ما فُحص يدويًا، وما يستطيع الفحص الوصول إليه اليوم هو {catalog} منصّة يوزرنيم منها {enabled} مفعّلة، و{email_on} من {email_all} لفحص البريد الإلكتروني، و{phone_on} من {phone_all} لفحص الهاتف.",
     "nav_how": "كيف يعمل",
     "nav_method": "الطريقة",
     "nav_ethics": "الأخلاقيات",
