@@ -427,7 +427,7 @@
    "base_url": "https://{value}.blogspot.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://kaikore.blogspot.com/?hl=en-US answered 200 and https://zzq9x4k2m7p1v8t3w6y0.blogspot.com/?hl=en-US (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: kaikore answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -493,7 +493,7 @@
    "base_url": "https://www.buzzfeed.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.buzzfeed.com/janelytvynenko answered 200 and https://www.buzzfeed.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: janelytvynenko answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -603,7 +603,7 @@
    "base_url": "https://{value}.carrd.co",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://liam.carrd.co answered 200 and https://zzq9x4k2m7p1v8t3w6y0.carrd.co (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: liam answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -735,7 +735,7 @@
    "base_url": "https://www.fl.ru",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.fl.ru/users/makediffdev/portfolio/ answered 200 and https://www.fl.ru/users/zzq9x4k2m7p1v8t3w6y0/portfolio/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: makediffdev answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -779,7 +779,7 @@
    "base_url": "https://www.flow.page",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.flow.page/slotrhouse answered 200 and https://www.flow.page/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: slotrhouse answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -911,7 +911,7 @@
    "base_url": "https://giphy.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://giphy.com/channel/teddy_99 answered 200 and https://giphy.com/channel/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: teddy_99 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -977,7 +977,7 @@
    "base_url": "https://gloria.tv",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://gloria.tv/Irapuato answered 200 and https://gloria.tv/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: Irapuato answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1043,7 +1043,7 @@
    "base_url": "https://goodgame.ru",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://goodgame.ru/channel/ejysarmat/ answered 200 and https://goodgame.ru/channel/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ejysarmat answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1571,7 +1571,7 @@
    "base_url": "https://www.houzz.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.houzz.com/user/liam answered 200 and https://www.houzz.com/user/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: liam answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1615,7 +1615,7 @@
    "base_url": "https://ifttt.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://ifttt.com/p/nr9992 answered 200 and https://ifttt.com/p/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: nr9992 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1813,7 +1813,7 @@
    "base_url": "https://app.intigriti.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://app.intigriti.com/api/user/public/profile/vampire01 answered 200 and https://app.intigriti.com/api/user/public/profile/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: vampire01 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1857,7 +1857,7 @@
    "base_url": "https://www.kaggle.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.kaggle.com/charmq answered 200 and https://www.kaggle.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: charmq answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1901,7 +1901,7 @@
    "base_url": "https://www.kongregate.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.kongregate.com/accounts/test answered 200 and https://www.kongregate.com/accounts/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1923,7 +1923,7 @@
    "base_url": "https://kwejk.pl",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://kwejk.pl/uzytkownik/test#/tablica/ answered 200 and https://kwejk.pl/uzytkownik/zzq9x4k2m7p1v8t3w6y0#/tablica/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1945,7 +1945,7 @@
    "base_url": "https://www.lemon8-app.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.lemon8-app.com/dateandtravell?region=us answered 200 and https://www.lemon8-app.com/zzq9x4k2m7p1v8t3w6y0?region=us (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: dateandtravell answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -1967,7 +1967,7 @@
    "base_url": "https://libretooth.gr",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://libretooth.gr/api/v1/accounts/lookup?acct=infolibre answered 200 and https://libretooth.gr/api/v1/accounts/lookup?acct=zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: infolibre answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -2055,7 +2055,7 @@
    "base_url": "https://malpedia.caad.fkie.fraunhofer.de",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://malpedia.caad.fkie.fraunhofer.de/actor/USDoD answered 200 and https://malpedia.caad.fkie.fraunhofer.de/actor/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: USDoD answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -2473,7 +2473,7 @@
    "base_url": "https://{value}.mssg.me",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://drrry.mssg.me/ answered 200 and https://zzq9x4k2m7p1v8t3w6y0.mssg.me/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: drrry answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -2627,7 +2627,7 @@
    "base_url": "https://www.newmeet.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.newmeet.com/en/profile/Harmonie06/ answered 308 and https://www.newmeet.com/en/profile/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: Harmonie06 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -2715,7 +2715,7 @@
    "base_url": "https://{value}.www.nn.ru",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://lena.www.nn.ru answered 200 and https://zzq9x4k2m7p1v8t3w6y0.www.nn.ru (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: lena answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -3089,7 +3089,7 @@
    "base_url": "https://poplme.co",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://poplme.co/rpelite answered 200 and https://poplme.co/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: rpelite answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -3419,7 +3419,7 @@
    "base_url": "https://{value}.myshopify.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://john.myshopify.com answered 200 and https://zzq9x4k2m7p1v8t3w6y0.myshopify.com (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -3529,7 +3529,7 @@
    "base_url": "https://www.snapchat.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.snapchat.com/@djkhaled305 answered 200 and https://www.snapchat.com/@zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: djkhaled305 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -3661,7 +3661,7 @@
    "base_url": "https://www.strava.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.strava.com/athletes/jane answered 200 and https://www.strava.com/athletes/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: jane answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4123,7 +4123,7 @@
    "base_url": "https://{value}.uwu.ai",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://elite.uwu.ai/ answered 200 and https://zzq9x4k2m7p1v8t3w6y0.uwu.ai/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: elite answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4211,7 +4211,7 @@
    "base_url": "https://www.viewbug.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.viewbug.com/member/soulcraft answered 200 and https://www.viewbug.com/member/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: soulcraft answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4387,7 +4387,7 @@
    "base_url": "https://watchmemore.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://watchmemore.com/ladykingaxxx/ answered 200 and https://watchmemore.com/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ladykingaxxx answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4431,7 +4431,7 @@
    "base_url": "https://{value}.weebly.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://dave.weebly.com/ answered 200 and https://zzq9x4k2m7p1v8t3w6y0.weebly.com/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: dave answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4541,7 +4541,7 @@
    "base_url": "https://xhamster.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://xhamster.com/users/john answered 200 and https://xhamster.com/users/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4585,7 +4585,7 @@
    "base_url": "https://www.xvideos.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.xvideos.com/profiles/nympho-nailer/feed/ answered 200 and https://www.xvideos.com/profiles/zzq9x4k2m7p1v8t3w6y0/feed/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: nympho-nailer answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4629,7 +4629,7 @@
    "base_url": "https://www.youtube.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.youtube.com/c/OvylarockTHR/about answered 200 and https://www.youtube.com/c/zzq9x4k2m7p1v8t3w6y0/about (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: OvylarockTHR answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4651,7 +4651,7 @@
    "base_url": "https://www.youtube.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.youtube.com/user/MicahHoffman/about answered 200 and https://www.youtube.com/user/zzq9x4k2m7p1v8t3w6y0/about (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: MicahHoffman answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4673,7 +4673,7 @@
    "base_url": "https://www.youtube.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.youtube.com/@tactical-systems answered 200 and https://www.youtube.com/@zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: tactical-systems answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4761,7 +4761,7 @@
    "base_url": "https://www.chamsko.pl",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.chamsko.pl/profil/test answered 200 and https://www.chamsko.pl/profil/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4783,7 +4783,7 @@
    "base_url": "https://cheezburger.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://cheezburger.com/Editor/BarMorHazut answered 200 and https://cheezburger.com/Editor/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: BarMorHazut answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4849,7 +4849,7 @@
    "base_url": "https://chomikuj.pl",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://chomikuj.pl/test/ answered 200 and https://chomikuj.pl/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4915,7 +4915,7 @@
    "base_url": "https://coda.io",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://coda.io/@huizer/ answered 200 and https://coda.io/@zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: huizer answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -4959,7 +4959,7 @@
    "base_url": "https://coderwall.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://coderwall.com/john/ answered 200 and https://coderwall.com/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5047,7 +5047,7 @@
    "base_url": "https://{value}.crevado.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://john.crevado.com/ answered 200 and https://zzq9x4k2m7p1v8t3w6y0.crevado.com/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5091,7 +5091,7 @@
    "base_url": "https://crowdin.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://crowdin.com/profile/erga answered 200 and https://crowdin.com/profile/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: erga answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5201,7 +5201,7 @@
    "base_url": "https://dating.ru",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://dating.ru/john/ answered 200 and https://dating.ru/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5465,7 +5465,7 @@
    "base_url": "https://give.donationpay.org",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://give.donationpay.org/hopewell-fund/rareimpact/ answered 200 and https://give.donationpay.org/hopewell-fund/zzq9x4k2m7p1v8t3w6y0/ (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: rareimpact answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5641,7 +5641,7 @@
    "base_url": "https://{value}.substack.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://janellehardacre.substack.com answered 200 and https://zzq9x4k2m7p1v8t3w6y0.substack.com (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: janellehardacre answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5707,7 +5707,7 @@
    "base_url": "https://huggingface.co",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://huggingface.co/hack answered 200 and https://huggingface.co/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: hack answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5729,7 +5729,7 @@
    "base_url": "https://replit.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://replit.com/@wuweijie answered 200 and https://replit.com/@zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: wuweijie answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5773,7 +5773,7 @@
    "base_url": "https://www.deviantart.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.deviantart.com/rattybike answered 200 and https://www.deviantart.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: rattybike answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5883,7 +5883,7 @@
    "base_url": "https://www.roblox.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.roblox.com/user.aspx?username=LeetPawn answered 200 and https://www.roblox.com/user.aspx?username=zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: LeetPawn answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5905,7 +5905,7 @@
    "base_url": "https://{value}.itch.io",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://obliviist.itch.io answered 200 and https://zzq9x4k2m7p1v8t3w6y0.itch.io (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: obliviist answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5927,7 +5927,7 @@
    "base_url": "https://{value}.gumroad.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://ellietalksmoney.gumroad.com answered 200 and https://zzq9x4k2m7p1v8t3w6y0.gumroad.com (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ellietalksmoney answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5971,7 +5971,7 @@
    "base_url": "https://www.patreon.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://www.patreon.com/mubix answered 200 and https://www.patreon.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: mubix answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -5993,7 +5993,7 @@
    "base_url": "https://poshmark.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://poshmark.com/closet/alice answered 200 and https://poshmark.com/closet/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: alice answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -6103,7 +6103,7 @@
    "base_url": "https://flipboard.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://flipboard.com/@cosmopolitan answered 200 and https://flipboard.com/@zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: cosmopolitan answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -6147,7 +6147,7 @@
    "base_url": "https://myanimelist.net",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://myanimelist.net/profile/test answered 200 and https://myanimelist.net/profile/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -6191,7 +6191,7 @@
    "base_url": "https://vk.com",
    "detection": "html_status",
    "identifier_field": "",
-   "status_discriminator_capture": "Captured 2026-12-06: https://vk.com/ches_ches answered 200 and https://vk.com/zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, one request each from a single egress address, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ches_ches answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -6258,7 +6258,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://api.anaconda.org/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6267,7 +6269,8 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "login",
-   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: conda-forge answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "Bitbucket",
@@ -6278,7 +6281,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://www.atlassian.com/legal/atlassian-customer-agreement",
    "policy_note": "Classed allow on 2026-12-06. robots.txt permits the path (no rule matches the requested path); fetched terms contain no prohibition on automated access",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6287,7 +6292,8 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "slug",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: atlassian answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "Codeforces",
@@ -6299,8 +6305,7 @@
     "username"
    ],
    "absent_http_statuses": [
-    400,
-    404
+    400
    ],
    "policy_url": "https://codeforces.com/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
@@ -6313,7 +6318,8 @@
     "0"
    ],
    "identifier_field": "handle",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: tourist answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 400, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "Gitee",
@@ -6324,7 +6330,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://gitee.com/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6333,7 +6341,8 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "login",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: wizzer answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "Hex.pm",
@@ -6344,7 +6353,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://hex.pm/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6353,7 +6364,8 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "username",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: ericmj answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "Launchpad",
@@ -6364,7 +6376,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://api.launchpad.net/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6373,7 +6387,8 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "name",
-   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "RubyGems",
@@ -6384,7 +6399,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://guides.rubygems.org/rubygems-org-api/",
    "policy_note": "Classed allow on 2026-12-06. robots.txt permits the path (no rule matches the requested path); fetched terms contain no prohibition on automated access",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6393,7 +6410,8 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "handle",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "Scratch",
@@ -6404,7 +6422,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://api.scratch.mit.edu/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6413,7 +6433,8 @@
    "detection": "json_object",
    "identifier_path": [],
    "identifier_field": "username",
-   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: griffpatch answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "crates.io",
@@ -6424,7 +6445,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    404
+   ],
    "policy_url": "https://crates.io/robots.txt",
    "policy_note": "Classed unknown on 2026-12-06. terms: no terms page for this site could be fetched",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6435,7 +6458,8 @@
     "user"
    ],
    "identifier_field": "login",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: dtolnay answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status."
   },
   {
    "name": "npm",
@@ -6446,7 +6470,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://registry.npmjs.org/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6457,7 +6483,8 @@
     "objects"
    ],
    "identifier_field": "0",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: sindresorhus answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Chess.com",
@@ -6488,7 +6515,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6500,7 +6529,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: bmike answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Ask Ubuntu",
@@ -6511,7 +6541,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6523,7 +6555,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Rinzwind answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Chemistry",
@@ -6534,7 +6567,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6546,7 +6581,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: ron answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "English Language",
@@ -6557,7 +6593,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6569,7 +6607,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Sven Yargs answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Gaming Q&A",
@@ -6580,7 +6619,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6592,7 +6633,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Raven Dreamer answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Mathematics",
@@ -6603,7 +6645,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6615,7 +6659,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Brian M. Scott answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Photography",
@@ -6626,7 +6671,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6638,7 +6685,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Michael C answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Physics",
@@ -6649,7 +6697,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6661,7 +6711,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: John Rennie answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Server Fault",
@@ -6672,7 +6723,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6684,7 +6737,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Michael Hampton answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Stack Overflow",
@@ -6695,7 +6749,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6707,7 +6763,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Jon Skeet answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Super User",
@@ -6718,7 +6775,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6730,7 +6789,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: grawity answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Travel",
@@ -6741,7 +6801,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6753,7 +6815,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: Mark Mayo answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Unix & Linux",
@@ -6764,7 +6827,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://api.stackexchange.com/docs/throttle",
    "policy_note": "Classed unknown on 2026-12-06. robots.txt: robots.txt returned HTTP 400",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6776,7 +6841,8 @@
    ],
    "identifier_field": "display_name",
    "scan_all_records": true,
-   "disabled_reason": "robots.txt answered 400"
+   "disabled_reason": "robots.txt answered 400",
+   "status_discriminator_capture": "Captured 2026-12-06: slm answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "Wikipedia",
@@ -6817,7 +6883,9 @@
    "target_kinds": [
     "username"
    ],
-   "absent_http_statuses": [],
+   "absent_http_statuses": [
+    200
+   ],
    "policy_url": "https://www.duolingo.com/robots.txt",
    "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
    "rate_limit_note": "One request per handle; two requests in total were sent for the capture.",
@@ -6829,7 +6897,8 @@
     "0"
    ],
    "identifier_field": "username",
-   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check",
+   "status_discriminator_capture": "Captured 2026-12-06: duolingo answered 200 and zzqtraceprobe9f3k2 (a handle that cannot exist) answered 200, two requests each from a single egress address, identical both times; the two answers are told apart by body."
   },
   {
    "name": "GitHub",
@@ -6861,7 +6930,7 @@
    "base_url": "https://play.google.com/store",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://play.google.com/store/apps/developer?id=KONAMI answered 200 and https://play.google.com/store/apps/developer?id=noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: KONAMI answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -6883,7 +6952,7 @@
    "base_url": "https://bit.ly",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://bit.ly/john answered 200 and https://bit.ly/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: john answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -6927,7 +6996,7 @@
    "base_url": "https://arxiv.org",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://arxiv.org/a/0000-0002-9322-3515 answered 200 and https://arxiv.org/a/9999-9999-9999-9999 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: 0000-0002-9322-3515 answered 200 and 9999-9999-9999-9999 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -6993,7 +7062,7 @@
    "base_url": "https://wix.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://support.wix.com answered 200 and https://noonewouldeverusethis7.wix.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: support answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7015,7 +7084,7 @@
    "base_url": "https://www.gofundme.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.gofundme.com/f/adamcoussins answered 200 and https://www.gofundme.com/f/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: adamcoussins answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7037,7 +7106,7 @@
    "base_url": "https://giphy.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://giphy.com/channel/theabbie answered 200 and https://giphy.com/channel/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: teddy_99 answered 200 and zzq9x4k2m7p1v8t3w6y0 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7059,7 +7128,7 @@
    "base_url": "https://disqus.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://disqus.com/blue answered 200 and https://disqus.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7081,7 +7150,7 @@
    "base_url": "https://ok.ru",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://ok.ru/ok answered 200 and https://ok.ru/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ok answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7125,7 +7194,7 @@
    "base_url": "https://huggingface.co",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://huggingface.co/blue answered 200 and https://huggingface.co/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7169,7 +7238,7 @@
    "base_url": "https://www.rottentomatoes.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.rottentomatoes.com/critic/ben-allen/movies answered 200 and https://www.rottentomatoes.com/critic/noonewouldeverusethis7/movies (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ben-allen answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7235,7 +7304,7 @@
    "base_url": "https://readthedocs.org",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://flask.readthedocs.io/ answered 200 and https://noonewouldeverusethis7.readthedocs.io/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: flask answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7323,7 +7392,7 @@
    "base_url": "https://windy.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://community.windy.com/user/blue answered 200 and https://community.windy.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7433,7 +7502,7 @@
    "base_url": "https://www.tistory.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://notice.tistory.com/ answered 200 and https://noonewouldeverusethis7.tistory.com/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: notice answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7455,7 +7524,7 @@
    "base_url": "https://www.gamesradar.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.gamesradar.com/uk/author/jordan-gerblick/ answered 200 and https://www.gamesradar.com/uk/author/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: jordan-gerblick answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7499,7 +7568,7 @@
    "base_url": "https://opencollective.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://opencollective.com/sindresorhus answered 200 and https://opencollective.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: sindresorhus answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7521,9 +7590,9 @@
    "base_url": "https://ultimate-guitar.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://ultimate-guitar.com/u/blue answered 200 and https://ultimate-guitar.com/u/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 410, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
-    404
+    410
    ],
    "target_kinds": [
     "username"
@@ -7565,9 +7634,9 @@
    "base_url": "https://www.couchsurfing.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.couchsurfing.com/people/blue answered 200 and https://www.couchsurfing.com/people/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 410, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
-    404
+    410
    ],
    "target_kinds": [
     "username"
@@ -7675,7 +7744,7 @@
    "base_url": "https://www.jouwweb.nl",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://voorbeeld.jouwweb.nl answered 200 and https://noonewouldeverusethis7.jouwweb.nl (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: voorbeeld answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7719,7 +7788,7 @@
    "base_url": "https://kick.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://kick.com/xqc answered 200 and https://kick.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: xqc answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7741,7 +7810,7 @@
    "base_url": "https://www.domestika.org",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.domestika.org/zenzuke answered 200 and https://www.domestika.org/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: zenzuke answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7763,7 +7832,7 @@
    "base_url": "https://robertsspaceindustries.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://robertsspaceindustries.com/citizens/blue answered 200 and https://robertsspaceindustries.com/citizens/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7807,7 +7876,7 @@
    "base_url": "https://www.kwork.ru",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://kwork.ru/user/blue answered 200 and https://kwork.ru/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7873,7 +7942,7 @@
    "base_url": "https://www.memrise.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.memrise.com/user/blue/ answered 200 and https://www.memrise.com/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7895,7 +7964,7 @@
    "base_url": "https://www.webnode.cz",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://radkabalcarova.webnode.cz/ answered 200 and https://noonewouldeverusethis7.webnode.cz/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: radkabalcarova answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -7917,7 +7986,7 @@
    "base_url": "https://www.theodysseyonline.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.theodysseyonline.com/user/@ariellelewis answered 200 and https://www.theodysseyonline.com/user/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ariellelewis answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8093,7 +8162,7 @@
    "base_url": "https://www.webador.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://test.webador.com answered 200 and https://noonewouldeverusethis7.webador.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: test answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8115,7 +8184,7 @@
    "base_url": "https://www.cgtrader.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.cgtrader.com/blue answered 200 and https://www.cgtrader.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8137,7 +8206,7 @@
    "base_url": "https://www.filmweb.pl",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.filmweb.pl/user/adam answered 200 and https://www.filmweb.pl/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: adam answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8181,7 +8250,7 @@
    "base_url": "https://www.nn.ru",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://blue.www.nn.ru/ answered 200 and https://noonewouldeverusethis7.www.nn.ru/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8203,7 +8272,7 @@
    "base_url": "https://theyeshivaworld.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.theyeshivaworld.com/coffeeroom/users/tunaisafish answered 200 and https://www.theyeshivaworld.com/coffeeroom/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: tunaisafish answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8247,7 +8316,7 @@
    "base_url": "https://www.goldderby.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.goldderby.com/members/dakardii/ answered 200 and https://www.goldderby.com/members/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: dakardii answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8269,7 +8338,7 @@
    "base_url": "https://olhardigital.com.br",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://olhardigital.com.br/@adam answered 200 and https://olhardigital.com.br/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: adam answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8335,7 +8404,7 @@
    "base_url": "https://akniga.org",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://akniga.org/profile/blue answered 200 and https://akniga.org/profile/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8401,7 +8470,7 @@
    "base_url": "https://www.nkj.ru",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.nkj.ru/forum/user/admin/ answered 200 and https://www.nkj.ru/forum/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: admin answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8445,7 +8514,7 @@
    "base_url": "https://opengameart.org",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://opengameart.org/users/ski answered 200 and https://opengameart.org/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: ski answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8467,7 +8536,7 @@
    "base_url": "https://www.codewars.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://www.codewars.com/users/example answered 200 and https://www.codewars.com/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: example answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8489,9 +8558,9 @@
    "base_url": "https://www.tiendanube.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://blue.mitiendanube.com/ answered 200 and https://noonewouldeverusethis7.mitiendanube.com/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 410, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
-    404
+    410
    ],
    "target_kinds": [
     "username"
@@ -8511,7 +8580,7 @@
    "base_url": "https://www.dcinside.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://gallog.dcinside.com/anrbrb answered 200 and https://gallog.dcinside.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: anrbrb answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8533,7 +8602,7 @@
    "base_url": "https://promodj.com",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://promodj.com/blue answered 200 and https://promodj.com/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: blue answered 200 and noonewouldeverusethis (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8555,7 +8624,7 @@
    "base_url": "https://linuxfr.org",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://linuxfr.org/users/adam answered 200 and https://linuxfr.org/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: adam answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
@@ -8577,7 +8646,7 @@
    "base_url": "https://spark.ru",
    "detection": "html_status",
    "identifier_field": "username",
-   "status_discriminator_capture": "Measured 2026-12-06: https://spark.ru/startup/green answered 200 and https://spark.ru/startup/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "status_discriminator_capture": "Captured 2026-12-06: green answered 200 and noonewouldeverusethis7 (a handle that cannot exist) answered 404, two requests each from a single egress address, identical both times; the two answers are told apart by status.",
    "absent_http_statuses": [
     404
    ],
