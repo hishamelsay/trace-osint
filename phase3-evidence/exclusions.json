@@ -15,8 +15,8 @@
       "qualified": 2
     },
     "W2": {
-      "admitted": 1,
-      "capture_pending": 0,
+      "admitted": 0,
+      "capture_pending": 1,
       "examined": 43,
       "excluded": 37,
       "qualified": 5
@@ -30,8 +30,8 @@
     }
   },
   "counts": {
-    "admitted": 13,
-    "capture_pending": 0,
+    "admitted": 12,
+    "capture_pending": 1,
     "examined": 88,
     "excluded": 68,
     "qualified": 7
@@ -280,7 +280,7 @@
     {
       "index": "41",
       "platform": "huggingface",
-      "verdict": "ADMITTED",
+      "verdict": "PENDING",
       "wave": "W2"
     },
     {

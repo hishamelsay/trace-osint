@@ -363,8 +363,18 @@ PLATFORMS: tuple[Platform, ...] = (
             "form, so the answer is compared case-insensitively. Organizations answer 404 on this "
             "route and 200 on /api/organizations/{value}/overview, so an organization is recorded "
             "as a different answer and never as Not found for a person. The deployed host "
-            "re-asked both fixtures on 2026-12-06 and answered the absent handle with the same "
-            "404 body, byte for byte, which is what admitted this platform."
+            "re-asked both fixtures on 2026-12-06 and answered the absent handle with HTTP 404, "
+            "application/json, 36 bytes, body digest b6dd23fcee6b008d - the same bytes the "
+            "capture recorded - which is why the absent shape below is declared from the host's "
+            "own answer. That makes the rule sound; the platform is still PENDING until the host "
+            "runs the rule and reports verified."
+        ),
+        enabled_by_default=False,
+        disabled_reason=(
+            "Admitted only after the deployed host has run this rule and reported verified. The "
+            "absent shape is declared from the host's own 404 on 2026-12-06, and the shapes were "
+            "probed from the build network the same day; what is missing is the host's verdict "
+            "under the rule, which its self-check produces on the next run."
         ),
     ),
 )
