@@ -47,7 +47,7 @@
   <main class="wrap">
     {% block content %}{% endblock %}
   </main>
-  <footer class="foot">{{ S['app_name'] }} {{ app_version|default('') }} - {{ S['foot_line'] }} {{ S['foot_conf'] }}</footer>
+  <footer class="foot">{% if dir|default('ltr') == 'rtl' %}{{ S['foot_line'] }} {{ S['foot_conf'] }} <span class="ltr">· {{ S['app_name'] }} {{ app_version|default('') }}</span>{% else %}{{ S['app_name'] }} {{ app_version|default('') }} - {{ S['foot_line'] }} {{ S['foot_conf'] }}{% endif %}</footer>
   {#- The browser scripts read their strings from here. -#}
   <script type="application/json" id="i18n">{{ S['js']|tojson }}</script>
   <script src="{{ static_url|default('/static') }}/app.js" defer></script>

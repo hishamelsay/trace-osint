@@ -228,7 +228,8 @@ td small,.sub{display:block;font-size:12.5px;color:var(--mut)}
 .plats .bar{display:flex;gap:16px;padding:0 16px 8px;font-size:13px}
 .notice{border:1px solid var(--warn);border-radius:var(--r);padding:10px 14px;color:var(--txt);font-size:14px;background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
 .notice b{color:var(--warn)}
-.err{color:var(--bad);font-size:14px;margin:12px 2px 0;min-height:1.4em}
+.err{color:var(--bad);font-size:14px;margin:12px 2px 0}
+.err:empty{display:none;margin:0}
 .after{margin:14px 2px 0;font-size:14px;color:var(--mut)}
 
 section.doc{padding:44px 0 8px;margin-top:28px;border-top:1px solid var(--line)}
@@ -315,7 +316,7 @@ td.act-name{white-space:nowrap;font-size:12px}
   max-width:24ch;margin:0 auto;text-wrap:balance}
 .hero-min .min-sub{font:400 clamp(15px,1.5vw,17px)/1.55 var(--sans);color:var(--mut);
   max-width:56ch;margin:14px auto 0}
-.hero-min .scan{max-width:680px;margin:32px auto 0;padding:18px 18px 12px;text-align:left}
+.hero-min .scan{max-width:680px;margin:32px auto 0;padding:16px 16px 10px;text-align:left}
 [dir="rtl"] .hero-min .scan{text-align:right}
 .opts-min{margin-top:6px;padding-top:4px}
 .opts-min>summary{list-style:none;cursor:pointer;font:500 13px var(--sans);color:var(--mut);
@@ -416,3 +417,8 @@ section.doc + section.doc{margin-top:0}
 .steps-4>div p{margin:0;font-size:13px;line-height:1.5;color:var(--mut)}
 .how h2{font-size:22px;margin:40px 0 18px;text-align:center}
 @media (max-width:760px){.steps-4{grid-template-columns:1fr 1fr}}
+
+/* The landing card ends at its content: no reserved row for an empty alert, and the
+   options row sits on the card's own padding. */
+.hero-min .scan .err,.hero-min .scan .err:empty{display:none}
+.hero-min .scan .opts-min{margin-bottom:0}
