@@ -6830,6 +6830,1766 @@
    ],
    "identifier_field": "username",
    "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "GitHub",
+   "category": "business",
+   "api_template": "https://github.com/{value}",
+   "profile_template": "https://github.com/{value}",
+   "base_url": "https://www.github.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://github.com/blue answered 200 and https://github.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://github.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "GooglePlayStore",
+   "category": "apps",
+   "api_template": "https://play.google.com/store/apps/developer?id={value}",
+   "profile_template": "https://play.google.com/store/apps/developer?id={value}",
+   "base_url": "https://play.google.com/store",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://play.google.com/store/apps/developer?id=KONAMI answered 200 and https://play.google.com/store/apps/developer?id=noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://play.google.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Bit.ly",
+   "category": "apps",
+   "api_template": "https://bit.ly/{value}",
+   "profile_template": "https://bit.ly/{value}",
+   "base_url": "https://bit.ly",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://bit.ly/john answered 200 and https://bit.ly/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://bit.ly/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "linktr.ee",
+   "category": "links",
+   "api_template": "https://linktr.ee/{value}",
+   "profile_template": "https://linktr.ee/{value}",
+   "base_url": "https://linktr.ee",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://linktr.ee/Blisscartoos answered 200 and https://linktr.ee/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://linktr.ee/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt disallows this path (Disallow: /admin$). The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt disallows this path (Disallow: /admin$).",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt disallows this path (Disallow: /admin$)"
+  },
+  {
+   "name": "arXiv",
+   "category": "education",
+   "api_template": "https://arxiv.org/a/{value}",
+   "profile_template": "https://arxiv.org/a/{value}",
+   "base_url": "https://arxiv.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://arxiv.org/a/0000-0002-9322-3515 answered 200 and https://arxiv.org/a/9999-9999-9999-9999 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://arxiv.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Calendly",
+   "category": "business",
+   "api_template": "https://calendly.com/{value}",
+   "profile_template": "https://calendly.com/{value}",
+   "base_url": "https://calendly.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://calendly.com/john answered 200 and https://calendly.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://calendly.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Blogger",
+   "category": "blog",
+   "api_template": "https://{value}.blogspot.com",
+   "profile_template": "https://{value}.blogspot.com",
+   "base_url": "https://www.blogger.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.blogspot.com answered 200 and https://noonewouldeverusethis7.blogspot.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.blogspot.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "Wix",
+   "category": "apps",
+   "api_template": "https://{value}.wix.com",
+   "profile_template": "https://{value}.wix.com",
+   "base_url": "https://wix.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://support.wix.com answered 200 and https://noonewouldeverusethis7.wix.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.wix.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "Gofundme",
+   "category": "finance",
+   "api_template": "https://www.gofundme.com/f/{value}",
+   "profile_template": "https://www.gofundme.com/f/{value}",
+   "base_url": "https://www.gofundme.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.gofundme.com/f/adamcoussins answered 200 and https://www.gofundme.com/f/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.gofundme.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Giphy",
+   "category": "art",
+   "api_template": "https://giphy.com/channel/{value}",
+   "profile_template": "https://giphy.com/channel/{value}",
+   "base_url": "https://giphy.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://giphy.com/channel/theabbie answered 200 and https://giphy.com/channel/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://giphy.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Disqus",
+   "category": "discussion",
+   "api_template": "https://disqus.com/{value}",
+   "profile_template": "https://disqus.com/{value}",
+   "base_url": "https://disqus.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://disqus.com/blue answered 200 and https://disqus.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://disqus.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "OK",
+   "category": "ru",
+   "api_template": "https://ok.ru/{value}",
+   "profile_template": "https://ok.ru/{value}",
+   "base_url": "https://ok.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://ok.ru/ok answered 200 and https://ok.ru/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://ok.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "DigitalOcean",
+   "category": "business",
+   "api_template": "https://www.digitalocean.com/community/users/{value}",
+   "profile_template": "https://www.digitalocean.com/community/users/{value}",
+   "base_url": "https://www.digitalocean.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.digitalocean.com/community/users/red answered 200 and https://www.digitalocean.com/community/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.digitalocean.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "HuggingFace",
+   "category": "coding",
+   "api_template": "https://huggingface.co/{value}",
+   "profile_template": "https://huggingface.co/{value}",
+   "base_url": "https://huggingface.co",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://huggingface.co/blue answered 200 and https://huggingface.co/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://huggingface.co/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Laracast",
+   "category": "coding",
+   "api_template": "https://laracasts.com/@{value}",
+   "profile_template": "https://laracasts.com/@{value}",
+   "base_url": "https://laracasts.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://laracasts.com/@user1 answered 200 and https://laracasts.com/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://laracasts.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Rottentomatoes",
+   "category": "movies",
+   "api_template": "https://www.rottentomatoes.com/critic/{value}/movies",
+   "profile_template": "https://www.rottentomatoes.com/critic/{value}/movies",
+   "base_url": "https://www.rottentomatoes.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.rottentomatoes.com/critic/ben-allen/movies answered 200 and https://www.rottentomatoes.com/critic/noonewouldeverusethis7/movies (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.rottentomatoes.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "DEV Community",
+   "category": "career",
+   "api_template": "https://dev.to/{value}",
+   "profile_template": "https://dev.to/{value}",
+   "base_url": "https://dev.to",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://dev.to/blue answered 200 and https://dev.to/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://dev.to/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "IBM Video",
+   "category": "business",
+   "api_template": "https://video.ibm.com/{value}",
+   "profile_template": "https://video.ibm.com/{value}",
+   "base_url": "https://video.ibm.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://video.ibm.com/nasahdtv answered 200 and https://video.ibm.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://video.ibm.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Read the Docs",
+   "category": "coding",
+   "api_template": "https://{value}.readthedocs.io/",
+   "profile_template": "https://{value}.readthedocs.io/",
+   "base_url": "https://readthedocs.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://flask.readthedocs.io/ answered 200 and https://noonewouldeverusethis7.readthedocs.io/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.readthedocs.io/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "Gitea",
+   "category": "apps",
+   "api_template": "https://gitea.com/{value}",
+   "profile_template": "https://gitea.com/{value}",
+   "base_url": "https://gitea.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://gitea.com/xorm answered 200 and https://gitea.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://gitea.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "codeberg.org",
+   "category": "coding",
+   "api_template": "https://codeberg.org/{value}",
+   "profile_template": "https://codeberg.org/{value}",
+   "base_url": "https://codeberg.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://codeberg.org/pcastela answered 200 and https://codeberg.org/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://codeberg.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Habr",
+   "category": "blog",
+   "api_template": "https://habr.com/ru/users/{value}/",
+   "profile_template": "https://habr.com/ru/users/{value}/",
+   "base_url": "https://habr.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://habr.com/ru/users/blue/ answered 200 and https://habr.com/ru/users/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://habr.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Windy",
+   "category": "maps",
+   "api_template": "https://community.windy.com/user/{value}",
+   "profile_template": "https://community.windy.com/user/{value}",
+   "base_url": "https://windy.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://community.windy.com/user/blue answered 200 and https://community.windy.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://community.windy.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Codecanyon",
+   "category": "apps",
+   "api_template": "https://codecanyon.net/user/{value}",
+   "profile_template": "https://codecanyon.net/user/{value}",
+   "base_url": "https://codecanyon.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://codecanyon.net/user/adam answered 200 and https://codecanyon.net/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://codecanyon.net/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "{username}.tilda.ws",
+   "category": "ru",
+   "api_template": "https://{value}.tilda.ws",
+   "profile_template": "https://{value}.tilda.ws",
+   "base_url": "https://tilda.ws",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://alex.tilda.ws answered 200 and https://noonewouldeverusethis7.tilda.ws (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.tilda.ws/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "HackerNoon",
+   "category": "blog",
+   "api_template": "https://hackernoon.com/u/{value}",
+   "profile_template": "https://hackernoon.com/u/{value}",
+   "base_url": "https://hackernoon.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://hackernoon.com/u/god answered 200 and https://hackernoon.com/u/noonewouldeverusethis71 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://hackernoon.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt disallows this path (a rule matches). The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt disallows this path (a rule matches).",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt disallows this path (a rule matches)"
+  },
+  {
+   "name": "Dreamstime",
+   "category": "art",
+   "api_template": "https://www.dreamstime.com/{value}_info",
+   "profile_template": "https://www.dreamstime.com/{value}_info",
+   "base_url": "https://www.dreamstime.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.dreamstime.com/adam_info answered 200 and https://www.dreamstime.com/noonewouldeverusethis7_info (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.dreamstime.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Tistory",
+   "category": "blog",
+   "api_template": "https://{value}.tistory.com/",
+   "profile_template": "https://{value}.tistory.com/",
+   "base_url": "https://www.tistory.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://notice.tistory.com/ answered 200 and https://noonewouldeverusethis7.tistory.com/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.tistory.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "GamesRadar",
+   "category": "forum",
+   "api_template": "https://www.gamesradar.com/uk/author/{value}/",
+   "profile_template": "https://www.gamesradar.com/uk/author/{value}/",
+   "base_url": "https://www.gamesradar.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.gamesradar.com/uk/author/jordan-gerblick/ answered 200 and https://www.gamesradar.com/uk/author/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.gamesradar.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Donorbox",
+   "category": "finance",
+   "api_template": "https://donorbox.org/{value}",
+   "profile_template": "https://donorbox.org/{value}",
+   "base_url": "https://donorbox.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://donorbox.org/theabbie answered 200 and https://donorbox.org/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://donorbox.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "OpenCollective",
+   "category": "business",
+   "api_template": "https://opencollective.com/{value}",
+   "profile_template": "https://opencollective.com/{value}",
+   "base_url": "https://opencollective.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://opencollective.com/sindresorhus answered 200 and https://opencollective.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://opencollective.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Ultimate-Guitar",
+   "category": "education",
+   "api_template": "https://ultimate-guitar.com/u/{value}",
+   "profile_template": "https://ultimate-guitar.com/u/{value}",
+   "base_url": "https://ultimate-guitar.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://ultimate-guitar.com/u/blue answered 200 and https://ultimate-guitar.com/u/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://ultimate-guitar.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Bible.com",
+   "category": "education",
+   "api_template": "https://www.bible.com/users/{value}",
+   "profile_template": "https://www.bible.com/users/{value}",
+   "base_url": "https://www.bible.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.bible.com/users/john answered 200 and https://www.bible.com/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.bible.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Couchsurfing",
+   "category": "networking",
+   "api_template": "https://www.couchsurfing.com/people/{value}",
+   "profile_template": "https://www.couchsurfing.com/people/{value}",
+   "base_url": "https://www.couchsurfing.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.couchsurfing.com/people/blue answered 200 and https://www.couchsurfing.com/people/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.couchsurfing.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Hackaday",
+   "category": "forum",
+   "api_template": "https://hackaday.io/{value}",
+   "profile_template": "https://hackaday.io/{value}",
+   "base_url": "https://hackaday.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://hackaday.io/adam answered 200 and https://hackaday.io/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://hackaday.io/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Yuque",
+   "category": "cn",
+   "api_template": "https://www.yuque.com/{value}",
+   "profile_template": "https://www.yuque.com/{value}",
+   "base_url": "https://www.yuque.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.yuque.com/yuque answered 200 and https://www.yuque.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.yuque.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Framer",
+   "category": "design",
+   "api_template": "https://www.framer.com/@{value}/",
+   "profile_template": "https://www.framer.com/@{value}/",
+   "base_url": "https://www.framer.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.framer.com/@hunter/ answered 200 and https://www.framer.com/@noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.framer.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "musicbrainz.org",
+   "category": "uncategorised",
+   "api_template": "https://musicbrainz.org/user/{value}",
+   "profile_template": "https://musicbrainz.org/user/{value}",
+   "base_url": "https://musicbrainz.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://musicbrainz.org/user/DarkAdonis answered 200 and https://musicbrainz.org/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://musicbrainz.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt disallows this path (Disallow: /account/). The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt disallows this path (Disallow: /account/).",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt disallows this path (Disallow: /account/)"
+  },
+  {
+   "name": "JouwWeb",
+   "category": "blog",
+   "api_template": "https://{value}.jouwweb.nl",
+   "profile_template": "https://{value}.jouwweb.nl",
+   "base_url": "https://www.jouwweb.nl",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://voorbeeld.jouwweb.nl answered 200 and https://noonewouldeverusethis7.jouwweb.nl (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.jouwweb.nl/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "Velog",
+   "category": "blog",
+   "api_template": "https://velog.io/@{value}/posts",
+   "profile_template": "https://velog.io/@{value}/posts",
+   "base_url": "https://velog.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://velog.io/@qlgks1/posts answered 200 and https://velog.io/@noonewouldeverusethis7/posts (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://velog.io/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Kick",
+   "category": "gaming",
+   "api_template": "https://kick.com/{value}",
+   "profile_template": "https://kick.com/{value}",
+   "base_url": "https://kick.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://kick.com/xqc answered 200 and https://kick.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://kick.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "domestika.org",
+   "category": "art",
+   "api_template": "https://www.domestika.org/{value}",
+   "profile_template": "https://www.domestika.org/{value}",
+   "base_url": "https://www.domestika.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.domestika.org/zenzuke answered 200 and https://www.domestika.org/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.domestika.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Star Citizen",
+   "category": "gaming",
+   "api_template": "https://robertsspaceindustries.com/citizens/{value}",
+   "profile_template": "https://robertsspaceindustries.com/citizens/{value}",
+   "base_url": "https://robertsspaceindustries.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://robertsspaceindustries.com/citizens/blue answered 200 and https://robertsspaceindustries.com/citizens/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://robertsspaceindustries.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Star Citizens Community",
+   "category": "discussion",
+   "api_template": "https://robertsspaceindustries.com/community-hub/user/{value}",
+   "profile_template": "https://robertsspaceindustries.com/community-hub/user/{value}",
+   "base_url": "https://robertsspaceindustries.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://robertsspaceindustries.com/community-hub/user/SentinelTheFirst answered 200 and https://robertsspaceindustries.com/community-hub/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://robertsspaceindustries.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Kwork",
+   "category": "ru",
+   "api_template": "https://kwork.ru/user/{value}",
+   "profile_template": "https://kwork.ru/user/{value}",
+   "base_url": "https://www.kwork.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://kwork.ru/user/blue answered 200 and https://kwork.ru/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://kwork.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Jigsawplanet",
+   "category": "gaming",
+   "api_template": "https://www.jigsawplanet.com/{value}",
+   "profile_template": "https://www.jigsawplanet.com/{value}",
+   "base_url": "https://www.jigsawplanet.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.jigsawplanet.com/adam answered 200 and https://www.jigsawplanet.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.jigsawplanet.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "sr.ht",
+   "category": "coding",
+   "api_template": "https://sr.ht/~{value}",
+   "profile_template": "https://sr.ht/~{value}",
+   "base_url": "https://sr.ht",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://sr.ht/~jak2k answered 200 and https://sr.ht/~noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://sr.ht/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Memrise",
+   "category": "apps",
+   "api_template": "https://www.memrise.com/user/{value}/",
+   "profile_template": "https://www.memrise.com/user/{value}/",
+   "base_url": "https://www.memrise.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.memrise.com/user/blue/ answered 200 and https://www.memrise.com/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.memrise.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "WebNode",
+   "category": "business",
+   "api_template": "https://{value}.webnode.cz/",
+   "profile_template": "https://{value}.webnode.cz/",
+   "base_url": "https://www.webnode.cz",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://radkabalcarova.webnode.cz/ answered 200 and https://noonewouldeverusethis7.webnode.cz/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.webnode.cz/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "TheOdysseyOnline",
+   "category": "blog",
+   "api_template": "https://www.theodysseyonline.com/user/@{value}",
+   "profile_template": "https://www.theodysseyonline.com/user/@{value}",
+   "base_url": "https://www.theodysseyonline.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.theodysseyonline.com/user/@ariellelewis answered 200 and https://www.theodysseyonline.com/user/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.theodysseyonline.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Wowhead",
+   "category": "gaming",
+   "api_template": "https://www.wowhead.com/user={value}",
+   "profile_template": "https://www.wowhead.com/user={value}",
+   "base_url": "https://www.wowhead.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.wowhead.com/user=adam answered 200 and https://www.wowhead.com/user=noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.wowhead.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "NICommunityForum",
+   "category": "discussion",
+   "api_template": "https://community.native-instruments.com/profile/{value}",
+   "profile_template": "https://community.native-instruments.com/profile/{value}",
+   "base_url": "https://community.native-instruments.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://community.native-instruments.com/profile/blue answered 200 and https://community.native-instruments.com/profile/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://community.native-instruments.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Ccm",
+   "category": "fr",
+   "api_template": "https://ccm.net/profile/user/{value}",
+   "profile_template": "https://ccm.net/profile/user/{value}",
+   "base_url": "https://ccm.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://ccm.net/profile/user/adam answered 200 and https://ccm.net/profile/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://ccm.net/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt disallows this path (Disallow: /xhr/). The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt disallows this path (Disallow: /xhr/).",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt disallows this path (Disallow: /xhr/)"
+  },
+  {
+   "name": "Airliners",
+   "category": "auto",
+   "api_template": "https://www.airliners.net/user/{value}/profile/photos",
+   "profile_template": "https://www.airliners.net/user/{value}/profile/photos",
+   "base_url": "https://www.airliners.net",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.airliners.net/user/adam/profile/photos answered 200 and https://www.airliners.net/user/noonewouldeverusethis7/profile/photos (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.airliners.net/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt could not be read (TimeoutError). The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt could not be read (TimeoutError).",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt could not be read (TimeoutError)"
+  },
+  {
+   "name": "write.as",
+   "category": "blog",
+   "api_template": "https://write.as/{value}",
+   "profile_template": "https://write.as/{value}",
+   "base_url": "https://write.as",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://write.as/pylapp answered 200 and https://write.as/noonewouldeverusethis42 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://write.as/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "are.na",
+   "category": "art",
+   "api_template": "https://www.are.na/{value}",
+   "profile_template": "https://www.are.na/{value}",
+   "base_url": "https://www.are.na",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.are.na/nate-cassel answered 200 and https://www.are.na/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.are.na/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "OpenAlex",
+   "category": "education",
+   "api_template": "https://api.openalex.org/authors/orcid:{value}",
+   "profile_template": "https://api.openalex.org/authors/orcid:{value}",
+   "base_url": "https://openalex.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://api.openalex.org/authors/orcid:0000-0003-0145-6846 answered 200 and https://api.openalex.org/authors/orcid:9999-9999-9999-9999 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://api.openalex.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Webador",
+   "category": "blog",
+   "api_template": "https://{value}.webador.com",
+   "profile_template": "https://{value}.webador.com",
+   "base_url": "https://www.webador.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://test.webador.com answered 200 and https://noonewouldeverusethis7.webador.com (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.webador.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "CGTrader",
+   "category": "3d",
+   "api_template": "https://www.cgtrader.com/{value}",
+   "profile_template": "https://www.cgtrader.com/{value}",
+   "base_url": "https://www.cgtrader.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.cgtrader.com/blue answered 200 and https://www.cgtrader.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.cgtrader.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "FilmWeb",
+   "category": "movies",
+   "api_template": "https://www.filmweb.pl/user/{value}",
+   "profile_template": "https://www.filmweb.pl/user/{value}",
+   "base_url": "https://www.filmweb.pl",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.filmweb.pl/user/adam answered 200 and https://www.filmweb.pl/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.filmweb.pl/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Spatial",
+   "category": "crypto",
+   "api_template": "https://www.spatial.io/@{value}",
+   "profile_template": "https://www.spatial.io/@{value}",
+   "base_url": "https://www.spatial.io",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.spatial.io/@rammy answered 200 and https://www.spatial.io/@noonewouldever (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.spatial.io/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 404: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 404: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 404: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "NN.RU",
+   "category": "news",
+   "api_template": "https://{value}.www.nn.ru/",
+   "profile_template": "https://{value}.www.nn.ru/",
+   "base_url": "https://www.nn.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.www.nn.ru/ answered 200 and https://noonewouldeverusethis7.www.nn.ru/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.www.nn.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "theyeshivaworld.com",
+   "category": "uncategorised",
+   "api_template": "https://www.theyeshivaworld.com/coffeeroom/users/{value}",
+   "profile_template": "https://www.theyeshivaworld.com/coffeeroom/users/{value}",
+   "base_url": "https://theyeshivaworld.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.theyeshivaworld.com/coffeeroom/users/tunaisafish answered 200 and https://www.theyeshivaworld.com/coffeeroom/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.theyeshivaworld.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Trinixy",
+   "category": "news",
+   "api_template": "https://trinixy.ru/user/{value}/",
+   "profile_template": "https://trinixy.ru/user/{value}/",
+   "base_url": "https://trinixy.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://trinixy.ru/user/green/ answered 200 and https://trinixy.ru/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://trinixy.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt disallows this path (Disallow: /?). The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt disallows this path (Disallow: /?).",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt disallows this path (Disallow: /?)"
+  },
+  {
+   "name": "Goldderby",
+   "category": "discussion",
+   "api_template": "https://www.goldderby.com/members/{value}/",
+   "profile_template": "https://www.goldderby.com/members/{value}/",
+   "base_url": "https://www.goldderby.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.goldderby.com/members/dakardii/ answered 200 and https://www.goldderby.com/members/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.goldderby.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Olhar Digital",
+   "category": "br",
+   "api_template": "https://olhardigital.com.br/@{value}",
+   "profile_template": "https://olhardigital.com.br/@{value}",
+   "base_url": "https://olhardigital.com.br",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://olhardigital.com.br/@adam answered 200 and https://olhardigital.com.br/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://olhardigital.com.br/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "iRecommend.RU",
+   "category": "review",
+   "api_template": "https://irecommend.ru/users/{value}",
+   "profile_template": "https://irecommend.ru/users/{value}",
+   "base_url": "https://irecommend.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://irecommend.ru/users/blue answered 200 and https://irecommend.ru/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://irecommend.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "gizchina.com",
+   "category": "discussion",
+   "api_template": "https://www.gizchina.com/user/{value}",
+   "profile_template": "https://www.gizchina.com/user/{value}",
+   "base_url": "https://gizchina.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.gizchina.com/user/Noelp answered 200 and https://www.gizchina.com/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.gizchina.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Akniga",
+   "category": "books",
+   "api_template": "https://akniga.org/profile/{value}",
+   "profile_template": "https://akniga.org/profile/{value}",
+   "base_url": "https://akniga.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://akniga.org/profile/blue answered 200 and https://akniga.org/profile/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://akniga.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Cont",
+   "category": "news",
+   "api_template": "https://cont.ws/@{value}",
+   "profile_template": "https://cont.ws/@{value}",
+   "base_url": "https://cont.ws",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://cont.ws/@adam answered 200 and https://cont.ws/@noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://cont.ws/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Advego",
+   "category": "freelance",
+   "api_template": "https://advego.com/profile/{value}/author/",
+   "profile_template": "https://advego.com/profile/{value}/author/",
+   "base_url": "https://advego.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://advego.com/profile/Competitor/author/ answered 200 and https://advego.com/profile/noonewouldeverusethis7/author/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://advego.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Nkj",
+   "category": "ru",
+   "api_template": "https://www.nkj.ru/forum/user/{value}/",
+   "profile_template": "https://www.nkj.ru/forum/user/{value}/",
+   "base_url": "https://www.nkj.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.nkj.ru/forum/user/admin/ answered 200 and https://www.nkj.ru/forum/user/noonewouldeverusethis7/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.nkj.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Overclockers",
+   "category": "ru",
+   "api_template": "https://overclockers.ru/cpubase/user/{value}",
+   "profile_template": "https://overclockers.ru/cpubase/user/{value}",
+   "base_url": "https://overclockers.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://overclockers.ru/cpubase/user/Rasamaha answered 200 and https://overclockers.ru/cpubase/user/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://overclockers.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Open Game Art",
+   "category": "art",
+   "api_template": "https://opengameart.org/users/{value}",
+   "profile_template": "https://opengameart.org/users/{value}",
+   "base_url": "https://opengameart.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://opengameart.org/users/ski answered 200 and https://opengameart.org/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://opengameart.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Codewars",
+   "category": "coding",
+   "api_template": "https://www.codewars.com/users/{value}",
+   "profile_template": "https://www.codewars.com/users/{value}",
+   "base_url": "https://www.codewars.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://www.codewars.com/users/example answered 200 and https://www.codewars.com/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://www.codewars.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Tiendanube",
+   "category": "ar",
+   "api_template": "https://{value}.mitiendanube.com/",
+   "profile_template": "https://{value}.mitiendanube.com/",
+   "base_url": "https://www.tiendanube.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://blue.mitiendanube.com/ answered 200 and https://noonewouldeverusethis7.mitiendanube.com/ (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://zzq9x4k2m7p1v8t3w6y0.mitiendanube.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt answered 410: no rules to follow. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt answered 410: no rules to follow.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt answered 410: no rules to follow); waiting for the self-check"
+  },
+  {
+   "name": "Dcinside",
+   "category": "forum",
+   "api_template": "https://gallog.dcinside.com/{value}",
+   "profile_template": "https://gallog.dcinside.com/{value}",
+   "base_url": "https://www.dcinside.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://gallog.dcinside.com/anrbrb answered 200 and https://gallog.dcinside.com/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://gallog.dcinside.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "PromoDJ",
+   "category": "music",
+   "api_template": "https://promodj.com/{value}",
+   "profile_template": "https://promodj.com/{value}",
+   "base_url": "https://promodj.com",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://promodj.com/blue answered 200 and https://promodj.com/noonewouldeverusethis (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://promodj.com/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Linuxfr",
+   "category": "fr",
+   "api_template": "https://linuxfr.org/users/{value}",
+   "profile_template": "https://linuxfr.org/users/{value}",
+   "base_url": "https://linuxfr.org",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://linuxfr.org/users/adam answered 200 and https://linuxfr.org/users/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://linuxfr.org/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
+  },
+  {
+   "name": "Spark",
+   "category": "business",
+   "api_template": "https://spark.ru/startup/{value}",
+   "profile_template": "https://spark.ru/startup/{value}",
+   "base_url": "https://spark.ru",
+   "detection": "html_status",
+   "identifier_field": "username",
+   "status_discriminator_capture": "Measured 2026-12-06: https://spark.ru/startup/green answered 200 and https://spark.ru/startup/noonewouldeverusethis7 (a handle that cannot exist) answered 404, one request each, no retry.",
+   "absent_http_statuses": [
+    404
+   ],
+   "target_kinds": [
+    "username"
+   ],
+   "policy_url": "https://spark.ru/robots.txt",
+   "policy_note": "robots.txt checked 2026-12-06: robots.txt (200) has no rule against this path. The platform's own terms were not reviewed.",
+   "rate_limit_note": "One request per handle; two requests in total for the measurement.",
+   "notes": "Imported by scripts/import_maigret_batch.py after the two-probe test. robots.txt: robots.txt (200) has no rule against this path.",
+   "enabled_by_default": false,
+   "disabled_reason": "robots.txt permits this path (robots.txt (200) has no rule against this path); waiting for the self-check"
   }
  ]
 }

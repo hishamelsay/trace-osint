@@ -1994,6 +1994,580 @@
    "absent": "zzq9x4k2m7p1v8t3w6y0",
    "confirmed_at": "2026-12-06",
    "source": "two-half measurement 2026-12-06: https://speakerdeck.com/{u}"
+  },
+  {
+   "platform": "github",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://github.com/{username}"
+  },
+  {
+   "platform": "googleplaystore",
+   "exists": "KONAMI",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://play.google.com/store/apps/developer?id={username}"
+  },
+  {
+   "platform": "bit.ly",
+   "exists": "john",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://bit.ly/{username}"
+  },
+  {
+   "platform": "launchpad",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://launchpad.net/~{username}"
+  },
+  {
+   "platform": "linktr.ee",
+   "exists": "Blisscartoos",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://linktr.ee/{username}"
+  },
+  {
+   "platform": "arxiv",
+   "exists": "0000-0002-9322-3515",
+   "absent": "9999-9999-9999-9999",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://arxiv.org/a/{username}"
+  },
+  {
+   "platform": "calendly",
+   "exists": "john",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://calendly.com/{username}"
+  },
+  {
+   "platform": "blogger",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.blogspot.com"
+  },
+  {
+   "platform": "wix",
+   "exists": "support",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.wix.com"
+  },
+  {
+   "platform": "gofundme",
+   "exists": "adamcoussins",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.gofundme.com/f/{username}"
+  },
+  {
+   "platform": "giphy",
+   "exists": "theabbie",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://giphy.com/channel/{username}"
+  },
+  {
+   "platform": "disqus",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://disqus.com/{username}"
+  },
+  {
+   "platform": "ok",
+   "exists": "ok",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://ok.ru/{username}"
+  },
+  {
+   "platform": "digitalocean",
+   "exists": "red",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.digitalocean.com/community/users/{username}"
+  },
+  {
+   "platform": "huggingface",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://huggingface.co/{username}"
+  },
+  {
+   "platform": "laracast",
+   "exists": "user1",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://laracasts.com/@{username}"
+  },
+  {
+   "platform": "rottentomatoes",
+   "exists": "ben-allen",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.rottentomatoes.com/critic/{username}/movies"
+  },
+  {
+   "platform": "dev community",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://dev.to/{username}"
+  },
+  {
+   "platform": "ibm video",
+   "exists": "nasahdtv",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://video.ibm.com/{username}"
+  },
+  {
+   "platform": "read the docs",
+   "exists": "flask",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.readthedocs.io/"
+  },
+  {
+   "platform": "gitee",
+   "exists": "wizzer",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://gitee.com/{username}"
+  },
+  {
+   "platform": "codeberg.org",
+   "exists": "pcastela",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://codeberg.org/{username}"
+  },
+  {
+   "platform": "habr",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://habr.com/ru/users/{username}/"
+  },
+  {
+   "platform": "windy",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://community.windy.com/user/{username}"
+  },
+  {
+   "platform": "codecanyon",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://codecanyon.net/user/{username}"
+  },
+  {
+   "platform": "{username}.tilda.ws",
+   "exists": "alex",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.tilda.ws"
+  },
+  {
+   "platform": "hackernoon",
+   "exists": "god",
+   "absent": "noonewouldeverusethis71",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://hackernoon.com/u/{username}"
+  },
+  {
+   "platform": "dreamstime",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.dreamstime.com/{username}_info"
+  },
+  {
+   "platform": "tistory",
+   "exists": "notice",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.tistory.com/"
+  },
+  {
+   "platform": "gamesradar",
+   "exists": "jordan-gerblick",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.gamesradar.com/uk/author/{username}/"
+  },
+  {
+   "platform": "donorbox",
+   "exists": "theabbie",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://donorbox.org/{username}"
+  },
+  {
+   "platform": "opencollective",
+   "exists": "sindresorhus",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://opencollective.com/{username}"
+  },
+  {
+   "platform": "ultimate-guitar",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://ultimate-guitar.com/u/{username}"
+  },
+  {
+   "platform": "bible.com",
+   "exists": "john",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.bible.com/users/{username}"
+  },
+  {
+   "platform": "couchsurfing",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.couchsurfing.com/people/{username}"
+  },
+  {
+   "platform": "hackaday",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://hackaday.io/{username}"
+  },
+  {
+   "platform": "yuque",
+   "exists": "yuque",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.yuque.com/{username}"
+  },
+  {
+   "platform": "framer",
+   "exists": "hunter",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.framer.com/@{username}/"
+  },
+  {
+   "platform": "musicbrainz.org",
+   "exists": "DarkAdonis",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://musicbrainz.org/user/{username}"
+  },
+  {
+   "platform": "jouwweb",
+   "exists": "voorbeeld",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.jouwweb.nl"
+  },
+  {
+   "platform": "velog",
+   "exists": "qlgks1",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://velog.io/@{username}/posts"
+  },
+  {
+   "platform": "kick",
+   "exists": "xqc",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://kick.com/{username}"
+  },
+  {
+   "platform": "domestika.org",
+   "exists": "zenzuke",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.domestika.org/{username}"
+  },
+  {
+   "platform": "star citizen",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://robertsspaceindustries.com/citizens/{username}"
+  },
+  {
+   "platform": "star citizens community",
+   "exists": "SentinelTheFirst",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://robertsspaceindustries.com/community-hub/user/{username}"
+  },
+  {
+   "platform": "kwork",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://kwork.ru/user/{username}"
+  },
+  {
+   "platform": "jigsawplanet",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.jigsawplanet.com/{username}"
+  },
+  {
+   "platform": "sr.ht",
+   "exists": "jak2k",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://sr.ht/~{username}"
+  },
+  {
+   "platform": "memrise",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.memrise.com/user/{username}/"
+  },
+  {
+   "platform": "rubygems",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://rubygems.org/profiles/{username}"
+  },
+  {
+   "platform": "webnode",
+   "exists": "radkabalcarova",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.webnode.cz/"
+  },
+  {
+   "platform": "theodysseyonline",
+   "exists": "ariellelewis",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.theodysseyonline.com/user/@{username}"
+  },
+  {
+   "platform": "wowhead",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.wowhead.com/user={username}"
+  },
+  {
+   "platform": "nicommunityforum",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://community.native-instruments.com/profile/{username}"
+  },
+  {
+   "platform": "ccm",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://ccm.net/profile/user/{username}"
+  },
+  {
+   "platform": "airliners",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.airliners.net/user/{username}/profile/photos"
+  },
+  {
+   "platform": "write.as",
+   "exists": "pylapp",
+   "absent": "noonewouldeverusethis42",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://write.as/{username}"
+  },
+  {
+   "platform": "are.na",
+   "exists": "nate-cassel",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.are.na/{username}"
+  },
+  {
+   "platform": "openalex",
+   "exists": "0000-0003-0145-6846",
+   "absent": "9999-9999-9999-9999",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://api.openalex.org/authors/orcid:{username}"
+  },
+  {
+   "platform": "webador",
+   "exists": "test",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.webador.com"
+  },
+  {
+   "platform": "cgtrader",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.cgtrader.com/{username}"
+  },
+  {
+   "platform": "filmweb",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.filmweb.pl/user/{username}"
+  },
+  {
+   "platform": "spatial",
+   "exists": "rammy",
+   "absent": "noonewouldever",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.spatial.io/@{username}"
+  },
+  {
+   "platform": "nn.ru",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.www.nn.ru/"
+  },
+  {
+   "platform": "theyeshivaworld.com",
+   "exists": "tunaisafish",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.theyeshivaworld.com/coffeeroom/users/{username}"
+  },
+  {
+   "platform": "trinixy",
+   "exists": "green",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://trinixy.ru/user/{username}/"
+  },
+  {
+   "platform": "goldderby",
+   "exists": "dakardii",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.goldderby.com/members/{username}/"
+  },
+  {
+   "platform": "olhar digital",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://olhardigital.com.br/@{username}"
+  },
+  {
+   "platform": "irecommend.ru",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://irecommend.ru/users/{username}"
+  },
+  {
+   "platform": "gizchina.com",
+   "exists": "Noelp",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.gizchina.com/user/{username}"
+  },
+  {
+   "platform": "akniga",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://akniga.org/profile/{username}"
+  },
+  {
+   "platform": "cont",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://cont.ws/@{username}"
+  },
+  {
+   "platform": "advego",
+   "exists": "Competitor",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://advego.com/profile/{username}/author/"
+  },
+  {
+   "platform": "nkj",
+   "exists": "admin",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.nkj.ru/forum/user/{username}/"
+  },
+  {
+   "platform": "overclockers",
+   "exists": "Rasamaha",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://overclockers.ru/cpubase/user/{username}"
+  },
+  {
+   "platform": "open game art",
+   "exists": "ski",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://opengameart.org/users/{username}"
+  },
+  {
+   "platform": "codewars",
+   "exists": "example",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.codewars.com/users/{username}"
+  },
+  {
+   "platform": "tiendanube",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.mitiendanube.com/"
+  },
+  {
+   "platform": "dcinside",
+   "exists": "anrbrb",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://gallog.dcinside.com/{username}"
+  },
+  {
+   "platform": "promodj",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://promodj.com/{username}"
+  },
+  {
+   "platform": "linuxfr",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://linuxfr.org/users/{username}"
+  },
+  {
+   "platform": "spark",
+   "exists": "green",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://spark.ru/startup/{username}"
   }
  ]
 }
