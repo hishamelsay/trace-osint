@@ -133,6 +133,10 @@
 
   {% if tasks is not none %}
   <h3>{{ S['live_checks_h'] }}</h3>
+  {#- Five columns of checks are wider than a 390px phone. In a scroll container the
+      table scrolls sideways on its own; without one it pushed the whole page to 395px
+      and the reader could scroll the page instead of the table. -#}
+  <div class="doc-table-wrap">
   <table id="tasks">
     <thead><tr><th scope="col">{{ S['col_identifier'] }}</th><th scope="col">{{ S['col_platform'] }}</th><th scope="col">{{ S['col_status'] }}</th><th scope="col">{{ S['col_answer'] }}</th><th scope="col" class="num hide-s">{{ S['col_http'] }}</th></tr></thead>
     <tbody>
@@ -147,6 +151,7 @@
     {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
   <p class="hint">{{ S['live_nodetail'] }}</p>
   {% endif %}
