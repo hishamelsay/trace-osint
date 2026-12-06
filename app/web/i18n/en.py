@@ -85,7 +85,7 @@ STRINGS = {
     "home_census_note": "Those counts are a written census, not a live scan: the exclusion table records what was examined by hand, and what a run can contact today is {catalog} username platforms with {enabled} enabled, {email_on} of {email_all} email lookups and {phone_on} of {phone_all} phone lookups.",
     "home_catalog_health": "Catalog: {sentence}",
     "home_input_label": "Username, email or phone number",
-    "home_placeholder": "username, name@mail.com or +201012345678",
+    "home_placeholder": 'Username, email address or phone number',
     "home_start": "Start scan",
     "home_consent_html": "This is <b>my own</b> account, or the owner <b>agreed</b> to this check.",
     "home_operator_label": "Your name (optional, self-declared, not authenticated)",
@@ -396,7 +396,7 @@ STRINGS = {
     "home_options": 'Options and consent',
     "stat_enabled": 'platforms enabled',
     "stat_catalog": 'in the catalog',
-    "stat_states": 'outcomes per check',
+    "stat_states": 'states recorded',
     "stat_identifiers": 'email and phone sources',
     "home_card1_t": 'One question per platform',
     "home_card1_d": 'No guessing, and no aggregating them into a score.',
@@ -407,4 +407,5 @@ STRINGS = {
     "home_states_h": 'What each answer means',
     "home_numbers_h": 'The numbers',
     "method_lead": 'How a check is planned, asked, graded and recorded. Short version: nothing is inferred from a page looking odd.',
+    "home_examples": 'username · name@mail.com · +201012345678',
 }

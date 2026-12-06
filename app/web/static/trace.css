@@ -314,16 +314,16 @@ td.act-name{white-space:nowrap;font-size:12px}
   max-width:20ch;margin:0 auto;text-wrap:balance}
 .hero-min .min-sub{font:400 clamp(16px,1.7vw,19px)/1.5 var(--sans);color:var(--mut);
   max-width:44ch;margin:16px auto 0}
-.hero-min .scan{max-width:660px;margin:40px auto 0;text-align:left}
+.hero-min .scan{max-width:660px;margin:36px auto 0;padding:20px 20px 16px;text-align:left}
 [dir="rtl"] .hero-min .scan{text-align:right}
-.opts-min{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.opts-min{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 .opts-min>summary{list-style:none;cursor:pointer;font:500 13px var(--sans);color:var(--mut);
   display:inline-flex;align-items:center;gap:6px;padding:4px 0}
 .opts-min>summary::-webkit-details-marker{display:none}
 .opts-min>summary::before{content:"›";display:inline-block;transition:transform .15s ease;color:var(--dim)}
 .opts-min[open]>summary::before{transform:rotate(90deg)}
 .opts-min>summary:hover{color:var(--txt)}
-.opts-min .opts{margin-top:12px}
+.opts-min .opts{margin-top:10px}
 
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;max-width:760px;margin:64px auto 0;
   background:var(--line);border:1px solid var(--line);border-radius:calc(var(--r) + 2px);overflow:hidden}
@@ -340,10 +340,10 @@ td.act-name{white-space:nowrap;font-size:12px}
 .mini h3{margin:0 0 8px;font:600 16.5px/1.3 var(--head);letter-spacing:-.01em}
 .mini p{margin:0;font:400 14.5px/1.55 var(--sans);color:var(--mut)}
 
-.page-head{padding:56px 0 8px}
+.page-head{padding:40px 0 0}
 .page-head h1{font:600 clamp(28px,4vw,40px)/1.15 var(--head);letter-spacing:-.02em;margin:0 0 12px}
 .page-head .lead{font:400 17px/1.6 var(--sans);color:var(--mut);max-width:60ch;margin:0}
-.doc h2{margin-top:44px}
+.doc h2{margin-top:32px}
 
 @media (max-width:760px){
   .hero-min{padding:56px 0 40px}
@@ -358,7 +358,7 @@ td.act-name{white-space:nowrap;font-size:12px}
 html[dir="rtl"] body{line-height:1.6}
 html[dir="ltr"] body{line-height:1.4}
 h1,h2,h3,h4{font-weight:700;letter-spacing:0}
-.doc h2{font-size:28px;line-height:1.25;margin:64px 0 16px}
+.doc h2{font-size:28px;line-height:1.25;margin:40px 0 14px}
 .doc h3{font-size:18px;line-height:1.35;margin:32px 0 10px}
 p,li,dd,td{font-size:15px}
 .lead{font-size:18px;line-height:1.6;color:var(--mut)}
@@ -389,3 +389,8 @@ section.doc + section.doc{margin-top:0}
 .item.cnc[data-state="error"] .tag{color:var(--state-cnc)}
 .item.cnc[data-state="unknown"] .tag{color:var(--state-not-found)}
 .item.cancelled .tag,.item[data-state="cancelled"] .tag{color:var(--state-neutral)}
+
+/* An empty alert is not a row: it must not leave a gap under the field. */
+.err:empty{display:none;margin:0;padding:0}
+.hero-min .scan .field{margin:0}
+.examples{font:400 12.5px var(--mono);color:var(--dim);margin:8px 0 0}

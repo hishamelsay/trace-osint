@@ -259,7 +259,7 @@ STRINGS = {
     "home_start": 'ابدأ الفحص',
     "home_after": 'اضغط Enter عشان تبدأ. مفيش أي حاجة بتتبعت قبل ما تبدأ.',
     "home_input_label": 'اسم مستخدم، بريد إلكتروني أو رقم هاتف',
-    "home_placeholder": "\u200eusername\u200e أو \u200ename@mail.com\u200e أو \u200e+201012345678\u200e",
+    "home_placeholder": 'اسم مستخدم أو بريد إلكتروني أو رقم هاتف',
     "home_consent_html": 'ده <b>حسابي أنا</b>، أو صاحبه <b>وافق</b> على الفحص.',
     "home_operator_label": 'اسمك (اختياري، بتكتبه بنفسك، مش موثّق)',
     "home_kind_note_html": '<b>خد بالك:</b> مفيش منصّة مقبولة تقدر تفحص النوع ده من المعرّفات، فمش هينفع يتفحص.',
@@ -349,7 +349,7 @@ STRINGS = {
     "home_options": 'الخيارات والموافقة',
     "stat_enabled": 'منصّة مفعّلة',
     "stat_catalog": 'في الكتالوج',
-    "stat_states": 'حالات للنتيجة',
+    "stat_states": 'حالة مسجّلة في المحرّك',
     "stat_identifiers": 'مصادر إيميل ورقم',
     "home_card1_t": 'سؤال واحد لكل منصّة',
     "home_card1_d": 'مفيش تخمين، ومفيش تجميع في درجة واحدة.',
@@ -360,6 +360,7 @@ STRINGS = {
     "home_states_h": 'معنى كل إجابة',
     "home_numbers_h": 'الأرقام',
     "method_lead": 'إزاي الفحص بيتخطّط وبيتسأل وبيتحكم وبيتسجّل. باختصار: مفيش استنتاج من شكل صفحة غريب.',
+    "home_examples": '\u200eusername\u200e · \u200ename@mail.com\u200e · \u200e+201012345678\u200e',
 }
 
 #: The "what this does not cover" lists, keyed as in :data:`app.results.explain.MISSING`.

@@ -43,12 +43,11 @@ from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload, verdict_map
 from app.collectors.selfcheck_service import refresh_if_uncovered, resolve_stored_report
-from app.core.states import TargetKind
+from app.core.states import FindingState, TargetKind
 from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, build_pdf, canonical_json, sha256_hex
 from app.results.panels import panels_for
 from app.results import statistics
-from app.results.report_view import OUTCOME_KEYS
 from app.results.sample import sample_body
 from app.web import charts as charts_module
 from app.web import document
@@ -178,7 +177,10 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
         # The strip on the home page prints four numbers. Two of them are the catalog's
         # own counts; these two are the shape of a result (three outcomes, from the code
         # that folds the five stored states) and the identifier sources a run can ask.
-        "states": len(OUTCOME_KEYS),
+        # The engine records five states; the report folds them into three outcomes. The
+        # page prints the engine's number and labels it as such, so nothing on screen
+        # contradicts the report.
+        "states": len(FindingState),
         "identifier_total": len(IDENTIFIER_PLATFORMS),
         "phone_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "phone" in platform.target_kinds),
         "phone_enabled": sum(
