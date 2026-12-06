@@ -26,6 +26,21 @@ from app.core.identifiers import describe_number
 #: libphonenumber's number types by their numeric value, in the words the screens use.
 #: The library hands back an enum whose str() is the number, so the value is read, not
 #: formatted: mapping the string would call every number "unknown".
+LINE_TYPE_KEYS = {
+    0: "fixed_line",
+    1: "mobile",
+    2: "fixed_or_mobile",
+    3: "toll_free",
+    4: "premium",
+    5: "shared_cost",
+    6: "voip",
+    7: "personal",
+    8: "pager",
+    9: "uan",
+    10: "voicemail",
+    99: "unknown",
+}
+
 LINE_TYPES = {
     0: "fixed line",
     1: "mobile",
@@ -63,6 +78,9 @@ def phone_panel(e164: str, default_region: str = "EG") -> dict[str, Any]:
         "country": facts["region"],
         "region": facts["area_description"],
         "line_type": LINE_TYPES.get(kind, "unknown"),
+        # The same fact as a catalogue key, so an Arabic page says «موبايل» where the
+        # English edition says «mobile»: the word is a label, not a stored value.
+        "line_type_key": LINE_TYPE_KEYS.get(kind, "unknown"),
         "carrier": facts["carrier"] or None,
         # The time zone is a property of the number's allocation range, not of where the
         # person holding it is: it is printed with that reading, not as a location.
