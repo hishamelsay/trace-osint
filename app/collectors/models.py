@@ -27,7 +27,10 @@ SUPPORTED_DETECTIONS: tuple[str, ...] = (
     "json_array",
     "json_null_field",
     "json_absent_marker",
+    "json_status_word",
     "html_status",
+    "html_marker",
+    "html_present_only",
 )
 
 #: Default handle shape: letters, digits, dot, dash and underscore, 1-39 chars.
@@ -118,6 +121,75 @@ class Platform:
                     "body, media-type or platform-code absence shape; the status-only shape "
                     "reads the status and nothing else"
                 )
+        if self.detection == "json_status_word":
+            # A status word is read instead of a record, so there is no record to
+            # name the handle and no identifier field to check.
+            if not self.status_path:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'json_status_word' without a "
+                    "status_path; the word is the whole answer, so the path to it has to be "
+                    "declared"
+                )
+            if not self.absent_status_values or not self.present_status_values:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'json_status_word' without both "
+                    "word sets; a word in neither set is unknown, so an empty side means the "
+                    "platform can never answer that way"
+                )
+            words = tuple(self.absent_status_values) + tuple(self.present_status_values)
+            if not all(isinstance(word, str) for word in words):
+                raise ValueError(
+                    f"platform {self.name!r} declares numeric status values on 'json_status_word'; "
+                    "this shape reads a word, and a numeric code belongs to 'json_object'"
+                )
+            if self.identifier_field or self.absent_marker_path:
+                raise ValueError(
+                    f"platform {self.name!r} declares an identifier field or an absent marker on "
+                    "'json_status_word'; this shape reads the status word and never a record"
+                )
+            if not self.status_discriminator_capture:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'json_status_word' without a "
+                    "status_discriminator_capture; the words mean what a capture shows them to "
+                    "mean"
+                )
+        if self.detection == "html_marker":
+            if not self.present_marker:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_marker' without a "
+                    "present_marker; the marker is the whole signal"
+                )
+            if not self.status_discriminator_capture:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_marker' without a "
+                    "status_discriminator_capture; the marker means what a capture shows it to "
+                    "mean"
+                )
+            if self.absent_http_statuses or self.absent_content_types or self.absent_body_fields:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_marker' together with an "
+                    "absence by status or body shape; this shape reads one marker, and a status "
+                    "is not its signal"
+                )
+        if self.detection == "html_present_only":
+            if not self.status_discriminator_capture:
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_present_only' without a "
+                    "status_discriminator_capture; the shape confirms from a status, so the "
+                    "capture showing that status is required"
+                )
+            if (
+                self.absent_http_statuses
+                or self.absent_content_types
+                or self.absent_body_fields
+                or self.absent_status_values
+                or self.absent_marker_path
+            ):
+                raise ValueError(
+                    f"platform {self.name!r} declares detection 'html_present_only' together with "
+                    "an absence signal; this shape can only ever confirm, so an absence declared "
+                    "beside it would be a claim it cannot support"
+                )
         if self.detection == "json_absent_marker":
             # The marker is the whole absence signal, and the record's own name is
             # the whole presence signal, so a declaration without either is a shape
@@ -171,6 +243,7 @@ class Platform:
             "identifier_path": list(self.identifier_path),
             "record_wrapper": list(self.record_wrapper),
             "absent_marker_path": list(self.absent_marker_path),
+            "present_marker": self.present_marker,
             "status_discriminator_capture": self.status_discriminator_capture,
             "scan_all_records": self.scan_all_records,
             "status_path": list(self.status_path),
@@ -217,10 +290,10 @@ class Platform:
     #: the absence signal and the missing record is not.
     status_path: tuple[str, ...] = ()
     #: Values of that code that mean "no such account".
-    absent_status_values: tuple[int, ...] = ()
+    absent_status_values: tuple[int | str, ...] = ()
     #: Values of that code that mean "the record is here". A code outside both
     #: sets is reported as unknown, never guessed either way.
-    present_status_values: tuple[int, ...] = ()
+    present_status_values: tuple[int | str, ...] = ()
     #: Extra facts to copy into ``Detection.detail``, as ``(key, path)`` pairs.
     #: Only short, fixed-vocabulary values are copied - never free text.
     detail_fields: tuple[tuple[str, tuple[str, ...]], ...] = ()
@@ -232,6 +305,12 @@ class Platform:
     #: record that has no account. Present is an absence, missing is a record that
     #: still has to name the requested handle before it is reported.
     absent_marker_path: tuple[str, ...] = ()
+    #: For ``html_marker``: a literal the platform's own page carries for an account
+    #: that exists and does not carry for one that does not (Telegram's
+    #: ``tgme_page_title`` block). Both answers are HTTP 200, so the status says
+    #: nothing and this block is the whole signal. The body is searched for the
+    #: literal and nothing else is read from it.
+    present_marker: str = ""
     #: For ``json_array``: scan every record (default) or only the first one.
     #: A search endpoint that returns several records must be searched, not
     #: sampled.

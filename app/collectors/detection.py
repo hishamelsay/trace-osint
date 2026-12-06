@@ -250,6 +250,15 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
     if platform.detection == "html_status":
         return _found_by_status(platform, handle, url, result)
 
+    if platform.detection == "html_marker":
+        return _from_html_marker(platform, handle, url, result)
+
+    if platform.detection == "html_present_only":
+        # This platform can only ever confirm: its answer for an account that does
+        # not exist is the same answer it gives a blocked request, so a non-200 was
+        # already recorded as unknown above and a 200 is the only claim it makes.
+        return _found_by_status(platform, handle, url, result)
+
     if platform.detection == "page":  # pragma: no cover - the model refuses this shape
         # Unreachable through the catalog: Platform refuses ``page`` when it is built.
         # Kept as a refusal rather than a reading, so a platform built around the model
@@ -648,6 +657,8 @@ def _interpret_json(
                 )
             payload = wrapped
         return _from_array(platform, handle, payload, url)
+    if platform.detection == "json_status_word":
+        return _from_status_word(platform, handle, payload, url)
     if platform.detection == "json_absent_marker":
         return _from_absent_marker(platform, handle, payload, url)
     if platform.detection == "json_null_field":
@@ -750,6 +761,141 @@ def _from_absent_marker(
     if value.casefold() != handle.casefold():
         return _unexpected_identifier(platform, handle, [value])
     return _found(platform, handle, payload, url, 1)
+
+
+def _from_status_word(
+    platform: Platform, handle: str, payload: Any, url: str
+) -> Detection:
+    """A platform that answers with its own status word instead of a record.
+
+    X answers ``{"valid": false, "reason": "taken"}`` for a name in use and
+    ``{"valid": true, "reason": "available"}`` for one that is free - but it also
+    answers ``{"valid": false, "reason": "invalid_username"}`` for a name that is too
+    short or too long, so ``valid`` alone reads an unusable handle as a taken one.
+    The word is the answer; the boolean beside it is not.
+
+    A word in neither declared set is unknown, never a guess: a platform that adds a
+    further answer, or refuses for a reason of its own, says nothing about the account.
+    """
+    if not isinstance(payload, Mapping):
+        return _shape_mismatch(
+            platform, handle, "a JSON object with a status word", "not an object"
+        )
+    word = _dig(payload, platform.status_path)
+    path = ".".join(platform.status_path)
+    if word is _MISSING:
+        return _shape_mismatch(platform, handle, f"a status word at '{path}'", "nothing there")
+    if not isinstance(word, str):
+        return _shape_mismatch(platform, handle, f"a status word at '{path}'", type(word).__name__)
+
+    folded = word.strip().casefold()
+    present = {str(value).casefold() for value in platform.present_status_values}
+    absent = {str(value).casefold() for value in platform.absent_status_values}
+    # The evidence names the word the declaration matches, never the text the response
+    # carried: a body string is not copied into a finding.
+    detail = {"platform": platform.name, "shape": platform.detection, "status": 200}
+
+    if folded in present:
+        return Detection(
+            state=FindingState.FOUND,
+            verification=VerificationStatus.VERIFIED,
+            confidence=CONFIDENCE_CONFIRMED,
+            evidence=(
+                f"{platform.name} answered with its own status word '{path}' for '{handle}', and "
+                "the word is the one its recorded capture shows it answering only for a name that "
+                "is in use. The account exists "
+                "at the time of the check; that is not evidence that it belongs to any "
+                "particular person. " + platform.status_discriminator_capture
+            ),
+            public_url=url,
+            http_status=200,
+            detail=detail,
+        )
+    if folded in absent:
+        return Detection(
+            state=FindingState.NOT_FOUND,
+            verification=VerificationStatus.VERIFIED,
+            confidence=CONFIDENCE_ABSENT,
+            evidence=(
+                f"{platform.name} answered with its own status word '{path}' for '{handle}', and "
+                "the word is the one its recorded capture shows it answering only for a name that "
+                "is free. That is the "
+                "platform's own answer that no account holds this name at the time of the "
+                "check. " + platform.status_discriminator_capture
+            ),
+            public_url=url,
+            http_status=200,
+            detail=detail,
+        )
+    return _unknown(
+        platform,
+        handle,
+        200,
+        "status_word_unlisted",
+        (
+            f"{platform.name} answered '{path}' for '{handle}' with a word this collector does "
+            "not read as either an account or an absence. The platform refused or "
+            "misread the request rather than answering about the account, so nothing is "
+            "recorded either way."
+        ),
+    )
+
+
+def _from_html_marker(
+    platform: Platform, handle: str, url: str, result: FetchResult
+) -> Detection:
+    """A page that answers 200 either way, where only an existing account carries a block.
+
+    Telegram answers 200 for a channel that exists and 200 for one that does not; the
+    difference is the ``tgme_page_title`` block. The status therefore says nothing, and
+    the marker is the whole signal. The body is searched for the literal the capture
+    recorded and nothing else is read from it: no title, no name, no text.
+    """
+    if _challenge_marker(result):
+        return _unknown(
+            platform,
+            handle,
+            200,
+            "marker_challenge",
+            (
+                f"{platform.name} answered HTTP 200 for '{handle}' with a challenge page rather "
+                "than its own page, so the marker is not the platform's answer about the account."
+            ),
+        )
+    body = result.body or b""
+    if isinstance(body, str):
+        body = body.encode("utf-8", "replace")
+    detail = {"platform": platform.name, "shape": platform.detection, "status": 200}
+    if platform.present_marker.encode("utf-8") in body:
+        return Detection(
+            state=FindingState.FOUND,
+            verification=VerificationStatus.VERIFIED,
+            confidence=CONFIDENCE_CONFIRMED,
+            evidence=(
+                f"{platform.name} answered HTTP 200 for '{handle}' with the block its recorded "
+                "capture shows only on the page of an account that exists "
+                f"('{platform.present_marker}'). The account exists at the time of the check; "
+                "that is not evidence that it belongs to any particular person. "
+                + platform.status_discriminator_capture
+            ),
+            public_url=url,
+            http_status=200,
+            detail=detail,
+        )
+    return Detection(
+        state=FindingState.NOT_FOUND,
+        verification=VerificationStatus.VERIFIED,
+        confidence=CONFIDENCE_ABSENT,
+        evidence=(
+            f"{platform.name} answered HTTP 200 for '{handle}' without the block its recorded "
+            "capture shows only on the page of an account that exists "
+            f"('{platform.present_marker}'), which is the page it serves for a name nobody "
+            "holds. " + platform.status_discriminator_capture
+        ),
+        public_url=url,
+        http_status=200,
+        detail=detail,
+    )
 
 
 def _from_object(

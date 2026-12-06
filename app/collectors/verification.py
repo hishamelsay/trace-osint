@@ -102,18 +102,84 @@ class VerificationSpec:
 
 def spec_for(platform: Platform) -> VerificationSpec:
     """The verification spec of one platform, read from its own declaration."""
-    positive: list[Signal] = [
-        Signal(
-            name="identifier_field_matches",
-            kind="positive",
-            reads=(
-                "a JSON record whose "
-                f"{platform.identifier_field or 'identifier'} field equals the requested handle "
-                "exactly, so a redirect or a rename cannot be read as a hit"
-            ),
+    positive: list[Signal] = []
+    negative: list[Signal] = []
+    #: The shapes that read a record and check that it names the requested handle.
+    record_shapes = {"json_object", "json_array", "json_null_field", "json_absent_marker"}
+    if platform.detection in record_shapes:
+        positive.append(
+            Signal(
+                name="identifier_field_matches",
+                kind="positive",
+                reads=(
+                    "a JSON record whose "
+                    f"{platform.identifier_field or 'identifier'} field equals the requested "
+                    "handle exactly, so a redirect or a rename cannot be read as a hit"
+                ),
+            )
         )
-    ]
-    if platform.present_status_values:
+    if platform.detection == "json_status_word":
+        words = ", ".join(str(value) for value in platform.present_status_values)
+        absent_words = ", ".join(str(value) for value in platform.absent_status_values)
+        path = ".".join(platform.status_path)
+        positive.append(
+            Signal(
+                name="status_word_present",
+                kind="positive",
+                reads=(
+                    f"the platform's own status word at '{path}' is one of {words}, the words its "
+                    "recorded capture shows it answering only for a name that is in use"
+                ),
+            )
+        )
+        negative.append(
+            Signal(
+                name="status_word_absent",
+                kind="negative",
+                reads=(
+                    f"the platform's own status word at '{path}' is one of {absent_words}, the "
+                    "words its recorded capture shows it answering only for a name nobody holds. "
+                    "Any other word - a refusal, a malformed name, a new answer - is recorded as "
+                    "unknown, never as either"
+                ),
+            )
+        )
+    if platform.detection == "html_marker":
+        positive.append(
+            Signal(
+                name="present_marker_found",
+                kind="positive",
+                reads=(
+                    "the page carries the block "
+                    f"('{platform.present_marker}') its recorded capture shows only on the page "
+                    "of an account that exists"
+                ),
+            )
+        )
+        negative.append(
+            Signal(
+                name="present_marker_absent",
+                kind="negative",
+                reads=(
+                    "the page answers HTTP 200 without the block "
+                    f"('{platform.present_marker}') its recorded capture shows only on the page "
+                    "of an account that exists, which is the page it serves for a name nobody "
+                    "holds"
+                ),
+            )
+        )
+    if platform.detection in ("html_status", "html_present_only"):
+        positive.append(
+            Signal(
+                name="status_confirms",
+                kind="positive",
+                reads=(
+                    "HTTP 200 on the profile address, the status its recorded capture shows for an "
+                    "account that exists"
+                ),
+            )
+        )
+    if platform.present_status_values and platform.detection != "json_status_word":
         codes = ", ".join(str(value) for value in platform.present_status_values)
         positive.append(
             Signal(
@@ -123,8 +189,7 @@ def spec_for(platform: Platform) -> VerificationSpec:
             )
         )
 
-    negative: list[Signal] = []
-    if platform.absent_status_values:
+    if platform.absent_status_values and platform.detection != "json_status_word":
         codes = ", ".join(str(value) for value in platform.absent_status_values)
         negative.append(
             Signal(
@@ -245,6 +310,16 @@ def spec_for(platform: Platform) -> VerificationSpec:
             "one, declare the status-only shape (``html_status``) and the capture with it."
         )
 
+    if not negative:
+        # A platform that can only ever confirm: it is in the catalog disabled until a
+        # clean existing/absent pair is captured, and its spec says what it can and
+        # cannot claim rather than carrying an absence it cannot support.
+        note = (
+            f"{platform.name} can only confirm: its shape ({platform.detection}) has no negative "
+            "signal, so it never produces NOT_FOUND and an absence on it is recorded as "
+            "unconfirmed."
+        )
+
     return VerificationSpec(
         platform=platform.name,
         probe_url=platform.probe_template or platform.api_template,
@@ -252,6 +327,7 @@ def spec_for(platform: Platform) -> VerificationSpec:
         redirect_rule=platform.redirect_policy,
         positive=tuple(positive),
         negative=tuple(negative),
+        note=note,
     )
 
 
