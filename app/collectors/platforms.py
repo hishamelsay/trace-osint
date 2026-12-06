@@ -385,6 +385,191 @@ PLATFORMS: tuple[Platform, ...] = (
             "is what admitted the platform."
         ),
     ),
+    # ---------------------------------------------------------------- 2026-12-07
+    # Five platforms whose answers were captured on 2026-12-07 from a hosting-provider
+    # egress, an existing handle and a handle that cannot exist asked in the same
+    # session (phase3-evidence/platform-captures-2026-12-07.md). Three of them answer in
+    # a shape this collector could not read before this release; each shape was added
+    # with its own declaration rule, its own verification signals and its own tests, so
+    # none of the three is read by approximation.
+    Platform(
+        name="x",
+        display_name="X",
+        category="social",
+        api_template="https://api.x.com/i/users/username_available.json?username={value}",
+        profile_template="https://x.com/{value}",
+        base_url="https://api.x.com",
+        detection="json_status_word",
+        identifier_field="",
+        # The word, not the boolean beside it: the endpoint answers valid:false for a
+        # taken name and valid:false for a name it will not accept, so the boolean
+        # cannot tell the two apart and the reason word can.
+        status_path=("reason",),
+        present_status_values=("taken",),
+        absent_status_values=("available",),
+        absent_http_statuses=(),
+        status_discriminator_capture=(
+            "Captured 2026-12-07 from a hosting-provider egress, one request each, no retry: "
+            "'elonmusk' answered {\"valid\":false,\"reason\":\"taken\"} and "
+            "'zzq9x4k2m7p1' (a handle that cannot exist) answered "
+            "{\"valid\":true,\"reason\":\"available\"}. The same endpoint answered "
+            "{\"valid\":false,\"reason\":\"invalid_username\"} for a name below X's minimum "
+            "length and for one above its maximum, which is why only the reason word decides "
+            "and every other word is unknown."
+        ),
+        handle_pattern=r"^[A-Za-z0-9_]{4,15}$",
+        policy_url="https://x.com/en/tos",
+        policy_note=(
+            "One unauthenticated request per handle to the public availability endpoint; no "
+            "timeline, profile body or follower data is requested, and no authentication, key "
+            "or account is used."
+        ),
+        rate_limit_note=(
+            "Unauthenticated requests are rate limited per IP; 429 is reported as rate limited "
+            "and never as an absence."
+        ),
+        notes=(
+            "The availability endpoint, not the profile page: the logged-out profile page is a "
+            "JavaScript shell that answers 404 for an unknown handle, which cannot be told from "
+            "a bot block. 'taken' means the name is in use at that moment; it does not say by "
+            "whom, and a suspended account's name is not available."
+        ),
+    ),
+    Platform(
+        name="youtube",
+        display_name="YouTube",
+        category="video",
+        api_template="https://www.youtube.com/@{value}",
+        profile_template="https://www.youtube.com/@{value}",
+        base_url="https://www.youtube.com",
+        detection="html_status",
+        identifier_field="",
+        status_discriminator_capture=(
+            "Captured 2026-12-07 from a hosting-provider egress: https://www.youtube.com/@github "
+            "and https://www.youtube.com/@nasa answered 200, and "
+            "https://www.youtube.com/@zzq9x4k2m7p1v8t3w6y0 answered 404, with no redirect and "
+            "no challenge on any of the three."
+        ),
+        handle_pattern=r"^[A-Za-z0-9._-]{3,30}$",
+        policy_url="https://www.youtube.com/t/terms",
+        policy_note=(
+            "One unauthenticated request to the public channel address a person would open; the "
+            "page body is not read and no video, comment or subscriber data is collected."
+        ),
+        rate_limit_note=(
+            "429 and the consent redirect are reported as rate limited or unknown, never as an "
+            "absence."
+        ),
+        notes=(
+            "A 404 means the handle is not a channel at that moment. YouTube also answers 200 "
+            "with a consent page from some networks, which is recorded as unknown because the "
+            "page does not confirm an account."
+        ),
+    ),
+    Platform(
+        name="tiktok",
+        display_name="TikTok",
+        category="video",
+        api_template="https://www.tiktok.com/oembed?url=https://www.tiktok.com/@{value}",
+        profile_template="https://www.tiktok.com/@{value}",
+        base_url="https://www.tiktok.com",
+        detection="html_status",
+        identifier_field="",
+        absent_http_statuses=(400,),
+        status_discriminator_capture=(
+            "Captured 2026-12-07 from a hosting-provider egress: the oembed endpoint answered "
+            "200 with the author record for 'nasa' and 400 for "
+            "'zzq9x4k2m7p1v8t3w6y0'. 400 is a generic client error, so this absence rests on "
+            "the run's own control request as well: when the control does not get the same 400, "
+            "the absence is withdrawn to unknown."
+        ),
+        handle_pattern=r"^[A-Za-z0-9._]{2,24}$",
+        policy_url="https://www.tiktok.com/legal/page/row/terms-of-service/en",
+        policy_note=(
+            "One unauthenticated request to the public oembed endpoint for a profile address; it "
+            "returns the author record only, and no video, comment or follower data is collected."
+        ),
+        rate_limit_note=(
+            "The endpoint throttles per IP and may answer 403; that is reported as a blocked "
+            "check, never as an absence."
+        ),
+        notes=(
+            "400 is the weakest absence in the catalog: it is also what the endpoint answers to a "
+            "malformed query. The control request is what separates the two, and without its "
+            "agreement the answer is unknown."
+        ),
+    ),
+    Platform(
+        name="telegram",
+        display_name="Telegram",
+        category="social",
+        api_template="https://t.me/{value}",
+        profile_template="https://t.me/{value}",
+        base_url="https://t.me",
+        detection="html_marker",
+        identifier_field="",
+        # Both answers are HTTP 200, so the status says nothing and this block is the signal.
+        present_marker="tgme_page_title",
+        absent_http_statuses=(),
+        status_discriminator_capture=(
+            "Captured 2026-12-07 from a hosting-provider egress, one request each: "
+            "https://t.me/telegram answered HTTP 200 with a tgme_page_title block, and "
+            "https://t.me/zzq9x4k2m7p1v8t3w6y0 answered HTTP 200 with no such block - so the "
+            "status is not the signal and the block is."
+        ),
+        handle_pattern=r"^[A-Za-z][A-Za-z0-9_]{3,31}$",
+        policy_url="https://telegram.org/tos",
+        policy_note=(
+            "One unauthenticated request to the public t.me page; the body is searched for one "
+            "block and nothing else is read from it - no name, bio, member count or message."
+        ),
+        rate_limit_note=(
+            "t.me answers 429 when a network asks too often; that is reported as rate limited, "
+            "never as an absence."
+        ),
+        notes=(
+            "A public username, channel or group all carry the same title block, so a hit means "
+            "the name is in use on Telegram, not that a person holds it."
+        ),
+    ),
+    Platform(
+        name="linkedin",
+        display_name="LinkedIn",
+        category="career",
+        api_template="https://www.linkedin.com/in/{value}",
+        profile_template="https://www.linkedin.com/in/{value}",
+        base_url="https://www.linkedin.com",
+        # Can confirm and can never deny: a name nobody holds is answered 999, which is the
+        # same status a blocked request gets, so the two cannot be told apart.
+        detection="html_present_only",
+        identifier_field="",
+        absent_http_statuses=(),
+        status_discriminator_capture=(
+            "Captured 2026-12-07 from a hosting-provider egress: "
+            "https://www.linkedin.com/in/williamhgates answered 200 and a handle that cannot "
+            "exist answered 999, the status LinkedIn also gives a blocked request, so a missing "
+            "account and a refusal look the same and this platform can never produce NOT_FOUND."
+        ),
+        handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9-]{2,99}$",
+        policy_url="https://www.linkedin.com/legal/user-agreement",
+        policy_note=(
+            "One unauthenticated request to a public profile address; the body is never read, "
+            "and the check records only that the address resolves to a profile."
+        ),
+        rate_limit_note="999, 429 and 403 are reported as blocked or unknown, never as an absence.",
+        notes=(
+            "Held disabled. A logged-out profile request can also be answered 200 by its login "
+            "wall, so a 200 is only a claim about the address, and the platform has no negative "
+            "signal at all. Enable it only after a capture shows a logged-out 200 that cannot "
+            "also be the wall."
+        ),
+        enabled_by_default=False,
+        disabled_reason=(
+            "Can only confirm: its answer for a name nobody holds (HTTP 999) is the same answer "
+            "it gives a blocked request, so it has no negative signal, and its logged-out 200 can "
+            "also be its login wall. Held until a capture shows the wall is distinguishable."
+        ),
+    ),
 )
 
 #: Platforms considered and rejected, with the reason. Kept in code so the
@@ -402,30 +587,9 @@ EXCLUDED_PLATFORMS: tuple[tuple[str, str], ...] = (
         "prohibit automated collection.",
     ),
     (
-        "x",
-        "The API requires authentication and paid access. The logged-out page is a JavaScript "
-        "shell that answered 404 for an unknown handle from a plain HTTP client (observed "
-        "2026-12-05), which cannot be told apart from a bot block, so it is not a signal.",
-    ),
-    (
         "twitter",
-        "The same service as x: no unauthenticated endpoint that distinguishes exists from "
-        "not-exists.",
-    ),
-    (
-        "tiktok",
-        "An unknown handle returns a generic 200 page titled 'TikTok - Make Your Day' (observed "
-        "2026-12-05), so the status is not an existence signal without bypassing protections.",
-    ),
-    (
-        "linkedin",
-        "Its terms prohibit automated access, and a plain HTTP request is answered 999 (observed "
-        "2026-12-05), its bot-block status.",
-    ),
-    (
-        "telegram",
-        "t.me/<handle> returns 200 with the handle echoed in the page title for a handle that does "
-        "not exist (observed 2026-12-05), so the page cannot distinguish exists from not-exists.",
+        "The same service as x, which is admitted under its own entry: twitter is not a second "
+        "platform, and asking both would double the requests for one answer.",
     ),
     (
         "discord",

@@ -58,10 +58,12 @@ def response(
     error_type: str | None = None,
     attempts: int = 1,
     url: str = "https://example.test/check",
+    requested_url: str | None = None,
 ) -> FetchResult:
     """One canned HTTP outcome."""
     return FetchResult(
         url=url,
+        requested_url=requested_url,
         status=status,
         body=body,
         headers=dict(headers or {}),
@@ -86,9 +88,17 @@ def confirmed(platform: Any, handle: str = "alice") -> FetchResult:
     answers with a success status on the profile address it was asked for, which is the
     whole of what it reads.
     """
-    if platform.detection == "html_status":
+    if platform.detection in ("html_status", "html_present_only"):
         url = platform.api_template.replace("{value}", handle)
-        return response(status=200, body=b"<html>a profile page</html>", url=url)
+        return response(
+            status=200, body=b"<html>a profile page</html>", url=url, requested_url=url
+        )
+    if platform.detection == "html_marker":
+        url = platform.api_template.replace("{value}", handle)
+        body = f'<div class="{platform.present_marker}">{handle}</div>'.encode("utf-8")
+        return response(status=200, body=body, url=url, requested_url=url)
+    if platform.detection == "json_status_word":
+        return json_response({platform.status_path[-1]: platform.present_status_values[0]})
     return json_response(CONFIRMED_RECORDS[platform.name])
 
 
@@ -178,7 +188,7 @@ def worker(registry: CollectorRegistry | None = None) -> SourceWorker:
 
 def test_catalog_is_reviewable_data() -> None:
     """Every catalog entry carries what a reviewer needs to check it."""
-    assert len(PLATFORMS) == 14
+    assert len(PLATFORMS) == 19
     names = [platform.name for platform in PLATFORMS]
     assert len(set(names)) == len(names), "platform names must be unique"
     for platform in PLATFORMS:
@@ -204,7 +214,7 @@ def test_catalog_is_reviewable_data() -> None:
     # Adding a name to this list is a decision, not a side effect: it is the list of
     # platforms a run will not contact.
     disabled = [platform.name for platform in PLATFORMS if not platform.enabled_by_default]
-    assert disabled == ["reddit"]
+    assert disabled == ["reddit", "linkedin"]
     reddit = platform_by_name("reddit")
     assert reddit is not None
     assert "403" in reddit.disabled_reason
@@ -213,7 +223,7 @@ def test_catalog_is_reviewable_data() -> None:
 
 def test_excluded_platforms_are_named_with_a_reason() -> None:
     """The rejected platforms stay documented, and none of them is collectable."""
-    assert len(EXCLUDED_PLATFORMS) == 22
+    assert len(EXCLUDED_PLATFORMS) == 18
     registry = CollectorRegistry.default()
     for name, reason in EXCLUDED_PLATFORMS:
         assert reason.strip(), f"{name} needs a recorded reason"
@@ -245,11 +255,16 @@ def test_registry_serves_every_catalog_platform() -> None:
         "huggingface",
         "keybase",
         "lichess",
+        "linkedin",
         "mastodon",
         "mixcloud",
         "reddit",
+        "telegram",
+        "tiktok",
+        "x",
+        "youtube",
     )
-    assert len(registry) == 14
+    assert len(registry) == 19
     assert "github" in registry
     assert "GitLab" in registry
     assert "myspace" not in registry
@@ -265,7 +280,7 @@ def test_registry_serves_every_catalog_platform() -> None:
 def test_registry_does_not_discover_platforms_at_runtime() -> None:
     """An unknown name is unknown, whatever the request asks for."""
     assert CollectorRegistry.default().get("example.com") is None
-    assert len(list(CollectorRegistry.default())) == 14
+    assert len(list(CollectorRegistry.default())) == 19
 
 
 # ------------------------------------------------------------- handle handling
@@ -362,7 +377,12 @@ def test_a_bare_404_is_never_a_verified_absence(platform: Any) -> None:
     assert detection.state is FindingState.UNKNOWN
     assert detection.verification is VerificationStatus.INCONCLUSIVE
     assert detection.confidence is None
-    assert detection.detail["error_class"] == "absent_shape_unverified"
+    # Either the shape is not the recorded one, or the platform declares no status
+    # absence at all (a page that answers 200 either way, a confirm-only platform).
+    assert detection.detail["error_class"] in {
+        "absent_shape_unverified",
+        "unexpected_status",
+    }
 
 
 @pytest.mark.parametrize("platform", PLATFORMS, ids=lambda platform: platform.name)
@@ -416,7 +436,8 @@ def test_a_bare_404_is_an_absence_where_the_capture_says_it_discriminates(platfo
     telling an existing account from a missing one, and the finding quotes that
     capture. A platform without it cannot be built with this shape at all.
     """
-    detection = UsernameCollector(platform).interpret("alice", response(status=404))
+    absent_status = platform.absent_http_statuses[0]
+    detection = UsernameCollector(platform).interpret("alice", response(status=absent_status))
     assert detection.state is FindingState.NOT_FOUND
     assert detection.verification is VerificationStatus.VERIFIED
     assert detection.confidence == CONFIDENCE_ABSENT
@@ -559,7 +580,7 @@ async def test_runner_checks_every_catalog_platform() -> None:
     }
     runner = CollectorRunner(fetcher=FakeFetcher(answers))
     results = await runner.check_all("alice")
-    assert set(results) == set(CONFIRMED_RECORDS)
+    assert set(results) == {platform.name for platform in PLATFORMS}
     assert all(detection.state is FindingState.FOUND for detection in results.values())
 
 
