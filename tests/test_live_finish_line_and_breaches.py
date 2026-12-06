@@ -261,3 +261,88 @@ def test_the_last_read_of_the_page_happens_once_and_not_on_a_timer() -> None:
     # It reads this page, and it replaces the screen in place rather than navigating.
     assert "window.location.href" in body
     assert 'getElementById("live")' in body
+
+
+# ------------------------------------------------- the result, not just the raw table
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+async def test_a_finished_run_ends_by_answering(
+    client: AsyncClient, db: Database, panel, lang: str
+) -> None:  # type: ignore[no-untyped-def]
+    """The screen used to stop on the raw table when the run ended.
+
+    A reader who waited here for a result got the audit of how it was reached and no
+    answer: no counts, no list of what was found, and no obvious way into the report.
+    """
+    investigation_id = await make_email_run(db)
+    strings = catalogue(lang)["strings"]
+    suffix = "" if lang == "en" else "?lang=" + lang
+
+    response = await client.get(f"/investigations/{investigation_id}/live{suffix}")
+    text = response.text
+
+    # The counters strip is untouched; the answer sits beside it as a button.
+    assert 'id="live-found"' in text
+    assert 'class="stats" style="--n:4"' in text
+    assert strings["found"] in text
+    # Opening it lists the sites in place: no navigation, no second page.
+    assert '<details class="found-drawer"' in text
+    # The way into the report is a button on the page, carrying the language with it.
+    assert f'href="/investigations/{investigation_id}{suffix}"' in text
+
+
+async def test_the_live_page_keeps_the_language_it_was_opened_in(
+    client: AsyncClient, db: Database, panel
+) -> None:  # type: ignore[no-untyped-def]
+    """A link that drops ?lang= lands the reader in the English edition."""
+    investigation_id = await make_email_run(db)
+
+    text = (await client.get(f"/investigations/{investigation_id}/live?lang=ar")).text
+
+    assert 'dir="rtl"' in text
+    # Every link this screen offers back into the site keeps the language.
+    for href in re.findall(r'href="(/investigations[^"]*)"', text):
+        assert "lang=ar" in href, href
+
+
+# --------------------------------------------- a number is analysed, not looked up
+
+
+async def make_phone_run(db: Database) -> str:
+    async with db.transaction() as session:
+        investigations = InvestigationRepository(session)
+        investigation = await investigations.create(
+            [TargetSpec(kind=TargetKind.PHONE, value="+12025550100")], label="phone run"
+        )
+        await investigations.set_status(investigation.id, InvestigationStatus("completed"))
+        return investigation.id
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+async def test_a_phone_run_shows_its_analysis_instead_of_an_empty_state(
+    client: AsyncClient, db: Database, lang: str
+) -> None:  # type: ignore[no-untyped-def]
+    """A number asks no platform, so this screen said "Nothing was checked" over four zeroes.
+
+    The user read that as a fault. The number's own analysis is the result, and it is
+    already in the report: it is on this screen now, with the report and the exports.
+    """
+    investigation_id = await make_phone_run(db)
+    strings = catalogue(lang)["strings"]
+    suffix = "" if lang == "en" else "?lang=" + lang
+
+    text = (await client.get(f"/investigations/{investigation_id}/live{suffix}")).text
+
+    assert 'id="live-phone"' in text
+    assert strings["phone_h"] in text
+    assert strings["phone_country"] in text and strings["phone_line"] in text
+    # The line type is the word, not the stored code.
+    assert strings["phone_type_mobile"] in text
+    # It says what it is instead of claiming nothing happened.
+    assert strings["live_phone_head"] in text
+    assert strings["live_phone_note"] in text
+    # And the ways out: the report, and both exports in this language.
+    assert f'href="/investigations/{investigation_id}{suffix}"' in text
+    assert f"/export?format=html&lang={lang}" in text
+    assert f"/export?format=pdf&lang={lang}" in text

@@ -52,6 +52,7 @@ from app.collectors.models import Platform
 PLATFORMS: tuple[Platform, ...] = (
     Platform(
         name="github",
+        display_name="GitHub",
         category="code_hosting",
         api_template="https://github.com/{value}",
         profile_template="https://github.com/{value}",
@@ -79,6 +80,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="gitlab",
+        display_name="GitLab",
         category="code_hosting",
         api_template="https://gitlab.com/api/v4/users?username={value}",
         profile_template="https://gitlab.com/{value}",
@@ -93,6 +95,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="codeberg",
+        display_name="Codeberg",
         category="code_hosting",
         api_template="https://codeberg.org/api/v1/users/{value}",
         profile_template="https://codeberg.org/{value}",
@@ -112,6 +115,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="reddit",
+        display_name="Reddit",
         category="social",
         api_template="https://www.reddit.com/user/{value}/about.json",
         profile_template="https://www.reddit.com/user/{value}",
@@ -141,6 +145,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="hackernews",
+        display_name="Hacker News",
         category="community",
         api_template="https://hacker-news.firebaseio.com/v0/user/{value}.json",
         profile_template="https://news.ycombinator.com/user?id={value}",
@@ -155,6 +160,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="keybase",
+        display_name="Keybase",
         category="identity",
         api_template="https://keybase.io/_/api/1.0/user/lookup.json?username={value}",
         profile_template="https://keybase.io/{value}",
@@ -178,6 +184,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="devto",
+        display_name="dev.to",
         category="community",
         api_template="https://dev.to/api/users/by_username?url={value}",
         profile_template="https://dev.to/{value}",
@@ -197,6 +204,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="dockerhub",
+        display_name="Docker Hub",
         category="package_registry",
         api_template="https://hub.docker.com/v2/users/{value}/",
         profile_template="https://hub.docker.com/u/{value}",
@@ -219,6 +227,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="mastodon",
+        display_name="Mastodon",
         category="social",
         api_template="https://mastodon.social/api/v1/accounts/lookup?acct={value}",
         profile_template="https://mastodon.social/@{value}",
@@ -239,6 +248,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="chesscom",
+        display_name="Chess.com",
         category="games",
         api_template="https://api.chess.com/pub/player/{value}",
         profile_template="https://www.chess.com/member/{value}",
@@ -261,6 +271,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="lichess",
+        display_name="Lichess",
         category="games",
         api_template="https://lichess.org/api/user/{value}",
         profile_template="https://lichess.org/@/{value}",
@@ -280,6 +291,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="mixcloud",
+        display_name="Mixcloud",
         category="audio",
         api_template="https://api.mixcloud.com/{value}/",
         profile_template="https://www.mixcloud.com/{value}/",
@@ -309,6 +321,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="gitea",
+        display_name="Gitea",
         category="code_hosting",
         api_template="https://gitea.com/api/v1/users/{value}",
         profile_template="https://gitea.com/{value}",
@@ -332,6 +345,7 @@ PLATFORMS: tuple[Platform, ...] = (
     ),
     Platform(
         name="huggingface",
+        display_name="Hugging Face",
         category="ml",
         api_template="https://huggingface.co/api/users/{value}/overview",
         profile_template="https://huggingface.co/{value}",

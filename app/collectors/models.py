@@ -151,6 +151,11 @@ class Platform:
             )
 
     @property
+    def label(self) -> str:
+        """The platform's name as a reader sees it: its display name, or the id."""
+        return self.display_name or self.name
+
+    @property
     def rule_fingerprint(self) -> str:
         """A digest of the declaration that decides what this platform's answers mean.
 
@@ -194,6 +199,10 @@ class Platform:
     identifier_path: tuple[str, ...] = ()
     requires_auth: bool = False
     notes: str = ""
+    #: How the platform is written for a reader, when its id is not how it is written.
+    #: The id stays the key a run stores and a request names: this is only the label,
+    #: so ``github`` is checked and recorded as ``github`` and read as "GitHub".
+    display_name: str = ""
     #: Whether a new installation should check this platform without an explicit
     #: decision. A platform that has not been verified against a live endpoint
     #: stays in the catalog (so its rules are reviewable and it can be enabled

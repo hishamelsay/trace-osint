@@ -170,7 +170,9 @@ td small,.sub{display:block;font-size:12.5px;color:var(--mut)}
 .copy:hover{color:var(--txt);border-color:var(--acc)}
 .item details{grid-column:1/-1;margin-top:4px;font-size:13.5px;color:var(--mut)}
 .item summary{cursor:pointer;color:var(--mut)}
-.item details p{margin:6px 0;max-width:80ch}
+/* A stored URL is one long token: without this the confidence paragraph was 120px
+   wider than a 390px screen and the whole page zoomed out to fit it. */
+.item details p{margin:6px 0;max-width:80ch;overflow-wrap:anywhere}
 .item details .lbl{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-right:6px}
 .item details ul{margin:4px 0 4px 18px;padding:0}
 .item .quote{font-family:var(--mono);font-size:12.5px;color:var(--txt);overflow-wrap:anywhere}
@@ -424,3 +426,16 @@ section.doc + section.doc{margin-top:0}
 /* The three numbers, horizontal, working count first. */
 .strip-3{grid-template-columns:repeat(3,1fr);max-width:720px;margin:40px auto 0}
 .strip-3 b{font-size:40px}
+
+/* The live screen's list of accounts found: plain rows, one per platform. */
+.found-list{margin:8px 0 0;padding-inline-start:18px}
+.found-list li{margin:4px 0}
+
+/* The live screen's found drawer: a button that opens the sites in place. */
+.found-drawer{display:inline-block;margin:14px 0 0}
+.found-drawer>summary{list-style:none;cursor:pointer}
+.found-drawer>summary::-webkit-details-marker{display:none}
+.found-drawer[open]>summary{margin-bottom:8px}
+.found-list{margin:0;padding-inline-start:18px}
+.found-list li{margin:6px 0}
+.found-list .mono{overflow-wrap:anywhere}
