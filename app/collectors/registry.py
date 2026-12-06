@@ -23,7 +23,19 @@ from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import PLATFORMS
 
 #: Every platform this build knows: the username catalog plus the identifier sources.
-ALL_PLATFORMS: tuple[Platform, ...] = PLATFORMS + IDENTIFIER_PLATFORMS
+
+# Site definitions may also come from a JSON file, named by TRACE_SITE_DEFINITIONS_JSON.
+# Unset - the deployed state - adds nothing. The import and the read are both inside the
+# guard: an optional source that fails to load is a source that contributes no platforms,
+# never a catalog that fails to import.
+try:
+    from app.collectors.site_definitions import load as _load_site_definitions
+
+    _JSON_PLATFORMS = _load_site_definitions()
+except Exception:  # noqa: BLE001 - an optional source never breaks the catalog
+    _JSON_PLATFORMS = ()
+
+ALL_PLATFORMS: tuple[Platform, ...] = PLATFORMS + IDENTIFIER_PLATFORMS + _JSON_PLATFORMS
 from app.core.states import TargetKind
 
 
