@@ -802,6 +802,13 @@ class SourceEntryOut(BaseModel):
     kinds: list[str] = Field(
         default_factory=list, description="target kinds this platform can answer for"
     )
+    tier: int = Field(
+        default=2,
+        description=(
+            "catalog tier: 1 verified (a fixture pair confirmed by a passing self-check "
+            "within the stale window), 2 admitted but unverified, 3 held"
+        ),
+    )
 
 
 class SourceListOut(BaseModel):
@@ -810,3 +817,39 @@ class SourceListOut(BaseModel):
     items: list[SourceEntryOut]
     registered: int = Field(description="how many source rows exist")
     admitted: int = Field(description="how many of them the engine will contact")
+    tier_1: int = Field(
+        default=0,
+        description="how many entries are in the verified tier, which is what a run should check",
+    )
+
+
+class CatalogPlatformHealthOut(BaseModel):
+    """One platform's line in the catalog health figure."""
+
+    platform: str
+    tier: int
+    verdict: str = Field(description="verified, failed, blocked, no_fixture or unchecked")
+    fixture_age_days: int | None = None
+    rule_fingerprint: str = ""
+    rule_dated: str = ""
+    reason: str = ""
+
+
+class CatalogHealthOut(BaseModel):
+    """How much of the catalog the last self-check verified, and how old it is."""
+
+    total: int = Field(description="platforms in the catalog")
+    checked: int = Field(description="platforms this self-check actually asked")
+    verified: int = Field(description="platforms whose two fixtures classified as expected")
+    failed: int = Field(description="platforms that answered, and read differently")
+    blocked: int = Field(description="platforms that gave no usable answer")
+    no_fixture: int = Field(description="platforms with no captured fixture pair")
+    not_verified: int
+    tier1: int = Field(description="platforms in the verified tier after this check")
+    oldest_fixture_days: int | None = None
+    newest_fixture_days: int | None = None
+    stale_after_days: int
+    checked_at: str | None = None
+    sentence: str = Field(description="the one line a page or a report can state")
+    source: str = Field(description="selfcheck-report when a report was read, else fixtures-only")
+    platforms: list[CatalogPlatformHealthOut] = Field(default_factory=list)

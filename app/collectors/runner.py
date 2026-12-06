@@ -13,6 +13,7 @@ import asyncio
 from typing import Iterable, Mapping, Sequence
 
 from app.collectors.base import Fetcher
+from app.collectors.control import ControlProbe
 from app.collectors.models import Detection
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
@@ -36,6 +37,9 @@ class CollectorRunner:
         self._fetcher = fetcher
         self._registry = registry or CollectorRegistry.default()
         self._semaphore = asyncio.Semaphore(max_concurrency)
+        # One probe for the whole batch: a platform's control request is issued once
+        # and every absence found in this batch is calibrated against that answer.
+        self._probe = ControlProbe(fetcher)
 
     @property
     def registry(self) -> CollectorRegistry:
@@ -54,7 +58,9 @@ class CollectorRunner:
             )
         async with self._semaphore:
             try:
-                return await collector.check(handle, fetcher=self._fetcher, label=platform)
+                return await collector.check(
+                    handle, fetcher=self._fetcher, label=platform, probe=self._probe
+                )
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001 - one platform must not stop the batch

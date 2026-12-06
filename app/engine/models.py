@@ -107,6 +107,14 @@ class TaskOutcome:
     confidence: float | None = None
     evidence: str | None = None
     public_url: str | None = None
+    # The signals the finding rests on, as recorded by the collector: the
+    # platform's own absence signal and, when one was issued, this run's live
+    # control request. Empty when no collector read the response.
+    signals: tuple[str, ...] = ()
+    # The collector's error class for a check that produced no answer, from the
+    # closed vocabulary in ``app.collectors.detection``. None when no collector read
+    # the response, or when the check did produce an answer.
+    error_class: str | None = None
 
     @property
     def succeeded(self) -> bool:

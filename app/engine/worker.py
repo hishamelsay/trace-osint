@@ -13,6 +13,8 @@ import asyncio
 import time
 from typing import Callable
 
+from app.collectors.control import ControlProbe, calibrate
+from app.collectors.models import Detection
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
 from app.core.states import (
@@ -52,6 +54,10 @@ class SourceWorker:
         # its name and the target is a username. Everything else keeps the
         # transport-only classification, which is what every earlier phase used.
         self._collectors = collectors
+        # One probe for the life of this worker, which is the life of one run: a
+        # platform's control request is issued once per run and every absence in
+        # that run is calibrated against the same live answer.
+        self._probe = ControlProbe(request_manager)
 
     async def execute(
         self,
@@ -112,6 +118,7 @@ class SourceWorker:
         duration = self._clock() - started
         try:
             outcome = self._classify(task, result, duration)
+            outcome = await self._probe_absence(task, result, outcome, duration)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
@@ -158,26 +165,9 @@ class SourceWorker:
         response and decides the state, verification, confidence and evidence.
         Otherwise the transport status is all this phase can honestly record.
         """
-        collector = self._collector_for(task)
-        if collector is not None:
-            detection = collector.interpret(collector.normalise(task.target.value), result)
-            status = TaskStatus.COMPLETED
-            if detection.state in (FindingState.ERROR, FindingState.RATE_LIMITED):
-                status = TaskStatus.FAILED
-            return TaskOutcome(
-                task=task,
-                status=status,
-                state=detection.state,
-                attempts=result.attempts,
-                http_status=result.status,
-                error=result.error,
-                duration_seconds=duration,
-                bytes_received=len(result.body),
-                verification=detection.verification,
-                confidence=detection.confidence,
-                evidence=detection.evidence,
-                public_url=detection.public_url,
-            )
+        detection = self._detection(task, result)
+        if detection is not None:
+            return self._outcome_from(task, detection, result, duration)
         if result.status is None:
             state = FindingState.RATE_LIMITED if result.error_type == "status" else FindingState.ERROR
             return TaskOutcome(
@@ -201,6 +191,83 @@ class SourceWorker:
             duration_seconds=duration,
             bytes_received=len(result.body),
         )
+
+    def _detection(self, task: TaskSpec, result: FetchResult) -> Detection | None:
+        """The collector's reading of one response, or None without a collector."""
+        collector = self._collector_for(task)
+        if collector is None:
+            return None
+        return collector.interpret(collector.normalise(task.target.value), result)
+
+    def _outcome_from(
+        self, task: TaskSpec, detection: Detection, result: FetchResult, duration: float
+    ) -> TaskOutcome:
+        """The task outcome that carries one detection."""
+        status = TaskStatus.COMPLETED
+        if detection.state in (FindingState.ERROR, FindingState.RATE_LIMITED):
+            status = TaskStatus.FAILED
+        return TaskOutcome(
+            task=task,
+            status=status,
+            state=detection.state,
+            attempts=result.attempts,
+            http_status=result.status,
+            error=result.error,
+            duration_seconds=duration,
+            bytes_received=len(result.body),
+            verification=detection.verification,
+            confidence=detection.confidence,
+            evidence=detection.evidence,
+            public_url=detection.public_url,
+            signals=tuple(str(name) for name in detection.detail.get("signals_agreed", ())),
+            error_class=detection.detail.get("error_class"),
+        )
+
+    async def _probe_absence(
+        self,
+        task: TaskSpec,
+        result: FetchResult,
+        outcome: TaskOutcome,
+        duration: float,
+    ) -> TaskOutcome:
+        """Cross-check an absence against a live control request in this run.
+
+        Only an absence is cross-checked: a ``FOUND`` rests on the platform naming
+        the handle, which no absence signature can affect, and anything else is
+        already not a negative finding. The control is issued once per platform per
+        run, so the second and later absences in a run reuse the first answer and
+        record the same confirmation.
+
+        A control that disagrees, or that never got an answer, withdraws the
+        absence to ``UNKNOWN``. That is the whole point of the probe: ``NOT_FOUND``
+        is reported only when the real response and the control both agree the
+        shape is an absence.
+        """
+        if outcome.state is not FindingState.NOT_FOUND:
+            return outcome
+        collector = self._collector_for(task)
+        if collector is None:
+            return outcome
+        detection = self._detection(task, result)
+        if detection is None or detection.state is not FindingState.NOT_FOUND:
+            return outcome
+        handle = collector.normalise(task.target.value)
+        if self._requests is None:
+            # The engine always supplies a request manager (see ``_worker``). A
+            # worker built without one can only classify responses, so no control
+            # could have been issued and the absence is withdrawn rather than
+            # recorded on the captured signal alone.
+            calibrated = calibrate(detection, None, control_handle=None)
+        else:
+            calibrated = await self._probe.calibrate(
+                collector,
+                handle,
+                detection,
+                url_for=lambda value: task.source.url_for(value),
+            )
+        if calibrated is detection:
+            return outcome
+        return self._outcome_from(task, calibrated, result, duration)
 
     async def _mark_running(self, task: TaskSpec, investigation_id: str) -> None:
         """Record that this task started, in its own short transaction."""
@@ -281,6 +348,7 @@ class SourceWorker:
                     change=change,
                     observation_count=observation.observation_count,
                     operator=operator,
+                    signals=outcome.signals,
                 )
 
     @staticmethod

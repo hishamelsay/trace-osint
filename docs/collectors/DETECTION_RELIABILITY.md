@@ -337,3 +337,53 @@ run produces no negative findings. The planned answer is a periodic canary that
 probes a known-existing handle on each enabled platform, compares the response shape
 with the recorded one, and raises a warning when the shape changes. It belongs with
 the scheduled-work phase, not this batch, and it is recorded here so it is not lost.
+
+## Phase 5: the catalog checks itself (2026-12-06)
+
+The rules above describe what an answer means. They say nothing about whether the
+platform still answers that way, and that is the failure mode this field is known
+for: a reviewed platform changes its page, the capture stops matching, and every
+absence either silently degrades to `UNKNOWN` or - worse, in tools that trust a
+status code - keeps being reported as an absence long after the shape changed.
+
+Two mechanisms close it, and they are different sizes of the same idea.
+
+**Per check: the live control probe.** When a check produces an absence, the same
+run asks the same platform about a generated handle that cannot exist. The control's
+answer is read by the same interpreter. Only when it agrees does the absence stand;
+otherwise the finding becomes `UNKNOWN` with `control_probe_disagrees` (the platform
+answered differently) or `control_probe_unavailable` (blocked, rate limited,
+unreachable, or never issued). The finding records which signals agreed in
+`detail.signals_agreed` and in its evidence sentence. One control per platform per
+run: see Decision AB.
+
+**Per catalog: the self-check.** Every platform carries a fixture pair - one handle
+known to exist, one known not to - with the date it was last confirmed, generated
+from the captures by `scripts/build_fixtures_table.py`. `scripts/selfcheck.py`
+re-asks both live and reports one verdict per platform:
+
+| Verdict | What it means | Tier |
+| --- | --- | --- |
+| `verified` | both fixtures classified as the capture said they would | 1, while the fixture is under 30 days old |
+| `failed` | the platform answered and the catalog read it differently: the rule is stale | 2 |
+| `blocked` | no usable answer: rate limit, challenge, transport failure, or a fixture handle the platform would reject | 2 |
+| `no_fixture` | the captures hold no pair for this platform | 2 |
+
+A held platform (not enabled by default) is tier 3 whatever its fixture says. The
+last run's report is `reports/selfcheck-latest.json`; `GET /api/catalog/health`
+serves it, and with no report it reports the fixtures' age and `checked 0 of M`
+rather than implying a verification.
+
+**The first live run, 2026-12-06.** Thirteen platforms asked, thirty-nine requests
+(two fixtures plus one control each). Twelve verified clean. Reddit was blocked:
+HTTP 403 with `rate_limited` for the existing handle, and its captured absent handle
+is 21 characters against a 20-character pattern, so that half of its fixture cannot
+be sent at all. It is held at tier 3, and the run says so rather than counting it as
+verified. That is the honest shape of a self-check: it reports what it could not
+ask as clearly as what it confirmed.
+
+**What the self-check does not claim.** It does not measure precision or recall: two
+handles per platform is a liveness test for the rule, not an evaluation against
+ground truth. A platform can pass with a stale fixture and still answer differently
+tomorrow, which is why the tier expires after 30 days and why the control probe runs
+on every absence rather than once.

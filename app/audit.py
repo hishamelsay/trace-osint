@@ -178,6 +178,7 @@ async def record_run_finished(
     interrupted_tasks: int = 0,
     operator: str = UNATTRIBUTED_OPERATOR,
     cause: str | None = None,
+    warning: str | None = None,
 ) -> AuditEntry:
     """Log how a run ended, with the counts it ended on.
 
@@ -188,6 +189,11 @@ async def record_run_finished(
 
     ``outcome`` is ``completed`` or ``failed``. A cancellation has its own entry,
     written where the stop is persisted.
+
+    ``warning`` is the run-level warning a reader needs when the failures are not
+    about the targets - one error class covering an unusual share of the checks that
+    got no answer. It is written into the sentence as well as the detail, because a
+    reader who only skims the log is exactly the reader it is for.
     """
     if outcome not in {"completed", "failed"}:
         raise ValueError(f"unknown run outcome: {outcome}")
@@ -209,6 +215,8 @@ async def record_run_finished(
         if cause:
             summary += f" {cause[0].upper()}{cause[1:]}"
         action = "investigation.failed"
+    if warning:
+        summary += f" {warning[0].upper()}{warning[1:]}"
     return await audit.append(
         action=action,
         investigation_id=investigation_id,
@@ -222,6 +230,7 @@ async def record_run_finished(
             "failed_tasks": failed_tasks,
             "interrupted_tasks": interrupted_tasks,
             "cause": cause,
+            "warning": warning,
         },
     )
 
@@ -272,6 +281,7 @@ async def record_probe(
     change: FindingChange | None,
     observation_count: int,
     operator: str = UNATTRIBUTED_OPERATOR,
+    signals: Sequence[str] = (),
 ) -> AuditEntry:
     """Log one check and what was stored for it."""
     confidence_text = "no confidence score" if confidence is None else f"confidence {confidence:.2f}"
@@ -319,6 +329,10 @@ async def record_probe(
             "finding_id": finding_id,
             "observation_id": observation_id,
             "changed": change is not None,
+            # Which signals the finding rests on, in the collector's own vocabulary.
+            # A reader can see whether an absence was confirmed by a live control
+            # request in this run or rests on the captured signal alone.
+            "signals_agreed": list(signals),
         },
     )
 

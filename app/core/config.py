@@ -92,6 +92,10 @@ class Settings(BaseSettings):
     #: starts. Idempotent, and it never re-enables a source an operator turned
     #: off. A deployment that registers sources by hand can turn it off.
     register_catalog_sources: bool = True
+    #: Where the last catalog self-check wrote its report. The health endpoint and
+    #: the pages read it; with no report they report the fixtures' age and claim
+    #: nothing as verified.
+    selfcheck_report_path: str = "reports/selfcheck-latest.json"
 
     # --- investigation input rules
     max_targets_per_investigation: int = Field(default=5, ge=1, le=20)

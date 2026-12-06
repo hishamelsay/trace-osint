@@ -73,6 +73,14 @@ ERROR_CLASSES: Final[tuple[str, ...]] = (
     "redirect_unexpected",
     "unexpected_status",
     "absent_shape_unverified",
+    # An absence the live control request did not confirm: the captured shape
+    # matched, but the platform answered a handle that cannot exist differently
+    # (``control_probe_disagrees``) or never answered it (``control_probe_unavailable``).
+    "control_probe_disagrees",
+    "control_probe_unavailable",
+    # A declared-protected platform answered with its challenge instead of its own
+    # answer. A challenge says nothing about the account, so the finding is UNKNOWN.
+    "protected_platform",
     "dns_failure",
     "connect_timeout",
     "total_timeout",
@@ -178,6 +186,23 @@ def interpret(platform: Platform, handle: str, result: FetchResult) -> Detection
 
     if status == 429:
         return _rate_limited(platform, handle, status, retry_after, result.attempts)
+
+    if platform.protection and _challenge_marker(result):
+        # Declared protected, and this response is the challenge rather than the
+        # platform's own answer. It is checked before the absence branch on purpose:
+        # a challenge page that happens to carry a 404 and a matching body must
+        # never become a negative finding about the account.
+        return _unknown(
+            platform,
+            handle,
+            status,
+            "protected_platform",
+            (
+                f"{platform.name} sits behind a {platform.protection} challenge, and this "
+                "response is that challenge rather than the platform's own answer. A challenge "
+                "says nothing about whether the account exists, so the answer is unknown."
+            ),
+        )
 
     if status in (401, 403):
         if _headers_say_rate_limited(result.headers):

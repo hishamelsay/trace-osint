@@ -9,8 +9,10 @@ allowed to conclude from it.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any, Final, Mapping
 
 from app.core.states import FindingState, VerificationStatus
 
@@ -21,6 +23,13 @@ SUPPORTED_DETECTIONS: tuple[str, ...] = ("json_object", "json_array", "json_null
 
 #: Default handle shape: letters, digits, dot, dash and underscore, 1-39 chars.
 DEFAULT_HANDLE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$"
+
+#: Challenge systems a platform can sit behind. Declared per platform when the
+#: capture shows the platform answering with a challenge rather than its own
+#: answer: a declared-protected platform can never produce ``NOT_FOUND``, because
+#: a challenge page is not the platform saying anything about the account. The
+#: vocabulary is closed so a reviewer can see every value a catalog entry may use.
+PROTECTIONS: tuple[str, ...] = ("", "cloudflare", "akamai", "datadome", "imperva")
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +66,40 @@ class Platform:
                 f"platform {self.name!r} declares detection {self.detection!r}, which this "
                 f"collector does not support; supported shapes are {SUPPORTED_DETECTIONS}"
             )
+        if self.protection not in PROTECTIONS:
+            raise ValueError(
+                f"platform {self.name!r} declares protection {self.protection!r}, which is "
+                f"not one of {PROTECTIONS}"
+            )
+
+    @property
+    def rule_fingerprint(self) -> str:
+        """A digest of the declaration that decides what this platform's answers mean.
+
+        Every field that changes a verdict is in it, so editing a rule changes the
+        fingerprint and a reviewer can see that the rule was re-cut - and, beside
+        the fixture's confirmation date, how old the rule is. The URL templates are
+        deliberately outside it: where a platform is asked is a source-row fact
+        (Decision Y), not a rule about what its answer means.
+        """
+        rule = {
+            "detection": self.detection,
+            "identifier_field": self.identifier_field,
+            "identifier_path": list(self.identifier_path),
+            "record_wrapper": list(self.record_wrapper),
+            "scan_all_records": self.scan_all_records,
+            "status_path": list(self.status_path),
+            "absent_status_values": list(self.absent_status_values),
+            "present_status_values": list(self.present_status_values),
+            "absent_http_statuses": list(self.absent_http_statuses),
+            "absent_content_types": list(self.absent_content_types),
+            "absent_body_fields": [list(pair) for pair in self.absent_body_fields],
+            "absent_shape_shared_with_route": self.absent_shape_shared_with_route,
+            "handle_pattern": self.handle_pattern,
+            "protection": self.protection,
+        }
+        canonical = json.dumps(rule, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
     identifier_field: str | None
     policy_url: str
     policy_note: str
@@ -125,6 +168,15 @@ class Platform:
     #: the platform's own answer and not a failed check. The body must still match
     #: the declared absent shape - the status alone is never enough.
     absent_http_statuses: tuple[int, ...] = (404,)
+    #: The challenge system the platform sits behind, when the capture shows one
+    #: (:data:`PROTECTIONS`). A declared-protected platform answers a challenge with
+    #: ``UNKNOWN`` and the reason recorded, and can never produce ``NOT_FOUND``: a
+    #: challenge page is not the platform speaking about the account. Empty means no
+    #: challenge was observed, not that the platform has none.
+    protection: str = ""
+    #: Which catalog tier this entry belongs to is *computed* from its fixture and
+    #: its last self-check (see :mod:`app.collectors.fixtures`), not declared here:
+    #: a tier that cannot go stale would be a tier nobody can trust.
 
 
 @dataclass(frozen=True, slots=True)

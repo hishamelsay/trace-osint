@@ -19,9 +19,13 @@ from __future__ import annotations
 
 import pytest
 
+from app.collectors.control import calibrate
 from app.collectors.detection import ERROR_CLASSES
 from app.collectors.models import Platform
 from app.core.states import FindingState
+from dataclasses import replace
+
+from tests.capture_fixtures import observed
 from tests.collectors_shared import collector, json_response, response
 
 GITHUB = "github"
@@ -190,10 +194,56 @@ def test_every_failure_mode_has_evidence(label: str) -> None:
     assert detection.evidence.rstrip().endswith(".")
 
 
+def _classes_outside_interpret() -> set[str]:
+    """The classes the control probe and a declared-protected platform produce.
+
+    They cannot be produced by ``interpret`` alone: one needs a second live answer,
+    the other needs a platform the catalog declares as sitting behind a challenge.
+    They are driven here, from a real recorded absence, so the closure assertion
+    below stays a statement about what the code can actually emit.
+    """
+    absent = observed(GITHUB, "absent")
+    real = collector(GITHUB).interpret("alice", absent)
+    stale = collector(GITHUB).interpret(
+        "alice",
+        response(
+            status=404,
+            body=b'{"message": "Not Found", "trace_id": "x"}',
+            headers={"content-type": "application/json"},
+        ),
+    )
+    unavailable = collector(GITHUB).interpret(
+        "alice", response(status=None, error="dns", error_type="ClientConnectorDNSError")
+    )
+    protected = replace(
+        collector(GITHUB).platform, name="protected", protection="cloudflare"
+    )
+    challenge = collector(GITHUB).interpret(
+        "alice",
+        response(
+            status=403,
+            body=b"<html>Just a moment: checking your browser</html>",
+            headers={"content-type": "text/html"},
+        ),
+    )
+    from app.collectors.detection import interpret
+
+    return {
+        calibrate(real, stale, control_handle="zzq123456789").detail["error_class"],
+        calibrate(real, unavailable, control_handle="zzq123456789").detail["error_class"],
+        interpret(protected, "alice", response(
+            status=403,
+            body=b"<html>Just a moment: checking your browser</html>",
+            headers={"content-type": "text/html"},
+        )).detail["error_class"],
+    }
+
+
 def test_the_vocabulary_is_closed_and_every_class_is_reachable() -> None:
-    """Every documented class can actually be produced by the interpreter."""
+    """Every documented class can actually be produced by the code."""
     produced = {error_class for _, _, error_class in CASES.values()}
     produced |= set(SHAPE_ONLY)
+    produced |= _classes_outside_interpret()
     assert produced == set(ERROR_CLASSES)
     assert len(ERROR_CLASSES) == len(set(ERROR_CLASSES))
 

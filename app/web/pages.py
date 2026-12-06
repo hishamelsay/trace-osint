@@ -38,6 +38,7 @@ from app.api.schemas import AuditEntryOut, InvestigationDetailOut, Investigation
 from app.collectors import exclusions
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.registry import CollectorRegistry
+from app.collectors.selfcheck import health_from_fixtures, health_from_report
 from app.core.states import TargetKind
 from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, canonical_json, sha256_hex
@@ -184,11 +185,20 @@ async def home_page(
     investigations = await repository.list(limit=limit, offset=offset)
     total = await repository.count()
     source_rows = await sources.list()
+    settings = request.app.state.settings
+    # The catalog states its own health: how many platforms were checked, when, and
+    # what the last self-check found. It is read from the last report when there is
+    # one and falls back to the fixture dates, which say "no self-check is on record"
+    # rather than implying one ran.
+    health = health_from_report(
+        getattr(settings, "selfcheck_report_path", "reports/selfcheck-latest.json")
+    ) or health_from_fixtures()
     return _render(
         request,
         "home.html",
         nav="home",
         catalog=_catalog(source_rows),
+        catalog_health=health,
         sources=[
             {"name": source.name, "category": source.category}
             for source in source_rows

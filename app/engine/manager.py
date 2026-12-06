@@ -55,6 +55,7 @@ from app.engine.plan import TaskPlan
 from app.engine.progress import ProgressTracker
 from app.engine.request_manager import HttpRequestManager, build_request_manager
 from app.engine.scheduler import TaskScheduler
+from app.engine.session_health import warning_for
 from app.engine.worker import SourceWorker
 
 logger = get_logger(__name__)
@@ -133,6 +134,8 @@ class InvestigationEngine:
         self._completed_runs = 0
         self._recovery: RecoveryReport | None = None
         self._last_scheduler_stats: dict[str, object] | None = None
+        #: The run-level warning of the last finished run, if it had one.
+        self._last_warning: str | None = None
         self._last_prepare_stats: dict[str, object] | None = None
 
     # ------------------------------------------------------------------ lifecycle
@@ -618,6 +621,7 @@ class InvestigationEngine:
         investigation_id = run.investigation_id
         tracker = run.tracker
         final = "failed"
+        self._last_warning = None
         try:
             self._publish(investigation_id, tracker.started(plan.first_source or "engine"))
             worker = self._worker()
@@ -626,13 +630,21 @@ class InvestigationEngine:
                 concurrency=int(getattr(self._settings, "max_concurrent_requests", 1)),
                 queue_size=int(getattr(self._settings, "task_queue_size", 64)),
                 on_progress=lambda snapshot: self._publish(investigation_id, snapshot),
+                # The outcomes are kept so the run can be warned about as a whole:
+                # one error class covering an unusual share of them is a property of
+                # the run, not of the targets.
+                collect_outcomes=True,
             )
-            await scheduler.run(
+            outcomes = await scheduler.run(
                 investigation_id=investigation_id,
                 tasks=plan,
                 tracker=tracker,
                 operator=run.operator,
             )
+            # One error class covering an unusual share of the unanswered checks is
+            # a property of the run, not of the targets. The warning is written to
+            # the run's own audit entry, where a reader who skims the log will see it.
+            self._last_warning = warning_for(outcomes)
             stats = scheduler.stats
             if stats is not None:
                 self._last_scheduler_stats = stats.to_dict()
@@ -651,6 +663,7 @@ class InvestigationEngine:
                     failed_tasks=counts.failed_tasks,
                     interrupted_tasks=counts.interrupted_tasks,
                     operator=run.operator,
+                    warning=self._last_warning,
                 ),
             )
         except asyncio.CancelledError:

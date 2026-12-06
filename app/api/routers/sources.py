@@ -12,9 +12,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.deps import SourceRepoDep
+from app.api.deps import SettingsDep, SourceRepoDep
 from app.api.schemas import SourceEntryOut, SourceListOut
+from app.collectors.fixtures import tier_for
 from app.collectors.registry import CollectorRegistry
+from app.collectors.selfcheck import verdict_map
 from app.core.states import TargetKind
 
 router = APIRouter(prefix="/sources", tags=["sources"])
@@ -45,9 +47,10 @@ async def catalog() -> list[dict[str, str]]:
         "contact, which is the number a page should show as the size of the platform list."
     ),
 )
-async def list_sources(repository: SourceRepoDep) -> SourceListOut:
-    """Every registered platform, and the two counts a page shows."""
+async def list_sources(repository: SourceRepoDep, settings: SettingsDep) -> SourceListOut:
+    """Every registered platform, the two counts a page shows, and each row's tier."""
     registry = CollectorRegistry.default()
+    verdicts = verdict_map(settings.selfcheck_report_path)
     rows = await repository.list()
     items = [
         SourceEntryOut(
@@ -60,6 +63,13 @@ async def list_sources(repository: SourceRepoDep) -> SourceListOut:
                 for kind in TargetKind
                 if registry.supports_kind(row.name, kind.value)
             ],
+            # The tier is computed from the fixture and the last self-check, so a
+            # platform drops out of the verified tier the moment either says so.
+            tier=tier_for(
+                row.name,
+                enabled_by_default=row.enabled,
+                verified=verdicts.get(row.name) == "verified" if row.name in verdicts else None,
+            ),
         )
         for row in rows
     ]
@@ -67,4 +77,5 @@ async def list_sources(repository: SourceRepoDep) -> SourceListOut:
         items=items,
         registered=len(items),
         admitted=sum(1 for item in items if item.enabled),
+        tier_1=sum(1 for item in items if item.tier == 1),
     )

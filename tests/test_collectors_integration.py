@@ -191,8 +191,18 @@ async def test_a_platform_run_stores_confirmed_and_absent_findings(
     assert absent.confidence == 0.5
     assert absent.public_url == "https://github.com/bob"
     assert absent.evidence_summary and "at the time of the check" in absent.evidence_summary
+    # The absence was cross-checked in this run, and the stored sentence says which
+    # signals agreed: the captured shape and the live control request.
+    assert "platform_absence_signal" in absent.evidence_summary
+    assert "live_control_probe" in absent.evidence_summary
 
-    assert sorted(env.server.paths) == ["/users/alice", "/users/bob"]
+    # One request per target, plus exactly one control request for the platform:
+    # the stand-in answers every unknown path with the platform's absent shape, so
+    # the control agreed and the absence survived to the stored row.
+    controls = [path for path in env.server.paths if path not in ("/users/alice", "/users/bob")]
+    assert len(controls) == 1, env.server.paths
+    assert controls[0].startswith("/users/zzq"), controls[0]
+    assert sorted(env.server.paths) == sorted(["/users/alice", "/users/bob", *controls])
 
 
 async def test_the_investigation_status_is_recorded_as_completed(env: SimpleNamespace) -> None:

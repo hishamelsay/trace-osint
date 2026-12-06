@@ -13,6 +13,7 @@ import re
 from typing import Mapping, Protocol
 from urllib.parse import quote
 
+from app.collectors.control import ControlProbe
 from app.collectors.detection import interpret, profile_url
 from app.collectors.models import Detection, Platform
 from app.core.states import FindingState, TargetKind, VerificationStatus
@@ -115,11 +116,19 @@ class UsernameCollector:
         fetcher: Fetcher,
         label: str = "",
         kind: str | None = None,
+        probe: ControlProbe | None = None,
     ) -> Detection:
-        """Fetch and classify one handle.
+        """Fetch and classify one handle, and calibrate an absence with a control.
 
-        Used by the standalone runner; the engine calls :meth:`interpret` with a
-        response it fetched itself.
+        Used by the standalone runner; the engine fetches its own response and
+        applies the same control from the probe it owns.
+
+        An absence is cross-checked in the same call: the platform is asked about a
+        generated handle that cannot exist, and a ``NOT_FOUND`` stands only when
+        that control agrees the captured shape is still what absence looks like
+        (see :mod:`app.collectors.control`). ``probe`` is passed in when one
+        instance should cover several checks - the runner passes one for a whole
+        batch, so a platform's control is issued once rather than once per check.
 
         The kind is checked before anything is fetched. A collector that speaks for
         usernames must never be handed an email address or a phone number: the
@@ -156,4 +165,7 @@ class UsernameCollector:
             label=label or self.name,
             **({"headers": extra} if extra else {}),
         )
-        return self.interpret(normalised, result)
+        detection = self.interpret(normalised, result)
+        # The control is issued in the same call as the real check, so an absence is
+        # never reported from a capture this run did not re-confirm.
+        return await (probe or ControlProbe(fetcher)).calibrate(self, normalised, detection)

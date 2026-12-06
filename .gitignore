@@ -16,3 +16,4 @@ docs/_build/
 # Internal working material: never published
 docs/audit/
 reports/*.tar.gz
+reports/selfcheck-latest.json
