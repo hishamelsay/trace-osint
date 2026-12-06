@@ -119,6 +119,11 @@ def parse(entries: Iterable[Any]) -> tuple[Platform, ...]:
             for name in required
             if not isinstance(entry.get(name), str) or not entry.get(name)
         ]
+        # The status-only shape reads the status and never compares a field, so an entry
+        # declaring it may leave identifier_field empty. Demanding a value there would
+        # force a fake field name into a rule that has no field to compare.
+        if entry.get("detection") == "html_status" and missing == ["identifier_field"]:
+            missing = []
         if missing:
             logger.warning(
                 "site definition is missing required fields",

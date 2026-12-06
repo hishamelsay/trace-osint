@@ -150,3 +150,28 @@ class TestRefusals:
 
     def test_a_non_object_entry_is_skipped(self) -> None:
         assert names(parse([entry(), "nope", 7])) == ["example"]
+
+
+def test_a_status_only_definition_may_leave_the_identifier_field_empty() -> None:
+    """The status-only shape reads the status, so it has no identifier field to name."""
+    entry = {
+        "name": "example",
+        "category": "other",
+        "api_template": "https://example.test/{value}",
+        "profile_template": "https://example.test/{value}",
+        "base_url": "https://example.test",
+        "detection": "html_status",
+        "identifier_field": "",
+        "status_discriminator_capture": "captured 2026-12-06: a handle that exists answered 200 and one that cannot answered 404",
+        "absent_http_statuses": [404],
+        "policy_url": "https://example.test/robots.txt",
+        "policy_note": "robots.txt permits this path",
+        "rate_limit_note": "one request per handle",
+        "enabled_by_default": False,
+        "disabled_reason": "terms not reviewed",
+    }
+
+    platforms = parse([entry])
+
+    assert [platform.name for platform in platforms] == ["example"]
+    assert platforms[0].identifier_field == ""
