@@ -299,3 +299,60 @@ def test_the_two_spellings_of_one_bucket_share_one_label() -> None:
     for strings in (english.STRINGS, arabic.STRINGS):
         assert _label_for("PENDING", strings) == _label_for("capture_pending", strings)
         assert _label_for("PENDING", strings) != "PENDING"
+
+
+async def test_a_stopped_run_puts_its_never_sent_pairs_in_skipped(
+    client: AsyncClient, db: Database
+) -> None:
+    """A pair that was queued and never sent is skipped, not an absence.
+
+    The plan writes a row for every pair it queues. A pair whose row has no start time
+    was never put to a platform, so it is not a check that came back negative and it is
+    not a check at all: it belongs in Skipped, beside the pairs the plan left out. The
+    two are added as recorded facts, not derived by subtracting outcomes.
+    """
+    from app.audit import record_run_started
+    from app.db.repositories.engine_tasks import EngineTaskRepository
+
+    async with db.transaction() as session:
+        investigations = InvestigationRepository(session)
+        investigation = await investigations.create(
+            [TargetSpec(kind=TargetKind.USERNAME, value="example-user-0002")]
+        )
+        sources = SourceRepository(session)
+        pairs = []
+        for name in ("github", "gitlab", "codeberg", "mastodon"):
+            source = await sources.get_or_create(
+                name, category="code", base_url=f"https://{name}.test"
+            )
+            pairs.append(
+                {
+                    "investigation_id": investigation.id,
+                    "target_id": investigation.targets[0].id,
+                    "source_id": source.id,
+                    "status": "pending",
+                    "attempts": 0,
+                }
+            )
+        tasks = EngineTaskRepository(session)
+        await tasks.insert_pending(investigation.id, pairs)
+        # one pair reached a platform; the other three never left the queue
+        first = (await tasks.list_for_investigation(investigation.id))[0]
+        await tasks.mark_running(first)
+        await tasks.cancel_unfinished(investigation.id)
+        await investigations.set_status(investigation.id, InvestigationStatus.CANCELLED)
+        # and the plan had already left two pairs out for a kind reason
+        await record_run_started(
+            AuditRepository(session),
+            investigation_id=investigation.id,
+            total_tasks=len(pairs),
+            skipped_pairs=2,
+        )
+
+    page = (await client.get("/statistics")).text
+
+    # 2 left out of the plan + 3 queued and never sent
+    assert '<td class="mono">5</td>' in page
+    assert "Skipped counts the pairs a plan left out" in page
+    # the never-sent pairs are not findings: no outcome bar is drawn for them
+    assert '<td class="mono">0</td>' in page

@@ -532,6 +532,14 @@ def _labelled(series: dict[str, Any], strings: dict[str, Any]) -> dict[str, Any]
     return {**series, "bars": bars}
 
 
+async def _never_started(request: Request) -> dict[str, int]:
+    """Per stored run, the pairs it queued and never sent, read from its task rows."""
+    from app.db.repositories.engine_tasks import EngineTaskRepository
+
+    async with request.app.state.db.transaction() as session:
+        return await EngineTaskRepository(session).never_started_counts()
+
+
 async def _statistics(
     request: Request,
     *,
@@ -559,8 +567,14 @@ async def _statistics(
     runs = sum(int(count) for count in by_status.values())
     plans = await audit.run_started_plans()
     # A run that never wrote a plan contributes no skipped count, and an instance with
-    # no plans at all says so rather than printing a zero it never observed.
-    skipped = sum(int(plan.get("skipped_pairs") or 0) for plan in plans) if plans else None
+    # no plans at all says so rather than printing a zero it never observed. Skipped is
+    # two recorded facts, not a subtraction: the pairs a plan left out, and the pairs a
+    # run that stopped queued and never sent - a row with no start time, which is the
+    # only record a pair that was never put can leave.
+    skipped = None
+    if plans:
+        left_out = sum(int(plan.get("skipped_pairs") or 0) for plan in plans)
+        skipped = left_out + sum((await _never_started(request)).values())
     outcomes = statistics.run_outcomes(
         await findings.count_states(), runs=runs, plans=len(plans), skipped=skipped
     )

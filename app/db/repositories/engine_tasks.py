@@ -98,6 +98,26 @@ class EngineTaskRepository:
         await self._session.flush()
         return len(rows)
 
+    async def never_started_counts(self) -> dict[str, int]:
+        """Per investigation, the pairs whose row was written and never started.
+
+        A row with no ``started_at`` is a pair the plan queued and nothing was ever
+        sent for: not an absence and not a failure, a question that was never put. Only
+        a row that ended cancelled or interrupted can mean that, so a run still in
+        flight contributes nothing here and its queued pairs are not counted as skipped.
+        """
+        rows = await self._session.execute(
+            select(EngineTask.investigation_id, func.count())
+            .where(
+                EngineTask.status.in_(
+                    [TaskStatus.CANCELLED.value, TaskStatus.INTERRUPTED.value]
+                ),
+                EngineTask.started_at.is_(None),
+            )
+            .group_by(EngineTask.investigation_id)
+        )
+        return {str(investigation_id): int(count) for investigation_id, count in rows.all()}
+
     async def count_by_status(self, investigation_id: str) -> dict[str, int]:
         """Count the investigation's task rows per status."""
         rows = await self._session.execute(

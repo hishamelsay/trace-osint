@@ -346,7 +346,7 @@ STRINGS = {
     "stats_coverage_pop": "Read from phase3-evidence/exclusions.json, which scripts/build_exclusions.py generates from docs/collectors/EXCLUSIONS.md: {platforms} in the table.",
     "stats_outcomes_h": "Run outcomes",
     "stats_outcomes_note": "Every check the stored runs recorded, by the state it ended in. A check that gave no answer is counted apart from a negative result, and a pair the plan left out is counted as skipped, not as an absence.",
-    "stats_outcomes_pop": "{checks} across {runs}. Skipped counts the pairs each run's plan left out, from the plan the run wrote when it started.",
+    "stats_outcomes_pop": "{checks} across {runs}. Skipped counts the pairs a plan left out and the pairs a stopped run queued and never sent; neither was put to a platform.",
     "stats_confidence_h": "Confidence in the found results",
     "stats_confidence_note": "The confidence values actually recorded on found results, and how many results carry each. Confidence describes the evidence behind one finding; it is never the probability that two accounts belong to the same person. These are the stored values, not bands invented for a chart.",
     "stats_confidence_pop": "{results} carry a confidence value.",
