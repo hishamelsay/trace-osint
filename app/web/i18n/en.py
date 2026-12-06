@@ -388,4 +388,7 @@ STRINGS = {
     'not_checked': 'Not checked',
     'nc_none': 'None.',
     'theme': 'Switch colour theme',
+    "cnc_tag_unknown": 'Ambiguous answer',
+    "cnc_tag_rate_limited": 'Refused: too many requests',
+    "cnc_tag_error": 'Request failed',
 }

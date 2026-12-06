@@ -145,6 +145,18 @@ td small,.sub{display:block;font-size:12.5px;color:var(--mut)}
 .item.not_found .t b{font-weight:400;color:var(--mut)}
 .item .tag{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
 .item.cnc .tag{color:var(--warn)}
+/* The three ways a check cannot conclude are told apart, because they mean different
+   things to a reader: a refusal may answer later, a failure may not, and an ambiguous
+   answer is the platform saying something this build cannot read. */
+.item.cnc[data-state="rate_limited"] .tag{color:var(--warn)}
+.item.cnc[data-state="error"] .tag{color:var(--bad)}
+.item.cnc[data-state="unknown"] .tag{color:var(--dim)}
+.item.cnc{box-shadow:inset 3px 0 0 var(--warn)}
+.item.cnc[data-state="error"]{box-shadow:inset 3px 0 0 var(--bad)}
+.item.cnc[data-state="unknown"]{box-shadow:inset 3px 0 0 var(--line2)}
+[dir="rtl"] .item.cnc{box-shadow:inset -3px 0 0 var(--warn)}
+[dir="rtl"] .item.cnc[data-state="error"]{box-shadow:inset -3px 0 0 var(--bad)}
+[dir="rtl"] .item.cnc[data-state="unknown"]{box-shadow:inset -3px 0 0 var(--line2)}
 .item .act{display:flex;gap:10px;align-items:center}
 .item a.open{font-size:14px;text-decoration:none}
 .item a.open:hover{text-decoration:underline}
