@@ -138,10 +138,12 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
 <h2 style="margin-top:44px">{{ S['action_log'] }}</h2>
 <p class="hint">{{ S['action_log_note'] }}</p>
 {% if not view.audit %}<p class="hint">{{ S['action_log_empty'] }}</p>{% else %}
+<div class="doc-table-wrap">
 <table class="doc-table">
   <thead><tr><th scope="col">{{ S['col_when'] }}</th><th scope="col">{{ S['col_actor'] }}</th><th scope="col">{{ S['col_action'] }}</th><th scope="col">{{ S['col_summary'] }}</th></tr></thead>
-  <tbody>{% for a in view.audit %}<tr><td>{{ (a.when or '')[:16]|replace('T',' ') }} {{ S['utc'] }}</td><td>{{ a.actor }}</td><td class="mono ltr">{{ a.action }}</td><td>{% if a.redacted %}<span class="none">{{ S['redacted'] }}</span>{% else %}{{ a.summary }}{% endif %}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for a in view.audit %}<tr><td>{{ (a.when or '')[:16]|replace('T',' ') }} {{ S['utc'] }}</td><td>{{ a.actor }}</td><td class="mono ltr act-name">{{ a.action }}</td><td>{% if a.redacted %}<span class="none">{{ S['redacted'] }}</span>{% else %}{{ a.summary }}{% endif %}</td></tr>{% endfor %}</tbody>
 </table>
+</div>
 {% endif %}
 
 <h2 style="margin-top:44px">{{ S['method_h'] }}</h2>
