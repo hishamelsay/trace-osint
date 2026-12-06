@@ -301,21 +301,21 @@
     },
     {
      "address": "sindresorhus@gmail.com",
-     "host": "blog.ghost.org",
+     "host": "ghost.org/resources",
      "status": 204,
      "content_type": "",
      "body": ""
     },
     {
      "address": "support@github.com",
-     "host": "blog.ghost.org",
+     "host": "ghost.org/resources",
      "status": 204,
      "content_type": "",
      "body": ""
     },
     {
      "address": "zzq9x4k2m7p1v8t3w6y0@example.com",
-     "host": "blog.ghost.org",
+     "host": "ghost.org/resources",
      "status": 204,
      "content_type": "",
      "body": ""

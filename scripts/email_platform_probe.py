@@ -202,7 +202,7 @@ TARGETS: Final[dict[str, tuple[str, ...]]] = {
         "discuss.python.org",
         "community.letsencrypt.org",
     ),
-    "ghost_member_lookup": ("demo.ghost.io", "blog.ghost.org"),
+    "ghost_member_lookup": ("demo.ghost.io", "ghost.org/resources"),
     "substack_email_rank": ("substack.com",),
 }
 

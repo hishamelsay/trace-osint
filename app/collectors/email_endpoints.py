@@ -213,7 +213,8 @@ EMAIL_ENDPOINTS: Final[tuple[EmailEndpoint, ...]] = (
         "synapsmedia.com/state-of-ghost/ (November 2026)",
         verdict="unproven",
         enabled=False,
-        reason="Measured 2026-12-06 on demo.ghost.io and blog.ghost.org: 204 for every "
+        reason="Measured 2026-12-06 on demo.ghost.io and on ghost.org/resources, "
+        "where blog.ghost.org redirects: 204 for every "
         "address including one that cannot exist. A 204 is also what a site with no such "
         "member returns, and no address known to be a member of either site was available, "
         "so the positive branch was never observed and the route is unproven rather than "
