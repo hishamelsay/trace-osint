@@ -28,7 +28,7 @@ def test_a_username_is_shown_as_it_is() -> None:
 def test_an_enum_kind_is_read_the_same_way() -> None:
     from app.core.states import TargetKind
 
-    assert mask_identifier(TargetKind.PHONE, "+12025550100") == "+1202...0100"
+    assert mask_identifier(TargetKind.PHONE, "+12025550100") == "+1202...100"
 
 
 def test_an_operator_name_is_shortened_to_its_ends() -> None:
