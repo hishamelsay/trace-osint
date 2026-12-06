@@ -483,3 +483,17 @@ reason the deployed start command does. The database is a SQLite file on the
 `trace-data` volume, so `docker compose down` keeps the investigations and
 `docker compose down -v` does not. One worker, as above: the event bus behind the
 live progress stream does not span processes.
+
+## Python version
+
+The project is pinned to Python 3.11. `pyproject.toml` requires 3.11 or newer, and
+`.python-version` names 3.11 so a tool that reads it picks the right interpreter.
+
+The tests do not pass on Python 3.10: two of the pinned wheels have no build for it, so
+the install fails before a single test runs, and that failure reads like a test failure
+rather than a version problem. Pin the interpreter instead of discovering this at the
+end.
+
+The deployed container image is `python:3.12-slim` and the Render service sets
+`PYTHON_VERSION` explicitly, so the live site runs 3.12 while the project floor stays
+3.11.
