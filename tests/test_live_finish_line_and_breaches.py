@@ -346,3 +346,19 @@ async def test_a_phone_run_shows_its_analysis_instead_of_an_empty_state(
     assert f'href="/investigations/{investigation_id}{suffix}"' in text
     assert f"/export?format=html&lang={lang}" in text
     assert f"/export?format=pdf&lang={lang}" in text
+
+
+async def test_the_live_table_scrolls_instead_of_widening_the_page(
+    client: AsyncClient, db: Database, panel
+) -> None:  # type: ignore[no-untyped-def]
+    """Five columns of checks are wider than a 390px phone.
+
+    The table pushed the whole page to 395px on a 390px screen; in a scroll container it
+    scrolls on its own and the page stays put.
+    """
+    investigation_id = await make_email_run(db)
+
+    text = (await client.get(f"/investigations/{investigation_id}/live")).text
+
+    assert 'class="doc-table-wrap"' in text
+    assert text.index('class="doc-table-wrap"') < text.index('id="tasks"')
