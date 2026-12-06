@@ -79,6 +79,7 @@ STRINGS = {
     "home_sample_link": "See a complete report",
     "home_sample_hint": "- a finished report on a placeholder handle, with its Not checked section, action log and PDF.",
     "home_lead": "Each platform is asked directly. Answers are Found, Not found or Could not check. Of the {examined} platforms examined, {admitted} are admitted, {qualified} qualified but have no collector yet, {capture_pending} capture pending, and {excluded} are documented as excluded.",
+    "home_census_note": "Those counts are a written census, not a live scan: the exclusion table records what was examined by hand, and what a run can contact today is {catalog} username platforms with {enabled} enabled, {email_on} of {email_all} email lookups and {phone_on} of {phone_all} phone lookups.",
     "home_catalog_health": "Catalog: {sentence}",
     "home_input_label": "Username, email or phone number",
     "home_placeholder": "username, name@mail.com or +201012345678",
