@@ -52,7 +52,7 @@ from app.results.sample import sample_body
 from app.web import charts as charts_module
 from app.web import document
 from app.results.report_view import nothing_sentence
-from app.web.i18n import catalogue, counted_phrase, en, is_supported
+from app.web.i18n import ar, catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
 
 WEB_DIR = Path(__file__).parent
@@ -78,18 +78,37 @@ def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+#: The two languages the interface exists in, and the switch's own labels.
+LANGUAGES = {"en": (en.LANG, en.DIR), "ar": (ar.LANG, ar.DIR)}
+
+
+def _language(request: Request) -> str:
+    """The language this request asked for, from ?lang=, then the cookie, then English.
+
+    A switch that only changed the report left the rest of the site English, so the whole
+    interface reads the same parameter and a link carries it: one page, two editions.
+    """
+    asked = (request.query_params.get("lang") or request.cookies.get("th-lang") or "").lower()
+    return asked if asked in LANGUAGES else "en"
+
+
 def _render(
     request: Request, template: str, *, status_code: int = 200, **context: Any
 ) -> HTMLResponse:
     """Render one page with the strings and the settings every page needs."""
     settings = request.app.state.settings
-    return TEMPLATES.TemplateResponse(
+    language = _language(request)
+    lang, direction = LANGUAGES[language]
+    strings = catalogue(language)["strings"]
+    response = TEMPLATES.TemplateResponse(
         request,
         template,
         {
-            "S": S,
-            "lang": LANG,
-            "dir": DIR,
+            "S": strings,
+            "lang": lang,
+            "dir": direction,
+            "other_lang": "en" if language == "ar" else "ar",
+            "other_lang_label": S["lang_switch_to_ar"] if language == "en" else S["lang_switch_to_en"],
             "app_version": getattr(settings, "app_version", ""),
             "api_prefix": settings.api_prefix,
             "static_url": "/static",
@@ -97,6 +116,8 @@ def _render(
         },
         status_code=status_code,
     )
+    response.set_cookie("th-lang", language, max_age=31536000, samesite="lax")
+    return response
 
 
 def _not_found(request: Request) -> HTMLResponse:
@@ -181,6 +202,10 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
         # page prints the engine's number and labels it as such, so nothing on screen
         # contradicts the report.
         "states": len(FindingState),
+        # Categories are what the catalog actually covers, counted from the platforms
+        # themselves: a number in a sentence that nothing counts drifts the day a category
+        # is renamed.
+        "categories": len({platform.category for platform in username_platforms}),
         "identifier_total": len(IDENTIFIER_PLATFORMS),
         "phone_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "phone" in platform.target_kinds),
         "phone_enabled": sum(

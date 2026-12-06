@@ -232,3 +232,32 @@ async def test_the_page_title_is_as_wide_as_the_page(client: AsyncClient) -> Non
     response = await client.get("/")
 
     assert "<title>Check an identifier - TRACE</title>" in response.text
+
+
+async def test_the_interface_renders_in_arabic_when_the_switch_asks(client: AsyncClient) -> None:
+    """One page, two editions: the switch carries a parameter and the layout follows it."""
+    english = await client.get("/")
+    arabic = await client.get("/?lang=ar")
+
+    assert 'dir="ltr"' in english.text and "Check a username" in english.text
+    assert 'dir="rtl"' in arabic.text and "افحص اسم مستخدم" in arabic.text
+    # The switch offers the other language back, and the numbers are the same in both.
+    assert 'href="?lang=ar"' in english.text
+    assert 'href="?lang=en"' in arabic.text
+    from app.collectors.registry import ALL_PLATFORMS
+
+    username = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
+    enabled = sum(1 for p in username if p.enabled_by_default)
+    for page in (english, arabic):
+        assert str(len(username)) in page.text and str(enabled) in page.text
+
+
+async def test_the_landing_page_prints_counts_the_code_computes(client: AsyncClient) -> None:
+    """Sites, categories and the enabled count come from the catalog, not a sentence."""
+    from app.collectors.registry import ALL_PLATFORMS
+
+    username = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
+    page = await client.get("/")
+
+    assert f"{len(username)} sites" in page.text
+    assert f"{len({p.category for p in username})} categories" in page.text

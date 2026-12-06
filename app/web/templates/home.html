@@ -1,8 +1,8 @@
-{#- HOME: one headline, one line, the scan field, four numbers, three cards.
-    Everything that used to be explained here lives on /method, because a landing page that
-    reads like documentation is not a landing page. No user-facing text in this markup: all
-    of it comes from S. Form behaviour is in static/app.js; its messages come from S['js'].
-    Context: S, lang, dir; catalog (counted from the code, never typed); sources; kinds_supported. -#}
+{#- HOME: the reference's shape, in this project's own numbers.
+    Header (in base.html) with the language switch and the theme toggle; a muted counts line
+    computed from the catalog; one headline; one subline; the field with its button; the
+    consent line; one hint line; a divider; four compact "how it works" cards.
+    No user-facing text here: every string comes from S, every number from catalog. -#}
 {% extends "base.html" %}
 {% set nav = 'home' %}
 {% block title %}{{ S['home_title'] }}{% endblock %}
@@ -11,6 +11,9 @@
 {% block content %}
 <section class="hero hero-min" id="hero">
   <div class="hero-bg" aria-hidden="true"></div>
+
+  <p class="counts" id="live-counts">{{ S['home_counts'].format(sites=catalog.username_catalog, categories=catalog.categories, enabled=catalog.username_enabled) }}</p>
+
   <h1 class="min-h1">{{ S['home_h1_short'] }}</h1>
   <p class="min-sub">{{ S['home_sub'] }}</p>
 
@@ -22,12 +25,12 @@
       <span class="kind" id="kind-tag" hidden></span>
       <button class="btn" id="go" type="submit">{{ S['home_start'] }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
-    <p class="examples">{{ S['home_examples'] }}</p>
+
+    <label class="chk consent-line"><input type="checkbox" id="consent" name="consent"><span>{{ S['home_consent_html']|safe }}</span></label>
 
     <details class="opts-min" id="opts">
       <summary>{{ S['home_options'] }}</summary>
       <div class="opts">
-        <label class="chk"><input type="checkbox" id="consent" name="consent"><span>{{ S['home_consent_html']|safe }}</span></label>
         <div class="row2">
           <label>{{ S['who_label'] }}<input name="label" maxlength="120" autocomplete="off"></label>
           <label>{{ S['home_operator_label'] }}<input name="operator" maxlength="32" autocomplete="off"></label>
@@ -53,26 +56,18 @@
     <p class="err" id="form-err" role="alert"></p>
   </form>
 
-  <div class="strip" role="list">
-    <div role="listitem"><b>{{ catalog.username_enabled }}</b><span>{{ S['stat_enabled'] }}</span></div>
-    <div role="listitem"><b>{{ catalog.username_catalog }}</b><span>{{ S['stat_catalog'] }}</span></div>
-    <div role="listitem"><b>{{ catalog.states }}</b><span>{{ S['stat_states'] }}</span></div>
-    <div role="listitem"><b>{{ catalog.identifier_total }}</b><span>{{ S['stat_identifiers'] }}</span></div>
-  </div>
+  <p class="hintline">{{ S['home_after'] }} <a href="/sample">{{ S['home_sample_link'] }}</a> <a href="/investigations">{{ S['home_view_history'] }}</a></p>
 
-  <div class="cards3">
-    <article class="mini">
-      <h3>{{ S['home_card1_t'] }}</h3>
-      <p>{{ S['home_card1_d'] }}</p>
-    </article>
-    <article class="mini">
-      <h3>{{ S['home_card2_t'] }}</h3>
-      <p>{{ S['home_card2_d'] }}</p>
-    </article>
-    <article class="mini">
-      <h3>{{ S['home_card3_t'] }}</h3>
-      <p>{{ S['home_card3_d'] }}</p>
-    </article>
-  </div>
+  <hr class="rule">
+
+  <section class="how" id="how">
+    <h2>{{ S['home_how'] }}</h2>
+    <div class="steps steps-4">
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><h4>{{ S['home_step1_t'] }}</h4><p>{{ S['home_card1_d'] }}</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h6l2-6 2 12 2-6h4"/></svg><h4>{{ S['home_step2_t'] }}</h4><p>{{ S['home_card2_d'] }}</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg><h4>{{ S['home_step3_t'] }}</h4><p>{{ S['home_card3_d'] }}</p></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h8l4 4v12H7zM15 4v4h4"/></svg><h4>{{ S['home_step4_t'] }}</h4><p>{{ S['home_card4_d'] }}</p></div>
+    </div>
+  </section>
 </section>
 {% endblock %}

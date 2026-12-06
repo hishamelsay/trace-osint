@@ -4,9 +4,10 @@
    Instrument Sans (600) and JetBrains Mono (400/500); the stacks fall back to system fonts. */
 
 :root, :root[data-theme="dark"] {
-  --bg:#0b1117; --panel:#111a22; --line:#233140; --line2:#304456;
-  --txt:#e7eef3; --mut:#93a6b4; --dim:#6f8394;
-  --acc:#2ee6c5; --on-acc:#03231d; --link:#7db4ff;
+  --bg:#080B10; --panel:#0F151D; --line:#1D2733; --line2:#2A3644;
+  --txt:#E9EFF5; --mut:#8CA0B3; --dim:#5E7386;
+  --acc:#2EE6C5; --on-acc:#04231E; --link:#7DB4FF;
+  --state-found:#2EE6C5; --state-not-found:#8CA0B3; --state-cnc:#F0B955; --state-neutral:#5E7386;
   --bad:#ff7a87; --warn:#f0b955; --found-bg:#0f2420;
   --r:6px;
   /* One family for both languages, from fonts already on the machine: no webfont is
@@ -310,13 +311,13 @@ td.act-name{white-space:nowrap;font-size:12px}
    three cards. Generous space between them and one accent used sparingly, so the eye
    lands on the field first and the numbers second. */
 .hero-min{padding:104px 0 72px;text-align:center}
-.hero-min .min-h1{font:600 clamp(32px,5vw,54px)/1.1 var(--head);letter-spacing:-.02em;
-  max-width:20ch;margin:0 auto;text-wrap:balance}
-.hero-min .min-sub{font:400 clamp(16px,1.7vw,19px)/1.5 var(--sans);color:var(--mut);
-  max-width:44ch;margin:16px auto 0}
-.hero-min .scan{max-width:660px;margin:36px auto 0;padding:20px 20px 16px;text-align:left}
+.hero-min .min-h1{font:700 clamp(28px,3.8vw,42px)/1.18 var(--head);letter-spacing:-.015em;
+  max-width:24ch;margin:0 auto;text-wrap:balance}
+.hero-min .min-sub{font:400 clamp(15px,1.5vw,17px)/1.55 var(--sans);color:var(--mut);
+  max-width:56ch;margin:14px auto 0}
+.hero-min .scan{max-width:680px;margin:32px auto 0;padding:18px 18px 12px;text-align:left}
 [dir="rtl"] .hero-min .scan{text-align:right}
-.opts-min{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.opts-min{margin-top:6px;padding-top:4px}
 .opts-min>summary{list-style:none;cursor:pointer;font:500 13px var(--sans);color:var(--mut);
   display:inline-flex;align-items:center;gap:6px;padding:4px 0}
 .opts-min>summary::-webkit-details-marker{display:none}
@@ -394,3 +395,24 @@ section.doc + section.doc{margin-top:0}
 .err:empty{display:none;margin:0;padding:0}
 .hero-min .scan .field{margin:0}
 .examples{font:400 12.5px var(--mono);color:var(--dim);margin:8px 0 0}
+
+/* The header's language switch, next to the theme toggle. */
+.lang{font:500 13px var(--sans);color:var(--mut);text-decoration:none;border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;margin-inline-end:8px;transition:color .15s ease,border-color .15s ease}
+.lang:hover{color:var(--txt);border-color:var(--line2)}
+
+/* The muted counts line above the headline: small, quiet, computed. */
+.counts{font:400 13px var(--mono);color:var(--mut);letter-spacing:.01em;margin:0 0 18px}
+.hintline{font-size:13px;color:var(--mut);margin:14px 0 0}
+.hintline a{color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line2);margin-inline-start:10px}
+.hintline a:hover{color:var(--txt);border-color:var(--acc)}
+.rule{border:0;border-top:1px solid var(--line);margin:64px auto 0;max-width:960px}
+.consent-line{margin:14px 0 0;justify-content:center;font-size:13px;color:var(--mut)}
+.consent-line input{width:15px;height:15px}
+.steps-4{grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:12px;overflow:hidden}
+.steps-4>div{background:var(--panel);border:0;padding:22px 18px}
+.steps-4>div h4{margin:10px 0 6px;font-size:15px}
+.steps-4>div p{margin:0;font-size:13px;line-height:1.5;color:var(--mut)}
+.how h2{font-size:22px;margin:40px 0 18px;text-align:center}
+@media (max-width:760px){.steps-4{grid-template-columns:1fr 1fr}}
