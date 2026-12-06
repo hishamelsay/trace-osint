@@ -25,7 +25,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--txt);font:400 16px/1.6 var(--sans);
-  transition:background-color .2s ease,color .2s ease}
+  transition:background-color .2s ease,color .2s ease;overflow-x:clip}
 a{color:var(--link)} 
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
