@@ -1,0 +1,1088 @@
+{
+  "about": "Catalog conversion, batch 2: the platforms whose terms page was opened and whose capture proves a status pair, in descending value. Every entry is disabled.",
+  "converted_from": "phase3-evidence/platform-catalog-2026-12-06.json",
+  "converted_on": "2026-12-06",
+  "reviewed": false,
+  "not_converted": [
+    {
+      "name": "Hackaday.io",
+      "reason": "its /terms is a user profile named \"terms\", not a policy page"
+    },
+    {
+      "name": "Speaker Deck",
+      "reason": "its /features/privacy-controls is a product feature page and /tos is the homepage"
+    },
+    {
+      "name": "Privacy Guides",
+      "reason": "the page reached is the forum homepage, not a policy page"
+    },
+    {
+      "name": "YouTube User",
+      "reason": "the same site as YouTube Channel; one definition per site"
+    },
+    {
+      "name": "YouTube User2",
+      "reason": "the same site as YouTube Channel; one definition per site"
+    }
+  ],
+  "platforms": [
+    {
+      "name": "artbreeder",
+      "category": "art",
+      "api_template": "https://www.artbreeder.com/{value}",
+      "profile_template": "https://www.artbreeder.com/{value}",
+      "base_url": "https://www.artbreeder.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.artbreeder.com/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: title: terms-of-service - Artbreeder.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.artbreeder.com/dolores (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"data-tutorial=\\\"profile-filter\\\"\"; GET https://www.artbreeder.com/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"error: {message:\\\"User not found\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Artbreeder answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "biggerpockets",
+      "category": "finance",
+      "api_template": "https://www.biggerpockets.com/users/{value}",
+      "profile_template": "https://www.biggerpockets.com/users/{value}",
+      "base_url": "https://www.biggerpockets.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.biggerpockets.com/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Use.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.biggerpockets.com/users/chasel9 (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"| BiggerPockets</title>\"; GET https://www.biggerpockets.com/users/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Page not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: BiggerPockets answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "bugcrowd",
+      "category": "tech",
+      "api_template": "https://bugcrowd.com/profile-service/v1/profiles/{value}",
+      "profile_template": "https://bugcrowd.com/profile-service/v1/profiles/{value}",
+      "base_url": "https://bugcrowd.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.bugcrowd.com/website-terms-and-conditions/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: title: Website Terms &amp; Conditions | Bugcrowd.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://bugcrowd.com/profile-service/v1/profiles/BlackMist (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"username\\\":\"; GET https://bugcrowd.com/profile-service/v1/profiles/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"error\\\":\\\"Not Found\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Bugcrowd answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "bunpro",
+      "category": "social",
+      "api_template": "https://community.bunpro.jp/u/{value}.json",
+      "profile_template": "https://community.bunpro.jp/u/{value}.json",
+      "base_url": "https://community.bunpro.jp",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://community.bunpro.jp/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://community.bunpro.jp/u/blacktide.json (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"username\"; GET https://community.bunpro.jp/u/zq7v9k2m4x.json (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"The requested URL or resource could not be found.\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Bunpro answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "calendy",
+      "category": "misc",
+      "api_template": "https://calendly.com/api/booking/profiles/{value}",
+      "profile_template": "https://calendly.com/api/booking/profiles/{value}",
+      "base_url": "https://calendly.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://calendly.com/legal/customer-terms-conditions",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms and Conditions.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://calendly.com/api/booking/profiles/honey (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"id\\\":\"; GET https://calendly.com/api/booking/profiles/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"message\\\":\\\"not found\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Calendy answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname, tracehound."
+    },
+    {
+      "name": "clubhouse",
+      "category": "social",
+      "api_template": "https://www.clubhouse.com/@{value}",
+      "profile_template": "https://www.clubhouse.com/@{value}",
+      "base_url": "https://www.clubhouse.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://privacy.clubhouse.com/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.clubhouse.com/@kirbyplessas (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"user\\\":\"; GET https://www.clubhouse.com/@zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"404\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Clubhouse answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "coub",
+      "category": "social",
+      "api_template": "https://coub.com/api/v2/channels/{value}",
+      "profile_template": "https://coub.com/api/v2/channels/{value}",
+      "base_url": "https://coub.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://coub.com/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://coub.com/api/v2/channels/djantidog (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"user_id\\\":\"; GET https://coub.com/api/v2/channels/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"\\\"error\\\":\\\"Unhandled exception\\\"\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Coub answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "cropty",
+      "category": "finance",
+      "api_template": "https://api.cropty.io/v1/auth/{value}",
+      "profile_template": "https://api.cropty.io/v1/auth/{value}",
+      "base_url": "https://api.cropty.io",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.cropty.io/terms-of-services",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://api.cropty.io/v1/auth/mailmal (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"name\\\":\"; GET https://api.cropty.io/v1/auth/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"errors\\\":\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Cropty answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "dibiz",
+      "category": "business",
+      "api_template": "https://www.dibiz.com/{value}",
+      "profile_template": "https://www.dibiz.com/{value}",
+      "base_url": "https://www.dibiz.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.dibiz.com/en/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.dibiz.com/fractalhue (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Add to contacts</span>\"; GET https://www.dibiz.com/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"An Error Has Occurred\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: DIBIZ answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "daily-kos",
+      "category": "news",
+      "api_template": "https://www.dailykos.com/user/{value}",
+      "profile_template": "https://www.dailykos.com/user/{value}",
+      "base_url": "https://www.dailykos.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.dailykos.com/terms/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms and Conditions.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.dailykos.com/user/Hunter (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"@type\\\":\\\"ProfilePage\\\"\"; GET https://www.dailykos.com/user/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Page not found! (404)\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Daily Kos answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "diablo",
+      "category": "gaming",
+      "api_template": "https://diablo2.io/member/{value}/",
+      "profile_template": "https://diablo2.io/member/{value}/",
+      "base_url": "https://diablo2.io",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://diablo2.io/ucp.php?mode=privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://diablo2.io/member/Mike01/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Viewing profile - \"; GET https://diablo2.io/member/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"The requested user does not exist\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Diablo answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "discord-invite",
+      "category": "social",
+      "api_template": "https://discord.com/api/v9/invites/{value}?with_counts=true&with_expiration=true",
+      "profile_template": "https://discord.com/api/v9/invites/{value}?with_counts=true&with_expiration=true",
+      "base_url": "https://discord.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://discord.com/safety-privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://discord.com/api/v9/invites/test?with_counts=true&with_expiration=true (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"channel\\\":\"; GET https://discord.com/api/v9/invites/zq7v9k2m4x?with_counts=true&with_expiration=true (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"message\\\": \\\"Unknown Invite\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Discord (Invite) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "dojoverse",
+      "category": "hobby",
+      "api_template": "https://dojoverse.com/members/{value}/",
+      "profile_template": "https://dojoverse.com/members/{value}/",
+      "base_url": "https://dojoverse.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://dojoverse.com/terms-of-service/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://dojoverse.com/members/eric/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Joined\"; GET https://dojoverse.com/members/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"Looks like you got lost!.\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Dojoverse answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "faceit",
+      "category": "gaming",
+      "api_template": "https://www.faceit.com/api/users/v1/nicknames/{value}",
+      "profile_template": "https://www.faceit.com/api/users/v1/nicknames/{value}",
+      "base_url": "https://www.faceit.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.faceit.com/en/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: opened through the browser on 2026-12-06.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.faceit.com/api/users/v1/nicknames/w0nderful (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"result\\\":\\\"OK\\\"\"; GET https://www.faceit.com/api/users/v1/nicknames/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"message\\\":\\\"user not found\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: FACEIT answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "flipboard",
+      "category": "tech",
+      "api_template": "https://flipboard.com/@{value}",
+      "profile_template": "https://flipboard.com/@{value}",
+      "base_url": "https://flipboard.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://about.flipboard.com/terms-of-service/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://flipboard.com/@cosmopolitan (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \") on Flipboard\"; GET https://flipboard.com/@zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"<title></title>\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Flipboard answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname, tracehound."
+    },
+    {
+      "name": "gtainside-com",
+      "category": "gaming",
+      "api_template": "https://www.gtainside.com/profile/{value}",
+      "profile_template": "https://www.gtainside.com/profile/{value}",
+      "base_url": "https://www.gtainside.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.gtainside.com/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms and Conditions.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.gtainside.com/profile/Asyr0n (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"class=\\\"user-profile-name\\\"\"; GET https://www.gtainside.com/profile/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<title>Page not found - 404</title>\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: GTAinside.com answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "gab",
+      "category": "political",
+      "api_template": "https://gab.com/api/v1/account_by_username/{value}",
+      "profile_template": "https://gab.com/api/v1/account_by_username/{value}",
+      "base_url": "https://gab.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://gab.com/about/tos",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service \u00b7 Gab.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://gab.com/api/v1/account_by_username/RealMarjorieGreene (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"id\\\":\"; GET https://gab.com/api/v1/account_by_username/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"error\\\":\\\"Record not found\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Gab answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "habtium",
+      "category": "gaming",
+      "api_template": "https://habtium.es/{value}",
+      "profile_template": "https://habtium.es/{value}",
+      "base_url": "https://habtium.es",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://habtium.es/terms#7",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: title: Terms \u203a Habtium.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://habtium.es/diegjeremy (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"<div class=\\\"profile-info\"; GET https://habtium.es/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<h1 class=\\\"section red\\\">Oops!\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Habtium answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "hackadvisor",
+      "category": "tech",
+      "api_template": "https://hackadvisor.io/api/v2/profile/{value}/",
+      "profile_template": "https://hackadvisor.io/api/v2/profile/{value}/",
+      "base_url": "https://hackadvisor.io",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://hackadvisor.io/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://hackadvisor.io/api/v2/profile/WorstWurst/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"username\\\":\"; GET https://hackadvisor.io/api/v2/profile/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"{\\\"detail\\\":\\\"Username not found\\\"}\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: HackAdvisor answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "hihello",
+      "category": "business",
+      "api_template": "https://www.hihello.com/author/{value}",
+      "profile_template": "https://www.hihello.com/author/{value}",
+      "base_url": "https://www.hihello.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.hihello.com/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.hihello.com/author/pascal-theriault (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"mainEntity\\\": {\"; GET https://www.hihello.com/author/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"class=\\\"utility-page-wrap-404\\\"\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: HiHello answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "ilgm-growers-forum",
+      "category": "social",
+      "api_template": "https://ilgmforum.com/u/{value}/summary.json",
+      "profile_template": "https://ilgmforum.com/u/{value}/summary.json",
+      "base_url": "https://ilgmforum.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://ilgmforum.com/tos",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://ilgmforum.com/u/spc95b00/summary.json (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"user_summary\\\":{\"; GET https://ilgmforum.com/u/zq7v9k2m4x/summary.json (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"errors\\\":[\\\"The requested URL\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: ILGM Growers Forum answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "lemon8",
+      "category": "social",
+      "api_template": "https://www.lemon8-app.com/{value}?region=us",
+      "profile_template": "https://www.lemon8-app.com/{value}?region=us",
+      "base_url": "https://www.lemon8-app.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.tiktok.com/legal/page/us/privacy-policy/en",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.lemon8-app.com/dateandtravell?region=us (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"id=\\\"user-description\\\"\"; GET https://www.lemon8-app.com/zq7v9k2m4x?region=us (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"class=\\\"not_found_text\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Lemon8 answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "paragraph",
+      "category": "blog",
+      "api_template": "https://paragraph.com/api/blogs/@{value}",
+      "profile_template": "https://paragraph.com/api/blogs/@{value}",
+      "base_url": "https://paragraph.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://paragraph.com/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://paragraph.com/api/blogs/@wibtal (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"user\\\":{\"; GET https://paragraph.com/api/blogs/@zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"Missing blog\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Paragraph answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "paypal-business",
+      "category": "finance",
+      "api_template": "https://www.paypal.com/biz/profile-data/{value}",
+      "profile_template": "https://www.paypal.com/biz/profile-data/{value}",
+      "base_url": "https://www.paypal.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.paypal.com/us/legalhub/paypal/home",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: opened through the browser on 2026-12-06.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.paypal.com/biz/profile-data/chaminajjan (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"payerId\\\":\"; GET https://www.paypal.com/biz/profile-data/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"error\\\":\\\"RESOURCE_NOT_FOUND\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: PayPal Business answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "planoly",
+      "category": "misc",
+      "api_template": "https://planoly.store/{value}",
+      "profile_template": "https://planoly.store/{value}",
+      "base_url": "https://planoly.store",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.planoly.com/terms-of-use",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Use.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://planoly.store/divinemystique (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"creatorLink\\\":{\"; GET https://planoly.store/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"\\\"statusCode\\\":404\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Planoly answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "roberts-space-industries",
+      "category": "gaming",
+      "api_template": "https://robertsspaceindustries.com/community-hub/user/{value}",
+      "profile_template": "https://robertsspaceindustries.com/community-hub/user/{value}",
+      "base_url": "https://robertsspaceindustries.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://robertsspaceindustries.com/en/tos",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: TERMS OF SERVICE.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://robertsspaceindustries.com/community-hub/user/BASXIII (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Query\\\",\\\"creator\"; GET https://robertsspaceindustries.com/community-hub/user/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"/404\\\",\\\"query\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Roberts Space Industries answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "shikimori",
+      "category": "social",
+      "api_template": "https://shikimori.io/{value}",
+      "profile_template": "https://shikimori.io/{value}",
+      "base_url": "https://shikimori.io",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://shikimori.io/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://shikimori.io/STARHun (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"class=\\\"profile-head\\\"\"; GET https://shikimori.io/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"class=\\\"error-404\\\"\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Shikimori answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "smashrun",
+      "category": "health",
+      "api_template": "https://smashrun.com/{value}/",
+      "profile_template": "https://smashrun.com/{value}/",
+      "base_url": "https://smashrun.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://smashrun.com/privacy-policy#cookies",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://smashrun.com/john.young/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Miles run overall\"; GET https://smashrun.com/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"no Smashrunner with the username\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: SmashRun answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "storycorps",
+      "category": "blog",
+      "api_template": "https://archive.storycorps.org/user/{value}/",
+      "profile_template": "https://archive.storycorps.org/user/{value}/",
+      "base_url": "https://archive.storycorps.org",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://archive.storycorps.org/terms-of-use/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Use.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://archive.storycorps.org/user/jthorstad/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"archive author\"; GET https://archive.storycorps.org/user/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"We're sorry, but the page\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: StoryCorps answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "suzuri",
+      "category": "business",
+      "api_template": "https://suzuri.jp/{value}",
+      "profile_template": "https://suzuri.jp/{value}",
+      "base_url": "https://suzuri.jp",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://suzuri.jp/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: title: PRIVACY ( privacy ) | Online shopping for original items \u221e SUZURI.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://suzuri.jp/itochanxxx (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Items\"; GET https://suzuri.jp/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Push Space-key\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Suzuri answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "tenor",
+      "category": "images",
+      "api_template": "https://tenor.com/users/{value}",
+      "profile_template": "https://tenor.com/users/{value}",
+      "base_url": "https://tenor.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://tenor.com/legal-terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://tenor.com/users/maggie342 (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"class=\\\"ProfilePage page\\\"\"; GET https://tenor.com/users/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"class=\\\"error-page container page\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Tenor answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "tweetapus",
+      "category": "social",
+      "api_template": "https://tweetapus.tiag.workers.dev/@{value}.json",
+      "profile_template": "https://tweetapus.tiag.workers.dev/@{value}.json",
+      "base_url": "https://tweetapus.tiag.workers.dev",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://tweetapus.tiag.workers.dev/legal",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: privacy policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://tweetapus.tiag.workers.dev/@tiago.json (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"username\\\":\"; GET https://tweetapus.tiag.workers.dev/@zq7v9k2m4x.json (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"error\\\": \\\"User not found\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Tweetapus answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "untappd",
+      "category": "social",
+      "api_template": "https://untappd.com/user/{value}/",
+      "profile_template": "https://untappd.com/user/{value}/",
+      "base_url": "https://untappd.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://untappd.com/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: opened through the browser on 2026-12-06.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://untappd.com/user/Welcomenetguy/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"class=\\\"cont user_profile\\\"\"; GET https://untappd.com/user/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"class=\\\"search_404\\\"\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Untappd answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "warmerise",
+      "category": "gaming",
+      "api_template": "https://warmerise.com/profile/{value}",
+      "profile_template": "https://warmerise.com/profile/{value}",
+      "base_url": "https://warmerise.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://warmerise.com/help/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://warmerise.com/profile/alfrevid (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"<div id='profile_photo\"; GET https://warmerise.com/profile/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<h2>Page Not Found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Warmerise answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "wordpress-com-public",
+      "category": "blog",
+      "api_template": "https://public-api.wordpress.com/rest/v1.1/sites/{value}.wordpress.com",
+      "profile_template": "https://public-api.wordpress.com/rest/v1.1/sites/{value}.wordpress.com",
+      "base_url": "https://public-api.wordpress.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://wordpress.com/tos",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: opened through the browser on 2026-12-06.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://public-api.wordpress.com/rest/v1.1/sites/dukeupress.wordpress.com (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"ID\\\":\"; GET https://public-api.wordpress.com/rest/v1.1/sites/zq7v9k2m4x.wordpress.com (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"error\\\":\\\"unknown_blog\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: WordPress.com (Public) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "youtube-channel",
+      "category": "video",
+      "api_template": "https://www.youtube.com/c/{value}/about",
+      "profile_template": "https://www.youtube.com/c/{value}/about",
+      "base_url": "https://www.youtube.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.youtube.com/t/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.youtube.com/c/OvylarockTHR/about (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"joinedDateText\"; GET https://www.youtube.com/c/zq7v9k2m4x/about (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<title>404 Not Found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: YouTube Channel answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname, tracehound."
+    },
+    {
+      "name": "cnet",
+      "category": "news",
+      "api_template": "https://www.cnet.com/profiles/{value}/",
+      "profile_template": "https://www.cnet.com/profiles/{value}/",
+      "base_url": "https://www.cnet.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.cnet.com/terms-of-use/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Ziff Davis, LLC Terms of Use.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.cnet.com/profiles/mlong/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"class=\\\"author-header__stat-label\\\"\"; GET https://www.cnet.com/profiles/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<title>Page Not Found - CNET\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: cnet answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "dateinasia",
+      "category": "dating",
+      "api_template": "https://www.dateinasia.com/{value}",
+      "profile_template": "https://www.dateinasia.com/{value}",
+      "base_url": "https://www.dateinasia.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.dateinasia.com/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://www.dateinasia.com/shime (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"About me\"; GET https://www.dateinasia.com/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"The page you are looking for does not exist\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: dateinasia answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "discuss-elastic-co",
+      "category": "tech",
+      "api_template": "https://discuss.elastic.co/u/{value}",
+      "profile_template": "https://discuss.elastic.co/u/{value}",
+      "base_url": "https://discuss.elastic.co",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://www.elastic.co/legal/terms-of-use",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Use.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://discuss.elastic.co/u/whoami (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"<title>  Profile\"; GET https://discuss.elastic.co/u/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Oops!\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: discuss.elastic.co answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "gpodder-net",
+      "category": "music",
+      "api_template": "https://gpodder.net/user/{value}/",
+      "profile_template": "https://gpodder.net/user/{value}/",
+      "base_url": "https://gpodder.net",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://gpodder.net/privacy/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy Policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://gpodder.net/user/blue/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"mdash; gpodder.net\"; GET https://gpodder.net/user/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"404 - Not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: gpodder.net answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "hoo-be",
+      "category": "social",
+      "api_template": "https://hoo.be/{value}",
+      "profile_template": "https://hoo.be/{value}",
+      "base_url": "https://hoo.be",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://hoo.be/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://hoo.be/chrishemsworth (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"ProfilePage\\\",\\\"mainEntity\"; GET https://hoo.be/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"<title>hoo.be</title>\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: hoo.be answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "icq-chat",
+      "category": "social",
+      "api_template": "https://icq.icqchat.co/members/{value}/",
+      "profile_template": "https://icq.icqchat.co/members/{value}/",
+      "base_url": "https://icq.icqchat.co",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://icq.icqchat.co/help/terms/",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://icq.icqchat.co/members/brookenora.54/ (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"class=\\\"memberHeader-mainContent\"; GET https://icq.icqchat.co/members/zq7v9k2m4x/ (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<title>Oops! We ran into some problems.\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: icq-chat answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "pokemonshowdown",
+      "category": "gaming",
+      "api_template": "https://pokemonshowdown.com/users/{value}",
+      "profile_template": "https://pokemonshowdown.com/users/{value}",
+      "base_url": "https://pokemonshowdown.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://pokemonshowdown.com/privacy",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Privacy policy.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://pokemonshowdown.com/users/blue (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Official ladder\"; GET https://pokemonshowdown.com/users/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \" (Unregistered)\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: pokemonshowdown answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "slides",
+      "category": "social",
+      "api_template": "https://slides.com/{value}",
+      "profile_template": "https://slides.com/{value}",
+      "base_url": "https://slides.com",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://slides.com/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://slides.com/arunthomas (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"Presentations by\"; GET https://slides.com/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"You may have mistyped the address\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: slides answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "social-bund-de",
+      "category": "social",
+      "api_template": "https://social.bund.de/@{value}",
+      "profile_template": "https://social.bund.de/@{value}",
+      "base_url": "https://social.bund.de",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://social.bund.de/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://social.bund.de/@bfdi (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"@social.bund.de) - social.bund.de</title>\"; GET https://social.bund.de/@zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<title>The page you are looking for isn&#39;t here.\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: social.bund.de answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "solo-to",
+      "category": "social",
+      "api_template": "https://solo.to/{value}",
+      "profile_template": "https://solo.to/{value}",
+      "base_url": "https://solo.to",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://solo.to/terms",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://solo.to/saruei (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"create your own page\"; GET https://solo.to/zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"The page you're looking for isn't here.\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: solo.to answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    }
+  ]
+}
