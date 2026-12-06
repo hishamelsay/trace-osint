@@ -5,7 +5,8 @@
   "A page behind a CAPTCHA or bot challenge is out of scope: nothing here defeats or works around one.",
   "A site that only answers by sending mail is out of scope: we control no mailbox to receive it.",
   "No proxy, no header games, no retries against a challenge.",
-  "A path a host's robots.txt disallows is not asked, whatever it would answer."
+  "A path a host's robots.txt disallows is not asked, whatever it would answer.",
+  "A verdict marked no_route or unproven is a reviewer's reading of the answers below it, and the observed verdict stays beside it."
  ],
  "probes": {
   "live": "sindresorhus@gmail.com, support@github.com (published mailboxes)",
@@ -46,6 +47,7 @@
      "body": "404 Not Found"
     }
    ],
+   "observed": "distinguishes",
    "verdict": "distinguishes",
    "reason": "at least one published address got a different status from the address that cannot exist"
   },
@@ -83,6 +85,7 @@
      "body": "{\"error\":\"Profile not found\"}"
     }
    ],
+   "observed": "distinguishes",
    "verdict": "distinguishes",
    "reason": "at least one published address got a different status from the address that cannot exist"
   },
@@ -120,6 +123,7 @@
      "body": "\"User not found\""
     }
    ],
+   "observed": "distinguishes",
    "verdict": "distinguishes",
    "reason": "at least one published address got a different status from the address that cannot exist"
   },
@@ -157,7 +161,8 @@
      "body": ""
     }
    ],
-   "verdict": "no_signal",
+   "observed": "no_signal",
+   "verdict": "no_route",
    "reason": "every address got the same answer, so the response carries nothing about the address"
   },
   {
@@ -257,7 +262,8 @@
      "body": "{\"success\":\"OK\"}"
     }
    ],
-   "verdict": "no_signal",
+   "observed": "no_signal",
+   "verdict": "unproven",
    "reason": "every address got the same answer, so the response carries nothing about the address"
   },
   {
@@ -315,7 +321,8 @@
      "body": ""
     }
    ],
-   "verdict": "no_signal",
+   "observed": "no_signal",
+   "verdict": "unproven",
    "reason": "every address got the same answer, so the response carries nothing about the address"
   },
   {
@@ -352,12 +359,14 @@
      "body": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">\n    <head>\n        <meta charset=\"utf-8\" />\n        \n        <meta name=\"norton-safeweb-site-verification\" content=\"2"
     }
    ],
-   "verdict": "no_signal",
+   "observed": "no_signal",
+   "verdict": "no_route",
    "reason": "every address got the same answer, so the response carries nothing about the address"
   }
  ],
  "counts": {
   "distinguishes": 3,
-  "no_signal": 4
+  "no_route": 2,
+  "unproven": 2
  }
 }

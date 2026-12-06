@@ -34,9 +34,18 @@ from typing import Final
 
 #: The verdict vocabulary is closed, so a reader can see every answer an entry may
 #: carry. ``distinguishes`` is the only verdict that may be enabled.
+#:
+#: * ``distinguishes``: two addresses got answers that differ in the way the endpoint's
+#:   documentation describes.
+#: * ``no_route``: the path answers 404, or a framework's "no such route" body, for every
+#:   address. The endpoint does not exist, which is a fact about the endpoint.
+#: * ``unproven``: every address got the same answer and no address known to have an
+#:   account there was available, so the positive branch was never observed. This is
+#:   the honest name for "we could not tell", and it is not a quiet way of saying no.
 VERDICTS: Final[tuple[str, ...]] = (
     "distinguishes",
-    "no_signal",
+    "no_route",
+    "unproven",
     "unreachable",
 )
 
@@ -154,7 +163,7 @@ EMAIL_ENDPOINTS: Final[tuple[EmailEndpoint, ...]] = (
         policy_url="https://wordpress.com/tos/",
         coverage_sites=None,
         coverage_note="no published count of sites hosted on WordPress.com; not measured",
-        verdict="no_signal",
+        verdict="no_route",
         enabled=False,
         reason="Measured 2026-12-06: 404 rest_no_route for a published mailbox and for an "
         "address that cannot exist, and the documented REST reference lists no user lookup "
@@ -176,15 +185,17 @@ EMAIL_ENDPOINTS: Final[tuple[EmailEndpoint, ...]] = (
         coverage_note="public Discourse sites counted by BuiltWith and quoted on "
         "meta.discourse.org/t/listing-of-all-discourse-forums/113669, described there as "
         "an undercount",
-        verdict="no_signal",
+        verdict="unproven",
         enabled=False,
         reason="Measured 2026-12-06 on meta.discourse.org, forum.ghost.org, "
         "discuss.python.org and community.letsencrypt.org: every address, including one "
-        "that cannot exist, got 200 with {'success': 'OK'}. Discourse's own handler shows "
-        "why: check_email returns success unconditionally when the forum sets "
-        "hide_email_address_taken, and it rate limits by caller. A per-forum answer would "
-        "also rest on that forum's terms, which one catalog entry cannot assert for "
-        "thousands of independent hosts.",
+        "that cannot exist, got 200 with {'success': 'OK'}. Two readings fit that and the "
+        "answer cannot say which: the forum sets hide_email_address_taken, and Discourse's "
+        "handler then returns success unconditionally, or the address is not registered "
+        "there. No address known to be registered on a specific forum was available, so "
+        "the positive branch was never observed. Even where it answers, the answer would "
+        "rest on that forum's terms, which one catalog entry cannot assert for thousands "
+        "of independent hosts.",
     ),
     EmailEndpoint(
         name="ghost_member_lookup",
@@ -200,13 +211,14 @@ EMAIL_ENDPOINTS: Final[tuple[EmailEndpoint, ...]] = (
         coverage_sites=57_500,
         coverage_note="live Ghost sites analysed by the State of Ghost report, "
         "synapsmedia.com/state-of-ghost/ (November 2026)",
-        verdict="no_signal",
+        verdict="unproven",
         enabled=False,
         reason="Measured 2026-12-06 on demo.ghost.io and blog.ghost.org: 204 for every "
-        "address including one that cannot exist. The route answers about the session the "
-        "browser presents, not about the address, so a 204 here is not a statement that "
-        "the address has no account. Ghost's per-site terms would also have to permit the "
-        "request, and one entry cannot assert that for 57,500 independent sites.",
+        "address including one that cannot exist. A 204 is also what a site with no such "
+        "member returns, and no address known to be a member of either site was available, "
+        "so the positive branch was never observed and the route is unproven rather than "
+        "wrong. Ghost's per-site terms would also have to permit the request, and one "
+        "entry cannot assert that for 57,500 independent sites.",
     ),
     EmailEndpoint(
         name="substack_email_rank",
@@ -222,7 +234,7 @@ EMAIL_ENDPOINTS: Final[tuple[EmailEndpoint, ...]] = (
         coverage_sites=38_746,
         coverage_note="Substack publications in Featured's Find Substacks database, "
         "press.featured.com/research/the-state-of-substack-for-pr/ (October 2026)",
-        verdict="no_signal",
+        verdict="no_route",
         enabled=False,
         reason="Measured 2026-12-06: 404 with Substack's HTML page for a published mailbox "
         "and for an address that cannot exist. The route does not exist; no other "
@@ -262,7 +274,8 @@ def summary() -> dict[str, int | None]:
         "measured": len(EMAIL_ENDPOINTS),
         "enabled": len(enabled),
         "distinguishes": counts["distinguishes"],
-        "no_signal": counts["no_signal"],
+        "no_route": counts["no_route"],
+        "unproven": counts["unproven"],
         "unreachable": counts["unreachable"],
         "sites_covered": sum(covered) if covered else None,
     }

@@ -768,8 +768,11 @@ cannot assert. Everything else is recorded disabled with the answer it gave and 
 reason, because a switched-off entry with a reason is the difference between "we decided
 not to" and "we forgot".
 
-**What came back.** Seven endpoints measured, three distinguish and four carry no
-signal. All three that distinguish are Gravatar: the avatar path, the v3 profile path
+**What came back.** Seven endpoints measured: three distinguish, two have no route at
+all, and two could not be told apart and are recorded as unproven. The vocabulary keeps
+those last two apart on purpose: "the path does not exist" is a fact about the endpoint,
+while "every address got the same answer and no address known to have an account there
+was available" is a fact about the measurement. All three that distinguish are Gravatar: the avatar path, the v3 profile path
 and the legacy `.json` path. Only the avatar path is enabled, because gravatar.com's
 robots.txt disallows `/*.json` and `/v3/` for every user agent, and that rule is
 honoured rather than read past. WordPress.com's public API has no route for an address
@@ -777,12 +780,14 @@ honoured rather than read past. WordPress.com's public API has no route for an a
 lookup by address) and its API host's robots.txt disallows every path, so the family is
 excluded twice over. Discourse's `u/check_email` answered 200 with `{"success": "OK"}`
 on four forums, including meta.discourse.org, for a published mailbox and for an address
-that cannot exist; its own handler returns success unconditionally when the forum sets
-`hide_email_address_taken` and rate limits by caller, so the response is about the
-forum's configuration rather than about the address, and the terms of thousands of
-independent forums cannot be asserted by one entry. Ghost's member lookup answered 204
-on both sites asked, for every address: it answers about the session the browser
-presents, not about the address. Substack's route does not exist.
+that cannot exist. Two readings fit that and the answer cannot say which: the forum sets
+`hide_email_address_taken`, and the handler then returns success unconditionally, or the
+address is not registered there. No address known to be registered on a specific forum
+was available, so the positive branch was never observed, and the entry is unproven
+rather than enabled on a guess; the terms of thousands of independent forums cannot be
+asserted by one entry either. Ghost's member lookup answered 204 on both sites asked, for
+every address, which is also what a site with no such member returns, so that entry is
+unproven for the same reason. Substack's route and WordPress.com's do not exist.
 
 **The number.** One enabled endpoint, measured coverage 371,226 live sites using
 Gravatar (webatla, dataset updated 2026-11-21), with WordPress at 38.2% of all websites

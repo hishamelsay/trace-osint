@@ -157,7 +157,10 @@ def test_summary_counts_every_entry_once() -> None:
     assert counted["measured"] == len(EMAIL_ENDPOINTS)
     assert counted["enabled"] == len(enabled_endpoints())
     assert (
-        counted["distinguishes"] + counted["no_signal"] + counted["unreachable"]
+        counted["distinguishes"]
+        + counted["no_route"]
+        + counted["unproven"]
+        + counted["unreachable"]
         == counted["measured"]
     )
 
@@ -170,6 +173,36 @@ def test_sites_covered_counts_only_what_is_enabled() -> None:
     assert counted["sites_covered"] == (expected or None)
     every = sum(endpoint.coverage_sites or 0 for endpoint in EMAIL_ENDPOINTS)
     assert every > expected, "a disabled endpoint must not add to the coverage claim"
+
+
+def test_a_reviewed_verdict_keeps_the_observation_beside_it() -> None:
+    # The verdict vocabulary separates "the route does not exist" from "we could not
+    # tell", and both from "the answers differed". A verdict a reviewer set is only
+    # usable if the observation it was set on stays in the record, so the review can be
+    # argued with rather than trusted.
+    record = _record()
+    reviewed = {entry["name"]: entry for entry in record["platforms"] if entry["verdict"] != entry["observed"]}
+    assert set(reviewed) == {
+        "wordpress_com_email",
+        "discourse_check_email",
+        "ghost_member_lookup",
+        "substack_email_rank",
+    }
+    for name, entry in reviewed.items():
+        assert entry["observed"] == "no_signal", name
+    assert reviewed["wordpress_com_email"]["verdict"] == "no_route"
+    assert reviewed["substack_email_rank"]["verdict"] == "no_route"
+    assert reviewed["discourse_check_email"]["verdict"] == "unproven"
+    assert reviewed["ghost_member_lookup"]["verdict"] == "unproven"
+
+
+def test_a_missing_route_is_not_recorded_as_a_verdict_about_an_address() -> None:
+    record = _record()
+    for entry in record["platforms"]:
+        if entry["verdict"] != "no_route":
+            continue
+        statuses = {answer.get("status") for answer in entry["answers"]}
+        assert statuses == {404}, entry["name"]
 
 
 def test_by_name_is_exact_and_raises_on_an_unknown_name() -> None:

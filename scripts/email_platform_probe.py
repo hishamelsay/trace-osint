@@ -74,6 +74,10 @@ class Probe:
     #: Sites this endpoint would cover, when a measurement of that number exists.
     coverage_sites: int | None
     coverage_note: str
+    #: A verdict a reviewer set after reading the answers, when the observation alone
+    #: cannot name the case. The observed verdict stays in the record beside it, so a
+    #: review can be argued with instead of taken on trust.
+    reviewed_verdict: str | None = None
 
 
 PROBES: Final[tuple[Probe, ...]] = (
@@ -123,6 +127,7 @@ PROBES: Final[tuple[Probe, ...]] = (
     ),
     Probe(
         name="wordpress_com_email",
+        reviewed_verdict="no_route",
         family="wordpress.com",
         request="https://public-api.wordpress.com/rest/v1.1/users/email/{address}",
         sends="the address in clear, in the path",
@@ -137,6 +142,7 @@ PROBES: Final[tuple[Probe, ...]] = (
     ),
     Probe(
         name="discourse_check_email",
+        reviewed_verdict="unproven",
         family="discourse",
         request="https://{forum}/u/check_email.json?email={address}",
         sends="the address in clear, in the query string",
@@ -152,6 +158,7 @@ PROBES: Final[tuple[Probe, ...]] = (
     ),
     Probe(
         name="ghost_member_lookup",
+        reviewed_verdict="unproven",
         family="ghost",
         request="https://{site}/members/api/member/?email={address}",
         sends="the address in clear, in the query string",
@@ -166,6 +173,7 @@ PROBES: Final[tuple[Probe, ...]] = (
     ),
     Probe(
         name="substack_email_rank",
+        reviewed_verdict="no_route",
         family="substack",
         request="https://substack.com/api/v1/publication/users/rank?email={address}",
         sends="the address in clear, in the query string",
@@ -280,6 +288,7 @@ def main(argv: list[str] | None = None) -> int:
             "A site that only answers by sending mail is out of scope: we control no mailbox to receive it.",
             "No proxy, no header games, no retries against a challenge.",
             "A path a host's robots.txt disallows is not asked, whatever it would answer.",
+            "A verdict marked no_route or unproven is a reviewer's reading of the answers below it, and the observed verdict stays beside it.",
         ],
         "probes": {
             "live": ", ".join(LIVE_ADDRESSES) + " (published mailboxes)",
@@ -333,6 +342,9 @@ def main(argv: list[str] | None = None) -> int:
                 verdict = "distinguishes"
                 reason = f"on {host}: {host_reason}"
 
+        entry["observed"] = verdict
+        if probe.reviewed_verdict is not None:
+            verdict = probe.reviewed_verdict
         entry["verdict"] = verdict
         entry["reason"] = reason
         counts[verdict] = counts.get(verdict, 0) + 1
