@@ -82,10 +82,10 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
   <div><b>{{ view.counts.not_found }}</b><span>{{ S['not_found'] }}</span></div>
   <div class="s-cnc"><b>{{ view.counts.could_not_check }}</b><span>{{ S['cnc'] }}</span></div>
 </div>
-<p class="hint">{% if view.band == 'nothing' %}{% elif s == 'completed' and view.checks_queued == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}{% elif s == 'completed' %}{{ S[view.complete_line_key].format(found=view.counts.found, cnc=view.counts.could_not_check, total=(view.checks_queued if view.checks_queued is not none else view.counts.total)) }}{% else %}{{ S['doc_partial_line'].format(n=view.counts.total) }}{% endif %}</p>
+<p class="hint">{% if view.band == 'nothing' %}{% elif s == 'completed' and view.checks_queued == 0 %}{{ S['nothing_head'] }} {{ S['nothing_body'] }}{% elif s == 'completed' %}{{ S[view.complete_line_key].format(found=view.counts.found, cnc=view.counts.could_not_check, total=(view.checks_queued if view.checks_queued is not none else view.counts.total), total_word=view.total_word) }}{% else %}{{ S['doc_partial_line'].format(n=view.counts.total) }}{% endif %}</p>
 
 {% for group in view.groups %}
-<h3 style="margin-top:28px">{{ S['sec_' ~ group.key] }} <span class="mono">{{ group.rows|length }}</span></h3>
+<h3 style="margin-top:28px">{% if dir == 'rtl' %}<span class="mono">{{ group.rows|length }}</span> {{ S['sec_' ~ group.key] }}{% else %}{{ S['sec_' ~ group.key] }} <span class="mono">{{ group.rows|length }}</span>{% endif %}</h3>
 <table class="doc-table">
   <thead><tr><th scope="col">{{ S['col_platform'] }}</th><th scope="col">{{ S['col_identifier'] }}</th>
     <th scope="col">{{ S['col_reason'] if group.key == 'could_not_check' else S['col_link'] }}</th><th scope="col" class="num">{{ S['col_confidence'] }}</th></tr></thead>
@@ -133,7 +133,7 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
 {% if view.not_checked.phone_note %}<p class="hint">{{ S['doc_nc_phone_note'] }}</p>{% endif %}
 <p><b>{{ S['doc_nc_skipped'] }}.</b> {% if not view.not_checked.plan_available %}<span class="warn">{{ S['doc_nc_plan_missing'] }}</span>{% else %}<span class="mono">{{ view.not_checked.skipped }}</span> {{ S['doc_nc_skipped_note'] }}{% if view.not_checked.skipped_sources %} <span class="mono ltr">{% for item in view.not_checked.skipped_sources %}{{ item.source }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}{% endif %}</p>
 <p><b>{{ S['doc_nc_unselected'] }}.</b> {% if view.not_checked.unselected is none %}{{ S['none'] }}{% else %}<span class="mono ltr">{{ view.not_checked.unselected|join(', ') }}</span>{% endif %}</p>
-<p class="hint">{{ S['doc_not_checked_line'].format(skipped=view.not_checked.skipped, notasked=view.not_checked.not_asked_total, skipped_word=S[view.not_checked.skipped_word_key], notasked_word=S[view.not_checked.notasked_word_key]) }}</p>
+<p class="hint">{{ S['doc_not_checked_line'].format(skipped=view.not_checked.skipped, notasked=view.not_checked.not_asked_total, skipped_word=view.not_checked.skipped_word, notasked_word=view.not_checked.notasked_word) }}</p>
 
 <h2 style="margin-top:44px">{{ S['action_log'] }}</h2>
 <p class="hint">{{ S['action_log_note'] }}</p>

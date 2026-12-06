@@ -63,7 +63,9 @@ def build_html(
     running is not part of a document.
     """
     report = catalogue(lang)
-    view = build_view(body, missing=report["missing"])
+    view = build_view(
+        body, missing=report["missing"], strings=report["strings"], lang=report["lang"]
+    )
     view["export"]["sha256"] = sha256
     rendered = _ENV.get_template("report.html").render(
         S=report["strings"],

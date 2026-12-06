@@ -242,16 +242,27 @@ _AUDIT = (
             "The run started: 9 pairs queued, 3 pairs left out of the plan because the platform "
             "cannot answer for that kind of identifier."
         ),
-        "detail": dict(_PLAN),
+        "detail": dict(
+            _PLAN,
+            total_tasks=9,
+            skipped_pairs=3,
+            not_asked=[],
+        ),
         "redacted_at": None,
     },
     {
         "id": 503,
-        "action": "investigation.run_completed",
+        "action": "investigation.completed",
         "actor": "sample operator",
         "created_at": SAMPLE_ENDED_AT,
         "summary": "The run finished: 7 of 9 checks in the run answered, 1 failed and 1 interrupted.",
-        "detail": {"completed": 9, "failed": 1, "interrupted": 1},
+        "detail": {
+            "outcome": "completed",
+            "total_tasks": 9,
+            "completed_tasks": 7,
+            "failed_tasks": 1,
+            "interrupted_tasks": 1,
+        },
         "redacted_at": None,
     },
 )

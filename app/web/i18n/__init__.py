@@ -29,6 +29,27 @@ def is_supported(lang: str | None) -> bool:
     return (lang or DEFAULT_LANGUAGE) in LANGUAGES
 
 
+def plural(lang: str, noun: str, count: int) -> str:
+    """The counted noun in this language, for this count.
+
+    English has two forms and Arabic four: one, two, three to ten (broken plural),
+    and eleven and above (singular accusative). One function decides that, so no
+    template has to guess which form a number takes.
+    """
+    forms = (ar.PLURALS if lang == "ar" else en.PLURALS).get(noun)
+    if not forms:
+        return ""
+    if lang == "ar":
+        if count == 1:
+            return forms[0]
+        if count == 2:
+            return forms[1]
+        if 3 <= count <= 10:
+            return forms[2]
+        return forms[3]
+    return forms[0] if count == 1 else forms[1]
+
+
 def catalogue(lang: str | None = None) -> dict[str, Any]:
     """The report catalogue for one language.
 

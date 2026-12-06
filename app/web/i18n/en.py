@@ -14,6 +14,13 @@ audit summaries) is shown as received. Translating those is a backend concern.
 from app.results.export import DISCLAIMER
 
 LANG = "en"
+
+#: Counted nouns: (one, other). The catalogue owns the words; the view owns the count.
+PLURALS = {
+    "check": ("check", "checks"),
+    "pair": ("pair", "pairs"),
+    "identifier": ("identifier", "identifiers"),
+}
 DIR = "ltr"
 
 STRINGS = {

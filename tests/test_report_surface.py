@@ -44,7 +44,7 @@ ARABIC_INDIC = re.compile(r"[\u0660-\u0669\u06f0-\u06f9]")
 #: An Arabic letter, for "this edition really is in Arabic".
 ARABIC_LETTER = re.compile(r"[\u0620-\u064a]")
 
-COUNTED_SENTENCE = "Scan complete: {found} found, {cnc} could not be checked, out of {total} checks."
+COUNTED_SENTENCE = "Scan complete: {found} found, {cnc} could not be checked, out of {total} platform checks."
 
 
 def _pdf_text(payload: bytes) -> str:
@@ -498,8 +498,9 @@ def test_one_check_and_no_checks_do_not_print_bad_plurals() -> None:
     body = _email_body()
     body["progress"] = {"total_tasks": 1, "failed_tasks": 0, "interrupted_tasks": 0, "cancelled_tasks": 0}
     html = document.build_html(body, sha256="a", lang="en").decode()
-    assert "out of one check" in html
-    assert "out of 1 checks" not in html
+    assert "out of one platform check" in html
+    assert "out of 1 check" not in html
+    assert "out of 1 platform checks" not in html
 
     body = _phone_body()
     html = document.build_html(body, sha256="a", lang="en").decode()
@@ -549,3 +550,62 @@ def test_the_sample_fixture_is_the_reserved_handle_and_nothing_else() -> None:
     body = sample_body(app_version="1.0.0", schema_head=SCHEMA_HEAD)
     assert [t["value"] for t in body["investigation"]["targets"]] == [SAMPLE_HANDLE]
     assert body["sample"]["handle"] == SAMPLE_HANDLE
+
+
+def test_the_arabic_action_log_is_arabic() -> None:
+    """The log stored finished English sentences, so the Arabic report printed them."""
+    body = _sample()
+    stored = body["audit"][1]["summary"]
+    assert stored, "the fixture must carry the sentence this test is about"
+
+    arabic = document.build_html(body, sha256="a", lang="ar").decode()
+    assert stored not in arabic
+    assert "بدأ التشغيل" in arabic
+
+    english = document.build_html(body, sha256="a", lang="en").decode()
+    assert stored in english
+
+
+def test_an_audit_entry_without_stored_numbers_keeps_its_own_sentence() -> None:
+    """A row written before the numbers were stored is not recomposed from zeros."""
+    body = _sample()
+    body["audit"][1]["detail"] = {"operator": "sample operator"}
+    arabic = document.build_html(body, sha256="a", lang="ar").decode()
+    assert body["audit"][1]["summary"] in arabic
+
+
+def test_arabic_agrees_the_counted_noun_in_four_bands() -> None:
+    """One, two, three to ten, eleven and above: Arabic does not have English's two forms."""
+    from app.web.i18n import plural
+
+    assert plural("ar", "check", 1) == "فحص واحد"
+    assert plural("ar", "check", 2) == "فحصان"
+    assert plural("ar", "check", 3) == "فحوص"
+    assert plural("ar", "check", 10) == "فحوص"
+    assert plural("ar", "check", 11) == "فحصًا"
+    assert plural("ar", "pair", 3) == "أزواج"
+    assert plural("ar", "pair", 11) == "زوجًا"
+    assert plural("en", "check", 1) == "check"
+    assert plural("en", "check", 9) == "checks"
+
+
+def test_the_arabic_log_agrees_with_the_numbers_it_prints() -> None:
+    """Nine checks take فحوص, not فحصًا: the sentence the sample actually renders."""
+    body = _sample()
+    arabic = document.build_html(body, sha256="a", lang="ar").decode()
+    assert "9 فحوص" in arabic
+    assert "9 فحصًا" not in arabic
+    assert "3 أزواج" in arabic
+    assert "لم يُرسل شيء" in arabic
+
+
+def test_the_arabic_section_heading_puts_the_number_before_the_noun() -> None:
+    """Arabic counts number-first. Heading-first read "حسابات وُجدت 3", which is wrong."""
+    body = _sample()
+    arabic = document.build_html(body, sha256="a", lang="ar").decode()
+    heading = arabic.split("حسابات وُجدت", 1)
+    assert len(heading) == 2
+    assert '<span class="mono">3</span> حسابات وُجدت' in arabic
+
+    english = document.build_html(body, sha256="a", lang="en").decode()
+    assert "Profiles found <span class=\"mono\">3</span>" in english

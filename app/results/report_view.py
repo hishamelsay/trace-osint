@@ -147,6 +147,64 @@ def _notes_without_repeats(
     return out
 
 
+def _plural(lang: str, noun: str, count: int) -> str:
+    """The counted noun, from the language tables, without importing the web layer."""
+    from app.web.i18n import plural
+
+    return plural(lang, noun, count)
+
+
+def _audit_numbers(detail: Mapping[str, Any], lang: str = "en") -> dict[str, Any]:
+    """The numbers an audit sentence is built from, defaulted so a template cannot fail."""
+    numbers: dict[str, Any] = {}
+    for key in (
+        "total_tasks",
+        "completed_tasks",
+        "failed_tasks",
+        "interrupted_tasks",
+        "skipped_pairs",
+    ):
+        numbers[key] = int(detail.get(key) or 0)
+    numbers["outcome"] = str(detail.get("outcome") or "")
+    for key, noun in (
+        ("total_tasks", "check"),
+        ("completed_tasks", "check"),
+        ("failed_tasks", "check"),
+        ("interrupted_tasks", "check"),
+        ("skipped_pairs", "pair"),
+    ):
+        numbers[key + "_word"] = _plural(lang, noun, numbers[key])
+    return numbers
+
+
+def _audit_summary(
+    entry: Mapping[str, Any], strings: Mapping[str, Any] | None, lang: str = "en"
+) -> str | None:
+    """The entry's sentence in this edition's language, or None to keep the stored one.
+
+    The log used to store a finished English sentence, which left the Arabic report
+    with an Arabic heading over an English table. The entry carries the action and its
+    numbers, so the sentence is composed here in the language being printed; a row
+    written before those numbers were stored keeps the sentence it was written with.
+    """
+    if strings is None:
+        return None
+    key = "audit_" + str(entry.get("action") or "")
+    template = strings.get(key)
+    if not template:
+        return None
+    detail = entry.get("detail") or {}
+    if key.startswith("audit_investigation.run") and "total_tasks" not in detail:
+        # A row written before the numbers were stored keeps the sentence it was
+        # written with, rather than being recomposed from zeros.
+        return None
+    numbers = _audit_numbers(detail, lang)
+    try:
+        return str(template).format(**numbers)
+    except (KeyError, IndexError, ValueError):
+        return None
+
+
 def _panels(body: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The identifier panels the body carries, as rows every rendering can print."""
     stored = body.get("panels") or {}
@@ -178,7 +236,13 @@ def _panels(body: Mapping[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def build_view(body: Mapping[str, Any], *, missing: Mapping[str, tuple[str, ...]] = MISSING) -> dict[str, Any]:
+def build_view(
+    body: Mapping[str, Any],
+    *,
+    missing: Mapping[str, tuple[str, ...]] = MISSING,
+    strings: Mapping[str, Any] | None = None,
+    lang: str = "en",
+) -> dict[str, Any]:
     """Everything a rendering needs, derived from the body and nothing else.
 
     The counts are read from ``body["summary"]``, which
@@ -277,6 +341,8 @@ def build_view(body: Mapping[str, Any], *, missing: Mapping[str, tuple[str, ...]
             else "doc_complete_line"
         ),
         "panels": _panels(body),
+        # The counted noun for the summary line, in this edition's language.
+        "total_word": _plural(lang, "check", counts["total"]),
         "band": band,
         "band_numbers": {
             "failed": int((progress or {}).get("failed_tasks", 0)),
@@ -312,11 +378,9 @@ def build_view(body: Mapping[str, Any], *, missing: Mapping[str, tuple[str, ...]
                 for item in ((plan or {}).get("skipped") or [])
                 if item.get("source")
             ],
-            "skipped_word_key": "pair_one" if skipped == 1 else "pair_other",
-            "notasked_word_key": (
-                "identifier_one"
-                if int(body["not_checked"]["not_asked_targets"]) == 1
-                else "identifier_other"
+            "skipped_word": _plural(lang, "pair", int(skipped or 0)),
+            "notasked_word": _plural(
+                lang, "identifier", int(body["not_checked"]["not_asked_targets"])
             ),
             "phone_note": bool(phone_only),
             "unselected": (
@@ -330,7 +394,8 @@ def build_view(body: Mapping[str, Any], *, missing: Mapping[str, tuple[str, ...]
                 "when": entry.get("created_at"),
                 "actor": str(entry.get("actor") or ""),
                 "action": str(entry.get("action") or ""),
-                "summary": str(entry.get("summary") or ""),
+                "summary": _audit_summary(entry, strings, lang) or str(entry.get("summary") or ""),
+                "stored_summary": str(entry.get("summary") or ""),
                 "redacted": entry.get("redacted_at") is not None,
             }
             for entry in (body.get("audit") or [])

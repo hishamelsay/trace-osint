@@ -182,7 +182,12 @@ def build_pdf(
 
     strings = catalogue["strings"]
     rtl = str(catalogue.get("dir", "ltr")) == "rtl"
-    view = build_view(body, missing=catalogue["missing"])
+    view = build_view(
+        body,
+        missing=catalogue["missing"],
+        strings=catalogue["strings"],
+        lang=catalogue["lang"],
+    )
     if rtl:
         regular, bold = register_arabic_font()
     else:
@@ -334,6 +339,7 @@ def build_pdf(
                             if view["checks_queued"] is not None
                             else counts["total"]
                         ),
+                        total_word=view["total_word"],
                     )
                 ),
                 body_style,
@@ -357,7 +363,19 @@ def build_pdf(
             }[group["key"]]
             out.append(
                 Paragraph(
-                    "%s <font color='#777777'>%d</font>" % (_escape(heading), len(group["rows"])),
+                    # Arabic puts the number before the noun it counts, and in an RTL
+                    # paragraph the first run sits at the right: number first reads
+                    # "3 حسابات وُجدت", while heading first reads "حسابات وُجدت 3".
+                    (
+                        "<font color='#777777'>%d</font> %s"
+                        if rtl
+                        else "%s <font color='#777777'>%d</font>"
+                    )
+                    % (
+                        (len(group["rows"]), _escape(heading))
+                        if rtl
+                        else (_escape(heading), len(group["rows"]))
+                    ),
                     sub,
                 )
             )
@@ -409,8 +427,8 @@ def build_pdf(
                     strings["doc_not_checked_line"].format(
                         skipped=not_checked["skipped"],
                         notasked=not_checked["not_asked_total"],
-                        skipped_word=strings[not_checked["skipped_word_key"]],
-                        notasked_word=strings[not_checked["notasked_word_key"]],
+                        skipped_word=not_checked["skipped_word"],
+                        notasked_word=not_checked["notasked_word"],
                     )
                 ),
                 small,
