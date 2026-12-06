@@ -17,6 +17,8 @@ a name here, in one reviewable place.
 
 from __future__ import annotations
 
+from app.core.text import counted
+
 from typing import Any, Final, Sequence
 
 from app.core.states import FindingState, VerificationStatus
@@ -96,8 +98,8 @@ async def record_investigation_created(
         scope = "only " + ", ".join(selected_sources)
     opening = who(operator, "created", f"investigation {investigation_id}")
     summary = (
-        f"{opening} for {len(targets)} identifier(s): {asked}. "
-        f"The run, when started, will check {scope}."
+        f"{opening} for {counted(len(targets), 'identifier')}: {asked}. "
+        f"The scope it was created with: {scope}. Nothing has been checked yet."
     )
     if consent_declared:
         # Declared, not verified: the system cannot check this, and the log must not
@@ -140,19 +142,19 @@ async def record_run_started(
     """
     opening = who(operator, "started", f"the run of investigation {investigation_id}")
     summary = (
-        f"{opening}: {total_tasks} check(s) were queued, one per target and source. Nothing was "
+        f"{opening}: queued {counted(total_tasks, 'check')}, one per target and source. Nothing was "
         "written to the platforms; each check is a single public read."
     )
     if not_asked:
         listed = ", ".join(f"{kind} '{value}'" for kind, value in not_asked)
         summary += (
-            f" {len(not_asked)} target(s) were not asked at all, because no approved source can "
-            f"check that kind: {listed}. Nothing was sent for them, so they are not failures."
+            f" Not asked at all: {counted(len(not_asked), 'target')}, because no approved source "
+            f"can check that kind: {listed}. Nothing was sent for them, so they are not failures."
         )
     if skipped_pairs:
         summary += (
-            f" {skipped_pairs} target-and-source pair(s) were left out of the plan for the same "
-            "reason."
+            f" Left out of the plan for the same reason: "
+            f"{counted(skipped_pairs, 'target-and-source pair')}."
         )
     return await audit.append(
         action="investigation.run_started",
@@ -202,13 +204,13 @@ async def record_run_finished(
     if outcome == "completed":
         opening = who(operator, "finished", f"the run of investigation {investigation_id}")
         summary = (
-            f"{opening}: {completed_tasks} of {total_tasks} check(s) answered"
+            f"{opening}: {completed_tasks} of {counted(total_tasks, 'check')} answered"
             + (f", {failed_tasks} failed." if failed_tasks else ", none failed.")
         )
         action = "investigation.completed"
     else:
         opening = who(operator, "could not finish", f"the run of investigation {investigation_id}")
-        parts = [f"{completed_tasks} of {total_tasks} check(s) answered"]
+        parts = [f"{completed_tasks} of {counted(total_tasks, 'check')} answered"]
         if failed_tasks:
             parts.append(f"{failed_tasks} failed")
         if interrupted_tasks:
@@ -250,7 +252,7 @@ async def record_run_cancelled(
     opening = who(operator, "cancelled", f"the run of investigation {investigation_id}")
     summary = (
         f"{opening} after {completed_tasks} completed "
-        f"and {failed_tasks} failed check(s) out of {total_tasks}. Checks that never ran are "
+        f"and {counted(failed_tasks, 'failed check')} out of {total_tasks}. Checks that never ran are "
         "recorded as cancelled, not as negative findings."
     )
     return await audit.append(
@@ -293,7 +295,7 @@ async def record_probe(
     if change is None:
         stored = (
             f"Stored as finding {finding_id} against observation {observation_id}, which has now "
-            f"been observed {observation_count} time(s)."
+            f"been observed {counted(observation_count, 'time')}."
         )
         action = "probe.recorded"
     else:
@@ -354,10 +356,12 @@ async def record_deletion(
     opening = who(operator, "deleted", f"investigation {investigation_id}")
     summary = (
         f"{opening} and everything derived from it: "
-        f"{findings_deleted} finding(s) removed, {observations_removed} observation(s) and their "
-        f"history removed, {observations_kept} observation(s) kept because another investigation "
-        f"still reports them, and {audit_entries_redacted} earlier audit entr(ies) redacted to a "
-        "tombstone. The identifiers are no longer stored."
+        f"{counted(findings_deleted, 'finding')} removed, "
+        f"{counted(observations_removed, 'observation')} and their history removed, "
+        f"{counted(observations_kept, 'observation')} kept because another investigation still "
+        f"reports them, and "
+        f"{counted(audit_entries_redacted, 'earlier audit entry', 'earlier audit entries')} "
+        "redacted to a tombstone. The identifiers are no longer stored."
     )
     return await audit.append(
         action="investigation.deleted",

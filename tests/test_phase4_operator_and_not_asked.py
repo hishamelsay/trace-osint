@@ -201,8 +201,9 @@ async def test_the_creation_entry_names_the_operator(
     assert created == [
         (
             "hisham",
-            f"Operator 'hisham' created investigation {investigation_id} for 1 identifier(s): "
-            f"username '{USERNAME}'. The run, when started, will check every registered source.",
+            f"Operator 'hisham' created investigation {investigation_id} for 1 identifier: "
+            f"username '{USERNAME}'. The scope it was created with: every registered source. "
+            "Nothing has been checked yet.",
         )
     ]
 
@@ -298,7 +299,7 @@ async def test_an_email_target_is_recorded_as_not_asked_and_not_as_a_failure(
     started = [row for row in rows if row[0] == "investigation.run_started"][0]
     assert started[3]["not_asked"] == [{"kind": "email", "value": EMAIL}]
     assert started[3]["skipped_pairs"] == 1
-    assert "were not asked at all" in started[2]
+    assert "Not asked at all: 1 target" in started[2]
     assert f"email '{EMAIL}'" in started[2]
 
 

@@ -256,7 +256,7 @@ STRINGS = {
     "doc_nc_not_asked": "Identifiers no platform could check",
     "doc_nc_skipped": "Pairs left out of the plan",
     "doc_nc_skipped_note": "never sent, because the platform cannot answer for that kind of identifier. No row means no question was sent, not Not found.",
-    "doc_nc_skipped_named": "{source}, which cannot answer for a {kind}",
+    "doc_nc_skipped_after": ", which cannot answer for a {kind}",
     "doc_nc_skipped_join": "; ",
     "doc_nc_skipped_names_intro": "Left out for that reason:",
     # one sentence a person would write, for the document's not-checked line

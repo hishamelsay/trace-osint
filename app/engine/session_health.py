@@ -15,6 +15,8 @@ and a reader can disagree with them in one place.
 
 from __future__ import annotations
 
+from app.core.text import counted
+
 from typing import Final, Iterable, Mapping
 
 from app.core.states import FindingState
@@ -60,7 +62,7 @@ def repeated_error_warning(counts: Mapping[str, int]) -> str | None:
     if share < SAME_ERROR_SHARE:
         return None
     return (
-        f"{count} of the {total} check(s) that gave no answer ended in the same error class "
+        f"{count} of the {counted(total, 'check')} that gave no answer ended in the same error class "
         f"('{error_class}', {share:.0%} of them). That is a property of this run rather than "
         "of the targets: a blocked network path, a rate limit or a platform refusing this "
         "client looks like this. The individual findings still say what each check returned, "

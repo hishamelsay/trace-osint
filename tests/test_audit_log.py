@@ -323,7 +323,7 @@ async def test_starting_a_run_writes_an_entry_a_person_can_read(engine_env: Simp
     started = by_action["investigation.run_started"]
     assert started.action in AUDIT_ACTIONS
     assert investigation.id in started.summary
-    assert "1 check(s)" in started.summary
+    assert "1 check," in started.summary
     assert started.detail["total_tasks"] == 1
     # The check itself is logged too, and neither entry carries platform text.
     assert "probe.recorded" in by_action

@@ -465,7 +465,7 @@ async def test_the_run_entry_carries_its_warning(db: Database) -> None:
             total_tasks=4,
             completed_tasks=1,
             failed_tasks=3,
-            warning="3 of the 4 check(s) that gave no answer ended in the same error class.",
+            warning="3 of the 4 checks that gave no answer ended in the same error class.",
         )
 
     assert "3 of the 4" in entry.summary
