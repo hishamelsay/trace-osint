@@ -32,6 +32,15 @@ from app.db.repositories.selfcheck import SelfCheckRepository
 
 
 def _verdict(name: str, *, verdict: str = "verified", tier: int = 1) -> PlatformVerdict:
+    """One platform's verdict, under the rule the catalog declares for it today.
+
+    A verdict carries the fingerprint of the rule that produced it, and a result whose
+    fingerprint is not the catalog's is a verdict about code that no longer exists, so
+    a fixture that made one up would be testing the stale-rule path by accident.
+    """
+    from app.collectors.platforms import platform_by_name
+
+    platform = platform_by_name(name)
     check = FixtureCheck(
         platform=name,
         handle="fixture",
@@ -43,7 +52,9 @@ def _verdict(name: str, *, verdict: str = "verified", tier: int = 1) -> Platform
         platform=name,
         verdict=verdict,
         tier=tier,
-        rule_fingerprint="0123456789abcdef",
+        rule_fingerprint=(
+            platform.rule_fingerprint if platform is not None else "0123456789abcdef"
+        ),
         rule_dated="2026-12-05",
         fixture_age_days=1,
         reason="" if verdict == "verified" else "the platform refused the check",
@@ -485,3 +496,45 @@ async def test_a_row_that_covers_the_catalog_starts_nothing(app, db, settings, m
     await asyncio.sleep(0.01)
     assert started == []
     assert await _attempts(db) == []
+
+
+def test_a_verdict_produced_under_an_older_rule_does_not_cover_the_catalog() -> None:
+    """A stored verdict is about the rule that produced it, not about today's rule.
+
+    Changing a platform's detection rule - declaring an absent shape, say - leaves the
+    stored verdict describing code that no longer exists. The row must stop counting as
+    covering the catalog, or the page keeps printing the old verdict as current and the
+    gate that would re-ask the platform never runs.
+    """
+    from app.collectors.platforms import PLATFORMS
+    from app.collectors.selfcheck import health_from_payload
+
+    entries = []
+    for platform in PLATFORMS:
+        fingerprint = platform.rule_fingerprint
+        if platform.name == "huggingface":
+            fingerprint = "older-rule-0000"
+        entries.append({"platform": platform.name, "verdict": "verified", "rule_fingerprint": fingerprint})
+    payload = {
+        "health": {
+            "total": len(PLATFORMS),
+            "checked": len(PLATFORMS),
+            "verified": len(PLATFORMS),
+            "failed": 0,
+            "blocked": 0,
+            "no_fixture": 0,
+            "tier1": len(PLATFORMS),
+            "oldest_fixture_days": 1,
+            "newest_fixture_days": 1,
+            "checked_at": "2026-12-06T07:34:00+00:00",
+        },
+        "platforms": entries,
+    }
+
+    health = health_from_payload(payload)
+
+    assert health is not None
+    assert health.missing == ()
+    assert health.rule_changed == ("huggingface",)
+    assert not health.covers_catalog
+    assert "No verdict under the current rule for huggingface" in health.sentence

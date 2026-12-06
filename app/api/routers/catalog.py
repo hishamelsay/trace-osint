@@ -17,7 +17,11 @@ from fastapi import APIRouter, Header, Request
 from fastapi.responses import JSONResponse
 
 from app.api.deps import SessionDep, SettingsDep
-from app.api.schemas import CatalogHealthOut, CatalogPlatformHealthOut
+from app.api.schemas import (
+    CatalogFixtureCheckOut,
+    CatalogHealthOut,
+    CatalogPlatformHealthOut,
+)
 from app.collectors.fixtures import age_days, fixture_for, tier_for
 from app.collectors.registry import CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload
@@ -106,6 +110,11 @@ async def catalog_health(
             rule_fingerprint=str(entry.get("rule_fingerprint", "")),
             rule_dated=str(entry.get("rule_dated", "")),
             reason=str(entry.get("reason", "")),
+            checks=[
+                CatalogFixtureCheckOut(**check)
+                for check in entry.get("checks") or ()
+                if isinstance(check, dict) and "handle" in check
+            ],
         )
         for entry in report.get("platforms", [])
         if "platform" in entry

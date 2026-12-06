@@ -874,6 +874,27 @@ class SourceListOut(BaseModel):
     )
 
 
+class CatalogFixtureCheckOut(BaseModel):
+    """One fixture handle as the self-check asked it, with what came back.
+
+    The body itself is not kept: its length and digest are, so a reader can tell
+    whether a platform answered the same bytes the capture recorded without the
+    response text being copied into the database. A gate that says a rule no longer
+    matches has to be able to say what it saw instead, or it cannot be audited.
+    """
+
+    handle: str
+    expected: str = Field(description="the state the capture says this handle has")
+    observed: str = Field(description="the state the live check read")
+    passed: bool
+    http_status: int | None = None
+    error_class: str | None = None
+    content_type: str | None = None
+    body_bytes: int = 0
+    body_digest: str = ""
+    note: str = ""
+
+
 class CatalogPlatformHealthOut(BaseModel):
     """One platform's line in the catalog health figure."""
 
@@ -884,6 +905,10 @@ class CatalogPlatformHealthOut(BaseModel):
     rule_fingerprint: str = ""
     rule_dated: str = ""
     reason: str = ""
+    checks: list[CatalogFixtureCheckOut] = Field(
+        default_factory=list,
+        description="each fixture handle this result asked, with the response facts and no body",
+    )
 
 
 class CatalogHealthOut(BaseModel):

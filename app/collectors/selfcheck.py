@@ -205,6 +205,12 @@ class CatalogHealth:
     #: as the report is built for a subset. ``None`` on a report written before the
     #: number was recorded, which then says nothing rather than something wrong.
     enabled: int | None = None
+    #: The rule each verdict was produced under, as (platform, fingerprint). A stored
+    #: verdict is only about the rule that produced it: when the catalog's rule for a
+    #: platform changes, the old verdict is not a verdict about the new one, and a page
+    #: that printed it as current would be reporting a fact about code that no longer
+    #: exists.
+    rules: tuple[tuple[str, str], ...] = ()
     #: Which platforms this result actually has a verdict for. Carried because a stored
     #: row describes the catalog as it was when it ran: without the names, a page can
     #: report a total of 13 against a catalog of 14 and be unable to say which one it
@@ -242,6 +248,20 @@ class CatalogHealth:
         return tuple(p.name for p in PLATFORMS if p.name not in known)
 
     @property
+    def rule_changed(self) -> tuple[str, ...]:
+        """Platforms whose verdict here was produced under a rule the catalog no longer has."""
+        changed: list[str] = []
+        for name, fingerprint in self.rules:
+            if not fingerprint:
+                continue
+            platform = platform_by_name(name)
+            if platform is None:
+                continue
+            if platform.rule_fingerprint != fingerprint:
+                changed.append(name)
+        return tuple(changed)
+
+    @property
     def missing_checkable(self) -> tuple[str, ...]:
         """The platforms this result has no verdict for that a run could still ask."""
         checkable = checkable_platform_names()
@@ -263,7 +283,7 @@ class CatalogHealth:
         """
         if not self.platforms:
             return self.total >= len(PLATFORMS)
-        return not self.missing_checkable
+        return not self.missing_checkable and not self.rule_changed
 
     @property
     def _missing_clause(self) -> str:
@@ -288,6 +308,13 @@ class CatalogHealth:
             parts.append(
                 f" No verdict for {gap} {'platform' if gap == 1 else 'platforms'} in the "
                 "catalog: this result does not record which platforms it covered."
+            )
+        changed = self.rule_changed
+        if changed:
+            named = ", ".join(changed)
+            parts.append(
+                f" No verdict under the current rule for {named}: the rule changed after "
+                "this result was written."
             )
         blind = self.uncheckable
         if blind:
@@ -425,6 +452,7 @@ class SelfCheckReport:
             newest_fixture_days=min(ages) if ages else None,
             checked_at=self.checked_at,
             platforms=tuple(verdict.platform for verdict in self.verdicts),
+            rules=tuple((verdict.platform, verdict.rule_fingerprint) for verdict in self.verdicts),
         )
 
     def sentence(self) -> str:
@@ -775,6 +803,11 @@ def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
             newest_fixture_days=health.get("newest_fixture_days"),
             checked_at=health.get("checked_at"),
             platforms=names,
+            rules=tuple(
+                (str(entry["platform"]), str(entry.get("rule_fingerprint", "")))
+                for entry in data.get("platforms") or ()
+                if isinstance(entry, dict) and "platform" in entry
+            ),
         )
     except (KeyError, TypeError, ValueError):
         return None
