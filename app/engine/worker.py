@@ -14,6 +14,7 @@ import time
 from typing import Callable
 
 from app.collectors.control import ControlProbe, calibrate
+from app.collectors.identifiers import IdentifierCollector
 from app.collectors.models import Detection
 from app.collectors.registry import CollectorRegistry
 from app.core.logging import get_logger
@@ -94,7 +95,7 @@ class SourceWorker:
             )
             await self._persist(task, investigation_id, outcome, None, operator)
             return outcome
-        url = task.source.url_for(task.target.value)
+        url = self._request_url(task)
         started = self._clock()
         await self._mark_running(task, investigation_id)
         try:
@@ -145,6 +146,20 @@ class SourceWorker:
             )
         await self._persist(task, investigation_id, outcome, result, operator)
         return outcome
+
+    def _request_url(self, task: TaskSpec) -> str:
+        """The URL this task is requested at.
+
+        An identifier collector (email, phone) owns how its value appears in the URL:
+        Gravatar asks for the hash of an address, never the address. ``SourceSpec.url_for``
+        only URL-encodes the raw value, so using it here put the address itself in the
+        request and never matched a profile. A username collector keeps the source
+        spec's URL, which is what every earlier phase requested.
+        """
+        collector = self._collector_for(task)
+        if isinstance(collector, IdentifierCollector):
+            return collector.url_for(collector.normalise(task.target.value))
+        return task.source.url_for(task.target.value)
 
     def _collector_for(self, task: TaskSpec):
         """The platform collector for this task, when there is one."""
