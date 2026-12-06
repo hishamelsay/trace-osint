@@ -47,3 +47,10 @@ async def test_the_method_page_carries_the_sentence(client: AsyncClient):
 
     assert response.status_code == 200
     assert catalogue("en")["strings"]["breach_scope_note"] in response.text
+
+
+def test_the_self_check_line_is_not_labelled_as_the_catalog():
+    """14 built-ins were checked; the catalog holds 401. The line says which is which."""
+    for language, marker in (("ar", "مش إجمالي الكتالوج"), ("en", "not the catalog total")):
+        label = catalogue(language)["strings"]["home_catalog_health"]
+        assert marker in label, f"{language} labels the service's own run as the catalog"
