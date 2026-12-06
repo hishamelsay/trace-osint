@@ -87,7 +87,13 @@
   function detect(v) {
     v = v.trim(); if (!v) { return null; }
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { return "email"; }
-    if (/^\+/.test(v) && /^\+[\d\s().-]{6,}$/.test(v)) { return "phone"; }
+    // A number is a number whether it was typed with its country code or the way it is
+    // written locally: an Egyptian mobile is 11 digits starting 010, 011, 012 or 015.
+    // Typed into the one box, it was read as a username and checked against every
+    // platform, which is a scan of a handle nobody has rather than an analysis of a
+    // number. The server normalises it and rejects one that cannot be parsed.
+    if (/^\+[\d\s().-]{6,}$/.test(v)) { return "phone"; }
+    if (/^0\d{9,10}$/.test(v.replace(/[\s().-]/g, ""))) { return "phone"; }
     return "username";
   }
   function refresh() {

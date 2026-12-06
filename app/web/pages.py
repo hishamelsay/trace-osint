@@ -283,15 +283,29 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
     }
 
 
+#: The kinds this build can produce a result for without any platform answering. A
+#: phone number is analysed from offline reference data about the number itself, so a
+#: phone run has a result to show while it asks nobody. Leaving it out of the search
+#: card's accepted kinds made the card refuse a number the API accepts.
+LOCAL_KINDS = ("phone",)
+
+
 def _kinds_supported(sources: list[Any]) -> list[str]:
-    """The kinds of identifier at least one admitted platform can answer for."""
+    """The kinds of identifier the search card accepts.
+
+    A kind is accepted when an admitted platform can answer for it, or when the build
+    analyses it locally: a phone number's result comes from the number's own structure,
+    not from a platform, so no admitted platform has to answer for it to be worth
+    typing into the one box.
+    """
     registry = CollectorRegistry.with_identifiers()
     admitted = [source for source in sources if source.enabled]
-    return [
+    supported = [
         kind.value
         for kind in TargetKind
         if any(registry.supports_kind(source.name, kind.value) for source in admitted)
     ]
+    return supported + [kind for kind in LOCAL_KINDS if kind not in supported]
 
 
 def _counts(detail: dict[str, Any]) -> dict[str, int]:
