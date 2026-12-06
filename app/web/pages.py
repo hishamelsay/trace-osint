@@ -40,6 +40,7 @@ from app.api.schemas import AuditEntryOut, InvestigationDetailOut, Investigation
 from app.collectors import exclusions
 from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
+from app.collectors.bootstrap import registrable_platforms
 from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload, verdict_map
 from app.collectors.selfcheck_service import refresh_if_uncovered, resolve_stored_report
@@ -200,6 +201,24 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
         # definitions cannot enable themselves, so that report is the only thing that
         # can turn one on.
         "username_catalog": len(username_platforms),
+        # The two numbers the strip now separates: what the catalog holds, what a run
+        # actually asks, and what the self-check has verified. "Enabled" used to be one
+        # number covering the last two, and it promised 268 while a run asked 13.
+        # ``username_contactable`` is counted through the same function the startup
+        # registration calls, so it cannot drift from the sources a run can plan.
+        "username_contactable": sum(
+            1
+            for platform in registrable_platforms(ALL_PLATFORMS)
+            if "username" in platform.target_kinds
+        ),
+        # No report means no verified count: printing 0 would say "nothing was verified"
+        # about a build that simply has no measurement shipped, which is a false number
+        # of the same family as the overstatement this page was fixed for.
+        "username_verified": (
+            sum(1 for platform in username_platforms if platform.name.lower() in verified_names)
+            if verdicts
+            else None
+        ),
         # The user's call: a platform the self-check verified is enabled even when its
         # own terms were classed deny or unknown. The record stays honest by counting
         # those separately, so the page can say how many of the enabled ones carry a

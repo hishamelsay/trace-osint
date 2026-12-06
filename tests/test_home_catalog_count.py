@@ -85,7 +85,7 @@ def test_the_counts_line_prints_the_numbers_the_code_computes(tmp_path):
     """The muted line above the headline is counted from the catalog, never typed in."""
     page = open("app/web/templates/home.html", encoding="utf-8").read()
     line = page.split('class="strip', 1)[1].split("</div>\n  </div>", 1)[0]
-    for source in ("catalog.username_catalog", "catalog.categories", "catalog.username_enabled"):
+    for source in ("catalog.username_catalog", "catalog.username_contactable", "catalog.username_verified"):
         assert source in line, f"{source} is not what the counts line prints"
 
 
