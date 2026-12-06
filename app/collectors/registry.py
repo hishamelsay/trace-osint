@@ -35,7 +35,26 @@ try:
 except Exception:  # noqa: BLE001 - an optional source never breaks the catalog
     _JSON_PLATFORMS = ()
 
-ALL_PLATFORMS: tuple[Platform, ...] = PLATFORMS + IDENTIFIER_PLATFORMS + _JSON_PLATFORMS
+#: The imported definitions that are not already in this build. An imported entry with
+#: the same name as a reviewed platform would otherwise sit beside it, and the registry
+#: resolves a name to one platform: a run could then be judged by the imported copy,
+#: which carries no capture, while the reviewed one with its capture sat unused. The
+#: reviewed platform wins, and a repeated name inside the file keeps its first entry.
+def _unique(platforms: tuple[Platform, ...], taken: set[str]) -> tuple[Platform, ...]:
+    kept: list[Platform] = []
+    for platform in platforms:
+        key = platform.name.strip().lower()
+        if key in taken:
+            continue
+        taken.add(key)
+        kept.append(platform)
+    return tuple(kept)
+
+
+BUILT_IN: tuple[Platform, ...] = PLATFORMS + IDENTIFIER_PLATFORMS
+ALL_PLATFORMS: tuple[Platform, ...] = BUILT_IN + _unique(
+    _JSON_PLATFORMS, {platform.name.strip().lower() for platform in BUILT_IN}
+)
 from app.core.states import TargetKind
 
 
@@ -140,3 +159,17 @@ class CollectorRegistry:
 
     def __contains__(self, name: object) -> bool:
         return isinstance(name, str) and name.strip().lower() in self._collectors
+
+
+def platform_in_catalog(name: str) -> Platform | None:
+    """The platform a source row names, built-in or imported.
+
+    The engine reads the API template from here. Looking a name up only among the
+    built-ins sent every imported source to its base URL with ``?q=<handle>``, which no
+    platform answers with an account record.
+    """
+    key = name.strip().lower()
+    for platform in ALL_PLATFORMS:
+        if platform.name.strip().lower() == key:
+            return platform
+    return None

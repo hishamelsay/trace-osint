@@ -485,9 +485,9 @@ async def test_the_create_page_states_the_catalog_health(client: AsyncClient, ap
     write_report(path, _report_with(health_from_fixtures(today=TODAY)))
     object.__setattr__(settings, "selfcheck_report_path", str(path))
 
-    # The create form is the search card on the home page; /investigations/new is a
-    # redirect to it, so the sentence is read where a person actually lands.
-    page = await client.get("/")
+    # The sentence about the catalog's health sits on the method page, next to the numbers
+    # it qualifies; the landing page keeps four counts and nothing else.
+    page = await client.get("/method")
 
     assert page.status_code == 200, page.text
     assert 'id="catalog-health"' in page.text

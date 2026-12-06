@@ -1,0 +1,2573 @@
+{
+ "fixtures": [
+  {
+   "platform": "35photo",
+   "exists": "mike007",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://35photo.pro/@{account}/"
+  },
+  {
+   "platform": "3dtoday",
+   "exists": "anforma",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://3dtoday.ru/blogs/{account}"
+  },
+  {
+   "platform": "7dach",
+   "exists": "lana",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://7dach.ru/profile/{account}"
+  },
+  {
+   "platform": "alik",
+   "exists": "igor",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.alik.cz/u/{account}"
+  },
+  {
+   "platform": "ameblo",
+   "exists": "ereko-blog",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://ameblo.jp/{account}"
+  },
+  {
+   "platform": "americanthinker",
+   "exists": "james_g_robertson",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.americanthinker.com/author/{account}/"
+  },
+  {
+   "platform": "aparat",
+   "exists": "unni_gilda",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.aparat.com/api/fa/v1/user/user/information/username/{account}"
+  },
+  {
+   "platform": "arduino (forum)",
+   "exists": "martinhouse",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://forum.arduino.cc/u/{account}.json"
+  },
+  {
+   "platform": "arsmate",
+   "exists": "Angelic",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://arsmate.com/api/creators/{account}"
+  },
+  {
+   "platform": "artbreeder",
+   "exists": "dolores",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.artbreeder.com/{account}"
+  },
+  {
+   "platform": "artstation",
+   "exists": "kongaxl_design",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.artstation.com/api/v2/user_profiles/{account}.json"
+  },
+  {
+   "platform": "asciinema",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://asciinema.org/~{account}"
+  },
+  {
+   "platform": "au.ru",
+   "exists": "Svetlana7",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://au.ru/user/{account}/"
+  },
+  {
+   "platform": "audiojungle",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://audiojungle.net/user/{account}"
+  },
+  {
+   "platform": "bandcamp",
+   "exists": "alice",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://bandcamp.com/{account}"
+  },
+  {
+   "platform": "bandlab",
+   "exists": "rave_flawless",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.bandlab.com/api/v1.3/users/{account}"
+  },
+  {
+   "platform": "bentbox",
+   "exists": "brockdoom",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://bentbox.co/{account}"
+  },
+  {
+   "platform": "bimpos",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://ask.bimpos.com/user/{account}"
+  },
+  {
+   "platform": "bio site",
+   "exists": "leticiabufoni",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://bio.site/{account}"
+  },
+  {
+   "platform": "blogspot",
+   "exists": "kaikore",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.blogspot.com/?hl=en-US"
+  },
+  {
+   "platform": "boosty",
+   "exists": "evdokia",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.boosty.to/v1/blog/{account}"
+  },
+  {
+   "platform": "bunpro",
+   "exists": "blacktide",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://community.bunpro.jp/u/{account}.json"
+  },
+  {
+   "platform": "buzzfeed",
+   "exists": "janelytvynenko",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.buzzfeed.com/{account}"
+  },
+  {
+   "platform": "calendy",
+   "exists": "honey",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://calendly.com/api/booking/profiles/{account}"
+  },
+  {
+   "platform": "cameo",
+   "exists": "michael_owen10",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.cameo.com/api/v2/users/{account}"
+  },
+  {
+   "platform": "carbonmade",
+   "exists": "danreeves",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.carbonmade.com/"
+  },
+  {
+   "platform": "career.habr",
+   "exists": "sergey-kobets3",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://career.habr.com/{account}"
+  },
+  {
+   "platform": "carrd.co",
+   "exists": "liam",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.carrd.co"
+  },
+  {
+   "platform": "cda.pl",
+   "exists": "test2",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.cda.pl/{account}"
+  },
+  {
+   "platform": "cfx.re",
+   "exists": "masiball",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://forum.cfx.re/u/{account}.json"
+  },
+  {
+   "platform": "championat",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.championat.com/user/{account}/"
+  },
+  {
+   "platform": "expressional.social (mastodon instance)",
+   "exists": "jippi",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://expressional.social/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "fabswingers",
+   "exists": "justusboth2013",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.fabswingers.com/profile/{account}"
+  },
+  {
+   "platform": "fl.ru",
+   "exists": "makediffdev",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.fl.ru/users/{account}/portfolio/"
+  },
+  {
+   "platform": "flickr",
+   "exists": "glaciernps",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.flickr.com/photos/{account}/"
+  },
+  {
+   "platform": "flowcode",
+   "exists": "slotrhouse",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.flow.page/{account}"
+  },
+  {
+   "platform": "fosstodon.org (mastodon instance)",
+   "exists": "linux",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://fosstodon.org/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "freelance.ru",
+   "exists": "sunsey",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://freelance.ru/{account}"
+  },
+  {
+   "platform": "freelance.ua",
+   "exists": "tkachenkoalex",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://freelance.ua/user/{account}/"
+  },
+  {
+   "platform": "gab",
+   "exists": "RealMarjorieGreene",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://gab.com/api/v1/account_by_username/{account}"
+  },
+  {
+   "platform": "game jolt",
+   "exists": "nilllzz",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://gamejolt.com/site-api/web/profile/@{account}/"
+  },
+  {
+   "platform": "giphy (channel)",
+   "exists": "teddy_99",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://giphy.com/channel/{account}"
+  },
+  {
+   "platform": "github (gists)",
+   "exists": "teymurgahramanov",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.github.com/users/{account}/gists"
+  },
+  {
+   "platform": "github (user)",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.github.com/users/{account}"
+  },
+  {
+   "platform": "gloria.tv",
+   "exists": "Irapuato",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://gloria.tv/{account}"
+  },
+  {
+   "platform": "gnome (shell extensions)",
+   "exists": "johnny",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://extensions.gnome.org/accounts/profile/{account}"
+  },
+  {
+   "platform": "gog",
+   "exists": "user",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.gog.com/u/{account}"
+  },
+  {
+   "platform": "goodgame_russia",
+   "exists": "ejysarmat",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://goodgame.ru/channel/{account}/"
+  },
+  {
+   "platform": "gpodder.net",
+   "exists": "blue",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://gpodder.net/user/{account}/"
+  },
+  {
+   "platform": "graphics.social (mastodon instance)",
+   "exists": "brian",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://graphics.social/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "habbo.com",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.com/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.com.br",
+   "exists": "jeaniucas",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.com.br/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.com.tr",
+   "exists": "fatma9180",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.com.tr/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.de",
+   "exists": "klaus",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.de/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.es",
+   "exists": "juan",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.es/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.fi",
+   "exists": "cucumberz",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.fi/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.fr",
+   "exists": "2006",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.fr/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.it",
+   "exists": "samsebek",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.it/api/public/users?name={account}"
+  },
+  {
+   "platform": "habbo.nl",
+   "exists": "XOTWOD.xx",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.habbo.nl/api/public/users?name={account}"
+  },
+  {
+   "platform": "habr (q&a)",
+   "exists": "Masthead",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://qna.habr.com/user/{account}"
+  },
+  {
+   "platform": "habr (user)",
+   "exists": "Bo0oM",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://habr.com/ru/users/{account}/"
+  },
+  {
+   "platform": "habtium",
+   "exists": "diegjeremy",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://habtium.es/{account}"
+  },
+  {
+   "platform": "hackaday.io",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hackaday.io/{account}"
+  },
+  {
+   "platform": "hackadvisor",
+   "exists": "WorstWurst",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hackadvisor.io/api/v2/profile/{account}/"
+  },
+  {
+   "platform": "hackerrank",
+   "exists": "FMota",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.hackerrank.com/rest/contests/master/hackers/{account}/profile"
+  },
+  {
+   "platform": "hackster",
+   "exists": "hendra",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.hackster.io/{account}"
+  },
+  {
+   "platform": "hcommons.social (mastodon instance)",
+   "exists": "hello",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hcommons.social/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "hihello",
+   "exists": "pascal-theriault",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.hihello.com/author/{account}"
+  },
+  {
+   "platform": "hometech.social (mastodon instance)",
+   "exists": "one4ll",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hometech.social/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "hoo.be",
+   "exists": "chrishemsworth",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hoo.be/{account}"
+  },
+  {
+   "platform": "hostux.social (mastodon instance)",
+   "exists": "alarig",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hostux.social/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "houzz",
+   "exists": "liam",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.houzz.com/user/{account}"
+  },
+  {
+   "platform": "icq-chat",
+   "exists": "brookenora.54",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://icq.icqchat.co/members/{account}/"
+  },
+  {
+   "platform": "ifttt",
+   "exists": "nr9992",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://ifttt.com/p/{account}"
+  },
+  {
+   "platform": "ilgm growers forum",
+   "exists": "spc95b00",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://ilgmforum.com/u/{account}/summary.json"
+  },
+  {
+   "platform": "imagefap",
+   "exists": "lover03",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.imagefap.com/profile/{account}"
+  },
+  {
+   "platform": "imageshack",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://imageshack.com/user/{account}"
+  },
+  {
+   "platform": "imgur",
+   "exists": "OliverClothesoff70",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.imgur.com/account/v1/accounts/{account}?client_id=546c25a59c58ad7"
+  },
+  {
+   "platform": "inaturalist",
+   "exists": "greg",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.inaturalist.org/v1/users/{account}"
+  },
+  {
+   "platform": "insanejournal",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.insanejournal.com/profile"
+  },
+  {
+   "platform": "instructables",
+   "exists": "davidandora",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.instructables.com/json-api/showAuthorExists?screenName={account}"
+  },
+  {
+   "platform": "interpals",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.interpals.net/{account}"
+  },
+  {
+   "platform": "intigriti",
+   "exists": "vampire01",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://app.intigriti.com/api/user/public/profile/{account}"
+  },
+  {
+   "platform": "jbzd",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://jbzd.com.pl/uzytkownik/{account}"
+  },
+  {
+   "platform": "kaggle",
+   "exists": "charmq",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.kaggle.com/{account}"
+  },
+  {
+   "platform": "komi",
+   "exists": "abbysage",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.komi.io/api/talent/usernames/{account}"
+  },
+  {
+   "platform": "kongregate",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.kongregate.com/accounts/{account}"
+  },
+  {
+   "platform": "kwejk.pl",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://kwejk.pl/uzytkownik/{account}#/tablica/"
+  },
+  {
+   "platform": "lemon8",
+   "exists": "dateandtravell",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.lemon8-app.com/{account}?region=us"
+  },
+  {
+   "platform": "libretooth.gr (mastodon instance)",
+   "exists": "infolibre",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://libretooth.gr/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "line",
+   "exists": "roseareal",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://line.me/R/ti/p/@{account}?from=page"
+  },
+  {
+   "platform": "linux.org.ru",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.linux.org.ru/people/{account}/profile"
+  },
+  {
+   "platform": "livejournal",
+   "exists": "jill",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.livejournal.com"
+  },
+  {
+   "platform": "malpedia actors",
+   "exists": "USDoD",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://malpedia.caad.fkie.fraunhofer.de/actor/{account}"
+  },
+  {
+   "platform": "mapstodon.space (mastodon instance)",
+   "exists": "Autumnhussar",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://mapstodon.space/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "martech",
+   "exists": "mani-karthik",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://martech.org/author/{account}/"
+  },
+  {
+   "platform": "masto.ai",
+   "exists": "rbreich",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://masto.ai/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "masto.nyc (mastodon instance)",
+   "exists": "seano",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://masto.nyc/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "mastodon-101010.pl",
+   "exists": "szekspir",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://101010.pl/@{account}"
+  },
+  {
+   "platform": "mastodon-c.im",
+   "exists": "admin",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://c.im/@{account}"
+  },
+  {
+   "platform": "mastodon-chaos.social",
+   "exists": "dictvm",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://chaos.social/@{account}"
+  },
+  {
+   "platform": "mastodon-defcon",
+   "exists": "defcon",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://defcon.social/@{account}"
+  },
+  {
+   "platform": "mastodon-mastodon",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://mastodon.social/@{account}"
+  },
+  {
+   "platform": "mastodon-meow.social",
+   "exists": "meow",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://meow.social/@{account}"
+  },
+  {
+   "platform": "mastodon-mstdn.io",
+   "exists": "mike",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://mstdn.io/@{account}"
+  },
+  {
+   "platform": "mastodon-rigcz.club",
+   "exists": "blazej",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://rigcz.club/@{account}"
+  },
+  {
+   "platform": "mastodon.online",
+   "exists": "Gargron",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://mastodon.online/@{account}"
+  },
+  {
+   "platform": "max",
+   "exists": "er_molnia",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://max.ru/{account}"
+  },
+  {
+   "platform": "microsoft learn",
+   "exists": "nityan",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://learn.microsoft.com/api/profiles/{account}"
+  },
+  {
+   "platform": "mintme",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.mintme.com/token/{account}"
+  },
+  {
+   "platform": "mixlr",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.mixlr.com/users/{account}"
+  },
+  {
+   "platform": "monkeytype",
+   "exists": "rocket",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.monkeytype.com/users/{account}/profile"
+  },
+  {
+   "platform": "mssg.me",
+   "exists": "drrry",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.mssg.me/"
+  },
+  {
+   "platform": "muyzorras",
+   "exists": "anuel",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.muyzorras.com/usuarios/{account}"
+  },
+  {
+   "platform": "myfitnesspal community",
+   "exists": "malibu927",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://community.myfitnesspal.com/en/profile/{account}"
+  },
+  {
+   "platform": "mylot",
+   "exists": "Tampa_girl7",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.mylot.com/{account}"
+  },
+  {
+   "platform": "mym",
+   "exists": "Unmissabl",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://mym.fans/{account}"
+  },
+  {
+   "platform": "myspace",
+   "exists": "alice",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://myspace.com/{account}"
+  },
+  {
+   "platform": "naver",
+   "exists": "bob",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://blog.naver.com/{account}"
+  },
+  {
+   "platform": "newmeet",
+   "exists": "Harmonie06",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.newmeet.com/en/profile/{account}/"
+  },
+  {
+   "platform": "nightbot",
+   "exists": "saevid",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.nightbot.tv/1/channels/t/{account}"
+  },
+  {
+   "platform": "nih buat jajan",
+   "exists": "banyusadewa",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.nihbuatjajan.com/manifest/{account}.json"
+  },
+  {
+   "platform": "nitecrew (mastodon instance)",
+   "exists": "Myxx",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://nitecrew.rip/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "nnru",
+   "exists": "lena",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.www.nn.ru"
+  },
+  {
+   "platform": "note",
+   "exists": "honey",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://note.com/api/v2/creators/{account}"
+  },
+  {
+   "platform": "oglaszamy24h.pl",
+   "exists": "kowal",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://oglaszamy24h.pl/profil,{account}"
+  },
+  {
+   "platform": "ok.ru",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://ok.ru/{account}"
+  },
+  {
+   "platform": "omg.lol",
+   "exists": "cwa",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.omg.lol/address/{account}/info"
+  },
+  {
+   "platform": "opensource",
+   "exists": "wuweijie",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://opensource.com/users/{account}"
+  },
+  {
+   "platform": "origins.habbo.com",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://origins.habbo.com/api/public/users?name={account}"
+  },
+  {
+   "platform": "origins.habbo.com.br",
+   "exists": "carlos",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://origins.habbo.com.br/api/public/users?name={account}"
+  },
+  {
+   "platform": "origins.habbo.es",
+   "exists": "carlos",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://origins.habbo.es/api/public/users?name={account}"
+  },
+  {
+   "platform": "paragraph",
+   "exists": "wibtal",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://paragraph.com/api/blogs/@{account}"
+  },
+  {
+   "platform": "patch",
+   "exists": "dave",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://patch.com/users/{account}"
+  },
+  {
+   "platform": "patronite",
+   "exists": "radio357",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://patronite.pl/{account}"
+  },
+  {
+   "platform": "paypal business",
+   "exists": "chaminajjan",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.paypal.com/biz/profile-data/{account}"
+  },
+  {
+   "platform": "pixelfed.social",
+   "exists": "sarah",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://pixelfed.social/{account}"
+  },
+  {
+   "platform": "planoly",
+   "exists": "divinemystique",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://planoly.store/{account}"
+  },
+  {
+   "platform": "pokec",
+   "exists": "frantisekraj",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://pokec.azet.sk/{account}"
+  },
+  {
+   "platform": "poll everywhere",
+   "exists": "josh",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://pollev.com/proxy/api/users/{account}"
+  },
+  {
+   "platform": "popl",
+   "exists": "rpelite",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://poplme.co/{account}"
+  },
+  {
+   "platform": "pornhub (user)",
+   "exists": "viannabi",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.pornhub.com/users/{account}"
+  },
+  {
+   "platform": "poweredbygay.social (mastodon instance)",
+   "exists": "aggiepm",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://poweredbygay.social/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "privacy guides",
+   "exists": "jonah",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://discuss.privacyguides.net/u/{account}.json"
+  },
+  {
+   "platform": "pronouns.page",
+   "exists": "neo",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://pronouns.page/api/profile/get/{account}?version=2"
+  },
+  {
+   "platform": "redgifs",
+   "exists": "alexbreecooper",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.redgifs.com/v1/users/{account}"
+  },
+  {
+   "platform": "revolut",
+   "exists": "theaswdc",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://revolut.me/api/web-profile/{account}"
+  },
+  {
+   "platform": "risk.ru",
+   "exists": "igor1",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://risk.ru/people/{account}"
+  },
+  {
+   "platform": "roberts space industries",
+   "exists": "BASXIII",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://robertsspaceindustries.com/community-hub/user/{account}"
+  },
+  {
+   "platform": "rubygems.org",
+   "exists": "awscloud",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://rubygems.org/api/v1/profiles/{account}.json"
+  },
+  {
+   "platform": "scoutwiki",
+   "exists": "Mlh_nl",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://en.scoutwiki.org/User:{account}"
+  },
+  {
+   "platform": "seoclerks",
+   "exists": "Vfmseo",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.seoclerks.com/user/{account}"
+  },
+  {
+   "platform": "sfd",
+   "exists": "janek",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.sfd.pl/profile/{account}"
+  },
+  {
+   "platform": "shesfreaky",
+   "exists": "tata23",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.shesfreaky.com/profile/{account}/"
+  },
+  {
+   "platform": "shikimori",
+   "exists": "STARHun",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://shikimori.io/{account}"
+  },
+  {
+   "platform": "shopify",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.myshopify.com"
+  },
+  {
+   "platform": "slackholes",
+   "exists": "alexbreecooper",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://slackholes.com/actor/{account}/"
+  },
+  {
+   "platform": "slides",
+   "exists": "arunthomas",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://slides.com/{account}"
+  },
+  {
+   "platform": "smashrun",
+   "exists": "john.young",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://smashrun.com/{account}/"
+  },
+  {
+   "platform": "smugmug",
+   "exists": "wow",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.smugmug.com"
+  },
+  {
+   "platform": "snapchat",
+   "exists": "djkhaled305",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.snapchat.com/@{account}"
+  },
+  {
+   "platform": "social.bund.de",
+   "exists": "bfdi",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://social.bund.de/@{account}"
+  },
+  {
+   "platform": "solo.to",
+   "exists": "saruei",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://solo.to/{account}"
+  },
+  {
+   "platform": "spotify",
+   "exists": "kexp_official",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://open.spotify.com/user/{account}"
+  },
+  {
+   "platform": "stats.fm",
+   "exists": "korel",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.stats.fm/api/v1/users/{account}"
+  },
+  {
+   "platform": "storycorps",
+   "exists": "jthorstad",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://archive.storycorps.org/user/{account}/"
+  },
+  {
+   "platform": "strava",
+   "exists": "jane",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.strava.com/athletes/{account}"
+  },
+  {
+   "platform": "streamelements",
+   "exists": "honey",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.streamelements.com/kappa/v2/channels/{account}"
+  },
+  {
+   "platform": "sukebei.nyaa.si",
+   "exists": "kouhy76",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://sukebei.nyaa.si/user/{account}"
+  },
+  {
+   "platform": "suzuri",
+   "exists": "itochanxxx",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://suzuri.jp/{account}"
+  },
+  {
+   "platform": "teletype",
+   "exists": "mart11",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://teletype.in/@{account}"
+  },
+  {
+   "platform": "tenor",
+   "exists": "maggie342",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://tenor.com/users/{account}"
+  },
+  {
+   "platform": "tetr.io",
+   "exists": "icly",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://ch.tetr.io/api/users/{account}"
+  },
+  {
+   "platform": "theguardian",
+   "exists": "minna-salami",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.theguardian.com/profile/{account}"
+  },
+  {
+   "platform": "themeforest",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://themeforest.net/user/{account}"
+  },
+  {
+   "platform": "tilde.zone (mastodon instance)",
+   "exists": "ben",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://tilde.zone/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "tipeeestream",
+   "exists": "gagzzz",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.tipeeestream.com/v3.0/pages/{account}"
+  },
+  {
+   "platform": "tooting.ch (mastodon instance)",
+   "exists": "mikebeganyi",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://tooting.ch/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "tradingview",
+   "exists": "liam",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.tradingview.com/u/{account}/"
+  },
+  {
+   "platform": "traktrain",
+   "exists": "terrotuga",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://traktrain.com/{account}"
+  },
+  {
+   "platform": "trello",
+   "exists": "naranjasan",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://trello.com/1/Members/{account}"
+  },
+  {
+   "platform": "tumblr",
+   "exists": "luumia",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.tumblr.com/{account}"
+  },
+  {
+   "platform": "tweetapus",
+   "exists": "tiago",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://tweetapus.tiag.workers.dev/@{account}.json"
+  },
+  {
+   "platform": "twitcast",
+   "exists": "yuno___nico",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://frontendapi.twitcasting.tv/users/{account}"
+  },
+  {
+   "platform": "twpro",
+   "exists": "kipuron_ghibli",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://twpro.jp/{account}/q-data.json"
+  },
+  {
+   "platform": "uef connect",
+   "exists": "heli.mutanen",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://uefconnect.uef.fi/en/{account}/"
+  },
+  {
+   "platform": "usa life",
+   "exists": "abaynes79",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://usa.life/{account}"
+  },
+  {
+   "platform": "uwu.ai",
+   "exists": "elite",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.uwu.ai/"
+  },
+  {
+   "platform": "uwumarket",
+   "exists": "saki",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://uwumarket.us/collections/{account}"
+  },
+  {
+   "platform": "vero",
+   "exists": "alex",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://vero.co/{account}"
+  },
+  {
+   "platform": "vibilagare",
+   "exists": "lars01",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.vibilagare.se/users/{account}"
+  },
+  {
+   "platform": "viewbug",
+   "exists": "soulcraft",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.viewbug.com/member/{account}"
+  },
+  {
+   "platform": "vine",
+   "exists": "TomHarlock",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://vine.co/api/users/profiles/vanity/{account}"
+  },
+  {
+   "platform": "vivino",
+   "exists": "laurauncorked",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.vivino.com/users/{account}"
+  },
+  {
+   "platform": "vkl.world (mastodon instance)",
+   "exists": "king",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://vkl.world/api/v1/accounts/lookup?acct={account}"
+  },
+  {
+   "platform": "vsetop",
+   "exists": "pyau",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://vsetop.org/user/{account}/"
+  },
+  {
+   "platform": "w3schools",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://pathfinder-api.kai.w3spaces.com/public-profile-api/{account}"
+  },
+  {
+   "platform": "wakatime",
+   "exists": "jake",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://wakatime.com/api/v1/users/{account}"
+  },
+  {
+   "platform": "warmerise",
+   "exists": "alfrevid",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://warmerise.com/profile/{account}"
+  },
+  {
+   "platform": "watchmemore",
+   "exists": "ladykingaxxx",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://watchmemore.com/{account}/"
+  },
+  {
+   "platform": "weasyl",
+   "exists": "weasyl",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.weasyl.com/~{account}"
+  },
+  {
+   "platform": "weebly",
+   "exists": "dave",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.weebly.com/"
+  },
+  {
+   "platform": "wetransfer",
+   "exists": "orly-anan",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://wepresent.wetransfer.com/artists/{account}"
+  },
+  {
+   "platform": "wimkin-publicprofile",
+   "exists": "alex",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://wimkin.com/{account}"
+  },
+  {
+   "platform": "wykop",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://wykop.pl/ludzie/{account}"
+  },
+  {
+   "platform": "xakep.ru",
+   "exists": "tr3harder",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://xakep.ru/author/{account}/"
+  },
+  {
+   "platform": "xhamster",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://xhamster.com/users/{account}"
+  },
+  {
+   "platform": "xing",
+   "exists": "Andy_Hausmann",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.xing.com/profile/{account}"
+  },
+  {
+   "platform": "xvideos",
+   "exists": "nympho-nailer",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.xvideos.com/profiles/{account}/feed/"
+  },
+  {
+   "platform": "yeswehack",
+   "exists": "xel",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.yeswehack.com/hunters/{account}"
+  },
+  {
+   "platform": "youtube channel",
+   "exists": "OvylarockTHR",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.youtube.com/c/{account}/about"
+  },
+  {
+   "platform": "youtube user",
+   "exists": "MicahHoffman",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.youtube.com/user/{account}/about"
+  },
+  {
+   "platform": "youtube user2",
+   "exists": "tactical-systems",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.youtube.com/@{account}"
+  },
+  {
+   "platform": "zhihu",
+   "exists": "lushnis",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.zhihu.com/books/people/{account}/publications?offset=0&limit=5"
+  },
+  {
+   "platform": "zmarsa.com",
+   "exists": "janek",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://zmarsa.com/uzytkownik/{account}"
+  },
+  {
+   "platform": "военное обозрение",
+   "exists": "Cympak",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://topwar.ru/user/{account}/"
+  },
+  {
+   "platform": "chamsko",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.chamsko.pl/profil/{account}"
+  },
+  {
+   "platform": "cheezburger",
+   "exists": "BarMorHazut",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://cheezburger.com/Editor/{account}"
+  },
+  {
+   "platform": "chocolatey",
+   "exists": "daronmcintosh",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://community.chocolatey.org/profiles/{account}"
+  },
+  {
+   "platform": "choko.link",
+   "exists": "ForgedSteelTools",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://choko.link/{account}"
+  },
+  {
+   "platform": "chomikuj.pl",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://chomikuj.pl/{account}/"
+  },
+  {
+   "platform": "clubhouse",
+   "exists": "kirbyplessas",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.clubhouse.com/@{account}"
+  },
+  {
+   "platform": "cnet",
+   "exists": "mlong",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.cnet.com/profiles/{account}/"
+  },
+  {
+   "platform": "coda",
+   "exists": "huizer",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://coda.io/@{account}/"
+  },
+  {
+   "platform": "codementor",
+   "exists": "e4c5",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.codementor.io/@{account}"
+  },
+  {
+   "platform": "coderwall",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://coderwall.com/{account}/"
+  },
+  {
+   "platform": "commudle",
+   "exists": "akaashtripathi",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://json.commudle.com/api/v2/users?username={account}"
+  },
+  {
+   "platform": "coub",
+   "exists": "djantidog",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://coub.com/api/v2/channels/{account}"
+  },
+  {
+   "platform": "cowboys4angels",
+   "exists": "jaxjames",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://cowboys4angels.com/cowboy/{account}/"
+  },
+  {
+   "platform": "crevado",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{account}.crevado.com/"
+  },
+  {
+   "platform": "cropty",
+   "exists": "mailmal",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.cropty.io/v1/auth/{account}"
+  },
+  {
+   "platform": "crowdin",
+   "exists": "erga",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://crowdin.com/profile/{account}"
+  },
+  {
+   "platform": "cytoid",
+   "exists": "nyala",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://cytoid.io/profile/{account}"
+  },
+  {
+   "platform": "daily kos",
+   "exists": "Hunter",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.dailykos.com/user/{account}"
+  },
+  {
+   "platform": "dateinasia",
+   "exists": "shime",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.dateinasia.com/{account}"
+  },
+  {
+   "platform": "datezone",
+   "exists": "maniektwist",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://en.datezone.com/users/{account}"
+  },
+  {
+   "platform": "dating.ru",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://dating.ru/{account}/"
+  },
+  {
+   "platform": "destream",
+   "exists": "skromnuy_fifa",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://api.destream.net/siteapi/v2/live/details/{account}"
+  },
+  {
+   "platform": "dev.to",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://dev.to/api/users/by_username?url={account}"
+  },
+  {
+   "platform": "diablo",
+   "exists": "Mike01",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://diablo2.io/member/{account}/"
+  },
+  {
+   "platform": "dibiz",
+   "exists": "fractalhue",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.dibiz.com/{account}"
+  },
+  {
+   "platform": "discord (invite)",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://discord.com/api/v9/invites/{account}?with_counts=true&with_expiration=true"
+  },
+  {
+   "platform": "discourse",
+   "exists": "ndalliard",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://meta.discourse.org/u/{account}/summary.json"
+  },
+  {
+   "platform": "discuss.elastic.co",
+   "exists": "whoami",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://discuss.elastic.co/u/{account}"
+  },
+  {
+   "platform": "docker hub (organization)",
+   "exists": "bitnami",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hub.docker.com/v2/orgs/{account}/"
+  },
+  {
+   "platform": "docker hub (user)",
+   "exists": "dannapierskitoptal",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hub.docker.com/v2/users/{account}/"
+  },
+  {
+   "platform": "dojoverse",
+   "exists": "eric",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://dojoverse.com/members/{account}/"
+  },
+  {
+   "platform": "donatello",
+   "exists": "Metvix",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://donatello.to/{account}"
+  },
+  {
+   "platform": "donationpay",
+   "exists": "rareimpact",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://give.donationpay.org/hopewell-fund/{account}/"
+  },
+  {
+   "platform": "dou",
+   "exists": "doucommunity",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://dou.ua/users/{account}/"
+  },
+  {
+   "platform": "drive2.ru",
+   "exists": "seryjkot",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.drive2.ru/users/{account}/"
+  },
+  {
+   "platform": "freesound",
+   "exists": "Manu593",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://freesound.org/people/{u}/"
+  },
+  {
+   "platform": "soundcloud",
+   "exists": "wakaflockaflame",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://soundcloud.com/{u}"
+  },
+  {
+   "platform": "hacker noon",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hackernoon.com/u/{u}"
+  },
+  {
+   "platform": "neocities",
+   "exists": "fauux",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://neocities.org/site/{u}"
+  },
+  {
+   "platform": "pastebin",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://pastebin.com/u/{u}"
+  },
+  {
+   "platform": "substack",
+   "exists": "janellehardacre",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{u}.substack.com"
+  },
+  {
+   "platform": "zenn",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://zenn.dev/{u}"
+  },
+  {
+   "platform": "atcoder",
+   "exists": "apiad",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://atcoder.jp/users/{u}"
+  },
+  {
+   "platform": "gitea",
+   "exists": "xin",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://gitea.com/{u}"
+  },
+  {
+   "platform": "hugging face",
+   "exists": "hack",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://huggingface.co/{u}"
+  },
+  {
+   "platform": "replit",
+   "exists": "wuweijie",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://replit.com/@{u}"
+  },
+  {
+   "platform": "sourceforge",
+   "exists": "alice",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://sourceforge.net/u/{u}/profile"
+  },
+  {
+   "platform": "deviantart",
+   "exists": "rattybike",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.deviantart.com/{u}"
+  },
+  {
+   "platform": "dribbble",
+   "exists": "UI8",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://dribbble.com/{u}"
+  },
+  {
+   "platform": "figma",
+   "exists": "bob",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.figma.com/@{u}"
+  },
+  {
+   "platform": "untappd",
+   "exists": "Welcomenetguy",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://untappd.com/user/{u}"
+  },
+  {
+   "platform": "geocaching",
+   "exists": "moun10bike",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.geocaching.com/p/default.aspx?u={u}"
+  },
+  {
+   "platform": "roblox",
+   "exists": "LeetPawn",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.roblox.com/user.aspx?username={u}"
+  },
+  {
+   "platform": "itch.io",
+   "exists": "obliviist",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{u}.itch.io"
+  },
+  {
+   "platform": "gumroad",
+   "exists": "ellietalksmoney",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://{u}.gumroad.com"
+  },
+  {
+   "platform": "open collective",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://opencollective.com/{u}"
+  },
+  {
+   "platform": "patreon",
+   "exists": "mubix",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.patreon.com/{u}"
+  },
+  {
+   "platform": "poshmark",
+   "exists": "alice",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://poshmark.com/closet/{u}"
+  },
+  {
+   "platform": "venmo",
+   "exists": "John-Goolsby-8",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://account.venmo.com/u/{u}"
+  },
+  {
+   "platform": "bugcrowd",
+   "exists": "BlackMist",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://bugcrowd.com/{u}"
+  },
+  {
+   "platform": "hackerone",
+   "exists": "born2hack",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://hackerone.com/{u}"
+  },
+  {
+   "platform": "about.me",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://about.me/{u}"
+  },
+  {
+   "platform": "flipboard",
+   "exists": "cosmopolitan",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://flipboard.com/@{u}"
+  },
+  {
+   "platform": "lobsters",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://lobste.rs/~{u}"
+  },
+  {
+   "platform": "myanimelist",
+   "exists": "test",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://myanimelist.net/profile/{u}"
+  },
+  {
+   "platform": "openstreetmap",
+   "exists": "kemkim",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://www.openstreetmap.org/user/{u}"
+  },
+  {
+   "platform": "vk",
+   "exists": "ches_ches",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://vk.com/{u}"
+  },
+  {
+   "platform": "vimeo",
+   "exists": "john",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://vimeo.com/{u}"
+  },
+  {
+   "platform": "speaker deck",
+   "exists": "petecheslock",
+   "absent": "zzq9x4k2m7p1v8t3w6y0",
+   "confirmed_at": "2026-12-06",
+   "source": "two-half measurement 2026-12-06: https://speakerdeck.com/{u}"
+  },
+  {
+   "platform": "github",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://github.com/{username}"
+  },
+  {
+   "platform": "googleplaystore",
+   "exists": "KONAMI",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://play.google.com/store/apps/developer?id={username}"
+  },
+  {
+   "platform": "bit.ly",
+   "exists": "john",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://bit.ly/{username}"
+  },
+  {
+   "platform": "launchpad",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://launchpad.net/~{username}"
+  },
+  {
+   "platform": "linktr.ee",
+   "exists": "Blisscartoos",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://linktr.ee/{username}"
+  },
+  {
+   "platform": "arxiv",
+   "exists": "0000-0002-9322-3515",
+   "absent": "9999-9999-9999-9999",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://arxiv.org/a/{username}"
+  },
+  {
+   "platform": "calendly",
+   "exists": "john",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://calendly.com/{username}"
+  },
+  {
+   "platform": "blogger",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.blogspot.com"
+  },
+  {
+   "platform": "wix",
+   "exists": "support",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.wix.com"
+  },
+  {
+   "platform": "gofundme",
+   "exists": "adamcoussins",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.gofundme.com/f/{username}"
+  },
+  {
+   "platform": "giphy",
+   "exists": "theabbie",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://giphy.com/channel/{username}"
+  },
+  {
+   "platform": "disqus",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://disqus.com/{username}"
+  },
+  {
+   "platform": "ok",
+   "exists": "ok",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://ok.ru/{username}"
+  },
+  {
+   "platform": "digitalocean",
+   "exists": "red",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.digitalocean.com/community/users/{username}"
+  },
+  {
+   "platform": "huggingface",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://huggingface.co/{username}"
+  },
+  {
+   "platform": "laracast",
+   "exists": "user1",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://laracasts.com/@{username}"
+  },
+  {
+   "platform": "rottentomatoes",
+   "exists": "ben-allen",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.rottentomatoes.com/critic/{username}/movies"
+  },
+  {
+   "platform": "dev community",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://dev.to/{username}"
+  },
+  {
+   "platform": "ibm video",
+   "exists": "nasahdtv",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://video.ibm.com/{username}"
+  },
+  {
+   "platform": "read the docs",
+   "exists": "flask",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.readthedocs.io/"
+  },
+  {
+   "platform": "gitee",
+   "exists": "wizzer",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://gitee.com/{username}"
+  },
+  {
+   "platform": "codeberg.org",
+   "exists": "pcastela",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://codeberg.org/{username}"
+  },
+  {
+   "platform": "habr",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://habr.com/ru/users/{username}/"
+  },
+  {
+   "platform": "windy",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://community.windy.com/user/{username}"
+  },
+  {
+   "platform": "codecanyon",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://codecanyon.net/user/{username}"
+  },
+  {
+   "platform": "{username}.tilda.ws",
+   "exists": "alex",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.tilda.ws"
+  },
+  {
+   "platform": "hackernoon",
+   "exists": "god",
+   "absent": "noonewouldeverusethis71",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://hackernoon.com/u/{username}"
+  },
+  {
+   "platform": "dreamstime",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.dreamstime.com/{username}_info"
+  },
+  {
+   "platform": "tistory",
+   "exists": "notice",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.tistory.com/"
+  },
+  {
+   "platform": "gamesradar",
+   "exists": "jordan-gerblick",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.gamesradar.com/uk/author/{username}/"
+  },
+  {
+   "platform": "donorbox",
+   "exists": "theabbie",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://donorbox.org/{username}"
+  },
+  {
+   "platform": "opencollective",
+   "exists": "sindresorhus",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://opencollective.com/{username}"
+  },
+  {
+   "platform": "ultimate-guitar",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://ultimate-guitar.com/u/{username}"
+  },
+  {
+   "platform": "bible.com",
+   "exists": "john",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.bible.com/users/{username}"
+  },
+  {
+   "platform": "couchsurfing",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.couchsurfing.com/people/{username}"
+  },
+  {
+   "platform": "hackaday",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://hackaday.io/{username}"
+  },
+  {
+   "platform": "yuque",
+   "exists": "yuque",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.yuque.com/{username}"
+  },
+  {
+   "platform": "framer",
+   "exists": "hunter",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.framer.com/@{username}/"
+  },
+  {
+   "platform": "musicbrainz.org",
+   "exists": "DarkAdonis",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://musicbrainz.org/user/{username}"
+  },
+  {
+   "platform": "jouwweb",
+   "exists": "voorbeeld",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.jouwweb.nl"
+  },
+  {
+   "platform": "velog",
+   "exists": "qlgks1",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://velog.io/@{username}/posts"
+  },
+  {
+   "platform": "kick",
+   "exists": "xqc",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://kick.com/{username}"
+  },
+  {
+   "platform": "domestika.org",
+   "exists": "zenzuke",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.domestika.org/{username}"
+  },
+  {
+   "platform": "star citizen",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://robertsspaceindustries.com/citizens/{username}"
+  },
+  {
+   "platform": "star citizens community",
+   "exists": "SentinelTheFirst",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://robertsspaceindustries.com/community-hub/user/{username}"
+  },
+  {
+   "platform": "kwork",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://kwork.ru/user/{username}"
+  },
+  {
+   "platform": "jigsawplanet",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.jigsawplanet.com/{username}"
+  },
+  {
+   "platform": "sr.ht",
+   "exists": "jak2k",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://sr.ht/~{username}"
+  },
+  {
+   "platform": "memrise",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.memrise.com/user/{username}/"
+  },
+  {
+   "platform": "rubygems",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://rubygems.org/profiles/{username}"
+  },
+  {
+   "platform": "webnode",
+   "exists": "radkabalcarova",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.webnode.cz/"
+  },
+  {
+   "platform": "theodysseyonline",
+   "exists": "ariellelewis",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.theodysseyonline.com/user/@{username}"
+  },
+  {
+   "platform": "wowhead",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.wowhead.com/user={username}"
+  },
+  {
+   "platform": "nicommunityforum",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://community.native-instruments.com/profile/{username}"
+  },
+  {
+   "platform": "ccm",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://ccm.net/profile/user/{username}"
+  },
+  {
+   "platform": "airliners",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.airliners.net/user/{username}/profile/photos"
+  },
+  {
+   "platform": "write.as",
+   "exists": "pylapp",
+   "absent": "noonewouldeverusethis42",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://write.as/{username}"
+  },
+  {
+   "platform": "are.na",
+   "exists": "nate-cassel",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.are.na/{username}"
+  },
+  {
+   "platform": "openalex",
+   "exists": "0000-0003-0145-6846",
+   "absent": "9999-9999-9999-9999",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://api.openalex.org/authors/orcid:{username}"
+  },
+  {
+   "platform": "webador",
+   "exists": "test",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.webador.com"
+  },
+  {
+   "platform": "cgtrader",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.cgtrader.com/{username}"
+  },
+  {
+   "platform": "filmweb",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.filmweb.pl/user/{username}"
+  },
+  {
+   "platform": "spatial",
+   "exists": "rammy",
+   "absent": "noonewouldever",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.spatial.io/@{username}"
+  },
+  {
+   "platform": "nn.ru",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.www.nn.ru/"
+  },
+  {
+   "platform": "theyeshivaworld.com",
+   "exists": "tunaisafish",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.theyeshivaworld.com/coffeeroom/users/{username}"
+  },
+  {
+   "platform": "trinixy",
+   "exists": "green",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://trinixy.ru/user/{username}/"
+  },
+  {
+   "platform": "goldderby",
+   "exists": "dakardii",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.goldderby.com/members/{username}/"
+  },
+  {
+   "platform": "olhar digital",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://olhardigital.com.br/@{username}"
+  },
+  {
+   "platform": "irecommend.ru",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://irecommend.ru/users/{username}"
+  },
+  {
+   "platform": "gizchina.com",
+   "exists": "Noelp",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.gizchina.com/user/{username}"
+  },
+  {
+   "platform": "akniga",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://akniga.org/profile/{username}"
+  },
+  {
+   "platform": "cont",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://cont.ws/@{username}"
+  },
+  {
+   "platform": "advego",
+   "exists": "Competitor",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://advego.com/profile/{username}/author/"
+  },
+  {
+   "platform": "nkj",
+   "exists": "admin",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.nkj.ru/forum/user/{username}/"
+  },
+  {
+   "platform": "overclockers",
+   "exists": "Rasamaha",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://overclockers.ru/cpubase/user/{username}"
+  },
+  {
+   "platform": "open game art",
+   "exists": "ski",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://opengameart.org/users/{username}"
+  },
+  {
+   "platform": "codewars",
+   "exists": "example",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://www.codewars.com/users/{username}"
+  },
+  {
+   "platform": "tiendanube",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://{username}.mitiendanube.com/"
+  },
+  {
+   "platform": "dcinside",
+   "exists": "anrbrb",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://gallog.dcinside.com/{username}"
+  },
+  {
+   "platform": "promodj",
+   "exists": "blue",
+   "absent": "noonewouldeverusethis",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://promodj.com/{username}"
+  },
+  {
+   "platform": "linuxfr",
+   "exists": "adam",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://linuxfr.org/users/{username}"
+  },
+  {
+   "platform": "spark",
+   "exists": "green",
+   "absent": "noonewouldeverusethis7",
+   "confirmed_at": "2026-12-06",
+   "source": "two-probe measurement 2026-12-06: https://spark.ru/startup/{username}"
+  }
+ ]
+}

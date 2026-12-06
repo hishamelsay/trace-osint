@@ -12,10 +12,22 @@ from httpx import AsyncClient
 
 from app.collectors.bootstrap import CATALOG
 from app.collectors.platforms import PLATFORMS
+from app.collectors.activation import activation_plan, read_classes
+from app.collectors.registry import ALL_PLATFORMS
+from app.collectors.selfcheck import verdict_map
+from app.core.config import Settings as _Settings
 
 #: What a fresh installation registers: the catalog's enabled platforms.
 # Enabled catalog entries: the username platforms plus gravatar, which ships enabled.
 ADMITTED = {platform.name for platform in CATALOG if platform.enabled_by_default}
+ADMITTED |= set(
+    platform.name
+    for platform in activation_plan(
+        [item for item in ALL_PLATFORMS if "username" in item.target_kinds],
+        verdict_map(_Settings(_env_file=None).selfcheck_report_path),
+        read_classes(),
+    )["added"]
+)
 
 
 async def test_the_platform_count_comes_from_the_catalog(client: AsyncClient) -> None:

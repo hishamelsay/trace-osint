@@ -17,6 +17,7 @@ the rows a reader can open.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -39,10 +40,12 @@ from app.api.schemas import AuditEntryOut, InvestigationDetailOut, Investigation
 from app.collectors import exclusions
 from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
-from app.collectors.registry import CollectorRegistry
-from app.collectors.selfcheck import health_from_fixtures, health_from_payload
+from app.collectors.activation import activation_plan
+from app.collectors.bootstrap import registrable_platforms
+from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
+from app.collectors.selfcheck import health_from_fixtures, health_from_payload, verdict_map
 from app.collectors.selfcheck_service import refresh_if_uncovered, resolve_stored_report
-from app.core.states import TargetKind
+from app.core.states import FindingState, TargetKind
 from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, build_pdf, canonical_json, sha256_hex
 from app.results.panels import panels_for
@@ -51,7 +54,9 @@ from app.results.sample import sample_body
 from app.web import charts as charts_module
 from app.web import document
 from app.results.report_view import nothing_sentence
-from app.web.i18n import catalogue, counted_phrase, en, is_supported
+from app.results.explain_ar import explain_arabic
+from app.web.audit_ar import arabic_summary as audit_ar
+from app.web.i18n import ar, catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
 
 WEB_DIR = Path(__file__).parent
@@ -77,33 +82,114 @@ def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+#: The two languages the interface exists in, and the switch's own labels.
+LANGUAGES = {"en": (en.LANG, en.DIR), "ar": (ar.LANG, ar.DIR)}
+
+
+def _language(request: Request) -> str:
+    """The language this request asked for, from ?lang=, then the cookie, then English.
+
+    A switch that only changed the report left the rest of the site English, so the whole
+    interface reads the same parameter and a link carries it: one page, two editions.
+    """
+    asked = (request.query_params.get("lang") or request.cookies.get("th-lang") or "").lower()
+    return asked if asked in LANGUAGES else "en"
+
+
 def _render(
     request: Request, template: str, *, status_code: int = 200, **context: Any
 ) -> HTMLResponse:
     """Render one page with the strings and the settings every page needs."""
     settings = request.app.state.settings
-    return TEMPLATES.TemplateResponse(
+    language = _language(request)
+    lang, direction = LANGUAGES[language]
+    strings = catalogue(language)["strings"]
+    response = TEMPLATES.TemplateResponse(
         request,
         template,
         {
-            "S": S,
-            "lang": LANG,
-            "dir": DIR,
+            "S": strings,
+            "lang": lang,
+            "dir": direction,
+            "other_lang": "en" if language == "ar" else "ar",
+            "other_lang_label": S["lang_switch_to_ar"] if language == "en" else S["lang_switch_to_en"],
             "app_version": getattr(settings, "app_version", ""),
             "api_prefix": settings.api_prefix,
             "static_url": "/static",
+            "audit_ar": audit_ar,
+            "confidence_ar": _confidence_ar,
             **context,
         },
         status_code=status_code,
     )
+    response.set_cookie("th-lang", language, max_age=31536000, samesite="lax")
+    return response
 
+
+def _confidence_ar(finding: Any) -> dict[str, Any] | None:
+    """The Arabic confidence explanation for one finding, or None when it cannot be built.
+
+    The page shows the English paragraph the API computed; in the Arabic edition it shows the
+    same facts said in Arabic, from the same fields, rather than an English paragraph inside an
+    Arabic page.
+    """
+
+    def value(name: str) -> Any:
+        return finding.get(name) if isinstance(finding, dict) else getattr(finding, name, None)
+
+    try:
+        return explain_arabic(
+            state=str(value("state") or ""),
+            verification=str(value("verification_status") or ""),
+            confidence=value("confidence"),
+            evidence=value("evidence_summary"),
+            platform=(value("source") or {}).get("name") if isinstance(value("source"), dict) else None,
+        )
+    except Exception:  # a page must still render when one explanation cannot be built
+        return None
 
 def _not_found(request: Request) -> HTMLResponse:
     """The design's 404 page, with the status a 404 has to carry."""
     return _render(request, "404.html", status_code=404, nav="")
 
 
-def _catalog(sources: list[Any]) -> dict[str, int]:
+#: The terms classification, keyed by site name. It is the other half of enablement:
+#: a platform the self-check verified is still off while its own terms say no.
+POLICY_CLASSES = Path("docs/policy-classes.json")
+
+
+def _policy_classes() -> dict[str, str]:
+    """The class each candidate site got, or nothing when the map is not shipped."""
+    try:
+        data = json.loads(POLICY_CLASSES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    classes = data.get("classes") if isinstance(data, dict) else None
+    if not isinstance(classes, dict):
+        return {}
+    return {str(name).strip().lower(): str(value) for name, value in classes.items()}
+
+
+def _contactable_names(
+    settings: Any | None, verdicts: dict[str, str], classes: dict[str, str]
+) -> set[str]:
+    """The username platforms a run can ask: what ships enabled, plus what activation adds."""
+    names = {
+        platform.name
+        for platform in registrable_platforms(ALL_PLATFORMS)
+        if "username" in platform.target_kinds
+    }
+    if settings is not None and getattr(settings, "activate_verified_sources", False):
+        plan = activation_plan(
+            [platform for platform in ALL_PLATFORMS if "username" in platform.target_kinds],
+            verdicts,
+            classes,
+        )
+        names |= {platform.name for platform in plan["added"]}
+    return names
+
+
+def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
     """The numbers the home page prints, read from the committed exclusion table.
 
     All four come from ``phase3-evidence/exclusions.json``, which
@@ -113,6 +199,10 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
     where the evidence says 12.
     """
     examined = exclusions.counts()
+    username_platforms = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
+    verdicts = verdict_map(settings.selfcheck_report_path) if settings is not None else {}
+    verified_names = {name.strip().lower() for name, verdict in verdicts.items() if verdict == "verified"}
+    classes = _policy_classes()
     return {
         "admitted": examined["admitted"],
         "qualified": examined["qualified"],
@@ -123,14 +213,65 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
         # typed into a sentence: how many username platforms exist, how many are enabled,
         # and how many lookups each of the other two kinds has. A sentence that prints a
         # hard-coded 14 is a number nothing checks.
-        "username_catalog": len(PLATFORMS),
-        "username_enabled": sum(1 for platform in PLATFORMS if platform.enabled_by_default),
+        # The imported catalog is part of what the site can contact, so it is part of
+        # the count. Counting ``PLATFORMS`` alone said 14 while the engine held 329
+        # username platforms, and a page that undercounts its own catalog is the same
+        # kind of wrong number as one that overcounts. A platform counts as enabled
+        # when it ships enabled or when the last self-check verified it: the imported
+        # definitions cannot enable themselves, so that report is the only thing that
+        # can turn one on.
+        "username_catalog": len(username_platforms),
+        # The two numbers the strip now separates: what the catalog holds, what a run
+        # actually asks, and what the self-check has verified. "Enabled" used to be one
+        # number covering the last two, and it promised 268 while a run asked 13.
+        # ``username_contactable`` is counted through the same function the startup
+        # registration calls, so it cannot drift from the sources a run can plan.
+        # Activation is part of the answer: with ``activate_verified_sources`` on, the
+        # startup adds the verified-and-allowed platforms, so a run asks those too and
+        # the page must say so. The count comes from the same plan the registration
+        # uses, never from a number typed into a template.
+        "username_contactable": len(_contactable_names(settings, verdicts, classes)),
+        # No report means no verified count: printing 0 would say "nothing was verified"
+        # about a build that simply has no measurement shipped, which is a false number
+        # of the same family as the overstatement this page was fixed for.
+        "username_verified": (
+            sum(1 for platform in username_platforms if platform.name.lower() in verified_names)
+            if verdicts
+            else None
+        ),
+        # The user's call: a platform the self-check verified is enabled even when its
+        # own terms were classed deny or unknown. The record stays honest by counting
+        # those separately, so the page can say how many of the enabled ones carry a
+        # documented restriction instead of implying every enabled site is unrestricted.
+        "username_enabled": sum(
+            1
+            for platform in username_platforms
+            if platform.enabled_by_default or platform.name.lower() in verified_names
+        ),
+        "username_policy_warned": sum(
+            1
+            for platform in username_platforms
+            if platform.name.lower() in verified_names
+            and classes.get(platform.name.lower(), "allow") != "allow"
+        ),
         "email_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "email" in platform.target_kinds),
         "email_enabled": sum(
             1
             for platform in IDENTIFIER_PLATFORMS
             if "email" in platform.target_kinds and platform.enabled_by_default
         ),
+        # The strip on the home page prints four numbers. Two of them are the catalog's
+        # own counts; these two are the shape of a result (three outcomes, from the code
+        # that folds the five stored states) and the identifier sources a run can ask.
+        # The engine records five states; the report folds them into three outcomes. The
+        # page prints the engine's number and labels it as such, so nothing on screen
+        # contradicts the report.
+        "states": len(FindingState),
+        # Categories are what the catalog actually covers, counted from the platforms
+        # themselves: a number in a sentence that nothing counts drifts the day a category
+        # is renamed.
+        "categories": len({platform.category for platform in username_platforms}),
+        "identifier_total": len(IDENTIFIER_PLATFORMS),
         "phone_total": sum(1 for platform in IDENTIFIER_PLATFORMS if "phone" in platform.target_kinds),
         "phone_enabled": sum(
             1
@@ -234,7 +375,7 @@ async def home_page(
         request,
         "home.html",
         nav="home",
-        catalog=_catalog(source_rows),
+        catalog=_catalog(source_rows, settings),
         catalog_health=health,
         sources=[
             {"name": source.name, "category": source.category}
@@ -646,6 +787,10 @@ async def _statistics(
             "label": strings["other_language"],
             "lang": other,
         },
+        # Today's catalog, counted the way the landing page counts it, so the two pages
+        # cannot print two totals for the same project.
+        catalog=_catalog([], request.app.state.settings),
+        audit_examined=exclusions.counts()["examined"],
         series=series,
         charts=charts,
         phrases={
@@ -660,6 +805,26 @@ async def _statistics(
                 results=counted_phrase(edition, "result", confidence["total"])
             ),
         },
+    )
+
+
+@router.get("/method", response_class=HTMLResponse)
+async def method_page(request: Request, sources: SourceRepoDep, session: SessionDep) -> HTMLResponse:
+    """The method, the three outcomes and the numbers, on their own page.
+
+    The landing page is a product page: one headline, the scan field, four numbers and three
+    cards. Everything that explains the method lives here, so neither page has to be dense.
+    """
+    source_rows = await sources.list()
+    settings = request.app.state.settings
+    stored, _source = await resolve_stored_report(session, settings)
+    health = health_from_payload(stored) or health_from_fixtures()
+    return _render(
+        request,
+        "method.html",
+        nav="method",
+        catalog=_catalog(source_rows, settings),
+        catalog_health=health,
     )
 
 

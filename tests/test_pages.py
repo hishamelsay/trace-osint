@@ -52,10 +52,10 @@ async def make_run(
 
 
 async def test_the_list_page_renders(client: AsyncClient, db: Database) -> None:
-    """The home page lists what exists."""
+    """The history page lists what exists."""
     await make_run(db, [("github", FindingState.FOUND)], label="Case 14")
 
-    response = await client.get("/")
+    response = await client.get("/investigations")
 
     assert response.status_code == 200, response.text
     assert "Case 14" in response.text
@@ -78,7 +78,11 @@ async def test_the_home_page_carries_the_search_card(client: AsyncClient, db: Da
     assert response.status_code == 200, response.text
     assert 'id="scan-form"' in response.text
     assert 'id="consent"' in response.text
-    assert "Case 14" in response.text
+    # The recent runs moved to /investigations when the landing page was made sparse: the
+    # card is what belongs here, and the list has its own page.
+    assert "Case 14" not in response.text
+    history = await client.get("/investigations")
+    assert "Case 14" in history.text
 
 
 async def test_a_finding_page_shows_its_evidence_and_what_it_does_not_cover(
@@ -205,7 +209,9 @@ async def test_the_home_page_links_to_the_sample_document(client: AsyncClient) -
     PDF: the reader should arrive at the document, and the language switch takes them
     onward from there.
     """
-    response = await client.get("/")
+    # The link lives on the method page now: the landing page is a product page, and the
+    # method page is where a reader is already reading about how a result is produced.
+    response = await client.get("/method")
 
     assert response.status_code == 200, response.text
     assert 'href="/sample"' in response.text
@@ -226,3 +232,35 @@ async def test_the_page_title_is_as_wide_as_the_page(client: AsyncClient) -> Non
     response = await client.get("/")
 
     assert "<title>Check an identifier - TRACE</title>" in response.text
+
+
+async def test_the_interface_renders_in_arabic_when_the_switch_asks(client: AsyncClient) -> None:
+    """One page, two editions: the switch carries a parameter and the layout follows it."""
+    english = await client.get("/")
+    arabic = await client.get("/?lang=ar")
+
+    assert 'dir="ltr"' in english.text and "Check a username" in english.text
+    assert 'dir="rtl"' in arabic.text and "افحص اسم مستخدم" in arabic.text
+    # The switch offers the other language back, and the numbers are the same in both.
+    assert 'href="?lang=ar"' in english.text
+    assert 'href="?lang=en"' in arabic.text
+    from app.collectors.registry import ALL_PLATFORMS
+
+    username = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
+    enabled = sum(1 for p in username if p.enabled_by_default)
+    for page in (english, arabic):
+        assert str(len(username)) in page.text and str(enabled) in page.text
+
+
+async def test_the_landing_page_prints_counts_the_code_computes(client: AsyncClient, app) -> None:
+    """The three numbers come from the catalog, not a sentence in a template."""
+    from app.collectors.registry import ALL_PLATFORMS
+    from app.web.pages import _catalog
+
+    catalog = _catalog([], app.state.settings)
+    username = [p for p in ALL_PLATFORMS if "username" in p.target_kinds]
+    page = await client.get("/")
+
+    assert str(len(username)) in page.text
+    assert str(catalog["username_contactable"]) in page.text
+    assert str(catalog["username_verified"]) in page.text

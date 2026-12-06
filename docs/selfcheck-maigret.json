@@ -1,0 +1,4294 @@
+[
+ {
+  "platform": "github",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "4f97484dbd1795d2",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "github",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 142662,
+    "body_digest": "e176b75b2de8d0c1",
+    "note": ""
+   },
+   {
+    "platform": "github",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/plain",
+    "body_bytes": 9,
+    "body_digest": "0019dfc4b32d63c1",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "codeberg",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "96417f8c73a8e6e1",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "codeberg",
+    "handle": "Codeberg",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 764,
+    "body_digest": "066ad2cf5cc4e0f0",
+    "note": ""
+   },
+   {
+    "platform": "codeberg",
+    "handle": "zzq-trace-probe-9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 114,
+    "body_digest": "953b730f20a10770",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "reddit",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "dd6bf3b4da8eda92",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "The platform gave no usable answer: the handle 'spez' was expected to classify as FOUND and classified as RATE_LIMITED (HTTP 403, rate_limited). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "reddit",
+    "handle": "spez",
+    "expected": "FOUND",
+    "observed": "RATE_LIMITED",
+    "passed": false,
+    "http_status": 403,
+    "error_class": "rate_limited",
+    "content_type": "text/html",
+    "body_bytes": 190240,
+    "body_digest": "dc131f9130330030",
+    "note": ""
+   },
+   {
+    "platform": "reddit",
+    "handle": "zzq_trace_probe_9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the fixture handle is not valid for this platform: 'zzq_trace_probe_9f3k2' is not a valid reddit handle (the platform accepts ^[A-Za-z0-9_-]{3,20}$)"
+   }
+  ]
+ },
+ {
+  "platform": "hackernews",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "3680ae00a7c92d0a",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "hackernews",
+    "handle": "pg",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 114543,
+    "body_digest": "ffb065ab9c2ed319",
+    "note": ""
+   },
+   {
+    "platform": "hackernews",
+    "handle": "zzqtraceprobe",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 4,
+    "body_digest": "74234e98afe7498f",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "devto",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "a12b687404eabcbf",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "devto",
+    "handle": "ben",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 521,
+    "body_digest": "19ea9038dce3f73d",
+    "note": ""
+   },
+   {
+    "platform": "devto",
+    "handle": "zzqtraceprobe9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 34,
+    "body_digest": "e8c770f12b137822",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "dockerhub",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "7b58057f2a78cc4c",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "dockerhub",
+    "handle": "tianon",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 384,
+    "body_digest": "c9e301689524f39d",
+    "note": ""
+   },
+   {
+    "platform": "dockerhub",
+    "handle": "zzqtraceprobe9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 73,
+    "body_digest": "3b2b379079ad81dd",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "mastodon",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "1fb70e782b828a8f",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "mastodon",
+    "handle": "Gargron",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 2085,
+    "body_digest": "0713f01fe6e84eb5",
+    "note": ""
+   },
+   {
+    "platform": "mastodon",
+    "handle": "zzqtraceprobe9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 28,
+    "body_digest": "138f7d72f891fa9f",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "chesscom",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "b180c3d540ada2d3",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "chesscom",
+    "handle": "hikaru",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 611,
+    "body_digest": "819cdccc1659b6c4",
+    "note": ""
+   },
+   {
+    "platform": "chesscom",
+    "handle": "zzqtraceprobe9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 61,
+    "body_digest": "3ebaf600e646e7b0",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "lichess",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "a82128e993430dfd",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "lichess",
+    "handle": "thibault",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 1753,
+    "body_digest": "1776694de16a3f3d",
+    "note": ""
+   },
+   {
+    "platform": "lichess",
+    "handle": "zzqtraceprobe9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "c8d3eae160a892e3",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "mixcloud",
+  "verdict": "verified",
+  "tier": 1,
+  "rule_fingerprint": "3ecd9ef7bed71b26",
+  "rule_dated": "2026-12-05",
+  "fixture_age_days": 1,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "mixcloud",
+    "handle": "bbcradio1",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/javascript",
+    "body_bytes": 1903,
+    "body_digest": "500caf7e069ab993",
+    "note": ""
+   },
+   {
+    "platform": "mixcloud",
+    "handle": "zzqtraceprobe9f3k2",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/javascript",
+    "body_bytes": 111,
+    "body_digest": "e22b349883e76e0d",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "huggingface",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "095c00324496fd5b",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "huggingface",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_challenge",
+    "content_type": "text/html",
+    "body_bytes": 73401,
+    "body_digest": "98ceab8f9a2ca1d0",
+    "note": ""
+   },
+   {
+    "platform": "huggingface",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 55449,
+    "body_digest": "88a5dd970ee28764",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "7dach",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "5e3e6817b02e1489",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "7dach",
+    "handle": "lana",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 25665,
+    "body_digest": "eb7d9296401e7c74",
+    "note": ""
+   },
+   {
+    "platform": "7dach",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 18217,
+    "body_digest": "e60910f07799c7cd",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "arsmate",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "a940dbffa525dd76",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "arsmate",
+    "handle": "Angelic",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 1711,
+    "body_digest": "fc14ff05f8e85ce4",
+    "note": ""
+   },
+   {
+    "platform": "arsmate",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 179,
+    "body_digest": "e009870ea38eb772",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "championat",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "0626732dc024e8dc",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "championat",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 239323,
+    "body_digest": "e2c313fa4bfceff1",
+    "note": ""
+   },
+   {
+    "platform": "championat",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 147242,
+    "body_digest": "aa48fe55ef5af939",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "flickr",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "88209412b95b43a7",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'glaciernps' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "flickr",
+    "handle": "glaciernps",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "flickr",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "gab",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "022ae8a1c249f187",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "gab",
+    "handle": "RealMarjorieGreene",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 1533,
+    "body_digest": "50a5e0c56cb953d1",
+    "note": ""
+   },
+   {
+    "platform": "gab",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 28,
+    "body_digest": "138f7d72f891fa9f",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "gpodder.net",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "7b53991031b3dd50",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "gpodder.net",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 7235,
+    "body_digest": "acdd64692cfaedfb",
+    "note": ""
+   },
+   {
+    "platform": "gpodder.net",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 534,
+    "body_digest": "67476bf1f56797f7",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.com",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "611ded9bca6ce25f",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.com",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 902,
+    "body_digest": "f989543254f61d00",
+    "note": ""
+   },
+   {
+    "platform": "habbo.com",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.com.br",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "d856340f218c0a47",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.com.br",
+    "handle": "jeaniucas",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 1032,
+    "body_digest": "3cbb8fd3fd1e8ba0",
+    "note": ""
+   },
+   {
+    "platform": "habbo.com.br",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.com.tr",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "cb20a08cfab6276b",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.com.tr",
+    "handle": "fatma9180",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 900,
+    "body_digest": "8734bdd491a8b03f",
+    "note": ""
+   },
+   {
+    "platform": "habbo.com.tr",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.de",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "88c0b70c8ae330a8",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.de",
+    "handle": "klaus",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 209,
+    "body_digest": "859b2443512c9218",
+    "note": ""
+   },
+   {
+    "platform": "habbo.de",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.es",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "8b21097f5dc0229f",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.es",
+    "handle": "juan",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 406,
+    "body_digest": "b59cefefc8b65181",
+    "note": ""
+   },
+   {
+    "platform": "habbo.es",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.fi",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "f318ab55717fe862",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.fi",
+    "handle": "cucumberz",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 1000,
+    "body_digest": "0b103436ff220879",
+    "note": ""
+   },
+   {
+    "platform": "habbo.fi",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.fr",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "558ccb5b6991f6e5",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.fr",
+    "handle": "2006",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 209,
+    "body_digest": "1c34d96567de345f",
+    "note": ""
+   },
+   {
+    "platform": "habbo.fr",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.it",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "e8e613c48a86bfc3",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.it",
+    "handle": "samsebek",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 975,
+    "body_digest": "6126ad1ba38b6c4b",
+    "note": ""
+   },
+   {
+    "platform": "habbo.it",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habbo.nl",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "3a68aa8a4532d4fb",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habbo.nl",
+    "handle": "XOTWOD.xx",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 454,
+    "body_digest": "5a022f556a0b87c3",
+    "note": ""
+   },
+   {
+    "platform": "habbo.nl",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "hackerrank",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "5241c0e485dc8cc4",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "hackerrank",
+    "handle": "FMota",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 1766,
+    "body_digest": "e888824ac8c7ee2f",
+    "note": ""
+   },
+   {
+    "platform": "hackerrank",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "e28bf7d9fcc22cdf",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "imgur",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "134ed56d042b24ce",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "imgur",
+    "handle": "OliverClothesoff70",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/vnd.imgur.v1+json",
+    "body_bytes": 24772,
+    "body_digest": "a2ea810f19067bfd",
+    "note": ""
+   },
+   {
+    "platform": "imgur",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/vnd.imgur.v1+json",
+    "body_bytes": 139,
+    "body_digest": "c6b2b7dd2ff17c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "inaturalist",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "e27e61ae3a19c958",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "inaturalist",
+    "handle": "greg",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 647,
+    "body_digest": "e45efdbf6fbc287f",
+    "note": ""
+   },
+   {
+    "platform": "inaturalist",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 44,
+    "body_digest": "85929092bf9a079c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "line",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "2cb160b4f538ece5",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "line",
+    "handle": "roseareal",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 7464,
+    "body_digest": "dc1071314bbeafc0",
+    "note": ""
+   },
+   {
+    "platform": "line",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 6001,
+    "body_digest": "c5d6b10b1fbc7690",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "origins.habbo.com",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "b56101b370fa37cf",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "origins.habbo.com",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 400,
+    "body_digest": "dc958d9fffe61dc0",
+    "note": ""
+   },
+   {
+    "platform": "origins.habbo.com",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "origins.habbo.com.br",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "ccddbe0c773f3efe",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "origins.habbo.com.br",
+    "handle": "carlos",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 429,
+    "body_digest": "cdbd5b7c0a974395",
+    "note": ""
+   },
+   {
+    "platform": "origins.habbo.com.br",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "origins.habbo.es",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "916fdd9682396e90",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "origins.habbo.es",
+    "handle": "carlos",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 408,
+    "body_digest": "4e3bf9f03e14aaed",
+    "note": ""
+   },
+   {
+    "platform": "origins.habbo.es",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 21,
+    "body_digest": "803cb0e9b33bf52c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "pornhub (user)",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "248bacf81e95a52c",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'viannabi' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "pornhub (user)",
+    "handle": "viannabi",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "pornhub (user)",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "revolut",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "12d4e509cfabba14",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "revolut",
+    "handle": "theaswdc",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 198,
+    "body_digest": "9e78ba0c4b75dea5",
+    "note": ""
+   },
+   {
+    "platform": "revolut",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 28,
+    "body_digest": "b9ace782d9c86d4d",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "smugmug",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "41fe6829b9cd38f4",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'wow' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "smugmug",
+    "handle": "wow",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "smugmug",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "trello",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "421b269093c8cdec",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "trello",
+    "handle": "naranjasan",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 1319,
+    "body_digest": "43f740978c05b400",
+    "note": ""
+   },
+   {
+    "platform": "trello",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/plain",
+    "body_bytes": 15,
+    "body_digest": "8c2854b8f6ffcaf0",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "twitcast",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "e4972cbf14a07a5a",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "twitcast",
+    "handle": "yuno___nico",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 228,
+    "body_digest": "5b4ff822459e4f31",
+    "note": ""
+   },
+   {
+    "platform": "twitcast",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 50,
+    "body_digest": "2cbdb40059525ae6",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "vsetop",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "b79ac8463826b8a9",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "vsetop",
+    "handle": "pyau",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 14487,
+    "body_digest": "715fb1f25e9bdc10",
+    "note": ""
+   },
+   {
+    "platform": "vsetop",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 14200,
+    "body_digest": "2fc3f6d47eba6b7b",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "xakep.ru",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "e8dd6413c0e57156",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "xakep.ru",
+    "handle": "tr3harder",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 46915,
+    "body_digest": "45442313c307b1c3",
+    "note": ""
+   },
+   {
+    "platform": "xakep.ru",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 26828,
+    "body_digest": "4dfda628cb15016e",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "zhihu",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "d250636bc4b74cbf",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "zhihu",
+    "handle": "lushnis",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 241,
+    "body_digest": "0ef474b45142f352",
+    "note": ""
+   },
+   {
+    "platform": "zhihu",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 99,
+    "body_digest": "f987d89ce4c2243a",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "военное обозрение",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "b96fc4cbe9e9b860",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "военное обозрение",
+    "handle": "Cympak",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 65581,
+    "body_digest": "65ac251d7fa598fc",
+    "note": ""
+   },
+   {
+    "platform": "военное обозрение",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 1969,
+    "body_digest": "7a785f564ec7f54c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "coub",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "1df5beadb38c9ee5",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "coub",
+    "handle": "djantidog",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 6564,
+    "body_digest": "e5d8bc1e19cfca1b",
+    "note": ""
+   },
+   {
+    "platform": "coub",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 29,
+    "body_digest": "f22aad1483943c9b",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "cropty",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "f99110b508b4d9f8",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "cropty",
+    "handle": "mailmal",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 217,
+    "body_digest": "04066a4df274257f",
+    "note": ""
+   },
+   {
+    "platform": "cropty",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 94,
+    "body_digest": "389ebdd02c9d604a",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "discord (invite)",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "e4615f7ecb5bfbd8",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "discord (invite)",
+    "handle": "test",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 3007,
+    "body_digest": "f0dbcc0685dd1a5f",
+    "note": ""
+   },
+   {
+    "platform": "discord (invite)",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 44,
+    "body_digest": "9f3151857c94502c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "drive2.ru",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "10e0267eda76c706",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'seryjkot' was expected to classify as FOUND and classified as ERROR (HTTP 403, policy_block). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "drive2.ru",
+    "handle": "seryjkot",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": 403,
+    "error_class": "policy_block",
+    "content_type": "text/html",
+    "body_bytes": 902,
+    "body_digest": "d48782a6d126baad",
+    "note": ""
+   },
+   {
+    "platform": "drive2.ru",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": 403,
+    "error_class": "policy_block",
+    "content_type": "text/html",
+    "body_bytes": 902,
+    "body_digest": "d48782a6d126baad",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "hacker noon",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "d729539ad4b59bd3",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "hacker noon",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 22668,
+    "body_digest": "c15373a1dcdd8371",
+    "note": ""
+   },
+   {
+    "platform": "hacker noon",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 18407,
+    "body_digest": "36cf19663e52cfe7",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "lobsters",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "eefc14bf214d4351",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "lobsters",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 4384,
+    "body_digest": "10a1540403aca5d9",
+    "note": ""
+   },
+   {
+    "platform": "lobsters",
+    "handle": "zzq9x4k2m7p1v8t3w6y0",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 3276,
+    "body_digest": "c048832e9e2e0ccd",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "googleplaystore",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "922fe6094492f82e",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'KONAMI' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "googleplaystore",
+    "handle": "KONAMI",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "googleplaystore",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 1673,
+    "body_digest": "30248c1b5ded5448",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "bit.ly",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "3217253986665fe6",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'john' was expected to classify as FOUND and classified as ERROR (no response, network_blocked). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "bit.ly",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "network_blocked",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "bit.ly",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 6075,
+    "body_digest": "68e1a9a31d7db07c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "linktr.ee",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "1e2b87bf836bc725",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'Blisscartoos' was expected to classify as FOUND and classified as RATE_LIMITED (HTTP 403, rate_limited). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "linktr.ee",
+    "handle": "Blisscartoos",
+    "expected": "FOUND",
+    "observed": "RATE_LIMITED",
+    "passed": false,
+    "http_status": 403,
+    "error_class": "rate_limited",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "linktr.ee",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "RATE_LIMITED",
+    "passed": false,
+    "http_status": 403,
+    "error_class": "rate_limited",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "arxiv",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "d332c05a45cbbcd0",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle '0000-0002-9322-3515' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "arxiv",
+    "handle": "0000-0002-9322-3515",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 333006,
+    "body_digest": "fb1dab15ce995da5",
+    "note": ""
+   },
+   {
+    "platform": "arxiv",
+    "handle": "9999-9999-9999-9999",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 5412,
+    "body_digest": "d08e0887d1e65beb",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "calendly",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "9a46e27a794ef31a",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "calendly",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 2517,
+    "body_digest": "6e485e720299eb35",
+    "note": ""
+   },
+   {
+    "platform": "calendly",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 217171,
+    "body_digest": "8874f6efa1e28472",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "blogger",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "b760d9d6af0450f8",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'blue' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "blogger",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "blogger",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "wix",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "e0657df7cea80684",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'support' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "wix",
+    "handle": "support",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 162590,
+    "body_digest": "b80539d475cd4968",
+    "note": ""
+   },
+   {
+    "platform": "wix",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 2355,
+    "body_digest": "be7813b69cb459f4",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "gofundme",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "39ec26d0d4b871a2",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'adamcoussins' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "gofundme",
+    "handle": "adamcoussins",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "gofundme",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "giphy",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "5de4e7161becbc4b",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "giphy",
+    "handle": "theabbie",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 148304,
+    "body_digest": "a949a81f52033736",
+    "note": ""
+   },
+   {
+    "platform": "giphy",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 92022,
+    "body_digest": "878cc67bf6c0396a",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "disqus",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "7ce3e44e43d1f9cf",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "disqus",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 5458,
+    "body_digest": "ed0b8a4091880a48",
+    "note": ""
+   },
+   {
+    "platform": "disqus",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 5108,
+    "body_digest": "00dae11fbce45c7b",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "ok",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "2a24e4ca04492621",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'ok' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "ok",
+    "handle": "ok",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "ok",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 36010,
+    "body_digest": "362fd7979832a85c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "digitalocean",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "effc7677ab3a5e49",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "digitalocean",
+    "handle": "red",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 228759,
+    "body_digest": "fe2de6663cd2ae5d",
+    "note": ""
+   },
+   {
+    "platform": "digitalocean",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 24317,
+    "body_digest": "5c01be83d76676d6",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "laracast",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "cfef59c73903b2ae",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "laracast",
+    "handle": "user1",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 149733,
+    "body_digest": "6e3d7764bfdac25a",
+    "note": ""
+   },
+   {
+    "platform": "laracast",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 30887,
+    "body_digest": "2e051fd54ffd0a19",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "rottentomatoes",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "c8b5231b84192eba",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'ben-allen' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "rottentomatoes",
+    "handle": "ben-allen",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 79963,
+    "body_digest": "2b8c4798748112a7",
+    "note": ""
+   },
+   {
+    "platform": "rottentomatoes",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 81386,
+    "body_digest": "dc5bc5a4967dcdbb",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "dev community",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "557f76589c4eb68f",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "dev community",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 61066,
+    "body_digest": "e3dcbd11fe9c2bee",
+    "note": ""
+   },
+   {
+    "platform": "dev community",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 5077,
+    "body_digest": "3cf6465c919e56a5",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "ibm video",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "70fc7f491f419a2a",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "ibm video",
+    "handle": "nasahdtv",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 78722,
+    "body_digest": "70f85bf13180940e",
+    "note": ""
+   },
+   {
+    "platform": "ibm video",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 22211,
+    "body_digest": "78f431cd970bd5bc",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "read the docs",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "6a35124185bd8c18",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'flask' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "read the docs",
+    "handle": "flask",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "read the docs",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "codeberg.org",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "6613182aa795e9bd",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "codeberg.org",
+    "handle": "pcastela",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 35350,
+    "body_digest": "c1a7eb48aae21bc6",
+    "note": ""
+   },
+   {
+    "platform": "codeberg.org",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/plain",
+    "body_bytes": 11,
+    "body_digest": "9ee3acf3139db375",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "habr",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "35e9b63bfc29f52e",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "habr",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 54107,
+    "body_digest": "ed7fa9e671651d3c",
+    "note": ""
+   },
+   {
+    "platform": "habr",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 81304,
+    "body_digest": "1430202b0ba5d771",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "windy",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "30b80b46667fb06d",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "windy",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 2327,
+    "body_digest": "613e2c420caf8347",
+    "note": ""
+   },
+   {
+    "platform": "windy",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/plain",
+    "body_bytes": 9,
+    "body_digest": "0019dfc4b32d63c1",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "codecanyon",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "2907936f27c9a1c0",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "codecanyon",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 102214,
+    "body_digest": "157fba112e8c97a8",
+    "note": ""
+   },
+   {
+    "platform": "codecanyon",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 101249,
+    "body_digest": "02ae208ed47fb68a",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "{username}.tilda.ws",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "5ff0cfdfdbc79628",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "{username}.tilda.ws",
+    "handle": "alex",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 10331,
+    "body_digest": "02881130aa6cf057",
+    "note": ""
+   },
+   {
+    "platform": "{username}.tilda.ws",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 574,
+    "body_digest": "afa4c5fb407a3253",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "hackernoon",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "4afe187ec2c7b9e8",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "hackernoon",
+    "handle": "god",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 23529,
+    "body_digest": "c8056c613ea0df4a",
+    "note": ""
+   },
+   {
+    "platform": "hackernoon",
+    "handle": "noonewouldeverusethis71",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 18407,
+    "body_digest": "36cf19663e52cfe7",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "dreamstime",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "be8abf964b7b0d76",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "dreamstime",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 365746,
+    "body_digest": "3b36bb66d2dd1fa9",
+    "note": ""
+   },
+   {
+    "platform": "dreamstime",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 65721,
+    "body_digest": "f557b9b54010f7fd",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "tistory",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "607c1a9cbeaf5c04",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'notice' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "tistory",
+    "handle": "notice",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "tistory",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "gamesradar",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "0dd70aecbd4a82e1",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'jordan-gerblick' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "gamesradar",
+    "handle": "jordan-gerblick",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "gamesradar",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "donorbox",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "c49187ea86f645ea",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "donorbox",
+    "handle": "theabbie",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 47014,
+    "body_digest": "3b85b4e0cc262ea2",
+    "note": ""
+   },
+   {
+    "platform": "donorbox",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 12875,
+    "body_digest": "b8b7a9213890bf41",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "opencollective",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "7e663e1b35c8075d",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'sindresorhus' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "opencollective",
+    "handle": "sindresorhus",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "opencollective",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 31613,
+    "body_digest": "aff25404295523b8",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "ultimate-guitar",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "abe54912d9ea065f",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "ultimate-guitar",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 59885,
+    "body_digest": "7d28b823ba864c6c",
+    "note": ""
+   },
+   {
+    "platform": "ultimate-guitar",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 410,
+    "error_class": "unexpected_status",
+    "content_type": "text/html",
+    "body_bytes": 4430,
+    "body_digest": "839c0090b5ba384c",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "bible.com",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "8bbc73b723a5a640",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "bible.com",
+    "handle": "john",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 326611,
+    "body_digest": "1aee100cf4de8c07",
+    "note": ""
+   },
+   {
+    "platform": "bible.com",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 142569,
+    "body_digest": "66921afca6ea58da",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "couchsurfing",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "5baf65817eb63ddc",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "couchsurfing",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "couchsurfing",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 410,
+    "error_class": "unexpected_status",
+    "content_type": "application/json",
+    "body_bytes": 4,
+    "body_digest": "55f6a88dc02579e8",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "hackaday",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "f8e36fd9200a2f14",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "hackaday",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 298559,
+    "body_digest": "55130ebad633af0a",
+    "note": ""
+   },
+   {
+    "platform": "hackaday",
+    "handle": "noonewouldeverusethis",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 2960,
+    "body_digest": "3ea843adaf1a9913",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "yuque",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "bc48076e662bac0f",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "yuque",
+    "handle": "yuque",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 37562,
+    "body_digest": "589af3edfd3d0acb",
+    "note": ""
+   },
+   {
+    "platform": "yuque",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 31456,
+    "body_digest": "cc9800cdd6e4cde8",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "framer",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "16b52f77e1b31d80",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "framer",
+    "handle": "hunter",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 72208,
+    "body_digest": "789e16ce87669b0d",
+    "note": ""
+   },
+   {
+    "platform": "framer",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 33001,
+    "body_digest": "b3283b10a644cc61",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "musicbrainz.org",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "a8f83014d4cbe726",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "musicbrainz.org",
+    "handle": "DarkAdonis",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 16580,
+    "body_digest": "5522f5797252e2d3",
+    "note": ""
+   },
+   {
+    "platform": "musicbrainz.org",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 12621,
+    "body_digest": "8fc2f00047ab0f3a",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "jouwweb",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "5d6a70e154aba7ed",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'voorbeeld' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "jouwweb",
+    "handle": "voorbeeld",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "jouwweb",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "velog",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "b08c32b8d845198b",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "velog",
+    "handle": "qlgks1",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 84032,
+    "body_digest": "37ea262cdc9af6a8",
+    "note": ""
+   },
+   {
+    "platform": "velog",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 16915,
+    "body_digest": "20522e38a08076cd",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "kick",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "8613a95b487efc77",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'xqc' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "kick",
+    "handle": "xqc",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "kick",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 305180,
+    "body_digest": "27841ee2a56be39f",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "domestika.org",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "a7e6be4db8887a9b",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'zenzuke' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "domestika.org",
+    "handle": "zenzuke",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_challenge",
+    "content_type": "text/html",
+    "body_bytes": 178206,
+    "body_digest": "9490cf2e30d14e70",
+    "note": ""
+   },
+   {
+    "platform": "domestika.org",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 111237,
+    "body_digest": "7e17588760bedb50",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "star citizen",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "bb9227e0bed41b9b",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "star citizen",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 35460,
+    "body_digest": "25ba470470dacfb1",
+    "note": ""
+   },
+   {
+    "platform": "star citizen",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 33722,
+    "body_digest": "0df11d82f9b9266d",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "star citizens community",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "13430c194517a664",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "star citizens community",
+    "handle": "SentinelTheFirst",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 66990,
+    "body_digest": "1a0fdd3b29dfadb3",
+    "note": ""
+   },
+   {
+    "platform": "star citizens community",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 78504,
+    "body_digest": "1d1a0d719da19322",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "kwork",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "a5d33c2f9765814a",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'blue' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "kwork",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "kwork",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "jigsawplanet",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "c1748d46652d8896",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "jigsawplanet",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 15084,
+    "body_digest": "089d489d44826478",
+    "note": ""
+   },
+   {
+    "platform": "jigsawplanet",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 1809,
+    "body_digest": "6914a654c7057096",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "sr.ht",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "e63e9e127f3697b3",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "sr.ht",
+    "handle": "jak2k",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 4159,
+    "body_digest": "d3c04374a4cdffc2",
+    "note": ""
+   },
+   {
+    "platform": "sr.ht",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 1464,
+    "body_digest": "b181517b087b96f7",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "memrise",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "9f457f05c5e26f10",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'blue' was expected to classify as FOUND and classified as ERROR (no response, network_blocked). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "memrise",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "network_blocked",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "memrise",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "network_blocked",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "webnode",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "fa0a2c082b0254aa",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'radkabalcarova' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "webnode",
+    "handle": "radkabalcarova",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "webnode",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "theodysseyonline",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "7d7db6df583e3b65",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'ariellelewis' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "theodysseyonline",
+    "handle": "ariellelewis",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "theodysseyonline",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 163472,
+    "body_digest": "90d95623521a0040",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "wowhead",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "e99a6ebcd9e5f0f0",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "wowhead",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 57602,
+    "body_digest": "7ceb850cfb209f7e",
+    "note": ""
+   },
+   {
+    "platform": "wowhead",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 52339,
+    "body_digest": "0d09c95eb82cae48",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "nicommunityforum",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "b643c6398b7ea661",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "nicommunityforum",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 468627,
+    "body_digest": "100c1c3a133a7614",
+    "note": ""
+   },
+   {
+    "platform": "nicommunityforum",
+    "handle": "noonewouldeverusethis",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 460455,
+    "body_digest": "92c134ddf8619153",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "ccm",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "2aa83597b27c481e",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "ccm",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 62756,
+    "body_digest": "ebeeaa6e033ab79c",
+    "note": ""
+   },
+   {
+    "platform": "ccm",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 50462,
+    "body_digest": "a0c8757b71c699b2",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "airliners",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "d812ec4e912ab7c1",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "airliners",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 87188,
+    "body_digest": "a20f812321b6b1a3",
+    "note": ""
+   },
+   {
+    "platform": "airliners",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 993,
+    "body_digest": "25d3409669519dee",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "write.as",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "8c2707582807f074",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "write.as",
+    "handle": "pylapp",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 190478,
+    "body_digest": "19a67d4eec5400d7",
+    "note": ""
+   },
+   {
+    "platform": "write.as",
+    "handle": "noonewouldeverusethis42",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 6295,
+    "body_digest": "7819dda0133ad7df",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "are.na",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "b45fc2aeaf925ad9",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "are.na",
+    "handle": "nate-cassel",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 104046,
+    "body_digest": "6a97083b77e97b8b",
+    "note": ""
+   },
+   {
+    "platform": "are.na",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 120403,
+    "body_digest": "e963da3b1ceaebe3",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "openalex",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "cfe572fa2f000aa4",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "openalex",
+    "handle": "0000-0003-0145-6846",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 7790,
+    "body_digest": "691df715e917d2c7",
+    "note": ""
+   },
+   {
+    "platform": "openalex",
+    "handle": "9999-9999-9999-9999",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "application/json",
+    "body_bytes": 79,
+    "body_digest": "7e90f2bb8e37a6ca",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "webador",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "ed076368c66607d7",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'test' was expected to classify as FOUND and classified as ERROR. the check raised SourceNotApproved before classifying The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "webador",
+    "handle": "test",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   },
+   {
+    "platform": "webador",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": null,
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "",
+    "note": "the check raised SourceNotApproved before classifying"
+   }
+  ]
+ },
+ {
+  "platform": "cgtrader",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "33b5e5cf66475d40",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "cgtrader",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 403067,
+    "body_digest": "021b47d101198024",
+    "note": ""
+   },
+   {
+    "platform": "cgtrader",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "filmweb",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "832021bb8ca6b3bb",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'adam' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "filmweb",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 77398,
+    "body_digest": "da5a5d12c6e6e0e3",
+    "note": ""
+   },
+   {
+    "platform": "filmweb",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 152468,
+    "body_digest": "fd5c69e9e9adc087",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "spatial",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "5a9409b8c1b14bdf",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "spatial",
+    "handle": "rammy",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 225980,
+    "body_digest": "b2bd1e67cefcf1a4",
+    "note": ""
+   },
+   {
+    "platform": "spatial",
+    "handle": "noonewouldever",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 44726,
+    "body_digest": "2cf93dedab9af638",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "nn.ru",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "ee2b6662d287f0a7",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "nn.ru",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_challenge",
+    "content_type": "text/html",
+    "body_bytes": 58879,
+    "body_digest": "b569bd41532d3d2a",
+    "note": ""
+   },
+   {
+    "platform": "nn.ru",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 5594,
+    "body_digest": "1d21432249c569c0",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "theyeshivaworld.com",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "06f688ce6acad985",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'tunaisafish' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_challenge). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "theyeshivaworld.com",
+    "handle": "tunaisafish",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_challenge",
+    "content_type": "text/html",
+    "body_bytes": 71068,
+    "body_digest": "b6aefe2087f061af",
+    "note": ""
+   },
+   {
+    "platform": "theyeshivaworld.com",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 68687,
+    "body_digest": "fcee33d3572aa71a",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "trinixy",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "1a3fe907dd3e0052",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "trinixy",
+    "handle": "green",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 73846,
+    "body_digest": "cdf5fe0b0b6060a0",
+    "note": ""
+   },
+   {
+    "platform": "trinixy",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 61416,
+    "body_digest": "f28ad96d7ec2ef82",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "goldderby",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "cfabd3649102e6a2",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'dakardii' was expected to classify as FOUND and classified as ERROR (no response, response_limits). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "goldderby",
+    "handle": "dakardii",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "response_limits",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "goldderby",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 356879,
+    "body_digest": "ab3b84281fa2f831",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "olhar digital",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "a88e470a9eff0e7c",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'adam' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "olhar digital",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 102593,
+    "body_digest": "e5a1ddc47820e3a7",
+    "note": ""
+   },
+   {
+    "platform": "olhar digital",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 48103,
+    "body_digest": "688d912702b11d26",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "irecommend.ru",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "17da292bb1da34a9",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "irecommend.ru",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 46993,
+    "body_digest": "0df99a71167b36ab",
+    "note": ""
+   },
+   {
+    "platform": "irecommend.ru",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 42612,
+    "body_digest": "7ca2ea3a021cd908",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "gizchina.com",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "5af82b564fa961c0",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "gizchina.com",
+    "handle": "Noelp",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 165006,
+    "body_digest": "1f830aaf43e960ee",
+    "note": ""
+   },
+   {
+    "platform": "gizchina.com",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 58576,
+    "body_digest": "634f2645a2eab695",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "akniga",
+  "verdict": "failed",
+  "tier": 3,
+  "rule_fingerprint": "301b690096d1af2f",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The catalog no longer reads this platform the way the capture did: the handle 'blue' was expected to classify as FOUND and classified as UNKNOWN (HTTP 200, status_redirected_away). The rule is stale and has to be re-captured before it is trusted again.",
+  "checks": [
+   {
+    "platform": "akniga",
+    "handle": "blue",
+    "expected": "FOUND",
+    "observed": "UNKNOWN",
+    "passed": false,
+    "http_status": 200,
+    "error_class": "status_redirected_away",
+    "content_type": "text/html",
+    "body_bytes": 64717,
+    "body_digest": "d9dcd007c1131264",
+    "note": ""
+   },
+   {
+    "platform": "akniga",
+    "handle": "noonewouldeverusethis",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 64835,
+    "body_digest": "b2fe6479c20ff9c3",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "cont",
+  "verdict": "blocked",
+  "tier": 3,
+  "rule_fingerprint": "2400d70f35df2991",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "The platform gave no usable answer: the handle 'adam' was expected to classify as FOUND and classified as ERROR (no response, transport_failure). The rule is untested, not disproved, and the platform drops out of the verified tier until a later self-check can ask again.",
+  "checks": [
+   {
+    "platform": "cont",
+    "handle": "adam",
+    "expected": "FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "transport_failure",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   },
+   {
+    "platform": "cont",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "ERROR",
+    "passed": false,
+    "http_status": null,
+    "error_class": "transport_failure",
+    "content_type": null,
+    "body_bytes": 0,
+    "body_digest": "e3b0c44298fc1c14",
+    "note": ""
+   }
+  ]
+ },
+ {
+  "platform": "advego",
+  "verdict": "verified",
+  "tier": 3,
+  "rule_fingerprint": "416766c81f1e96c2",
+  "rule_dated": "2026-12-06",
+  "fixture_age_days": 0,
+  "reason": "Both fixtures classified as the capture said they would.",
+  "checks": [
+   {
+    "platform": "advego",
+    "handle": "Competitor",
+    "expected": "FOUND",
+    "observed": "FOUND",
+    "passed": true,
+    "http_status": 200,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 207060,
+    "body_digest": "35460f8afa96431d",
+    "note": ""
+   },
+   {
+    "platform": "advego",
+    "handle": "noonewouldeverusethis7",
+    "expected": "NOT_FOUND",
+    "observed": "NOT_FOUND",
+    "passed": true,
+    "http_status": 404,
+    "error_class": null,
+    "content_type": "text/html",
+    "body_bytes": 146662,
+    "body_digest": "1e4ab3d3da099cdc",
+    "note": ""
+   }
+  ]
+ }
+]

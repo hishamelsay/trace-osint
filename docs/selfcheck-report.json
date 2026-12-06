@@ -1,0 +1,1516 @@
+{
+ "health": {
+  "checked_at": "2026-12-06T13:30:00+00:00",
+  "platforms_checked": 377
+ },
+ "platforms": [
+  {
+   "platform": "blogspot",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "buzzfeed",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "carbonmade",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "carrd.co",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "chamsko",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "coda",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "crevado",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "deviantart",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "figma",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "flipboard",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "flowcode",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "gumroad",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "houzz",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "ifttt",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "insanejournal",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "intigriti",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "itch.io",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "libretooth.gr (mastodon instance)",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "livejournal",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "malpedia actors",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "mssg.me",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "nnru",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "patreon",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "poshmark",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "shopify",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "snapchat",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "strava",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "substack",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "uwu.ai",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "weebly",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "xvideos",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "youtube channel",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "youtube user",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "youtube user2",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "bugcrowd",
+   "verdict": "failed"
+  },
+  {
+   "platform": "cheezburger",
+   "verdict": "failed"
+  },
+  {
+   "platform": "chomikuj.pl",
+   "verdict": "failed"
+  },
+  {
+   "platform": "coderwall",
+   "verdict": "failed"
+  },
+  {
+   "platform": "crowdin",
+   "verdict": "failed"
+  },
+  {
+   "platform": "dating.ru",
+   "verdict": "failed"
+  },
+  {
+   "platform": "donationpay",
+   "verdict": "failed"
+  },
+  {
+   "platform": "fl.ru",
+   "verdict": "failed"
+  },
+  {
+   "platform": "giphy (channel)",
+   "verdict": "failed"
+  },
+  {
+   "platform": "gitlab",
+   "verdict": "failed"
+  },
+  {
+   "platform": "gloria.tv",
+   "verdict": "failed"
+  },
+  {
+   "platform": "goodgame_russia",
+   "verdict": "failed"
+  },
+  {
+   "platform": "hugging face",
+   "verdict": "failed"
+  },
+  {
+   "platform": "kaggle",
+   "verdict": "failed"
+  },
+  {
+   "platform": "keybase",
+   "verdict": "failed"
+  },
+  {
+   "platform": "kongregate",
+   "verdict": "failed"
+  },
+  {
+   "platform": "kwejk.pl",
+   "verdict": "failed"
+  },
+  {
+   "platform": "lemon8",
+   "verdict": "failed"
+  },
+  {
+   "platform": "mastodon-mstdn.io",
+   "verdict": "failed"
+  },
+  {
+   "platform": "max",
+   "verdict": "failed"
+  },
+  {
+   "platform": "myanimelist",
+   "verdict": "failed"
+  },
+  {
+   "platform": "newmeet",
+   "verdict": "failed"
+  },
+  {
+   "platform": "popl",
+   "verdict": "failed"
+  },
+  {
+   "platform": "replit",
+   "verdict": "failed"
+  },
+  {
+   "platform": "roblox",
+   "verdict": "failed"
+  },
+  {
+   "platform": "viewbug",
+   "verdict": "failed"
+  },
+  {
+   "platform": "vk",
+   "verdict": "failed"
+  },
+  {
+   "platform": "watchmemore",
+   "verdict": "failed"
+  },
+  {
+   "platform": "xhamster",
+   "verdict": "failed"
+  },
+  {
+   "platform": "anaconda",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "bitbucket",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "codeforces",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "crates.io",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "duolingo",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "gitee",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "hex.pm",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "launchpad",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "npm",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "rubygems",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "scratch",
+   "verdict": "no_fixture"
+  },
+  {
+   "platform": "35photo",
+   "verdict": "verified"
+  },
+  {
+   "platform": "3dtoday",
+   "verdict": "verified"
+  },
+  {
+   "platform": "about.me",
+   "verdict": "verified"
+  },
+  {
+   "platform": "alik",
+   "verdict": "verified"
+  },
+  {
+   "platform": "ameblo",
+   "verdict": "verified"
+  },
+  {
+   "platform": "americanthinker",
+   "verdict": "verified"
+  },
+  {
+   "platform": "aparat",
+   "verdict": "verified"
+  },
+  {
+   "platform": "arduino (forum)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "artbreeder",
+   "verdict": "verified"
+  },
+  {
+   "platform": "artstation",
+   "verdict": "verified"
+  },
+  {
+   "platform": "asciinema",
+   "verdict": "verified"
+  },
+  {
+   "platform": "atcoder",
+   "verdict": "verified"
+  },
+  {
+   "platform": "au.ru",
+   "verdict": "verified"
+  },
+  {
+   "platform": "audiojungle",
+   "verdict": "verified"
+  },
+  {
+   "platform": "bandcamp",
+   "verdict": "verified"
+  },
+  {
+   "platform": "bandlab",
+   "verdict": "verified"
+  },
+  {
+   "platform": "bentbox",
+   "verdict": "verified"
+  },
+  {
+   "platform": "bimpos",
+   "verdict": "verified"
+  },
+  {
+   "platform": "bio site",
+   "verdict": "verified"
+  },
+  {
+   "platform": "boosty",
+   "verdict": "verified"
+  },
+  {
+   "platform": "bunpro",
+   "verdict": "verified"
+  },
+  {
+   "platform": "calendy",
+   "verdict": "verified"
+  },
+  {
+   "platform": "cameo",
+   "verdict": "verified"
+  },
+  {
+   "platform": "career.habr",
+   "verdict": "verified"
+  },
+  {
+   "platform": "cda.pl",
+   "verdict": "verified"
+  },
+  {
+   "platform": "cfx.re",
+   "verdict": "verified"
+  },
+  {
+   "platform": "chocolatey",
+   "verdict": "verified"
+  },
+  {
+   "platform": "choko.link",
+   "verdict": "verified"
+  },
+  {
+   "platform": "clubhouse",
+   "verdict": "verified"
+  },
+  {
+   "platform": "cnet",
+   "verdict": "verified"
+  },
+  {
+   "platform": "codementor",
+   "verdict": "verified"
+  },
+  {
+   "platform": "commudle",
+   "verdict": "verified"
+  },
+  {
+   "platform": "cowboys4angels",
+   "verdict": "verified"
+  },
+  {
+   "platform": "cytoid",
+   "verdict": "verified"
+  },
+  {
+   "platform": "daily kos",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dateinasia",
+   "verdict": "verified"
+  },
+  {
+   "platform": "datezone",
+   "verdict": "verified"
+  },
+  {
+   "platform": "destream",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dev.to",
+   "verdict": "verified"
+  },
+  {
+   "platform": "diablo",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dibiz",
+   "verdict": "verified"
+  },
+  {
+   "platform": "discourse",
+   "verdict": "verified"
+  },
+  {
+   "platform": "discuss.elastic.co",
+   "verdict": "verified"
+  },
+  {
+   "platform": "docker hub (organization)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "docker hub (user)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dojoverse",
+   "verdict": "verified"
+  },
+  {
+   "platform": "donatello",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dou",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dribbble",
+   "verdict": "verified"
+  },
+  {
+   "platform": "expressional.social (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "fabswingers",
+   "verdict": "verified"
+  },
+  {
+   "platform": "fosstodon.org (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "freelance.ru",
+   "verdict": "verified"
+  },
+  {
+   "platform": "freelance.ua",
+   "verdict": "verified"
+  },
+  {
+   "platform": "freesound",
+   "verdict": "verified"
+  },
+  {
+   "platform": "game jolt",
+   "verdict": "verified"
+  },
+  {
+   "platform": "geocaching",
+   "verdict": "verified"
+  },
+  {
+   "platform": "gitea",
+   "verdict": "verified"
+  },
+  {
+   "platform": "github (gists)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "github (user)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "gnome (shell extensions)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "gog",
+   "verdict": "verified"
+  },
+  {
+   "platform": "graphics.social (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habr (q&a)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habr (user)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habtium",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hackaday.io",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hackadvisor",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hackerone",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hackster",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hcommons.social (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hihello",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hometech.social (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hoo.be",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hostux.social (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "icq-chat",
+   "verdict": "verified"
+  },
+  {
+   "platform": "ilgm growers forum",
+   "verdict": "verified"
+  },
+  {
+   "platform": "imagefap",
+   "verdict": "verified"
+  },
+  {
+   "platform": "imageshack",
+   "verdict": "verified"
+  },
+  {
+   "platform": "instructables",
+   "verdict": "verified"
+  },
+  {
+   "platform": "interpals",
+   "verdict": "verified"
+  },
+  {
+   "platform": "jbzd",
+   "verdict": "verified"
+  },
+  {
+   "platform": "komi",
+   "verdict": "verified"
+  },
+  {
+   "platform": "linux.org.ru",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mapstodon.space (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "martech",
+   "verdict": "verified"
+  },
+  {
+   "platform": "masto.ai",
+   "verdict": "verified"
+  },
+  {
+   "platform": "masto.nyc (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon-101010.pl",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon-c.im",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon-chaos.social",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon-defcon",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon-mastodon",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon-meow.social",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon-rigcz.club",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon.online",
+   "verdict": "verified"
+  },
+  {
+   "platform": "microsoft learn",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mintme",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mixlr",
+   "verdict": "verified"
+  },
+  {
+   "platform": "monkeytype",
+   "verdict": "verified"
+  },
+  {
+   "platform": "muyzorras",
+   "verdict": "verified"
+  },
+  {
+   "platform": "myfitnesspal community",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mylot",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mym",
+   "verdict": "verified"
+  },
+  {
+   "platform": "myspace",
+   "verdict": "verified"
+  },
+  {
+   "platform": "naver",
+   "verdict": "verified"
+  },
+  {
+   "platform": "neocities",
+   "verdict": "verified"
+  },
+  {
+   "platform": "nightbot",
+   "verdict": "verified"
+  },
+  {
+   "platform": "nih buat jajan",
+   "verdict": "verified"
+  },
+  {
+   "platform": "nitecrew (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "note",
+   "verdict": "verified"
+  },
+  {
+   "platform": "oglaszamy24h.pl",
+   "verdict": "verified"
+  },
+  {
+   "platform": "ok.ru",
+   "verdict": "verified"
+  },
+  {
+   "platform": "omg.lol",
+   "verdict": "verified"
+  },
+  {
+   "platform": "open collective",
+   "verdict": "verified"
+  },
+  {
+   "platform": "opensource",
+   "verdict": "verified"
+  },
+  {
+   "platform": "openstreetmap",
+   "verdict": "verified"
+  },
+  {
+   "platform": "paragraph",
+   "verdict": "verified"
+  },
+  {
+   "platform": "pastebin",
+   "verdict": "verified"
+  },
+  {
+   "platform": "patch",
+   "verdict": "verified"
+  },
+  {
+   "platform": "patronite",
+   "verdict": "verified"
+  },
+  {
+   "platform": "paypal business",
+   "verdict": "verified"
+  },
+  {
+   "platform": "pixelfed.social",
+   "verdict": "verified"
+  },
+  {
+   "platform": "planoly",
+   "verdict": "verified"
+  },
+  {
+   "platform": "pokec",
+   "verdict": "verified"
+  },
+  {
+   "platform": "poll everywhere",
+   "verdict": "verified"
+  },
+  {
+   "platform": "poweredbygay.social (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "privacy guides",
+   "verdict": "verified"
+  },
+  {
+   "platform": "pronouns.page",
+   "verdict": "verified"
+  },
+  {
+   "platform": "redgifs",
+   "verdict": "verified"
+  },
+  {
+   "platform": "risk.ru",
+   "verdict": "verified"
+  },
+  {
+   "platform": "roberts space industries",
+   "verdict": "verified"
+  },
+  {
+   "platform": "rubygems.org",
+   "verdict": "verified"
+  },
+  {
+   "platform": "scoutwiki",
+   "verdict": "verified"
+  },
+  {
+   "platform": "seoclerks",
+   "verdict": "verified"
+  },
+  {
+   "platform": "sfd",
+   "verdict": "verified"
+  },
+  {
+   "platform": "shesfreaky",
+   "verdict": "verified"
+  },
+  {
+   "platform": "shikimori",
+   "verdict": "verified"
+  },
+  {
+   "platform": "slackholes",
+   "verdict": "verified"
+  },
+  {
+   "platform": "slides",
+   "verdict": "verified"
+  },
+  {
+   "platform": "smashrun",
+   "verdict": "verified"
+  },
+  {
+   "platform": "social.bund.de",
+   "verdict": "verified"
+  },
+  {
+   "platform": "solo.to",
+   "verdict": "verified"
+  },
+  {
+   "platform": "soundcloud",
+   "verdict": "verified"
+  },
+  {
+   "platform": "sourceforge",
+   "verdict": "verified"
+  },
+  {
+   "platform": "speaker deck",
+   "verdict": "verified"
+  },
+  {
+   "platform": "spotify",
+   "verdict": "verified"
+  },
+  {
+   "platform": "stats.fm",
+   "verdict": "verified"
+  },
+  {
+   "platform": "storycorps",
+   "verdict": "verified"
+  },
+  {
+   "platform": "streamelements",
+   "verdict": "verified"
+  },
+  {
+   "platform": "sukebei.nyaa.si",
+   "verdict": "verified"
+  },
+  {
+   "platform": "suzuri",
+   "verdict": "verified"
+  },
+  {
+   "platform": "teletype",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tenor",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tetr.io",
+   "verdict": "verified"
+  },
+  {
+   "platform": "theguardian",
+   "verdict": "verified"
+  },
+  {
+   "platform": "themeforest",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tilde.zone (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tipeeestream",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tooting.ch (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tradingview",
+   "verdict": "verified"
+  },
+  {
+   "platform": "traktrain",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tumblr",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tweetapus",
+   "verdict": "verified"
+  },
+  {
+   "platform": "twpro",
+   "verdict": "verified"
+  },
+  {
+   "platform": "uef connect",
+   "verdict": "verified"
+  },
+  {
+   "platform": "untappd",
+   "verdict": "verified"
+  },
+  {
+   "platform": "usa life",
+   "verdict": "verified"
+  },
+  {
+   "platform": "uwumarket",
+   "verdict": "verified"
+  },
+  {
+   "platform": "venmo",
+   "verdict": "verified"
+  },
+  {
+   "platform": "vero",
+   "verdict": "verified"
+  },
+  {
+   "platform": "vibilagare",
+   "verdict": "verified"
+  },
+  {
+   "platform": "vimeo",
+   "verdict": "verified"
+  },
+  {
+   "platform": "vine",
+   "verdict": "verified"
+  },
+  {
+   "platform": "vivino",
+   "verdict": "verified"
+  },
+  {
+   "platform": "vkl.world (mastodon instance)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "w3schools",
+   "verdict": "verified"
+  },
+  {
+   "platform": "wakatime",
+   "verdict": "verified"
+  },
+  {
+   "platform": "warmerise",
+   "verdict": "verified"
+  },
+  {
+   "platform": "weasyl",
+   "verdict": "verified"
+  },
+  {
+   "platform": "wetransfer",
+   "verdict": "verified"
+  },
+  {
+   "platform": "wimkin-publicprofile",
+   "verdict": "verified"
+  },
+  {
+   "platform": "wykop",
+   "verdict": "verified"
+  },
+  {
+   "platform": "xing",
+   "verdict": "verified"
+  },
+  {
+   "platform": "yeswehack",
+   "verdict": "verified"
+  },
+  {
+   "platform": "zenn",
+   "verdict": "verified"
+  },
+  {
+   "platform": "zmarsa.com",
+   "verdict": "verified"
+  },
+  {
+   "platform": "github",
+   "verdict": "verified"
+  },
+  {
+   "platform": "codeberg",
+   "verdict": "verified"
+  },
+  {
+   "platform": "reddit",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "hackernews",
+   "verdict": "verified"
+  },
+  {
+   "platform": "devto",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dockerhub",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mastodon",
+   "verdict": "verified"
+  },
+  {
+   "platform": "chesscom",
+   "verdict": "verified"
+  },
+  {
+   "platform": "lichess",
+   "verdict": "verified"
+  },
+  {
+   "platform": "mixcloud",
+   "verdict": "verified"
+  },
+  {
+   "platform": "huggingface",
+   "verdict": "failed"
+  },
+  {
+   "platform": "7dach",
+   "verdict": "verified"
+  },
+  {
+   "platform": "arsmate",
+   "verdict": "verified"
+  },
+  {
+   "platform": "championat",
+   "verdict": "verified"
+  },
+  {
+   "platform": "flickr",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "gab",
+   "verdict": "verified"
+  },
+  {
+   "platform": "gpodder.net",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.com",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.com.br",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.com.tr",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.de",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.es",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.fi",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.fr",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.it",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habbo.nl",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hackerrank",
+   "verdict": "verified"
+  },
+  {
+   "platform": "imgur",
+   "verdict": "verified"
+  },
+  {
+   "platform": "inaturalist",
+   "verdict": "verified"
+  },
+  {
+   "platform": "line",
+   "verdict": "verified"
+  },
+  {
+   "platform": "origins.habbo.com",
+   "verdict": "verified"
+  },
+  {
+   "platform": "origins.habbo.com.br",
+   "verdict": "verified"
+  },
+  {
+   "platform": "origins.habbo.es",
+   "verdict": "verified"
+  },
+  {
+   "platform": "pornhub (user)",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "revolut",
+   "verdict": "verified"
+  },
+  {
+   "platform": "smugmug",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "trello",
+   "verdict": "verified"
+  },
+  {
+   "platform": "twitcast",
+   "verdict": "verified"
+  },
+  {
+   "platform": "vsetop",
+   "verdict": "verified"
+  },
+  {
+   "platform": "xakep.ru",
+   "verdict": "verified"
+  },
+  {
+   "platform": "zhihu",
+   "verdict": "verified"
+  },
+  {
+   "platform": "военное обозрение",
+   "verdict": "verified"
+  },
+  {
+   "platform": "coub",
+   "verdict": "verified"
+  },
+  {
+   "platform": "cropty",
+   "verdict": "verified"
+  },
+  {
+   "platform": "discord (invite)",
+   "verdict": "verified"
+  },
+  {
+   "platform": "drive2.ru",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "hacker noon",
+   "verdict": "verified"
+  },
+  {
+   "platform": "lobsters",
+   "verdict": "verified"
+  },
+  {
+   "platform": "googleplaystore",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "bit.ly",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "linktr.ee",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "arxiv",
+   "verdict": "failed"
+  },
+  {
+   "platform": "calendly",
+   "verdict": "verified"
+  },
+  {
+   "platform": "blogger",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "wix",
+   "verdict": "failed"
+  },
+  {
+   "platform": "gofundme",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "giphy",
+   "verdict": "verified"
+  },
+  {
+   "platform": "disqus",
+   "verdict": "failed"
+  },
+  {
+   "platform": "ok",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "digitalocean",
+   "verdict": "verified"
+  },
+  {
+   "platform": "laracast",
+   "verdict": "verified"
+  },
+  {
+   "platform": "rottentomatoes",
+   "verdict": "failed"
+  },
+  {
+   "platform": "dev community",
+   "verdict": "verified"
+  },
+  {
+   "platform": "ibm video",
+   "verdict": "verified"
+  },
+  {
+   "platform": "read the docs",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "codeberg.org",
+   "verdict": "verified"
+  },
+  {
+   "platform": "habr",
+   "verdict": "verified"
+  },
+  {
+   "platform": "windy",
+   "verdict": "failed"
+  },
+  {
+   "platform": "codecanyon",
+   "verdict": "verified"
+  },
+  {
+   "platform": "{username}.tilda.ws",
+   "verdict": "verified"
+  },
+  {
+   "platform": "hackernoon",
+   "verdict": "verified"
+  },
+  {
+   "platform": "dreamstime",
+   "verdict": "verified"
+  },
+  {
+   "platform": "tistory",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "gamesradar",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "donorbox",
+   "verdict": "verified"
+  },
+  {
+   "platform": "opencollective",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "ultimate-guitar",
+   "verdict": "failed"
+  },
+  {
+   "platform": "bible.com",
+   "verdict": "verified"
+  },
+  {
+   "platform": "couchsurfing",
+   "verdict": "failed"
+  },
+  {
+   "platform": "hackaday",
+   "verdict": "verified"
+  },
+  {
+   "platform": "yuque",
+   "verdict": "verified"
+  },
+  {
+   "platform": "framer",
+   "verdict": "verified"
+  },
+  {
+   "platform": "musicbrainz.org",
+   "verdict": "verified"
+  },
+  {
+   "platform": "jouwweb",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "velog",
+   "verdict": "verified"
+  },
+  {
+   "platform": "kick",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "domestika.org",
+   "verdict": "failed"
+  },
+  {
+   "platform": "star citizen",
+   "verdict": "failed"
+  },
+  {
+   "platform": "star citizens community",
+   "verdict": "verified"
+  },
+  {
+   "platform": "kwork",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "jigsawplanet",
+   "verdict": "verified"
+  },
+  {
+   "platform": "sr.ht",
+   "verdict": "verified"
+  },
+  {
+   "platform": "memrise",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "webnode",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "theodysseyonline",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "wowhead",
+   "verdict": "verified"
+  },
+  {
+   "platform": "nicommunityforum",
+   "verdict": "verified"
+  },
+  {
+   "platform": "ccm",
+   "verdict": "verified"
+  },
+  {
+   "platform": "airliners",
+   "verdict": "verified"
+  },
+  {
+   "platform": "write.as",
+   "verdict": "verified"
+  },
+  {
+   "platform": "are.na",
+   "verdict": "verified"
+  },
+  {
+   "platform": "openalex",
+   "verdict": "verified"
+  },
+  {
+   "platform": "webador",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "cgtrader",
+   "verdict": "failed"
+  },
+  {
+   "platform": "filmweb",
+   "verdict": "failed"
+  },
+  {
+   "platform": "spatial",
+   "verdict": "verified"
+  },
+  {
+   "platform": "nn.ru",
+   "verdict": "failed"
+  },
+  {
+   "platform": "theyeshivaworld.com",
+   "verdict": "failed"
+  },
+  {
+   "platform": "trinixy",
+   "verdict": "verified"
+  },
+  {
+   "platform": "goldderby",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "olhar digital",
+   "verdict": "failed"
+  },
+  {
+   "platform": "irecommend.ru",
+   "verdict": "verified"
+  },
+  {
+   "platform": "gizchina.com",
+   "verdict": "verified"
+  },
+  {
+   "platform": "akniga",
+   "verdict": "failed"
+  },
+  {
+   "platform": "cont",
+   "verdict": "blocked"
+  },
+  {
+   "platform": "advego",
+   "verdict": "verified"
+  }
+ ]
+}

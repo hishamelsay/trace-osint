@@ -18,6 +18,10 @@ import pytest
 
 from app.collectors.bootstrap import CATALOG
 from app.collectors.platforms import PLATFORMS
+from app.collectors.activation import activation_plan, read_classes
+from app.collectors.registry import ALL_PLATFORMS
+from app.collectors.selfcheck import verdict_map
+from app.core.config import Settings as _Settings
 from app.core.config import Settings
 from app.db.repositories import InvestigationRepository, SourceRepository, TargetSpec
 from app.db.session import Database
@@ -32,6 +36,19 @@ API = "/api/investigations"
 # The catalog, not the username tuple: gravatar ships enabled and is registered, so a
 # count taken from PLATFORMS alone would be wrong by one.
 ENABLED = tuple(platform.name for platform in CATALOG if platform.enabled_by_default)
+
+#: The platforms the terms review allows and the self-check verified: activation adds
+#: their rows at startup, so a fresh database holds these as well as the shipped ones.
+ACTIVATED = tuple(
+    platform.name
+    for platform in activation_plan(
+        [item for item in ALL_PLATFORMS if "username" in item.target_kinds],
+        verdict_map(_Settings(_env_file=None).selfcheck_report_path),
+        read_classes(),
+    )["added"]
+)
+REGISTERED = ENABLED + ACTIVATED
+
 
 
 def source_spec(name: str) -> SourceSpec:
@@ -54,7 +71,7 @@ async def test_startup_registers_the_enabled_catalog(client, db) -> None:
     """A fresh database ends up with exactly the enabled catalog platforms."""
     async with db.transaction() as session:
         rows = await SourceRepository(session).list()
-    assert {row.name for row in rows} == set(ENABLED)
+    assert {row.name for row in rows} == set(REGISTERED)
     assert all(row.base_url for row in rows)
     assert all(row.enabled for row in rows)
 
@@ -75,7 +92,7 @@ async def test_registration_is_idempotent(app, db) -> None:
     assert first == second == ENABLED
     async with db.transaction() as session:
         rows = await SourceRepository(session).list()
-    assert len(rows) == len(ENABLED)
+    assert len(rows) == len(REGISTERED)
     assert len({row.name for row in rows}) == len(rows)
 
 
@@ -99,7 +116,7 @@ async def test_startup_does_not_re_enable_a_disabled_source(settings, migrate) -
         async with running.transaction() as session:
             rows = {row.name: row for row in await SourceRepository(session).list()}
         assert rows["github"].enabled is False
-        assert set(rows) == set(ENABLED)
+        assert set(rows) == set(REGISTERED)
 
 
 async def test_registration_can_be_turned_off(settings, migrate) -> None:
@@ -142,12 +159,12 @@ async def test_unknown_source_is_a_422_naming_the_reason(client) -> None:
     """An unknown name is rejected, and the message says what is registered."""
     created = await client.post(
         API,
-        json={"targets": [{"kind": "username", "value": "alice"}], "sources": ["myspace"]},
+        json={"targets": [{"kind": "username", "value": "alice"}], "sources": ["not-a-platform-xyz"]},
     )
     assert created.status_code == 422
     text = created.text
     assert "sources.0" in text
-    assert "unknown source 'myspace'" in text
+    assert "unknown source 'not-a-platform-xyz'" in text
     assert "github" in text  # the registered names are listed
 
 

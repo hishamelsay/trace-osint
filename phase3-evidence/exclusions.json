@@ -27,20 +27,13 @@
       "examined": 11,
       "excluded": 11,
       "qualified": 0
-    },
-    "W4": {
-      "admitted": 0,
-      "capture_pending": 0,
-      "examined": 10,
-      "excluded": 10,
-      "qualified": 0
     }
   },
   "counts": {
     "admitted": 13,
     "capture_pending": 0,
-    "examined": 98,
-    "excluded": 78,
+    "examined": 88,
+    "excluded": 68,
     "qualified": 7
   },
   "platforms": [
@@ -571,66 +564,6 @@
       "platform": "open_canada",
       "verdict": "EXCLUDED",
       "wave": "W3"
-    },
-    {
-      "index": "89",
-      "platform": "apple",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "90",
-      "platform": "askubuntu",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "91",
-      "platform": "chemistry",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "92",
-      "platform": "english",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "93",
-      "platform": "gaming",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "94",
-      "platform": "math",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "95",
-      "platform": "photo",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "96",
-      "platform": "physics",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "97",
-      "platform": "travel",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
-    },
-    {
-      "index": "98",
-      "platform": "unix",
-      "verdict": "EXCLUDED",
-      "wave": "W4"
     }
   ],
   "source": "docs/collectors/EXCLUSIONS.md",

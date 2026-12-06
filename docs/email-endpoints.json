@@ -1,0 +1,187 @@
+{
+ "_licence": "Measured 2026-12-06. Candidate email-existence endpoints on sites already in the catalog.",
+ "rules": [
+  "A POST that would complete a signup is out of scope: it creates an account on someone else's service.",
+  "A page behind a CAPTCHA or bot challenge is out of scope: nothing here defeats or works around one.",
+  "A site that only answers by sending mail is out of scope: we control no mailbox to receive it.",
+  "No proxy, no header games, no retries against a challenge."
+ ],
+ "probes": {
+  "live": "support@github.com (a published mailbox)",
+  "ghost": "zzq9x4k2m7p1v8t3w6y0@example.com (cannot exist)"
+ },
+ "sites": [
+  {
+   "site": "gitlab",
+   "endpoint": "https://gitlab.com/users/check_email?email={email}",
+   "live_status": 301,
+   "ghost_status": 301,
+   "verdict": "no_signal",
+   "reason": "the endpoint redirects to /check_email for both addresses, so the answer carries no signal"
+  },
+  {
+   "site": "github-signup-check",
+   "endpoint": "https://github.com/signup_check/email?value={email}",
+   "live_status": 404,
+   "ghost_status": 404,
+   "verdict": "no_signal",
+   "reason": "the signup check endpoint no longer exists (404 for both)"
+  },
+  {
+   "site": "codeberg",
+   "endpoint": "https://codeberg.org/user/sign_up?email={email}",
+   "live_status": 200,
+   "ghost_status": 200,
+   "verdict": "out_of_scope",
+   "reason": "the site answers with its bot check ('Making sure you're not a bot'), which is a challenge; out of scope"
+  },
+  {
+   "site": "dockerhub",
+   "endpoint": "https://hub.docker.com/v2/users/check_email/?email={email}",
+   "live_status": 404,
+   "ghost_status": 404,
+   "verdict": "no_signal",
+   "reason": "the endpoint reads the value as a username, not an email; 'User not found' for both"
+  },
+  {
+   "site": "npm",
+   "endpoint": "https://www.npmjs.com/signup?email={email}",
+   "live_status": 403,
+   "ghost_status": 403,
+   "verdict": "out_of_scope",
+   "reason": "Cloudflare's interstitial answers both requests; out of scope"
+  },
+  {
+   "site": "gravatar",
+   "endpoint": "https://gravatar.com/{md5}.json",
+   "live_status": 200,
+   "ghost_status": 404,
+   "verdict": "distinguishes",
+   "reason": "a registered address returns its profile JSON, an unregistered one returns 'User not found'"
+  }
+ ],
+ "counts": {
+  "no_signal": 3,
+  "out_of_scope": 2,
+  "distinguishes": 1
+ },
+ "batch_2_2026_12_06": {
+  "what": "Platforms that answer for an address through an open API, no challenge page.",
+  "sites": [
+   {
+    "site": "github-user-search",
+    "endpoint": "https://api.github.com/search/users?q={email}+in:email",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "needs_review",
+    "reason": "the search answers 10 accounts for the published address and 0 for the one that cannot exist, but a full address returning 10 accounts is token matching rather than an exact-mailbox match, so it is not a reliable existence signal; recorded as needs review, not enabled"
+   },
+   {
+    "site": "gravatar-profile",
+    "endpoint": "https://gravatar.com/{md5}.json",
+    "live_status": 200,
+    "ghost_status": 404,
+    "verdict": "distinguishes",
+    "reason": "a registered address returns its profile JSON, an unregistered one returns 'User not found'"
+   },
+   {
+    "site": "mastodon-social",
+    "endpoint": "https://mastodon.social/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "mastodon-online",
+    "endpoint": "https://mastodon.online/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "fosstodon",
+    "endpoint": "https://fosstodon.org/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "hachyderm",
+    "endpoint": "https://hachyderm.io/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "pixelfed-social",
+    "endpoint": "https://pixelfed.social/api/v1/accounts/search?q={email}&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "peertube",
+    "endpoint": "https://framatube.org/api/v1/accounts?search={email}",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "no_signal",
+    "reason": "the account search answers identically for both addresses"
+   },
+   {
+    "site": "lemmy-ml",
+    "endpoint": "https://lemmy.ml/api/v3/user/search?q={email}&limit=5",
+    "live_status": 404,
+    "ghost_status": 404,
+    "verdict": "no_signal",
+    "reason": "the user search answers 404 for both; it does not search by email"
+   },
+   {
+    "site": "writefreely",
+    "endpoint": "https://write.as/api/collections?q={email}",
+    "live_status": 404,
+    "ghost_status": 404,
+    "verdict": "no_signal",
+    "reason": "the collections endpoint answers 404 for both"
+   },
+   {
+    "site": "keybase-lookup",
+    "endpoint": "https://keybase.io/_/api/1.0/user/lookup.json?email={email}",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "no_signal",
+    "reason": "the email lookup was withdrawn; both addresses answer with no user"
+   },
+   {
+    "site": "gitea-codeberg",
+    "endpoint": "https://codeberg.org/api/v1/users/search?q={email}",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "no_signal",
+    "reason": "the user search reads the value as a username; identical for both"
+   }
+  ],
+  "counts": {
+   "needs_review": 1,
+   "distinguishes": 1,
+   "out_of_scope": 5,
+   "no_signal": 5
+  }
+ },
+ "enabled_total": {
+  "sources": 1,
+  "source": "gravatar",
+  "endpoints": 2,
+  "note": "Gravatar's avatar endpoint and profile endpoint are the only two that distinguish an existing mailbox from one that cannot exist, across 48 sources and 18 site endpoints tested."
+ },
+ "counts_all": {
+  "no_signal": 8,
+  "out_of_scope": 7,
+  "distinguishes": 2,
+  "needs_review": 1
+ }
+}

@@ -35,6 +35,7 @@ import pytest
 from sqlalchemy import select
 
 from app.collectors.platforms import PLATFORMS, platform_by_name
+from app.collectors.registry import ALL_PLATFORMS
 from app.db.models import Target
 from app.engine.models import TaskSpec, TargetView
 from app.engine.request_manager import TransportResponse
@@ -51,7 +52,9 @@ ABSENT_HANDLE = "tr4ce0s1ntzzzz"
 #: The verdicts the live run produced for HANDLE: twelve answers, none of them UNKNOWN.
 EXPECTED_FOUND = 8
 EXPECTED_NOT_FOUND = 4
-EXPECTED_ANSWERS = 13
+# The shipped username sources plus the verified-and-allowed ones that startup
+# activates: a username run asks every source that answers for a handle.
+EXPECTED_ANSWERS = 112
 
 API = "/api/investigations"
 
@@ -83,10 +86,23 @@ class RecordingTransport:
 
 
 def expected_url(name: str, handle: str = HANDLE) -> str:
-    """The URL the catalog says this platform is asked at, built independently."""
-    platform = platform_by_name(name)
-    assert platform is not None
-    template = platform.api_template
+    """The URL the catalog says this platform is asked at, built independently.
+
+    The lookup is over the whole catalog, built-ins and imported definitions alike: a
+    run asks both, so an imported platform is as much a source as a shipped one.
+    """
+    platform = next((item for item in ALL_PLATFORMS if item.name == name), None)
+    assert platform is not None, name
+    # A platform may declare a second template for its control probe; both are the
+    # platform's own declared addresses, and the defect this test exists for is a
+    # request built from the row's base URL instead of a declared template.
+    templates = [platform.api_template]
+    if getattr(platform, "probe_template", ""):
+        templates.append(platform.probe_template)
+    return tuple(_render(template, handle) for template in templates)
+
+
+def _render(template: str, handle: str) -> str:
     if "{value}" in template:
         return template.replace("{value}", handle)
     separator = "&" if "?" in template else "?"
@@ -143,12 +159,17 @@ async def test_every_catalog_source_is_asked_through_its_template(app, client, d
 
     # One request per source, each at that source's own catalog template.
     assert len(recorder.urls) == EXPECTED_ANSWERS, recorder.urls
-    by_host = {spec.host: spec.name for spec in registry.sources}
+    # Two sources can live on one host (a built-in and an imported definition), so a
+    # host maps to every name that owns it and the URL has to be one of their declared
+    # templates. A URL built from a row's base URL matches none of them.
+    by_host: dict[str, list[str]] = {}
+    for spec in registry.sources:
+        by_host.setdefault(spec.host, []).append(spec.name)
     for url in recorder.urls:
-        host = url.split("//", 1)[1].split("/", 1)[0]
-        name = by_host.get(host)
-        assert name is not None, f"{url} was requested for a host no source owns"
-        assert url == expected_url(name), f"{name} was asked at {url}"
+        host = url.split("//", 1)[1].split("/", 1)[0].split("?", 1)[0]
+        names = by_host.get(host)
+        assert names, f"{url} was requested for a host no source owns"
+        assert any(url in expected_url(name) for name in names), f"{host} was asked at {url}"
     assert "https://github.com/octocat" in recorder.urls
 
     # And no platform was asked at its base URL, which is the exact shape of the defect.

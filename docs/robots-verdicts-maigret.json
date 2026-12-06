@@ -1,0 +1,770 @@
+[
+ {
+  "name": "GitHub",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://github.com/robots.txt"
+ },
+ {
+  "name": "GooglePlayStore",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://play.google.com/robots.txt"
+ },
+ {
+  "name": "Vimeo",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://vimeo.com/robots.txt"
+ },
+ {
+  "name": "Bit.ly",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://bit.ly/robots.txt"
+ },
+ {
+  "name": "Spotify",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://open.spotify.com/robots.txt"
+ },
+ {
+  "name": "VK",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://vk.com/robots.txt"
+ },
+ {
+  "name": "Launchpad",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://launchpad.net/robots.txt"
+ },
+ {
+  "name": "linktr.ee",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (Disallow: /admin$)",
+  "robots": "https://linktr.ee/robots.txt"
+ },
+ {
+  "name": "arXiv",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://arxiv.org/robots.txt"
+ },
+ {
+  "name": "Calendly",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://calendly.com/robots.txt"
+ },
+ {
+  "name": "Blogger",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.blogspot.com/robots.txt"
+ },
+ {
+  "name": "Wix",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.wix.com/robots.txt"
+ },
+ {
+  "name": "Bandcamp",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.bandcamp.com/robots.txt"
+ },
+ {
+  "name": "Myspace",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://myspace.com/robots.txt"
+ },
+ {
+  "name": "ThemeForest",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://themeforest.net/robots.txt"
+ },
+ {
+  "name": "OpenStreetMap",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.openstreetmap.org/robots.txt"
+ },
+ {
+  "name": "Patreon",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.patreon.com/robots.txt"
+ },
+ {
+  "name": "DeviantART",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.deviantart.com/robots.txt"
+ },
+ {
+  "name": "Gofundme",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.gofundme.com/robots.txt"
+ },
+ {
+  "name": "Giphy",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://giphy.com/robots.txt"
+ },
+ {
+  "name": "BuzzFeed",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://buzzfeed.com/robots.txt"
+ },
+ {
+  "name": "W3Schools",
+  "verdict": "allow",
+  "reason": "robots.txt answered 403: no rules to follow",
+  "robots": "https://pathfinder-api.kai.w3spaces.com/robots.txt"
+ },
+ {
+  "name": "Naver",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://blog.naver.com/robots.txt"
+ },
+ {
+  "name": "Disqus",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://disqus.com/robots.txt"
+ },
+ {
+  "name": "Snapchat",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.snapchat.com/robots.txt"
+ },
+ {
+  "name": "OK",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://ok.ru/robots.txt"
+ },
+ {
+  "name": "DigitalOcean",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.digitalocean.com/robots.txt"
+ },
+ {
+  "name": "About.me",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://about.me/robots.txt"
+ },
+ {
+  "name": "HuggingFace",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://huggingface.co/robots.txt"
+ },
+ {
+  "name": "Laracast",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://laracasts.com/robots.txt"
+ },
+ {
+  "name": "Itch.io",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.itch.io/robots.txt"
+ },
+ {
+  "name": "TradingView",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.tradingview.com/robots.txt"
+ },
+ {
+  "name": "Rottentomatoes",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.rottentomatoes.com/robots.txt"
+ },
+ {
+  "name": "Smugmug",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (disallow: /404)",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.smugmug.com/robots.txt"
+ },
+ {
+  "name": "DEV Community",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://dev.to/robots.txt"
+ },
+ {
+  "name": "IBM Video",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://video.ibm.com/robots.txt"
+ },
+ {
+  "name": "Strava",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.strava.com/robots.txt"
+ },
+ {
+  "name": "Read the Docs",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.readthedocs.io/robots.txt"
+ },
+ {
+  "name": "Gitee",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://gitee.com/robots.txt"
+ },
+ {
+  "name": "note",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://note.com/robots.txt"
+ },
+ {
+  "name": "Gitea",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://gitea.com/robots.txt"
+ },
+ {
+  "name": "Flipboard",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://flipboard.com/robots.txt"
+ },
+ {
+  "name": "codeberg.org",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://codeberg.org/robots.txt"
+ },
+ {
+  "name": "Habr",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://habr.com/robots.txt"
+ },
+ {
+  "name": "Windy",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://community.windy.com/robots.txt"
+ },
+ {
+  "name": "Codecanyon",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://codecanyon.net/robots.txt"
+ },
+ {
+  "name": "{username}.tilda.ws",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.tilda.ws/robots.txt"
+ },
+ {
+  "name": "HackerNoon",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (a rule matches)",
+  "robots": "https://hackernoon.com/robots.txt"
+ },
+ {
+  "name": "Dreamstime",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.dreamstime.com/robots.txt"
+ },
+ {
+  "name": "MyAnimeList",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://myanimelist.net/robots.txt"
+ },
+ {
+  "name": "Tistory",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.tistory.com/robots.txt"
+ },
+ {
+  "name": "GamesRadar",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.gamesradar.com/robots.txt"
+ },
+ {
+  "name": "Geocaching",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.geocaching.com/robots.txt"
+ },
+ {
+  "name": "Gog",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.gog.com/robots.txt"
+ },
+ {
+  "name": "Coub",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://coub.com/robots.txt"
+ },
+ {
+  "name": "IFTTT",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.ifttt.com/robots.txt"
+ },
+ {
+  "name": "Replit",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://replit.com/robots.txt"
+ },
+ {
+  "name": "Donorbox",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://donorbox.org/robots.txt"
+ },
+ {
+  "name": "Venmo",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://venmo.com/robots.txt"
+ },
+ {
+  "name": "Teletype",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://teletype.in/robots.txt"
+ },
+ {
+  "name": "OpenCollective",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://opencollective.com/robots.txt"
+ },
+ {
+  "name": "Slides",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://slides.com/robots.txt"
+ },
+ {
+  "name": "Ultimate-Guitar",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://ultimate-guitar.com/robots.txt"
+ },
+ {
+  "name": "HackerOne",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://hackerone.com/robots.txt"
+ },
+ {
+  "name": "Bible.com",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.bible.com/robots.txt"
+ },
+ {
+  "name": "OpenSource",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://opensource.com/robots.txt"
+ },
+ {
+  "name": "Couchsurfing",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.couchsurfing.com/robots.txt"
+ },
+ {
+  "name": "Hackaday",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://hackaday.io/robots.txt"
+ },
+ {
+  "name": "Freesound",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://freesound.org/robots.txt"
+ },
+ {
+  "name": "Yuque",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.yuque.com/robots.txt"
+ },
+ {
+  "name": "Framer",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.framer.com/robots.txt"
+ },
+ {
+  "name": "Hackster",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.hackster.io/robots.txt"
+ },
+ {
+  "name": "Xvideos",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://xvideos.com/robots.txt"
+ },
+ {
+  "name": "Untappd",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://untappd.com/robots.txt"
+ },
+ {
+  "name": "Audiojungle",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://audiojungle.net/robots.txt"
+ },
+ {
+  "name": "musicbrainz.org",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (Disallow: /account/)",
+  "robots": "https://musicbrainz.org/robots.txt"
+ },
+ {
+  "name": "JouwWeb",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.jouwweb.nl/robots.txt"
+ },
+ {
+  "name": "Velog",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://velog.io/robots.txt"
+ },
+ {
+  "name": "Kick",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://kick.com/robots.txt"
+ },
+ {
+  "name": "domestika.org",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.domestika.org/robots.txt"
+ },
+ {
+  "name": "Star Citizen",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://robertsspaceindustries.com/robots.txt"
+ },
+ {
+  "name": "Star Citizens Community",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://robertsspaceindustries.com/robots.txt"
+ },
+ {
+  "name": "Kwork",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://kwork.ru/robots.txt"
+ },
+ {
+  "name": "Jigsawplanet",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.jigsawplanet.com/robots.txt"
+ },
+ {
+  "name": "sr.ht",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://sr.ht/robots.txt"
+ },
+ {
+  "name": "Memrise",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.memrise.com/robots.txt"
+ },
+ {
+  "name": "RubyGems",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://rubygems.org/robots.txt"
+ },
+ {
+  "name": "WebNode",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.webnode.cz/robots.txt"
+ },
+ {
+  "name": "TheOdysseyOnline",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.theodysseyonline.com/robots.txt"
+ },
+ {
+  "name": "mssg.me",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://mssg.me/robots.txt"
+ },
+ {
+  "name": "Wowhead",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.wowhead.com/robots.txt"
+ },
+ {
+  "name": "NICommunityForum",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://community.native-instruments.com/robots.txt"
+ },
+ {
+  "name": "Ccm",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (Disallow: /xhr/)",
+  "robots": "https://ccm.net/robots.txt"
+ },
+ {
+  "name": "Airliners",
+  "verdict": "unknown",
+  "reason": "robots.txt could not be read (TimeoutError)",
+  "robots": "https://www.airliners.net/robots.txt"
+ },
+ {
+  "name": "Clubhouse",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.clubhouse.com/robots.txt"
+ },
+ {
+  "name": "write.as",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://write.as/robots.txt"
+ },
+ {
+  "name": "Championat",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (Disallow: /admin)",
+  "robots": "https://www.championat.com/robots.txt"
+ },
+ {
+  "name": "are.na",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.are.na/robots.txt"
+ },
+ {
+  "name": "Wykop",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.wykop.pl/robots.txt"
+ },
+ {
+  "name": "OpenAlex",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://api.openalex.org/robots.txt"
+ },
+ {
+  "name": "Webador",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.webador.com/robots.txt"
+ },
+ {
+  "name": "CGTrader",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.cgtrader.com/robots.txt"
+ },
+ {
+  "name": "pixelfed.social",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://pixelfed.social/robots.txt"
+ },
+ {
+  "name": "FilmWeb",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.filmweb.pl/robots.txt"
+ },
+ {
+  "name": "Spatial",
+  "verdict": "allow",
+  "reason": "robots.txt answered 404: no rules to follow",
+  "robots": "https://www.spatial.io/robots.txt"
+ },
+ {
+  "name": "NN.RU",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.www.nn.ru/robots.txt"
+ },
+ {
+  "name": "Paragraph",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://paragraph.com/robots.txt"
+ },
+ {
+  "name": "theyeshivaworld.com",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.theyeshivaworld.com/robots.txt"
+ },
+ {
+  "name": "Trinixy",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (Disallow: /?)",
+  "robots": "https://trinixy.ru/robots.txt"
+ },
+ {
+  "name": "Goldderby",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.goldderby.com/robots.txt"
+ },
+ {
+  "name": "Olhar Digital",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://olhardigital.com.br/robots.txt"
+ },
+ {
+  "name": "iRecommend.RU",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://irecommend.ru/robots.txt"
+ },
+ {
+  "name": "gizchina.com",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.gizchina.com/robots.txt"
+ },
+ {
+  "name": "Akniga",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://akniga.org/robots.txt"
+ },
+ {
+  "name": "Cont",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://cont.ws/robots.txt"
+ },
+ {
+  "name": "Advego",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://advego.com/robots.txt"
+ },
+ {
+  "name": "Nkj",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.nkj.ru/robots.txt"
+ },
+ {
+  "name": "Overclockers",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://overclockers.ru/robots.txt"
+ },
+ {
+  "name": "Open Game Art",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://opengameart.org/robots.txt"
+ },
+ {
+  "name": "Lobsters",
+  "verdict": "deny",
+  "reason": "robots.txt disallows this path (Disallow: /search)",
+  "robots": "https://lobste.rs/robots.txt"
+ },
+ {
+  "name": "Codewars",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://www.codewars.com/robots.txt"
+ },
+ {
+  "name": "Tiendanube",
+  "verdict": "allow",
+  "reason": "robots.txt answered 410: no rules to follow",
+  "robots": "https://zzq9x4k2m7p1v8t3w6y0.mitiendanube.com/robots.txt"
+ },
+ {
+  "name": "Dcinside",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://gallog.dcinside.com/robots.txt"
+ },
+ {
+  "name": "PromoDJ",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://promodj.com/robots.txt"
+ },
+ {
+  "name": "Asciinema",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://asciinema.org/robots.txt"
+ },
+ {
+  "name": "Linuxfr",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://linuxfr.org/robots.txt"
+ },
+ {
+  "name": "Spark",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://spark.ru/robots.txt"
+ },
+ {
+  "name": "gloria.tv",
+  "verdict": "allow",
+  "reason": "robots.txt (200) has no rule against this path",
+  "robots": "https://gloria.tv/robots.txt"
+ }
+]
