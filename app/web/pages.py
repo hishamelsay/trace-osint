@@ -40,6 +40,7 @@ from app.api.schemas import AuditEntryOut, InvestigationDetailOut, Investigation
 from app.collectors import exclusions
 from app.collectors.identifier_platforms import IDENTIFIER_PLATFORMS
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
+from app.collectors.activation import activation_plan
 from app.collectors.bootstrap import registrable_platforms
 from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload, verdict_map
@@ -169,6 +170,25 @@ def _policy_classes() -> dict[str, str]:
     return {str(name).strip().lower(): str(value) for name, value in classes.items()}
 
 
+def _contactable_names(
+    settings: Any | None, verdicts: dict[str, str], classes: dict[str, str]
+) -> set[str]:
+    """The username platforms a run can ask: what ships enabled, plus what activation adds."""
+    names = {
+        platform.name
+        for platform in registrable_platforms(ALL_PLATFORMS)
+        if "username" in platform.target_kinds
+    }
+    if settings is not None and getattr(settings, "activate_verified_sources", False):
+        plan = activation_plan(
+            [platform for platform in ALL_PLATFORMS if "username" in platform.target_kinds],
+            verdicts,
+            classes,
+        )
+        names |= {platform.name for platform in plan["added"]}
+    return names
+
+
 def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
     """The numbers the home page prints, read from the committed exclusion table.
 
@@ -206,11 +226,11 @@ def _catalog(sources: list[Any], settings: Any | None = None) -> dict[str, int]:
         # number covering the last two, and it promised 268 while a run asked 13.
         # ``username_contactable`` is counted through the same function the startup
         # registration calls, so it cannot drift from the sources a run can plan.
-        "username_contactable": sum(
-            1
-            for platform in registrable_platforms(ALL_PLATFORMS)
-            if "username" in platform.target_kinds
-        ),
+        # Activation is part of the answer: with ``activate_verified_sources`` on, the
+        # startup adds the verified-and-allowed platforms, so a run asks those too and
+        # the page must say so. The count comes from the same plan the registration
+        # uses, never from a number typed into a template.
+        "username_contactable": len(_contactable_names(settings, verdicts, classes)),
         # No report means no verified count: printing 0 would say "nothing was verified"
         # about a build that simply has no measurement shipped, which is a false number
         # of the same family as the overstatement this page was fixed for.
