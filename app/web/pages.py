@@ -560,8 +560,12 @@ async def _statistics(
     strings = book["strings"]
     rtl = book["dir"] == "rtl"
 
+    # The buckets and their order come from the file's own declaration, so a bucket
+    # that is empty today is still drawn at zero rather than dropped from the chart.
     coverage = statistics.platform_coverage(
-        exclusions.platforms(), order=list(exclusions.counts())
+        exclusions.platforms(),
+        order=list(exclusions.verdict_tokens()),
+        tokens=exclusions.verdict_tokens(),
     )
     by_status = await repository.count_by_status()
     runs = sum(int(count) for count in by_status.values())

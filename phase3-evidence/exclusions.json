@@ -566,5 +566,11 @@
       "wave": "W3"
     }
   ],
-  "source": "docs/collectors/EXCLUSIONS.md"
+  "source": "docs/collectors/EXCLUSIONS.md",
+  "verdicts": {
+    "admitted": "ADMITTED",
+    "capture_pending": "PENDING",
+    "excluded": "EXCLUDED",
+    "qualified": "QUALIFIED"
+  }
 }

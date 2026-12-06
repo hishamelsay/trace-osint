@@ -49,7 +49,15 @@ def test_the_table_is_committed_and_parses() -> None:
     rows = rows_from_table()
 
     assert len(rows) == 88
-    assert {verdict for _platform, verdict in rows} <= {
+    # The file declares its four buckets, so the page can draw the empty one at zero.
+    tokens = exclusions.verdict_tokens()
+    assert tokens == {
+        "admitted": "ADMITTED",
+        "qualified": "QUALIFIED",
+        "capture_pending": "PENDING",
+        "excluded": "EXCLUDED",
+    }
+    assert {verdict for _platform, verdict in rows} <= set(tokens.values()) | {
         "ADMITTED",
         "QUALIFIED",
         "PENDING",

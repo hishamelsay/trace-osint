@@ -22,7 +22,10 @@ COULD_NOT_CHECK = ("UNKNOWN", "RATE_LIMITED", "ERROR")
 
 
 def platform_coverage(
-    rows: Sequence[dict[str, Any]], *, order: Sequence[str] = ()
+    rows: Sequence[dict[str, Any]],
+    *,
+    order: Sequence[str] = (),
+    tokens: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """How each examined platform ended up, read from the committed exclusion table.
 
@@ -30,20 +33,28 @@ def platform_coverage(
     follows the file instead of drifting away from it. ``order`` is the file's own
     order for the counts it keeps - admitted, qualified, excluded - and any verdict
     it does not name keeps the order the rows use.
+
+    ``tokens`` is the file's own bucket map, ``{"capture_pending": "PENDING", ...}``.
+    When it is given, every bucket it declares is drawn, at zero if it has no rows:
+    a bucket that empties out is a state of the census and stays on the page, while a
+    bucket the file does not declare is never invented.
     """
-    seen: list[str] = []
-    counts: dict[str, int] = {}
+    declared = dict(tokens or {})
+    counts: dict[str, int] = {token: 0 for token in declared.values()}
     for row in rows:
         verdict = str(row["verdict"])
-        if verdict not in counts:
-            seen.append(verdict)
-            counts[verdict] = 0
-        counts[verdict] += 1
+        counts[verdict] = counts.get(verdict, 0) + 1
     # The counts table keys are lower case ("admitted") while the row verdicts are
     # upper ("ADMITTED"), and a status may be either - "capture_pending" is lower.
     # Matching case-insensitively keeps every status in the file's own order.
     ranked = {str(name).lower(): index for index, name in enumerate(order)}
-    buckets = sorted(seen, key=lambda verdict: ranked.get(verdict.lower(), len(ranked)))
+    by_token = {token: name for name, token in declared.items()}
+
+    def rank(verdict: str) -> int:
+        name = by_token.get(verdict, verdict.lower())
+        return ranked.get(name.lower(), len(ranked))
+
+    buckets = sorted(counts, key=rank)
     return {
         "bars": [{"key": verdict, "value": counts[verdict]} for verdict in buckets],
         "total": len(rows),

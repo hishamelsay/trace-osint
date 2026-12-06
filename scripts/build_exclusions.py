@@ -26,13 +26,31 @@ TABLE = ROOT / "docs" / "collectors" / "EXCLUSIONS.md"
 OUT = ROOT / "phase3-evidence" / "exclusions.json"
 
 VERDICTS = ("ADMITTED", "QUALIFIED", "PENDING", "EXCLUDED")
+
+#: The counts table's own names for the four buckets, and the verdict token each one
+#: counts. One pairing, declared once: the counts, the file's ``verdicts`` map and the
+#: checks against the table's Counts section all read it, so a bucket cannot be named
+#: in one place and counted in another. ``examined`` is the total and is not a bucket.
+BUCKETS = {
+    "admitted": "ADMITTED",
+    "qualified": "QUALIFIED",
+    "capture_pending": "PENDING",
+    "excluded": "EXCLUDED",
+}
 ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*([a-z0-9_.-]+)\s*\|\s*(W\d)\s*\|\s*([A-Z]+)\s*\|")
+#: How the counts table prints a bucket when the printed word is not the verdict token.
+#: Only "capture_pending" differs: its rows say PENDING and its counts line says
+#: CAPTURE PENDING. The page's label comes from the catalogue, not from here.
+LABELS = {"capture_pending": "CAPTURE PENDING"}
+
 STATED = {
     "examined": re.compile(r"Platforms examined[^|]*\|\s*\**(\d+)\**\s*\|"),
-    "admitted": re.compile(r"\| ADMITTED[^|]*\|\s*\**(\d+)\**\s*\|"),
-    "qualified": re.compile(r"\| QUALIFIED[^|]*\|\s*\**(\d+)\**\s*\|"),
-    "capture_pending": re.compile(r"\| CAPTURE PENDING[^|]*\|\s*\**(\d+)\**\s*\|"),
-    "excluded": re.compile(r"\| EXCLUDED[^|]*\|\s*\**(\d+)\**\s*\|"),
+    **{
+        key: re.compile(
+            r"\| %s[^|]*\|\s*\**(\d+)\**\s*\|" % LABELS.get(key, token)
+        )
+        for key, token in BUCKETS.items()
+    },
 }
 
 
@@ -64,13 +82,7 @@ def stated(text: str) -> dict[str, int]:
 def counts(rows: list[dict[str, str]]) -> dict[str, int]:
     total = len(rows)
     by_verdict = {verdict: sum(1 for row in rows if row["verdict"] == verdict) for verdict in VERDICTS}
-    return {
-        "examined": total,
-        "admitted": by_verdict["ADMITTED"],
-        "qualified": by_verdict["QUALIFIED"],
-        "capture_pending": by_verdict["PENDING"],
-        "excluded": by_verdict["EXCLUDED"],
-    }
+    return {"examined": total, **{key: by_verdict[token] for key, token in BUCKETS.items()}}
 
 
 def main() -> int:
@@ -87,6 +99,11 @@ def main() -> int:
     payload = {
         "source": str(TABLE.relative_to(ROOT)),
         "counts": computed,
+        #: Which bucket name counts which verdict. The page draws a bucket at zero from
+        #: this list rather than from the rows present, so a bucket that is empty today
+        #: is still a bucket on the page: an empty bucket is a state of the census, not
+        #: a word someone has to remember to delete.
+        "verdicts": BUCKETS,
         "by_wave": {
             wave: counts([row for row in rows if row["wave"] == wave]) for wave in waves
         },

@@ -259,13 +259,43 @@ def test_a_new_status_keeps_the_files_order_and_needs_no_edit_here() -> None:
     assert series["total"] == 5
 
 
-def test_a_status_with_no_rows_is_simply_absent_rather_than_zero() -> None:
-    """A bucket the table does not carry today is not drawn as a zero."""
+def test_a_bucket_the_file_does_not_declare_is_never_invented() -> None:
+    """A verdict the file does not declare is not drawn at zero on the page."""
     from app.results.statistics import platform_coverage
 
     series = platform_coverage([{"verdict": "ADMITTED"}], order=["admitted", "capture_pending"])
 
     assert [bar["key"] for bar in series["bars"]] == ["ADMITTED"]
+
+
+def test_a_declared_bucket_with_no_rows_is_drawn_at_zero() -> None:
+    """An empty bucket stays a bucket: it is a state of the census, not a word to drop.
+
+    Capture pending went to zero when the deployed host confirmed the one platform in
+    it. The page reads the file's own bucket map, so the bucket is still drawn - at
+    zero, labelled, with its token - instead of vanishing with its last row.
+    """
+    from app.results.statistics import platform_coverage
+
+    series = platform_coverage(
+        [{"verdict": "ADMITTED"}, {"verdict": "EXCLUDED"}],
+        order=["admitted", "qualified", "capture_pending", "excluded"],
+        tokens={
+            "admitted": "ADMITTED",
+            "qualified": "QUALIFIED",
+            "capture_pending": "PENDING",
+            "excluded": "EXCLUDED",
+        },
+    )
+
+    assert [bar["key"] for bar in series["bars"]] == [
+        "ADMITTED",
+        "QUALIFIED",
+        "PENDING",
+        "EXCLUDED",
+    ]
+    assert [bar["value"] for bar in series["bars"]] == [1, 0, 0, 1]
+    assert series["total"] == 2
 
 
 async def test_every_bucket_carries_its_token_in_the_markup_and_its_label_as_text(
@@ -280,8 +310,11 @@ async def test_every_bucket_carries_its_token_in_the_markup_and_its_label_as_tex
     """
     from app.web.i18n import ar as arabic, en as english
 
-    tokens = sorted({row["verdict"] for row in exclusions.platforms()})
-    assert tokens, "the exclusion table has no rows to check"
+    # Every bucket the file declares, not just the ones with rows today: a bucket that
+    # empties out still has to be on the page, so the check follows the declaration.
+    tokens = sorted(exclusions.verdict_tokens().values())
+    assert tokens, "the exclusion file declares no buckets to check"
+    assert "PENDING" in tokens, "the empty bucket is the one this test exists for"
 
     for path, strings in (("/statistics", english.STRINGS), ("/statistics/ar", arabic.STRINGS)):
         page = (await client.get(path)).text

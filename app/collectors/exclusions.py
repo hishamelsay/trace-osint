@@ -34,6 +34,16 @@ def counts() -> dict[str, int]:
     return dict(payload()["counts"])
 
 
+def verdict_tokens() -> dict[str, str]:
+    """The counts table's bucket names and the verdict token each one counts.
+
+    The page draws one bar per bucket from this map, so a bucket with no rows today is
+    drawn at zero instead of disappearing: the file declares its buckets, and the page
+    reads the declaration rather than inferring the vocabulary from the rows it got.
+    """
+    return dict(payload()["verdicts"])
+
+
 def platforms() -> list[dict[str, str]]:
     """One row per examined platform, in table order."""
     return list(payload()["platforms"])
