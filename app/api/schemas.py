@@ -792,6 +792,30 @@ class TaskRowOut(BaseModel):
     attempts: int = 0
 
 
+class AppendixRowOut(BaseModel):
+    """One source in a report's appendix, whether or not this run asked it."""
+
+    source: str = Field(description="the platform, as the catalog names it")
+    category: str = Field(default="", description="the catalog category, when known")
+    state: str = Field(
+        description="answered, no_answer, failed, not_asked or disabled"
+    )
+    reason: str = Field(description="one plain sentence saying why it is in that state")
+    checks: int = Field(default=0, description="how many checks this run sent to it")
+    states: list[str] = Field(
+        default_factory=list,
+        description="the finding states this run recorded for it, each a closed value",
+    )
+
+
+class AppendixOut(BaseModel):
+    """The source appendix of one run."""
+
+    items: list[AppendixRowOut]
+    total: int
+    summary: str = Field(description="one sentence counting the rows by state")
+
+
 class TaskListOut(BaseModel):
     """Every check of one run, in the order the plan created them."""
 

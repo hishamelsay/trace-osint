@@ -23,6 +23,8 @@ from app.api.deps import (
     SourceRepoDep,
 )
 from app.api.schemas import (
+    AppendixOut,
+    AppendixRowOut,
     AuditEntryOut,
     AuditListOut,
     DeletionResultOut,
@@ -43,6 +45,7 @@ from app.audit import record_deletion, record_investigation_created
 from app.collectors.registry import CollectorRegistry
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateLimitedError
 from app.core.states import InvestigationStatus, TargetKind
+from app.results.appendix import build_appendix, summarise
 from app.results.diff import DiffResult, RunContext, RunSide, build_diff
 from app.core.logging import get_logger
 from app.engine.exceptions import (
@@ -513,6 +516,41 @@ async def get_run_diff(
             )
             for row in result.rows
         ],
+    )
+
+
+@router.get(
+    "/{investigation_id}/appendix",
+    response_model=AppendixOut,
+    summary="The source appendix of one run",
+    description=(
+        "One row per catalog source: what this run asked, what came back, and which sources "
+        "were never asked. This is what makes the report's limitations section checkable rather "
+        "than decorative - a source that was never asked appears with that state instead of "
+        "being left out."
+    ),
+    responses={404: {"description": "No investigation with that id"}},
+)
+async def get_appendix(
+    investigation_id: str,
+    repository: InvestigationRepoDep,
+    tasks: EngineTaskRepoDep,
+    sources: SourceRepoDep,
+) -> AppendixOut:
+    """Every source in the catalog, with this run's checks folded in."""
+    investigation = await repository.get(investigation_id)
+    if investigation is None:
+        raise NotFoundError("investigation", investigation_id)
+    rows = await tasks.list_with_names(investigation_id)
+    catalog = [
+        {"name": source.name, "category": source.category, "enabled": source.enabled}
+        for source in await sources.list()
+    ]
+    appendix = build_appendix(task_rows=rows, catalog=catalog)
+    return AppendixOut(
+        items=[AppendixRowOut(**row.to_dict()) for row in appendix],
+        total=len(appendix),
+        summary=summarise(appendix),
     )
 
 
