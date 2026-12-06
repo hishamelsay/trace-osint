@@ -48,9 +48,11 @@ from app.results.panels import panels_for
 from app.results.sample import sample_body
 from app.web import document
 from app.web.i18n import catalogue, en, is_supported
+from app.web.masking import mask_identifier
 
 WEB_DIR = Path(__file__).parent
 TEMPLATES = Jinja2Templates(directory=str(WEB_DIR / "templates"))
+TEMPLATES.env.globals["mask"] = mask_identifier
 STATIC_DIR = WEB_DIR / "static"
 
 router = APIRouter(tags=["pages"], include_in_schema=False)

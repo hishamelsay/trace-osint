@@ -15,7 +15,7 @@
     <tr class="{{ 'open' if s != 'completed' }}">
       <td><a href="/investigations/{{ inv.id }}">{{ inv.label or S['untitled'] }}</a>
         <small>{{ S['hist_targets_line'].format(n=inv.targets|length, noun=pl(inv.targets|length, 'target')) }}
-          {% for t in inv.targets[:3] %}<span class="mono">{{ t.value }}</span>{{ ', ' if not loop.last }}{% endfor %}{% if inv.targets|length > 3 %} {{ S['hist_and_more'].format(n=inv.targets|length - 3) }}{% endif %}</small>
+          {% for t in inv.targets[:3] %}<span class="mono">{{ mask(t.kind, t.value) }}</span>{{ ', ' if not loop.last }}{% endfor %}{% if inv.targets|length > 3 %} {{ S['hist_and_more'].format(n=inv.targets|length - 3) }}{% endif %}</small>
         <small>{{ S['hist_by'].format(who=inv.operator) }}{% if inv.operator == 'unattributed' %} ({{ S['unattributed_note'] }}){% endif %}</small></td>
       <td>{{ status_pill(inv.status) }}
         {% if s == 'running' %}<small><a class="act-l" href="/investigations/{{ inv.id }}/live">{{ S['hist_watch'] }}</a></small>
