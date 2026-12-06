@@ -180,6 +180,7 @@ STRINGS = {
     "task_status_cancelled": "Cancelled", "task_status_pending": "Pending", "task_status_running": "Running",
     "email_h": "Email analysis",
     "email_help": "What the address and its domain show. It is not a search for accounts.",
+    "email_warning": "Only Gravatar answers an email lookup here without a key. The breach and reputation lookups (HIBP, EmailRep, Hunter) stay off until a key is configured, so an empty email section means nothing was asked, not that the address is clean.",
     "email_address": "Address", "email_domain": "Domain",
     "email_role": "Functional mailbox", "email_disposable": "Throwaway provider",
     "email_mx": "Mail exchangers (MX)", "email_mx_priority": "Priority", "email_mx_host": "Server",
