@@ -1,0 +1,377 @@
+{
+  "about": "Catalog conversion, batch 3: the Mastodon instances. Each is its own host with the same /terms-of-service path, so they are converted together: one policy shape, many operators.",
+  "converted_from": "phase3-evidence/platform-catalog-2026-12-06.json",
+  "converted_on": "2026-12-06",
+  "reviewed": false,
+  "not_converted": [],
+  "platforms": [
+    {
+      "name": "mastodon-expressional-social",
+      "category": "social",
+      "api_template": "https://expressional.social/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://expressional.social/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://expressional.social",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://expressional.social/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://expressional.social/api/v1/accounts/lookup?acct=jippi (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://expressional.social/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Expressional.social (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-hcommons-social",
+      "category": "social",
+      "api_template": "https://hcommons.social/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://hcommons.social/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://hcommons.social",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://hcommons.social/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://hcommons.social/api/v1/accounts/lookup?acct=hello (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://hcommons.social/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Hcommons.social (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-hometech-social",
+      "category": "social",
+      "api_template": "https://hometech.social/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://hometech.social/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://hometech.social",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://hometech.social/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://hometech.social/api/v1/accounts/lookup?acct=one4ll (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://hometech.social/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Hometech.social (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-hostux-social",
+      "category": "social",
+      "api_template": "https://hostux.social/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://hostux.social/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://hostux.social",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://hostux.social/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://hostux.social/api/v1/accounts/lookup?acct=alarig (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://hostux.social/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker; the dataset's declared absence marker \"Record not found\" was not present, so the absence rests on the 404 alone.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Hostux.social (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-libretooth-gr",
+      "category": "social",
+      "api_template": "https://libretooth.gr/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://libretooth.gr/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://libretooth.gr",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://libretooth.gr/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://libretooth.gr/api/v1/accounts/lookup?acct=infolibre (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://libretooth.gr/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\". Confirmed on a second attempt after an earlier 429/timeout.",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Libretooth.gr (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-mapstodon-space",
+      "category": "social",
+      "api_template": "https://mapstodon.space/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://mapstodon.space/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://mapstodon.space",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://mapstodon.space/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://mapstodon.space/api/v1/accounts/lookup?acct=Autumnhussar (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://mapstodon.space/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Mapstodon.space (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-masto-nyc",
+      "category": "social",
+      "api_template": "https://masto.nyc/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://masto.nyc/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://masto.nyc",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://masto.nyc/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://masto.nyc/api/v1/accounts/lookup?acct=seano (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://masto.nyc/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Masto.nyc (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-101010-pl",
+      "category": "social",
+      "api_template": "https://101010.pl/@{value}",
+      "profile_template": "https://101010.pl/@{value}",
+      "base_url": "https://101010.pl",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://101010.pl/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://101010.pl/@szekspir (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"@101010.pl\"; GET https://101010.pl/@zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"The page you are looking for isn&#39;t here.\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Mastodon-101010.pl answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-c-im",
+      "category": "social",
+      "api_template": "https://c.im/@{value}",
+      "profile_template": "https://c.im/@{value}",
+      "base_url": "https://c.im",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://c.im/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://c.im/@admin (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"@c.im) - C.IM</title>\"; GET https://c.im/@zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<title>The page you are looking for isn&#39;t here\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Mastodon-C.IM answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-defcon-social",
+      "category": "social",
+      "api_template": "https://defcon.social/@{value}",
+      "profile_template": "https://defcon.social/@{value}",
+      "base_url": "https://defcon.social",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://defcon.social/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://defcon.social/@defcon (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"- DEF CON Social</title>\"; GET https://defcon.social/@zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"The page you are looking for isn&#39;t here.\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Mastodon-Defcon answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-poweredbygay-social",
+      "category": "social",
+      "api_template": "https://poweredbygay.social/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://poweredbygay.social/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://poweredbygay.social",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://poweredbygay.social/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://poweredbygay.social/api/v1/accounts/lookup?acct=aggiepm (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://poweredbygay.social/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Poweredbygay.social (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-tilde-zone",
+      "category": "social",
+      "api_template": "https://tilde.zone/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://tilde.zone/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://tilde.zone",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://tilde.zone/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://tilde.zone/api/v1/accounts/lookup?acct=ben (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://tilde.zone/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Tilde.zone (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-tooting-ch",
+      "category": "social",
+      "api_template": "https://tooting.ch/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://tooting.ch/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://tooting.ch",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://tooting.ch/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://tooting.ch/api/v1/accounts/lookup?acct=mikebeganyi (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://tooting.ch/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Tooting.ch (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-vkl-world",
+      "category": "social",
+      "api_template": "https://vkl.world/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://vkl.world/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://vkl.world",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://vkl.world/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://vkl.world/api/v1/accounts/lookup?acct=king (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://vkl.world/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Vkl.world (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-masto-ai",
+      "category": "social",
+      "api_template": "https://masto.ai/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://masto.ai/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://masto.ai",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://masto.ai/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://masto.ai/api/v1/accounts/lookup?acct=rbreich (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"\\\"id\\\":\"; GET https://masto.ai/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"\\\"error\\\":\\\"Record not found\\\"\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: masto.ai answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    },
+    {
+      "name": "mastodon-nitecrew-rip",
+      "category": "social",
+      "api_template": "https://nitecrew.rip/api/v1/accounts/lookup?acct={value}",
+      "profile_template": "https://nitecrew.rip/api/v1/accounts/lookup?acct={value}",
+      "base_url": "https://nitecrew.rip",
+      "detection": "html_status",
+      "identifier_field": "username",
+      "target_kinds": [
+        "username"
+      ],
+      "enabled_by_default": false,
+      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
+      "policy_url": "https://nitecrew.rip/terms-of-service",
+      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
+      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
+      "status_discriminator_capture": "2026-12-06: GET https://nitecrew.rip/api/v1/accounts/lookup?acct=Myxx (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"display_name\"; GET https://nitecrew.rip/api/v1/accounts/lookup?acct=zq7v9k2m4x (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"Record not found\".",
+      "absent_http_statuses": [
+        404
+      ],
+      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
+      "notes": "Measured on 2026-12-06 by the catalog probe: Nitecrew (Mastodon Instance) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
+    }
+  ]
+}
