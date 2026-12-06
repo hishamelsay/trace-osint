@@ -64,5 +64,124 @@
   "no_signal": 3,
   "out_of_scope": 2,
   "distinguishes": 1
+ },
+ "batch_2_2026_12_06": {
+  "what": "Platforms that answer for an address through an open API, no challenge page.",
+  "sites": [
+   {
+    "site": "github-user-search",
+    "endpoint": "https://api.github.com/search/users?q={email}+in:email",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "needs_review",
+    "reason": "the search answers 10 accounts for the published address and 0 for the one that cannot exist, but a full address returning 10 accounts is token matching rather than an exact-mailbox match, so it is not a reliable existence signal; recorded as needs review, not enabled"
+   },
+   {
+    "site": "gravatar-profile",
+    "endpoint": "https://gravatar.com/{md5}.json",
+    "live_status": 200,
+    "ghost_status": 404,
+    "verdict": "distinguishes",
+    "reason": "a registered address returns its profile JSON, an unregistered one returns 'User not found'"
+   },
+   {
+    "site": "mastodon-social",
+    "endpoint": "https://mastodon.social/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "mastodon-online",
+    "endpoint": "https://mastodon.online/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "fosstodon",
+    "endpoint": "https://fosstodon.org/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "hachyderm",
+    "endpoint": "https://hachyderm.io/api/v1/accounts/search?q={email}&resolve=false&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "pixelfed-social",
+    "endpoint": "https://pixelfed.social/api/v1/accounts/search?q={email}&limit=5",
+    "live_status": 401,
+    "ghost_status": 401,
+    "verdict": "out_of_scope",
+    "reason": "the search endpoint requires authentication (401 for both)"
+   },
+   {
+    "site": "peertube",
+    "endpoint": "https://framatube.org/api/v1/accounts?search={email}",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "no_signal",
+    "reason": "the account search answers identically for both addresses"
+   },
+   {
+    "site": "lemmy-ml",
+    "endpoint": "https://lemmy.ml/api/v3/user/search?q={email}&limit=5",
+    "live_status": 404,
+    "ghost_status": 404,
+    "verdict": "no_signal",
+    "reason": "the user search answers 404 for both; it does not search by email"
+   },
+   {
+    "site": "writefreely",
+    "endpoint": "https://write.as/api/collections?q={email}",
+    "live_status": 404,
+    "ghost_status": 404,
+    "verdict": "no_signal",
+    "reason": "the collections endpoint answers 404 for both"
+   },
+   {
+    "site": "keybase-lookup",
+    "endpoint": "https://keybase.io/_/api/1.0/user/lookup.json?email={email}",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "no_signal",
+    "reason": "the email lookup was withdrawn; both addresses answer with no user"
+   },
+   {
+    "site": "gitea-codeberg",
+    "endpoint": "https://codeberg.org/api/v1/users/search?q={email}",
+    "live_status": 200,
+    "ghost_status": 200,
+    "verdict": "no_signal",
+    "reason": "the user search reads the value as a username; identical for both"
+   }
+  ],
+  "counts": {
+   "needs_review": 1,
+   "distinguishes": 1,
+   "out_of_scope": 5,
+   "no_signal": 5
+  }
+ },
+ "enabled_total": {
+  "sources": 1,
+  "source": "gravatar",
+  "endpoints": 2,
+  "note": "Gravatar's avatar endpoint and profile endpoint are the only two that distinguish an existing mailbox from one that cannot exist, across 48 sources and 18 site endpoints tested."
+ },
+ "counts_all": {
+  "no_signal": 8,
+  "out_of_scope": 7,
+  "distinguishes": 2,
+  "needs_review": 1
  }
 }
