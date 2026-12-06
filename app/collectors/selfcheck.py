@@ -214,7 +214,7 @@ class CatalogHealth:
             else f"verified within {self.oldest_fixture_days} days"
         )
         return (
-            f"checked {self.checked} of {self.total} platforms, tier 1, {window}: "
+            f"checked {self.checked} of {self.total} platforms, {window}: "
             f"{self.verified} verified, {self.failed} failed, {self.blocked} blocked, "
             f"{self.no_fixture} without a fixture."
         )
