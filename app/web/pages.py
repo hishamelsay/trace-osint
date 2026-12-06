@@ -45,7 +45,9 @@ from app.core.states import TargetKind
 from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, build_pdf, canonical_json, sha256_hex
 from app.results.panels import panels_for
+from app.results import statistics
 from app.results.sample import sample_body
+from app.web import charts as charts_module
 from app.web import document
 from app.web.i18n import catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
@@ -466,10 +468,14 @@ async def export_document(
     )
     digest = sha256_hex(canonical_json(body))
     other = "ar" if edition == "en" else "en"
+    strings = catalogue(edition)["strings"]
     links = [
         {
             "href": "/investigations/%s/document?lang=%s" % (investigation_id, other),
-            "label": catalogue(other)["strings"]["other_language"],
+            # The label is this edition's name for the other language, not the other
+            # edition's name for this one: read from the wrong catalogue, the English
+            # page offered a link to the Arabic edition labelled "English".
+            "label": strings["other_language"],
         },
         {
             "href": "/api/investigations/%s/export?format=pdf&lang=%s" % (investigation_id, edition),
@@ -482,6 +488,158 @@ async def export_document(
     ]
     return HTMLResponse(
         content=document.build_html(body, sha256=digest, lang=edition, links=links).decode("utf-8")
+    )
+
+
+# ------------------------------------------------------------------ the statistics page
+
+
+#: One bucket, two spellings in the evidence file: a row's verdict column says
+#: "PENDING" and the summary table counts the same platforms under "capture_pending".
+#: Both resolve to one catalogue key, so a bucket cannot be labelled from two places
+#: and the two editions cannot disagree about which word it is.
+_BUCKET_ALIASES = {"capture_pending": "PENDING"}
+
+
+def _label_for(key: str, strings: dict[str, Any]) -> str:
+    """The word a bar gets in this edition.
+
+    A bucket the evidence file owns is looked up as ``stats_bucket_<KEY>``, so the
+    Arabic page can say مقبولة where the file says ADMITTED without the page holding
+    its own copy of the vocabulary. A key with no label - a bucket renamed in the file
+    and not yet in the catalogues - is printed as it stands rather than guessed at.
+    """
+    key = _BUCKET_ALIASES.get(key, key)
+    return strings.get("stats_bucket_" + key) or strings.get(key) or key
+
+
+def _labelled(series: dict[str, Any], strings: dict[str, Any]) -> dict[str, Any]:
+    """One series with the word each bar gets in this edition.
+
+    The bar keeps its key beside the label: the label is what a reader sees, the key
+    is the evidence file's own token, and the page carries the token in the markup so
+    a test can check that every bucket the file uses is on the page without printing
+    the file's vocabulary at a reader who is reading Arabic.
+    """
+    bars = [
+        {
+            "key": str(bar["key"]),
+            "label": _label_for(str(bar["key"]), strings),
+            "value": bar["value"],
+        }
+        for bar in series["bars"]
+    ]
+    return {**series, "bars": bars}
+
+
+async def _statistics(
+    request: Request,
+    *,
+    lang: str,
+    repository: Any,
+    findings: Any,
+    audit: Any,
+) -> HTMLResponse:
+    """The three series, each with the population it was counted from.
+
+    Two of them are counted from rows in this instance's database; the platform
+    coverage is counted from the committed exclusion table, because it is an audit of
+    what was examined, not a list of what a run can contact today. Each section says
+    which of the two it is, in words.
+    """
+    edition = lang if is_supported(lang) else "en"
+    book = catalogue(edition)
+    strings = book["strings"]
+    rtl = book["dir"] == "rtl"
+
+    coverage = statistics.platform_coverage(
+        exclusions.platforms(), order=list(exclusions.counts())
+    )
+    by_status = await repository.count_by_status()
+    runs = sum(int(count) for count in by_status.values())
+    plans = await audit.run_started_plans()
+    # A run that never wrote a plan contributes no skipped count, and an instance with
+    # no plans at all says so rather than printing a zero it never observed.
+    skipped = sum(int(plan.get("skipped_pairs") or 0) for plan in plans) if plans else None
+    outcomes = statistics.run_outcomes(
+        await findings.count_states(), runs=runs, plans=len(plans), skipped=skipped
+    )
+    confidence = statistics.confidence_distribution(await findings.confidence_counts())
+
+    series = {
+        "coverage": _labelled(coverage, strings),
+        "outcomes": _labelled(outcomes, strings),
+        "confidence": _labelled(confidence, strings),
+    }
+    charts = {
+        key: charts_module.bar_chart(
+            rows["bars"],
+            aria_label=strings[heading],
+            rtl=rtl,
+            # The coverage bars are the exclusion table's buckets, so each one carries
+            # the file's own verdict token where a test can read it and a reader cannot.
+            key_attr="data-verdict" if key == "coverage" else None,
+        )
+        for key, rows, heading in (
+            ("coverage", series["coverage"], "stats_coverage_h"),
+            ("outcomes", series["outcomes"], "stats_outcomes_h"),
+            ("confidence", series["confidence"], "stats_confidence_h"),
+        )
+    }
+    other = "ar" if edition == "en" else "en"
+    return _render(
+        request,
+        "statistics.html",
+        nav="statistics",
+        S=strings,
+        lang=edition,
+        dir=book["dir"],
+        other={
+            "href": "/statistics/ar" if other == "ar" else "/statistics",
+            "label": strings["other_language"],
+            "lang": other,
+        },
+        series=series,
+        charts=charts,
+        phrases={
+            "coverage": strings["stats_coverage_pop"].format(
+                platforms=counted_phrase(edition, "platform", coverage["total"])
+            ),
+            "outcomes": strings["stats_outcomes_pop"].format(
+                checks=counted_phrase(edition, "check", outcomes["total"]),
+                runs=counted_phrase(edition, "run", outcomes["runs"]),
+            ),
+            "confidence": strings["stats_confidence_pop"].format(
+                results=counted_phrase(edition, "result", confidence["total"])
+            ),
+        },
+    )
+
+
+@router.get("/statistics", response_class=HTMLResponse)
+async def statistics_page(
+    request: Request,
+    repository: InvestigationRepoDep,
+    findings: FindingRepoDep,
+    audit: AuditRepoDep,
+    lang: str = Query(default="en"),
+) -> HTMLResponse:
+    """What the stored rows add up to, drawn from them and never from a sample."""
+    return await _statistics(
+        request, lang=lang, repository=repository, findings=findings, audit=audit
+    )
+
+
+@router.get("/statistics/ar", response_class=HTMLResponse)
+async def statistics_page_arabic(
+    request: Request,
+    repository: InvestigationRepoDep,
+    findings: FindingRepoDep,
+    audit: AuditRepoDep,
+) -> HTMLResponse:
+    """The Arabic edition of the statistics page."""
+    return await _statistics(
+        request, lang="ar", repository=repository, findings=findings, audit=audit
     )
 
 
@@ -534,7 +692,7 @@ def _sample_document(request: Request, *, lang: str, download: bool) -> Response
     other = "ar" if edition == "en" else "en"
     strings = catalogue(edition)["strings"]
     links = [
-        {"href": "/sample?lang=%s" % other, "label": catalogue(other)["strings"]["other_language"]},
+        {"href": "/sample?lang=%s" % other, "label": strings["other_language"]},
         {"href": "/sample/ar/pdf" if edition == "ar" else "/sample/pdf", "label": strings["download_pdf"]},
     ]
     payload = document.build_html(body, sha256=digest, lang=edition, links=links)

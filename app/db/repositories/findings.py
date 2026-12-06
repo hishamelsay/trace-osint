@@ -333,6 +333,23 @@ class FindingRepository:
             }
         return snapshot
 
+    async def count_states(self) -> dict[str, int]:
+        """How many findings this instance holds, per state, across every stored run."""
+        rows = await self._session.execute(
+            select(Finding.state, func.count()).group_by(Finding.state)
+        )
+        return {str(state): int(count) for state, count in rows.all()}
+
+    async def confidence_counts(self) -> list[tuple[float | None, int]]:
+        """The confidence value on each found result, counted by value, ascending."""
+        rows = await self._session.execute(
+            select(Finding.confidence, func.count())
+            .where(Finding.state == FindingState.FOUND.value)
+            .group_by(Finding.confidence)
+            .order_by(Finding.confidence)
+        )
+        return [(confidence, int(count)) for confidence, count in rows.all()]
+
     async def count_by_state(self, investigation_id: str) -> dict[str, int]:
         """Count findings per state, for progress reporting in later phases."""
         statement = (

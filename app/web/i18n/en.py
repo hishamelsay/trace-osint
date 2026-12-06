@@ -18,6 +18,9 @@ LANG = "en"
 #: Counted nouns: (one, other). The catalogue owns the words; the view owns the count.
 PLURALS = {
     "check": ("check", "checks"),
+    "platform": ("platform", "platforms"),
+    "run": ("run", "runs"),
+    "result": ("result", "results"),
     "pair": ("pair", "pairs"),
     "identifier": ("identifier", "identifiers"),
 }
@@ -318,7 +321,7 @@ STRINGS = {
     # ---- report document, both editions (2026-12-06)
     # The PDF builder and the HTML document read these through one catalogue; the Arabic
     # module carries the same keys. A key added here and not there is caught by
-    # tests/test_report_language.py, not by a reviewer noticing English on an Arabic page.
+    # tests/test_report_surface.py, not by a reviewer noticing English on an Arabic page.
     "doc_title": "Report",
     "status_completed": "completed", "status_pending": "not started", "status_running": "running",
     "status_cancelled": "cancelled", "status_failed": "failed",
@@ -334,6 +337,32 @@ STRINGS = {
     "page_footer": "page {n}",
     "sample_title": "Sample report",
     "sample_link": "Sample report",
+    "nav_statistics": "Statistics",
+    "stats_title": "Statistics",
+    "stats_h1": "What the stored rows add up to",
+    "stats_lead": "Three counts, each read from rows this project stored, each printed with the population it was counted from. Nothing here is estimated, and nothing is extrapolated from a sample.",
+    "stats_coverage_h": "Platform coverage",
+    "stats_coverage_note": "Every platform the exclusion table records, and how each one ended up. This is the audit of what was examined and why most of it was excluded, not the list of platforms a run can contact today.",
+    "stats_coverage_pop": "Read from phase3-evidence/exclusions.json, which scripts/build_exclusions.py generates from docs/collectors/EXCLUSIONS.md: {platforms} in the table.",
+    "stats_outcomes_h": "Run outcomes",
+    "stats_outcomes_note": "Every check the stored runs recorded, by the state it ended in. A check that gave no answer is counted apart from a negative result, and a pair the plan left out is counted as skipped, not as an absence.",
+    "stats_outcomes_pop": "{checks} across {runs}. Skipped counts the pairs each run's plan left out, from the plan the run wrote when it started.",
+    "stats_confidence_h": "Confidence in the found results",
+    "stats_confidence_note": "The confidence values actually recorded on found results, and how many results carry each. Confidence describes the evidence behind one finding; it is never the probability that two accounts belong to the same person. These are the stored values, not bands invented for a chart.",
+    "stats_confidence_pop": "{results} carry a confidence value.",
+    "stats_skipped": "Skipped",
+    # the exclusion table's bucket names, keyed by the file's own verdict strings.
+    # English keeps the words the file uses; the Arabic catalogue translates them.
+    # A row's verdict column and the summary table count the same bucket under two
+    # spellings (PENDING and capture_pending); pages._label_for maps the second to the
+    # first, so one bucket has one label rather than two that can disagree.
+    "stats_bucket_ADMITTED": "ADMITTED",
+    "stats_bucket_QUALIFIED": "QUALIFIED",
+    "stats_bucket_EXCLUDED": "EXCLUDED",
+    "stats_bucket_PENDING": "capture pending",
+    "stats_empty": "No rows yet, so there is nothing to draw. The count appears here as soon as one run is stored.",
+    "stats_table_label": "The same numbers",
+    "stats_note_footer": "Every figure on this page is counted from rows in this instance, or from the committed exclusion table where the section says so. The charts are drawn from those numbers, not from a sample of them.",
     "sample_band_head": "Sample report - handle {handle}",
     "sample_band_body": "This is a demonstration page, not the result of a real check. The handle is a placeholder from the reserved example namespace; it is not a real person, and the results below are sample data recorded to show what the report looks like. Nothing is sent to any platform when this page opens.",
     "download_pdf": "Download the PDF",

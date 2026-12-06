@@ -98,6 +98,17 @@ class AuditRepository:
         )
         return result.first()
 
+    async def run_started_plans(self) -> list[dict[str, Any]]:
+        """The plan each stored run wrote when it started, for the aggregate page.
+
+        A redacted entry keeps no detail, so a deleted investigation contributes
+        nothing here, which is the same rule the rest of the log follows.
+        """
+        rows = await self._session.execute(
+            select(AuditEntry.detail).where(AuditEntry.action == "investigation.run_started")
+        )
+        return [dict(detail) for (detail,) in rows.all() if detail]
+
     async def list_recent(self, *, limit: int = 100, offset: int = 0) -> Sequence[AuditEntry]:
         """The newest entries across every investigation, newest first."""
         result = await self._session.scalars(

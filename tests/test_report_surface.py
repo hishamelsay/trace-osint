@@ -717,3 +717,53 @@ def test_the_not_checked_section_states_the_skipped_pairs_once(lang: str) -> Non
     # The sentence appears once; the removed hint line and its wording are gone.
     assert text.count(skipped) == 1
     assert "Left out of the plan:" not in text
+
+
+# ------------------------------------------------- the link between the editions
+
+
+async def test_each_edition_offers_the_other_edition_in_the_readers_language(
+    client: AsyncClient,
+) -> None:
+    """A link labelled with the language it leads away from sends the reader the wrong way.
+
+    The English page used to offer its Arabic counterpart labelled "English", because
+    the label was read from the other edition's catalogue. The label has to be this
+    edition's name for the other language.
+    """
+    english = (await client.get("/sample")).text
+    arabic = (await client.get("/sample/ar")).text
+
+    assert 'href="/sample?lang=ar">العربية</a>' in english
+    assert 'href="/sample?lang=en">English</a>' in arabic
+    assert 'href="/sample?lang=ar">English</a>' not in english
+    assert 'href="/sample?lang=en">العربية</a>' not in arabic
+
+
+def test_a_real_document_offers_its_other_edition_the_same_way() -> None:
+    """The route that serves a stored run's document reads the same line."""
+    import inspect
+
+    from app.web import pages
+
+    source = inspect.getsource(pages.export_document)
+    assert 'catalogue(other)["strings"]["other_language"]' not in source
+    assert 'strings["other_language"]' in source
+
+
+def test_the_document_title_does_not_say_report_twice() -> None:
+    """The tab, the bookmark and the file name all carry this title.
+
+    "Report Report for example-user-0000" was a concatenation of the document title
+    and the report heading, both of which say Report. The check is on the shape rather
+    than the phrase, so a different concatenation cannot put a doubled word back.
+    """
+    body = _sample()
+    digest = sha256_hex(canonical_json(body))
+    for lang in ("en", "ar"):
+        html = document.build_html(body, sha256=digest, lang=lang).decode()
+        title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+        words = [word for word in re.split(r"\s+", title.strip()) if word]
+        assert words, title
+        for first, second in zip(words, words[1:]):
+            assert first != second, "the document title repeats %r: %r" % (first, title)

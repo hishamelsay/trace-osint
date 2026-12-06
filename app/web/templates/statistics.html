@@ -1,0 +1,49 @@
+{#- STATISTICS: what the stored rows add up to, drawn from them (2026-12-06).
+
+    Context:
+      S, lang, dir   one catalogue's strings, language and writing direction
+      series         {coverage, outcomes, confidence}, each {bars:[{label,value}], total, empty}
+      charts         the same three series as inline SVG, drawn by app/web/charts.py
+      phrases        one sentence per series, carrying its population and its denominator
+      other          {href, label} for the other edition
+
+    Nothing here counts: every number arrives already counted, with the population it
+    came from, so the picture, the table and the sentence cannot disagree. A series
+    with no rows says so in words instead of drawing an empty axis. -#}
+{% extends "base.html" %}
+{% set nav = 'statistics' %}
+{% block title %}{{ S['stats_title'] }}{% endblock %}
+{% block bodyclass %}stats-page{% endblock %}
+
+{% macro panel(id, heading, note, phrase, series, chart, key_attr=None) %}
+<section class="card chart-card" id="{{ id }}">
+  <h2>{{ heading }}</h2>
+  <p>{{ note }}</p>
+  <p class="hint">{{ phrase }}</p>
+  {% if series.empty %}
+  <p class="empty">{{ S['stats_empty'] }}</p>
+  {% else %}
+  <figure class="chart-figure">{{ chart|safe }}</figure>
+  <table class="chart-table sr">
+    <caption>{{ S['stats_table_label'] }}</caption>
+    <tbody>
+      {% for bar in series.bars %}
+      <tr{% if key_attr %} {{ key_attr }}="{{ bar.key }}"{% endif %}><th scope="row">{{ bar.label }}</th><td class="mono">{{ bar.value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% block content %}
+<h1>{{ S['stats_h1'] }}</h1>
+<p class="hint">{{ S['stats_lead'] }}</p>
+<p id="stats-language"><a href="{{ other.href }}">{{ other.label }}</a></p>
+
+{{ panel('coverage', S['stats_coverage_h'], S['stats_coverage_note'], phrases.coverage, series.coverage, charts.coverage, key_attr='data-verdict') }}
+{{ panel('outcomes', S['stats_outcomes_h'], S['stats_outcomes_note'], phrases.outcomes, series.outcomes, charts.outcomes) }}
+{{ panel('confidence', S['stats_confidence_h'], S['stats_confidence_note'], phrases.confidence, series.confidence, charts.confidence) }}
+
+<p class="hint" id="stats-note">{{ S['stats_note_footer'] }}</p>
+{% endblock %}

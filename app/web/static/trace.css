@@ -31,7 +31,10 @@ a{color:var(--link)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 .mono{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 .mut{color:var(--mut)} .dim{color:var(--dim)}
-.sr{position:absolute;left:-9999px}
+/* Screen-reader text. Clipped rather than parked off-canvas: an absolutely
+   positioned element at left:-9999px widens the scroll box on a right-to-left page,
+   where the browser starts at the right edge, and the reader lands on blank space. */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* header */
 .site{position:sticky;top:0;z-index:20;height:64px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s ease,background-color .2s ease}
@@ -87,6 +90,24 @@ p{margin:6px 0}
 .stats b{display:block;font:500 22px var(--mono)}
 .stats span{font-size:13px;color:var(--mut)}
 .stats .s-found b{color:var(--acc)} .stats .s-cnc b{color:var(--warn)}
+
+/* statistics: charts drawn as inline SVG, and the table of the same numbers */
+.chart-card{margin:18px auto}
+#stats-language{margin:6px 0 0}
+/* the same link the document's own bar uses, so the switch looks the same on both */
+#stats-language a{display:inline-block;font:400 13px var(--sans);color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:1px}
+.chart-card h2{margin:0 0 6px}
+.chart-card p{color:var(--mut);font-size:14px;max-width:70ch}
+.chart-figure{margin:18px 0 8px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart-label{fill:var(--mut);font:500 12px var(--mono);letter-spacing:.02em}
+.chart-value{fill:var(--txt);font:500 12px var(--mono)}
+.chart-bar{fill:var(--acc)}
+.chart-table{margin-top:6px}
+.chart-table th{width:auto;color:var(--mut);font-weight:500}
+.chart-table td{text-align:end}
+.empty{color:var(--dim);font-style:normal;border-left:2px solid var(--line2);padding-left:12px}
+[dir="rtl"] .empty{border-left:0;border-right:2px solid var(--line2);padding-left:0;padding-right:12px}
 
 /* generic tables */
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}

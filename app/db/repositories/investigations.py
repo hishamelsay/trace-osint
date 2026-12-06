@@ -118,6 +118,13 @@ class InvestigationRepository:
         """Total number of stored investigations."""
         return int(await self._session.scalar(select(func.count()).select_from(Investigation)) or 0)
 
+    async def count_by_status(self) -> dict[str, int]:
+        """How many runs this instance holds, per lifecycle status."""
+        rows = await self._session.execute(
+            select(Investigation.status, func.count()).group_by(Investigation.status)
+        )
+        return {str(status): int(count) for status, count in rows.all()}
+
     async def list_by_status(self, status: InvestigationStatus) -> Sequence[Investigation]:
         """Investigations currently in one lifecycle state, oldest first.
 

@@ -8,7 +8,7 @@ English edition and the Arabic one, which is why they cannot drift apart.
 The interface outside the document is still English. A catalogue that has not
 translated every key falls back to English for the rest, so a half-translated
 screen cannot break; the report's own keys are the exception, and
-``tests/test_report_language.py`` fails if one of them is missing rather than
+``tests/test_report_surface.py`` fails if one of them is missing rather than
 letting the Arabic edition quietly print English.
 """
 

@@ -3,7 +3,7 @@
 The same keys as :mod:`app.web.i18n.en`, for the report only: the document, the
 PDF and the sample page. The rest of the interface is still English, so the keys
 this module does not carry fall back to English there; the report's own keys are
-covered here in full and ``tests/test_report_language.py`` fails if one is
+covered here in full and ``tests/test_report_surface.py`` fails if one is
 missing, so the Arabic edition cannot quietly print English in the middle of an
 Arabic page.
 
@@ -28,6 +28,9 @@ LANG = "ar"
 #: one, two, three to ten (broken plural, genitive), eleven and above (singular accusative).
 PLURALS = {
     "check": ("فحص واحد", "فحصان", "فحوص", "فحصًا"),
+    "platform": ("منصّة واحدة", "منصّتان", "منصّات", "منصّة"),
+    "run": ("تشغيل واحد", "تشغيلان", "تشغيلات", "تشغيلًا"),
+    "result": ("نتيجة واحدة", "نتيجتان", "نتائج", "نتيجة"),
     "pair": ("زوج واحد", "زوجان", "أزواج", "زوجًا"),
     "identifier": ("معرّف واحد", "معرّفان", "معرّفات", "معرّفًا"),
 }
@@ -137,6 +140,36 @@ STRINGS = {
     "sample_band_head": "تقرير نموذجي - المعرّف «{handle}»",
     "sample_band_body": "هذه صفحة عرض، وليست نتيجة فحص حقيقي. المعرّف مستعار من نطاق محفوظ للتوثيق ولا يخصّ شخصًا، والنتائج أدناه بيانات نموذجية أُعدّت لعرض شكل التقرير. ولا يُرسل شيء إلى أي منصّة عند فتح هذه الصفحة.",
     "sample_link": "تقرير نموذجي",
+    # ---- the site's own chrome, for the pages that exist in Arabic
+    "nav_main": "الرئيسية",
+    "nav_home_label": "الصفحة الرئيسية لـ TRACE",
+    "nav_how": "كيف يعمل",
+    "nav_method": "الطريقة",
+    "nav_ethics": "الأخلاقيات",
+    "nav_history": "السجلّ",
+    "nav_statistics": "الأرقام",
+    "foot_line": "مشروع تخرّج - مؤشّرات، وليست إثبات هوية.",
+    "foot_conf": "درجة الثقة تصف الدليل على نتيجة واحدة، وليست احتمال أن يعود حسابان إلى الشخص نفسه.",
+    "stats_title": "الأرقام",
+    "stats_h1": "ما تجمعه الصفوف المحفوظة",
+    "stats_lead": "ثلاثة أعداد، كل واحد منها مقروء من صفوف حفظها هذا المشروع، ومعه العدد الكلّي الذي حُسب منه. لا شيء هنا مقدَّر، ولا شيء مستخرج من عيّنة.",
+    "stats_coverage_h": "تغطية المنصّات",
+    "stats_coverage_note": "كل منصّة يسجّلها جدول الاستبعاد، وكيف انتهت كل واحدة منها. هذا تدقيق ما فُحص ولماذا استُبعد أغلبه، وليس قائمة المنصّات التي يمكن تشغيلها عليها اليوم.",
+    "stats_coverage_pop": "مقروء من phase3-evidence/exclusions.json، وهو مولَّد من docs/collectors/EXCLUSIONS.md: {platforms} في الجدول.",
+    "stats_outcomes_h": "نتائج التشغيلات",
+    "stats_outcomes_note": "كل فحص سجّلته التشغيلات المحفوظة، موزّعًا على الحالة التي انتهى إليها. الفحص الذي لم يعطِ جوابًا يُعدّ منفصلًا عن النتيجة السلبية، والزوج الذي تركته الخطة يُعدّ متروكًا لا غائبًا.",
+    "stats_outcomes_pop": "{checks} في {runs}. المتروك يُعدّ من خطة كل تشغيل كما كُتبت عند بدئه.",
+    "stats_confidence_h": "درجة الثقة في النتائج الموجودة",
+    "stats_confidence_note": "قيم الثقة المسجّلة فعلًا على النتائج الموجودة، وكم نتيجة تحمل كل قيمة. درجة الثقة تصف الدليل على نتيجة واحدة، وليست احتمال أن يعود حسابان إلى الشخص نفسه. وهذه هي القيم المسجّلة، لا شرائح اخترعت للرسم.",
+    "stats_confidence_pop": "{results} تحمل قيمة ثقة.",
+    "stats_skipped": "متروك",
+    "stats_bucket_ADMITTED": "مقبولة",
+    "stats_bucket_QUALIFIED": "مؤهَّلة",
+    "stats_bucket_EXCLUDED": "مستبعَدة",
+    "stats_bucket_PENDING": "بانتظار الالتقاط",
+    "stats_empty": "لا صفوف بعد، فلا شيء يُرسم. يظهر العدد هنا بمجرّد حفظ تشغيل واحد.",
+    "stats_table_label": "الأرقام نفسها",
+    "stats_note_footer": "كل رقم في هذه الصفحة معدود من صفوف في هذه النسخة، أو من جدول الاستبعاد المودَع حيث تقول الفقرة ذلك. والرسوم مأخوذة من هذه الأعداد، لا من عيّنة منها.",
     "download_pdf": "نسخة PDF",
     "download_html": "نسخة HTML",
     "other_language": "English",
