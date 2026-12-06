@@ -66,7 +66,7 @@
       <summary>{{ S['why_confidence'] }}</summary>
       {% if ce %}
         <p>{{ ce.summary }}</p>
-        {% if ce.evidence %}<p><span class="lbl">{{ S['evidence'] }}</span><span class="quote">{{ ce.evidence }}</span></p>{% endif %}
+        {% if ce.evidence %}<p><span class="lbl">{{ S['evidence'] }}</span>{% if dir == 'rtl' %}<span class="hint">{{ S['doc_stored_english'] }}</span> {% endif %}<span class="quote">{{ ce.evidence }}</span></p>{% endif %}
         {% if ce.missing %}<p><span class="lbl">{{ S['does_not_cover'] }}</span></p><ul>{% for m in ce.missing %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% else %}<p class="warn">{{ S['no_explanation'] }}</p>{% endif %}
       {% if f.observation_count and f.observation_count > 1 %}<p class="hint">{{ S['observed_n'].format(n=f.observation_count) }}</p>{% endif %}

@@ -56,6 +56,7 @@ from app.web import document
 from app.results.report_view import nothing_sentence
 from app.results.explain_ar import explain_arabic
 from app.web.audit_ar import arabic_summary as audit_ar
+from app.web.health_ar import health_in
 from app.web.i18n import ar, catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
 
@@ -377,7 +378,7 @@ async def home_page(
         "home.html",
         nav="home",
         catalog=_catalog(source_rows, settings),
-        catalog_health=health,
+        catalog_health=health_in(_language(request), health),
         sources=[
             {"name": source.name, "category": source.category}
             for source in source_rows
@@ -403,6 +404,10 @@ async def history_page(
         request,
         "history.html",
         nav="history",
+        # The same three catalog numbers the landing page and the statistics page print,
+        # counted by the same function: a list of runs that reported a different total
+        # from the page beside it would be two answers to one question.
+        catalog=_catalog([], request.app.state.settings),
         rows=[_row(investigation) for investigation in investigations],
         total=total,
         limit=limit,
@@ -441,6 +446,10 @@ async def investigation_page(
     skipped_pairs = (
         plan.get("skipped_pairs") if plan is not None else (progress or {}).get("skipped_pairs")
     )
+    # The language this request asked for, read once: the counted noun and the sentence for
+    # a run that asked nobody are language decisions, and taking them from the module's
+    # English constant put "3 pairs" inside the Arabic edition of this page.
+    language = _language(request)
     return _render(
         request,
         "investigation.html",
@@ -450,15 +459,15 @@ async def investigation_page(
         skipped_pairs=skipped_pairs,
         # The counted noun is the language's decision, not the template's: "1 pair" and
         # "3 pairs", so the sentence never reads "1 were never sent".
-        skipped_phrase=counted_phrase(LANG, "pair", int(skipped_pairs or 0)),
+        skipped_phrase=counted_phrase(language, "pair", int(skipped_pairs or 0)),
         # The sentence for a run that queued no checks, built by the same function the
         # document uses: a page that says "there was nothing to ask" over its own
         # count of pairs left out is two statements about one run.
         nothing_body=nothing_sentence(
-            catalogue(LANG)["strings"],
+            catalogue(language)["strings"],
             phone_only=bool(panels["phone"]),
             skipped=skipped_pairs,
-            lang=LANG,
+            lang=language,
         ),
         tasks=await _task_rows(request, investigation_id),
         registered_sources=[
@@ -837,7 +846,7 @@ async def method_page(request: Request, sources: SourceRepoDep, session: Session
         "method.html",
         nav="method",
         catalog=_catalog(source_rows, settings),
-        catalog_health=health,
+        catalog_health=health_in(_language(request), health),
     )
 
 

@@ -201,6 +201,26 @@ async def test_the_not_checked_section_counts_its_skipped_pairs_once(
     assert "Left out of the plan:" not in section
 
 
+async def test_the_arabic_report_counts_its_skipped_pairs_in_arabic(
+    client: AsyncClient, db: Database
+) -> None:
+    """The counted noun is the page's language, not the module's English constant.
+
+    This phrase and the "nothing to ask" sentence were built from the English catalogue
+    whatever language the request asked for, so the Arabic edition printed "3 pairs" in
+    the middle of an Arabic sentence. Both are now built in the language the page is in.
+    """
+    investigation_id = await _with_plan(db, 3)
+
+    response = await client.get(f"/investigations/{investigation_id}", params={"lang": "ar"})
+
+    assert response.status_code == 200, response.text
+    section = _section(response.text)
+    assert "3 أزواج" in section
+    assert "3 pairs" not in section
+    assert "pairs" not in section
+
+
 async def test_the_home_page_links_to_the_sample_document(client: AsyncClient) -> None:
     """A supervisor can reach the sample from the site instead of guessing its URL.
 
