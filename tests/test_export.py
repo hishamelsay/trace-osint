@@ -158,3 +158,20 @@ async def test_a_deleted_investigation_exports_its_log_and_refuses_a_pdf(
     as_pdf = await client.get("/api/investigations/%s/export?format=pdf" % investigation_id)
     assert as_pdf.status_code == 400
     assert "audit log" in as_pdf.json()["error"]["message"]
+
+
+def test_the_pdf_builder_never_prints_a_brace_placeholder() -> None:
+    """A string with {name} must be formatted where it is used, or the text layer shows a brace."""
+    import re
+    from pathlib import Path
+
+    from app.web.i18n.en import STRINGS
+
+    source = Path("app/results/export.py").read_text()
+    braced = {key for key, value in STRINGS.items() if isinstance(value, str) and re.search(r"\{[a-z_]+\}", value)}
+    used = set(re.findall(r'strings\["([a-z_]+)"\]', source))
+
+    unformatted = sorted(
+        key for key in braced & used if not re.search(r'strings\["%s"\]\.format' % key, source)
+    )
+    assert unformatted == []

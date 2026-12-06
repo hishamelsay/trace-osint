@@ -203,11 +203,13 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
                 _escape(
                     "%s: %d. %s: %d. %s"
                     % (
-                        strings["nc_skipped"],
+                        strings["nc_skipped"].rstrip("."),
                         not_checked["skipped_pairs"],
-                        strings["nc_not_asked"],
+                        strings["nc_not_asked"].rstrip("."),
                         not_checked["not_asked_targets"],
-                        strings["nc_skipped_note"],
+                        # the note carries the count of pairs it describes: an unformatted
+                        # "{n}" would print as a brace in the document's text layer
+                        strings["nc_skipped_note"].format(n=not_checked["skipped_pairs"]),
                     )
                 ),
                 small,
