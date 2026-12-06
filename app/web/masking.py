@@ -59,5 +59,5 @@ def mask_operator(name: str) -> str:
     if not text or text == UNATTRIBUTED:
         return text
     if len(text) <= 3:
-        return "…"
-    return f"{text[0]}…{text[-1]}"
+        return "..."
+    return f"{text[0]}...{text[-1]}"
