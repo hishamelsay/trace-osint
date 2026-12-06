@@ -157,7 +157,10 @@ def build_pdf(body: Mapping[str, Any], strings: Mapping[str, str], *, sha256: st
         Paragraph(
             _escape(
                 strings["complete_line"].format(
-                    found=len(buckets["found"]), cnc=len(buckets["cnc"]), total=len(findings)
+                    found=len(buckets["found"]),
+                    cnc=len(buckets["cnc"]),
+                    total=len(findings),
+                    checks="check" if len(findings) == 1 else "checks",
                 )
                 if status == "completed"
                 else strings["partial_line"].format(n=len(findings))

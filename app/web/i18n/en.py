@@ -114,7 +114,7 @@ STRINGS = {
     "rep_platforms_req": "Platforms requested", "rep_all_registered": "every registered platform",
     "rep_last_update": "Last update",
     "rep_results": "Results",
-    "rep_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} checks.",
+    "rep_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} {checks}.",
     "rep_complete_line_nototal": "Scan complete: {found} found, {cnc} could not be checked.",
     "rep_partial_line": "These counts cover the {n} results stored so far. The run did not finish cleanly, so they are a lower bound.",
     "rep_covered": "What this run covered",
@@ -233,7 +233,7 @@ STRINGS = {
 
     # ---- report document (HTML export and PDF)
     "doc_checks_queued": "checks queued",
-    "doc_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} checks.",
+    "doc_complete_line": "Scan complete: {found} found, {cnc} could not be checked, out of {total} {checks}.",
     "doc_partial_line": "This report covers the {n} results stored so far. The run did not finish cleanly, so the counts are a lower bound.",
     "banner_pending": "Never run. Nothing was contacted. An empty list is not a negative result.",
     "banner_running": "Still running. This report shows what has finished so far.",
@@ -285,7 +285,7 @@ STRINGS = {
         "none_yet": "none yet",
         "pill_running": "Scanning", "pill_completed": "Complete", "pill_cancelled": "Partial: cancelled",
         "pill_failed": "Failed", "pill_pending": "Not started",
-        "ended_complete": "Scan complete: {ok} answered, {bad} could not be checked or did not finish, out of {total} checks.",
+        "ended_complete": "Scan complete: {ok} answered, {bad} could not be checked or did not finish, out of {total} {checks}.",
         "ended_early": "Run ended early: ",
         # a plural pair, the same words the report page uses, never a "(s)" in the interface
         "banner_noanswer_one": "Complete, but {bad} check gave no answer.",
@@ -302,7 +302,7 @@ STRINGS = {
     # ----
     'report_for': 'Report for',
     'checks_queued': 'checks queued',
-    'complete_line': 'Scan complete: {found} found, {cnc} could not be checked, out of {total} checks.',
+    'complete_line': 'Scan complete: {found} found, {cnc} could not be checked, out of {total} {checks}.',
     'partial_line': 'This report covers the {n} results stored so far. The run did not finish cleanly, so the counts are a lower bound.',
     'col_collected': 'Collected',
     'not_checked': 'Not checked',
