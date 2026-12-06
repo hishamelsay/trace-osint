@@ -35,6 +35,7 @@ from app.api.deps import (
     SourceRepoDep,
 )
 from app.api.schemas import AuditEntryOut, InvestigationDetailOut, InvestigationOut
+from app.collectors import exclusions
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.registry import CollectorRegistry
 from app.core.states import TargetKind
@@ -89,30 +90,20 @@ def _not_found(request: Request) -> HTMLResponse:
 
 
 def _catalog(sources: list[Any]) -> dict[str, int]:
-    """The four numbers the home page prints, computed from the catalog.
+    """The numbers the home page prints, read from the committed exclusion table.
 
-    ``admitted`` is what the engine will actually contact. ``possible`` is a platform
-    the catalog holds but has not admitted (reddit, kept for review). ``weak`` counts
-    admitted platforms whose absence signal is an indicator rather than a verified
-    negative, because the same host answers a wrong route the same way. ``probed`` is
-    every platform examined, admitted or excluded, so the lead sentence says how much
-    work stands behind the admitted list.
+    Every count but ``admitted`` comes from ``phase3-evidence/exclusions.json``, which
+    ``scripts/build_exclusions.py`` generates from ``docs/collectors/EXCLUSIONS.md``.
+    ``admitted`` is counted from the sources this instance actually registered, so it
+    describes the running service rather than the document.
     """
-    admitted_names = {source.name for source in sources if source.enabled}
-    admitted = len(admitted_names)
+    admitted = len({source.name for source in sources if source.enabled})
+    examined = exclusions.counts()
     return {
         "admitted": admitted,
-        "possible": max(len(PLATFORMS) - admitted, 0),
-        "weak": sum(
-            1
-            for platform in PLATFORMS
-            if platform.name in admitted_names
-            and getattr(platform, "absent_shape_shared_with_route", False)
-        ),
-        # The same two numbers the exclusion table in docs/collectors/PLATFORM_MATRIX.md is
-        # built from: the catalog plus every platform documented as excluded.
-        "excluded": len(EXCLUDED_PLATFORMS),
-        "probed": len(PLATFORMS) + len(EXCLUDED_PLATFORMS),
+        "qualified": examined["qualified"],
+        "excluded": examined["excluded"],
+        "examined": examined["examined"],
     }
 
 

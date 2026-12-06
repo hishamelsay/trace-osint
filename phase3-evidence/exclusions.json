@@ -1,0 +1,565 @@
+{
+  "by_wave": {
+    "W0": {
+      "admitted": 5,
+      "examined": 14,
+      "excluded": 9,
+      "qualified": 0
+    },
+    "W1": {
+      "admitted": 7,
+      "examined": 20,
+      "excluded": 11,
+      "qualified": 2
+    },
+    "W2": {
+      "admitted": 0,
+      "examined": 43,
+      "excluded": 37,
+      "qualified": 6
+    },
+    "W3": {
+      "admitted": 0,
+      "examined": 11,
+      "excluded": 11,
+      "qualified": 0
+    }
+  },
+  "counts": {
+    "admitted": 12,
+    "examined": 88,
+    "excluded": 68,
+    "qualified": 8
+  },
+  "platforms": [
+    {
+      "index": "1",
+      "platform": "github",
+      "verdict": "ADMITTED",
+      "wave": "W0"
+    },
+    {
+      "index": "2",
+      "platform": "gitlab",
+      "verdict": "ADMITTED",
+      "wave": "W0"
+    },
+    {
+      "index": "3",
+      "platform": "codeberg",
+      "verdict": "ADMITTED",
+      "wave": "W0"
+    },
+    {
+      "index": "4",
+      "platform": "hackernews",
+      "verdict": "ADMITTED",
+      "wave": "W0"
+    },
+    {
+      "index": "5",
+      "platform": "keybase",
+      "verdict": "ADMITTED",
+      "wave": "W0"
+    },
+    {
+      "index": "6",
+      "platform": "reddit",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "7",
+      "platform": "x",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "8",
+      "platform": "instagram",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "9",
+      "platform": "facebook",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "10",
+      "platform": "tiktok",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "11",
+      "platform": "linkedin",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "12",
+      "platform": "snapchat",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "13",
+      "platform": "telegram",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "14",
+      "platform": "discord",
+      "verdict": "EXCLUDED",
+      "wave": "W0"
+    },
+    {
+      "index": "15",
+      "platform": "devto",
+      "verdict": "ADMITTED",
+      "wave": "W1"
+    },
+    {
+      "index": "16",
+      "platform": "dockerhub",
+      "verdict": "ADMITTED",
+      "wave": "W1"
+    },
+    {
+      "index": "17",
+      "platform": "mastodon",
+      "verdict": "ADMITTED",
+      "wave": "W1"
+    },
+    {
+      "index": "18",
+      "platform": "chesscom",
+      "verdict": "ADMITTED",
+      "wave": "W1"
+    },
+    {
+      "index": "19",
+      "platform": "lichess",
+      "verdict": "ADMITTED",
+      "wave": "W1"
+    },
+    {
+      "index": "20",
+      "platform": "mixcloud",
+      "verdict": "ADMITTED",
+      "wave": "W1"
+    },
+    {
+      "index": "21",
+      "platform": "gitea",
+      "verdict": "ADMITTED",
+      "wave": "W1"
+    },
+    {
+      "index": "22",
+      "platform": "bitbucket",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "23",
+      "platform": "bluesky",
+      "verdict": "QUALIFIED",
+      "wave": "W1"
+    },
+    {
+      "index": "24",
+      "platform": "codeforces",
+      "verdict": "QUALIFIED",
+      "wave": "W1"
+    },
+    {
+      "index": "25",
+      "platform": "stackoverflow",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "26",
+      "platform": "wikipedia",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "27",
+      "platform": "lemmy",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "28",
+      "platform": "vimeo",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "29",
+      "platform": "duolingo",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "30",
+      "platform": "hackerone",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "31",
+      "platform": "npm",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "32",
+      "platform": "pypi",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "33",
+      "platform": "soundcloud",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "34",
+      "platform": "twitch",
+      "verdict": "EXCLUDED",
+      "wave": "W1"
+    },
+    {
+      "index": "35",
+      "platform": "superuser",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "36",
+      "platform": "serverfault",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "37",
+      "platform": "sourceforge",
+      "verdict": "QUALIFIED",
+      "wave": "W2"
+    },
+    {
+      "index": "38",
+      "platform": "rubygems",
+      "verdict": "QUALIFIED",
+      "wave": "W2"
+    },
+    {
+      "index": "39",
+      "platform": "crates.io",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "40",
+      "platform": "packagist",
+      "verdict": "QUALIFIED",
+      "wave": "W2"
+    },
+    {
+      "index": "41",
+      "platform": "huggingface",
+      "verdict": "QUALIFIED",
+      "wave": "W2"
+    },
+    {
+      "index": "42",
+      "platform": "kaggle",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "43",
+      "platform": "leetcode",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "44",
+      "platform": "codepen",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "45",
+      "platform": "jsfiddle",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "46",
+      "platform": "hackerrank",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "47",
+      "platform": "codewars",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "48",
+      "platform": "exercism",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "49",
+      "platform": "replit",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "50",
+      "platform": "glitch",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "51",
+      "platform": "gitee",
+      "verdict": "QUALIFIED",
+      "wave": "W2"
+    },
+    {
+      "index": "52",
+      "platform": "launchpad",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "53",
+      "platform": "bandcamp",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "54",
+      "platform": "dailymotion",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "55",
+      "platform": "youtube",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "56",
+      "platform": "rumble",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "57",
+      "platform": "odysee",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "58",
+      "platform": "spotify",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "59",
+      "platform": "lastfm",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "60",
+      "platform": "letterboxd",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "61",
+      "platform": "goodreads",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "62",
+      "platform": "trakt",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "63",
+      "platform": "steam",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "64",
+      "platform": "roblox",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "65",
+      "platform": "itch.io",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "66",
+      "platform": "nexusmods",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "67",
+      "platform": "boardgamegeek",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "68",
+      "platform": "pinterest",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "69",
+      "platform": "tumblr",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "70",
+      "platform": "flickr",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "71",
+      "platform": "deviantart",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "72",
+      "platform": "behance",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "73",
+      "platform": "dribbble",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "74",
+      "platform": "medium",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "75",
+      "platform": "substack",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "76",
+      "platform": "write.as",
+      "verdict": "QUALIFIED",
+      "wave": "W2"
+    },
+    {
+      "index": "77",
+      "platform": "threads",
+      "verdict": "EXCLUDED",
+      "wave": "W2"
+    },
+    {
+      "index": "78",
+      "platform": "orcid",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "79",
+      "platform": "researchgate",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "80",
+      "platform": "academia.edu",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "81",
+      "platform": "semanticscholar",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "82",
+      "platform": "dblp",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "83",
+      "platform": "arxiv",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "84",
+      "platform": "opencorporates",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "85",
+      "platform": "companieshouse",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "86",
+      "platform": "sec_edgar",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "87",
+      "platform": "gleif",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    },
+    {
+      "index": "88",
+      "platform": "open_canada",
+      "verdict": "EXCLUDED",
+      "wave": "W3"
+    }
+  ],
+  "source": "docs/collectors/EXCLUSIONS.md"
+}
