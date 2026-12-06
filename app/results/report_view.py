@@ -303,6 +303,28 @@ def _panels(body: Mapping[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+def nothing_sentence(
+    strings: Mapping[str, Any], *, phone_only: bool, skipped: int | None, lang: str
+) -> str:
+    """The one sentence for a run that queued no checks, with its count filled in.
+
+    A run whose plan left pairs out has something to say beyond "nothing was asked":
+    those pairs were never put to a platform. The count decides the words, so the
+    sentence and the run's own not-checked section print the same number - and the
+    page, the HTML document and the PDF all print the sentence this function built
+    rather than each filling in the same template for itself.
+    """
+    left_out = int(skipped or 0)
+    if left_out > 0:
+        key = "nothing_body_phone_skipped" if phone_only else "nothing_body_skipped"
+    else:
+        key = "nothing_body_phone" if phone_only else "nothing_body"
+    body = strings[key]
+    if "{phrase}" in body:
+        body = body.format(phrase=_counted_phrase(lang, "pair", left_out))
+    return body
+
+
 def build_view(
     body: Mapping[str, Any],
     *,
@@ -401,7 +423,21 @@ def build_view(
         # The words and keys that depend on a count. A rendering may print them; it may
         # not decide them, or one edition says "1 checks" while another says "check".
         "no_answer_noun_key": "check_one" if no_answer == 1 else "check_other",
-        "nothing_body_key": "nothing_body_phone" if phone_only else "nothing_body",
+        # A run whose plan left pairs out has something to say beyond "nothing was
+        # asked": the pairs were never put to a platform, and a sentence that says
+        # there was nothing to ask while the same page counts 13 pairs left out is two
+        # statements about one run. The count decides the sentence, here, once.
+        "nothing_body_key": (
+            ("nothing_body_phone_skipped" if phone_only else "nothing_body_skipped")
+            if int(skipped or 0) > 0
+            else ("nothing_body_phone" if phone_only else "nothing_body")
+        ),
+        "skipped_phrase": _counted_phrase(lang, "pair", int(skipped or 0)),
+        "nothing_body": (
+            nothing_sentence(strings, phone_only=phone_only, skipped=skipped, lang=lang)
+            if strings
+            else ""
+        ),
         "complete_line_key": (
             "doc_complete_line_one"
             if (total_tasks == 1 and status == "completed")

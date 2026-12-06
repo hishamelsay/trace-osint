@@ -481,16 +481,23 @@ def test_the_identifier_panels_reach_every_rendering(lang: str) -> None:
 
 
 def test_a_phone_only_run_says_nothing_was_contacted_and_shows_the_panel() -> None:
-    """The live phone export had no banner and no panel. Both come from the body now."""
+    """The live phone export had no banner and no panel. Both come from the body now.
+
+    The sample plan leaves pairs out, so the sentence names them: the export says
+    nothing was contacted and how many pairs were never put, instead of claiming
+    there was nothing to ask while its own not-checked section counts them.
+    """
     body = _phone_body()
     strings = catalogue("en")["strings"]
+    view = build_view(body, missing=catalogue("en")["missing"], strings=strings, lang="en")
+    body_text = strings[view["nothing_body_key"]].format(phrase=view["skipped_phrase"])
 
     html = document.build_html(body, sha256="a", lang="en").decode()
-    assert strings["nothing_body_phone"] in html
+    assert body_text in html
     assert strings["phone_h"] in html
 
     text = _pdf_text(build_pdf(body, catalogue("en"), sha256=sha256_hex(canonical_json(body))))
-    assert strings["nothing_body_phone"][:40] in text
+    assert body_text[:40] in text
     assert "phone_h" not in text
 
 
@@ -767,3 +774,43 @@ def test_the_document_title_does_not_say_report_twice() -> None:
         assert words, title
         for first, second in zip(words, words[1:]):
             assert first != second, "the document title repeats %r: %r" % (first, title)
+
+
+def test_a_run_that_left_pairs_out_does_not_say_there_was_nothing_to_ask() -> None:
+    """One run, one account of what it did not ask.
+
+    The phone run whose plan left every pair out printed "There was nothing to ask"
+    at the top and "Pairs left out of the plan. 13 pairs" further down the same page.
+    The sentence is decided by the count now, in both editions, so the page cannot
+    say it had nothing to ask while it is counting the questions it never put.
+    """
+    import html as html_module
+    import re
+
+    for lang in ("en", "ar"):
+        book = catalogue(lang)
+        strings = book["strings"]
+        body = _sample()
+        body["investigation"]["status"] = "completed"
+        body["progress"] = {
+            **(body.get("progress") or {}),
+            "total_tasks": 0,
+            "failed_tasks": 0,
+            "interrupted_tasks": 0,
+            "cancelled_tasks": 0,
+        }
+        body["plan"] = {**(body.get("plan") or {}), "skipped_pairs": 13}
+
+        view = build_view(
+            body, missing=book["missing"], strings=strings, lang=book["lang"]
+        )
+        assert view["band"] == "nothing"
+        assert view["nothing_body_key"].endswith("_skipped"), view["nothing_body_key"]
+        assert "13" in view["skipped_phrase"]
+
+        markup = document.build_html(body, sha256="a", lang=lang).decode()
+        text = re.sub(r"\s+", " ", html_module.unescape(re.sub(r"<[^>]+>", " ", markup)))
+        assert view["skipped_phrase"] in text
+        # The sentence that claimed there was nothing to ask is gone in this edition.
+        assert strings["nothing_body"] not in text
+        assert strings["nothing_body_phone"] not in text

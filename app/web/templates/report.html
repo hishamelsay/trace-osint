@@ -68,7 +68,7 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
   {%- elif view.band == 'running' %}{{ S['banner_running'] }}
   {%- elif view.band == 'cancelled' %}{{ S['banner_cancelled'] }}
   {%- elif view.band == 'failed' %}{{ S['banner_failed'] }}
-  {%- elif view.band == 'nothing' %}{{ S['nothing_head'] }} {{ S[view.nothing_body_key] }}
+  {%- elif view.band == 'nothing' %}{{ S['nothing_head'] }} {{ view.nothing_body or S[view.nothing_body_key] }}
   {%- else %}{{ S['banner_noanswer_head'].format(n=view.no_answer, noun=S[view.no_answer_noun_key]) }} {{ S['banner_noanswer_body'].format(failed=view.band_numbers.failed, interrupted=view.band_numbers.interrupted, cancelled=view.band_numbers.cancelled) }}
   {%- endif -%}
 </strong></div></div>

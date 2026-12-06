@@ -66,7 +66,12 @@ async def test_the_run_page_says_nothing_was_contacted_and_prints_the_panel(
     assert page.status_code == 200, page.text
     body = page.text
     assert "Nothing was contacted" in body
-    assert "There was nothing to ask, and no question failed" in body
+    # The plan left pairs out, so the sentence names them. It used to say "There was
+    # nothing to ask" while the same page counted the pairs it never put - one run,
+    # two accounts of it. The count now decides the words, and this page prints the
+    # same number the not-checked section does.
+    assert "There was nothing to ask" not in body
+    assert "The plan left out" in body
     assert "Phone analysis" in body
     assert "Time zone" in body
     assert "Africa/Cairo" in body
@@ -84,7 +89,7 @@ async def test_the_export_prints_the_disclaimer(client: AsyncClient) -> None:
     body = page.text
     assert "Offline libphonenumber reference data" in body
     assert "Not a real-time carrier lookup and not a location or presence verification" in body
-    assert "no platform was asked about it, and there was nothing to ask" in body
+    assert "no platform was asked about it" in body
 
 
 async def test_a_run_with_no_panel_and_no_platform_is_still_refused(

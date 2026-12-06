@@ -49,6 +49,7 @@ from app.results import statistics
 from app.results.sample import sample_body
 from app.web import charts as charts_module
 from app.web import document
+from app.results.report_view import nothing_sentence
 from app.web.i18n import catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
 
@@ -289,6 +290,15 @@ async def investigation_page(
         # The counted noun is the language's decision, not the template's: "1 pair" and
         # "3 pairs", so the sentence never reads "1 were never sent".
         skipped_phrase=counted_phrase(LANG, "pair", int(skipped_pairs or 0)),
+        # The sentence for a run that queued no checks, built by the same function the
+        # document uses: a page that says "there was nothing to ask" over its own
+        # count of pairs left out is two statements about one run.
+        nothing_body=nothing_sentence(
+            catalogue(LANG)["strings"],
+            phone_only=bool(panels["phone"]),
+            skipped=skipped_pairs,
+            lang=LANG,
+        ),
         tasks=await _task_rows(request, investigation_id),
         registered_sources=[
             {"name": source.name, "category": source.category, "enabled": source.enabled}

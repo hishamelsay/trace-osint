@@ -324,7 +324,7 @@ def build_pdf(
     elif view["status"] == "completed" and view["checks_queued"] == 0:
         out.append(
             Paragraph(
-                _escape("%s %s" % (strings["nothing_head"], strings[view["nothing_body_key"]])),
+                _escape("%s %s" % (strings["nothing_head"], _body_text(view, strings))),
                 body_style,
             )
         )
@@ -506,6 +506,16 @@ def build_pdf(
     return buffer.getvalue()
 
 
+def _body_text(view: Mapping[str, Any], strings: Mapping[str, Any]) -> str:
+    """The "nothing was checked" sentence for this run, with its count filled in.
+
+    The body may carry a counted phrase - the pairs the plan left out - and the count
+    comes from the view, so the sentence and the run's own not-checked section print
+    the same number rather than two spellings of it.
+    """
+    return view.get("nothing_body") or strings[view["nothing_body_key"]]
+
+
 def _band_text(view: Mapping[str, Any], strings: Mapping[str, Any]) -> str | None:
     """The one sentence a reader must see when the run is not a plain completed run."""
     band = view["band"]
@@ -518,7 +528,10 @@ def _band_text(view: Mapping[str, Any], strings: Mapping[str, Any]) -> str | Non
     if band == "failed":
         return strings["banner_failed"]
     if band == "nothing":
-        return "%s %s" % (strings["nothing_head"], strings[view["nothing_body_key"]])
+        return "%s %s" % (
+            strings["nothing_head"],
+            _body_text(view, strings),
+        )
     if band == "no_answer":
         numbers = view["band_numbers"]
         return "%s %s" % (
