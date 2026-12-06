@@ -28,8 +28,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
+import time
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable, Iterable, Mapping
 from urllib.parse import unquote, urlsplit
 
 from app.collectors.base import Fetcher  # noqa: F401  (kept for the wiring step)
@@ -207,3 +209,146 @@ def linked_accounts(body: bytes | str) -> list[LinkedAccount]:
             )
         )
     return out
+
+
+# ---------------------------------------------------------------------------
+# What a scan of a real person costs, and the budget that keeps it inside the limit
+# ---------------------------------------------------------------------------
+#
+# One email address costs ONE request against Gravatar's counted limit (the profile
+# call). The handle checks that follow go to the platforms the handles belong to, not
+# to Gravatar, so they spend those hosts' own limits through the engine's existing
+# per-host controls. The worst case for one address is therefore 1 counted Gravatar
+# request plus at most one check per catalog username platform that a linked account
+# maps to, each on its own host, and ``MAX_HANDLE_CHECKS`` caps that fan-out.
+#
+# Unauthenticated, Gravatar allowed 100 profile requests an hour when observed on
+# 2026-12-06. A scan of 80 addresses in an hour is the ceiling this budget allows; the
+# remaining 20 are held back so a second operator or a retry cannot push it over. When
+# the budget is spent the lookup is not sent and the answer is UNKNOWN with that
+# reason, rather than a 429 arriving in the middle of a report.
+
+GRAVATAR_HOURLY_LIMIT = 100
+GRAVATAR_RESERVE = 20
+MAX_HANDLE_CHECKS = 13
+
+
+class HourlyBudget:
+    """A sliding one-hour allowance for a counted host. Process-local and thread-safe."""
+
+    def __init__(
+        self,
+        limit: int = GRAVATAR_HOURLY_LIMIT,
+        reserve: int = GRAVATAR_RESERVE,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._allowed = max(0, limit - reserve)
+        self._clock = clock
+        self._spent: list[float] = []
+        self._lock = threading.Lock()
+
+    def try_spend(self) -> bool:
+        """Take one request from the allowance, or refuse without taking anything."""
+        with self._lock:
+            now = self._clock()
+            self._spent = [t for t in self._spent if now - t < 3600.0]
+            if len(self._spent) >= self._allowed:
+                return False
+            self._spent.append(now)
+            return True
+
+    @property
+    def remaining(self) -> int:
+        with self._lock:
+            now = self._clock()
+            return max(0, self._allowed - sum(1 for t in self._spent if now - t < 3600.0))
+
+
+def budget_exhausted_detection(address: str) -> Detection:
+    """The answer when the allowance is spent: nothing was sent, nothing is claimed."""
+    return _unknown(
+        "The hourly allowance for Gravatar profile lookups is spent, so no request was "
+        "sent. Nothing is claimed about this address.",
+        profile_url(address),
+        None,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Two strengths of evidence, kept as two kinds of row
+# ---------------------------------------------------------------------------
+
+OWNER_CLAIM = "owner_claim"
+PLATFORM_FOUND = "platform_confirmed"
+PLATFORM_UNKNOWN = "platform_unknown"
+PLATFORM_NOT_FOUND = "platform_not_found"
+UNCHECKED_CLAIM = "unchecked_claim"
+
+
+@dataclass(frozen=True, slots=True)
+class ChainRow:
+    """One line of the chain, with who said it.
+
+    ``owner_claim`` and ``unchecked_claim`` are the profile owner's own statement,
+    sourced to the Gravatar record. ``platform_*`` rows are what a platform answered
+    when asked about the handle, and are the only rows that can say an account exists.
+    A claim that maps to no catalog platform stays ``unchecked_claim`` with its URL.
+    """
+
+    kind: str
+    service: str
+    url: str
+    handle: str | None
+    platform: str | None
+    source: str
+    note: str
+
+
+def build_rows(
+    accounts: Iterable[LinkedAccount],
+    platform_results: Mapping[str, FindingState] | None = None,
+    *,
+    profile_source: str = "Gravatar profile (owner-published)",
+) -> list[ChainRow]:
+    """Claims and confirmations, as separate rows.
+
+    ``platform_results`` maps a catalog platform name to the state the username check
+    returned for the mapped handle. A mapped account with no result is reported as the
+    claim it is. A platform FOUND is added as its own row beside the claim, never in
+    place of it.
+    """
+    results = platform_results or {}
+    rows: list[ChainRow] = []
+    for account in accounts[:] if isinstance(accounts, list) else list(accounts):
+        if account.platform is None or account.handle is None:
+            rows.append(
+                ChainRow(
+                    UNCHECKED_CLAIM, account.service, account.url, None, None, profile_source,
+                    "Published by the owner. This catalog has no rule for it, so it was not checked.",
+                )
+            )
+            continue
+        rows.append(
+            ChainRow(
+                OWNER_CLAIM, account.service, account.url, account.handle, account.platform,
+                profile_source, "Published by the owner. Not confirmed by the platform.",
+            )
+        )
+        state = results.get(account.platform)
+        if state is None:
+            continue
+        kind = {
+            FindingState.FOUND: PLATFORM_FOUND,
+            FindingState.NOT_FOUND: PLATFORM_NOT_FOUND,
+        }.get(state, PLATFORM_UNKNOWN)
+        note = {
+            PLATFORM_FOUND: "The platform's own response confirms an account with this handle.",
+            PLATFORM_NOT_FOUND: "The platform's own absence answer, verified against a control. "
+            "The owner's claim does not match what the platform says.",
+            PLATFORM_UNKNOWN: "The platform's answer could not decide.",
+        }[kind]
+        rows.append(
+            ChainRow(kind, account.service, account.url, account.handle, account.platform,
+                     account.platform, note)
+        )
+    return rows
