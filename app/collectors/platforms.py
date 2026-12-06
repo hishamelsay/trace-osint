@@ -330,6 +330,40 @@ PLATFORMS: tuple[Platform, ...] = (
             "absent one."
         ),
     ),
+    Platform(
+        name="huggingface",
+        category="ml",
+        api_template="https://huggingface.co/api/users/{value}/overview",
+        profile_template="https://huggingface.co/{value}",
+        base_url="https://huggingface.co",
+        detection="json_object",
+        identifier_field="user",
+        # The route answers the same 404 for a malformed handle as for an absent one, so
+        # the absence signal only means something inside Hugging Face's own handle rule.
+        # 30 characters is a real handle, so the pattern allows at least that.
+        handle_pattern=r"^[A-Za-z0-9][A-Za-z0-9-]{0,41}$",
+        policy_url="https://huggingface.co/terms-of-service",
+        policy_note=(
+            "Public read of one account's overview record; no listing of models, datasets or "
+            "posts is requested, and no authentication is used."
+        ),
+        rate_limit_note="429 is reported as rate limited, never as an absence.",
+        notes=(
+            "Observed off-host 2026-12-06: 200 with 'user' naming the account, 404 "
+            "{\"error\":\"This user does not exist\"}, and a bogus route 401 "
+            "{\"error\":\"Invalid username or password.\"} - three distinct shapes, so absence "
+            "is separable from a wrong route. A lowercase handle 307-redirects to its uppercase "
+            "form, so the answer is compared case-insensitively. Organizations answer 404 on this "
+            "route and 200 on /api/organizations/{value}/overview, so an organization is recorded "
+            "as a different answer and never as Not found for a person."
+        ),
+        enabled_by_default=False,
+        disabled_reason=(
+            "Admitted only after a capture from the deployed host. The shapes here were probed "
+            "from the build network on 2026-12-06; the host's self-check re-asks them before this "
+            "platform is enabled."
+        ),
+    ),
 )
 
 #: Platforms considered and rejected, with the reason. Kept in code so the

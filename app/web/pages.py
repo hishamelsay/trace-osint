@@ -112,6 +112,7 @@ def _catalog(sources: list[Any]) -> dict[str, int]:
     return {
         "admitted": examined["admitted"],
         "qualified": examined["qualified"],
+        "capture_pending": examined["capture_pending"],
         "excluded": examined["excluded"],
         "examined": examined["examined"],
     }

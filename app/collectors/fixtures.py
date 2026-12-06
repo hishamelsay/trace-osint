@@ -123,6 +123,13 @@ FIXTURES: tuple[PlatformFixture, ...] = (
         source="platform-probes.json, captured 2026-12-05",
     ),
     PlatformFixture(
+        platform="huggingface",
+        exists="julien-c",
+        absent="zq7xtraceabsent9",
+        confirmed_at="2026-12-06",
+        source="platform-candidates-2026-12-06T07-14-00Z.json, captured 2026-12-06",
+    ),
+    PlatformFixture(
         platform="keybase",
         exists="max",
         absent="zzq_trace_probe",

@@ -112,6 +112,7 @@ CONFIRMED_RECORDS: dict[str, Any] = {
     "lichess": {"id": "alice", "username": "alice", "perfs": {}},
     "mixcloud": {"key": "/alice/", "username": "alice", "name": "Alice"},
     "gitea": {"id": 3, "login": "alice", "full_name": "Alice"},
+    "huggingface": {"_id": "abc", "user": "alice", "type": "user"},
 }
 
 #: The body each platform returns for a handle that does not exist, where the
@@ -177,7 +178,7 @@ def worker(registry: CollectorRegistry | None = None) -> SourceWorker:
 
 def test_catalog_is_reviewable_data() -> None:
     """Every catalog entry carries what a reviewer needs to check it."""
-    assert len(PLATFORMS) == 13
+    assert len(PLATFORMS) == 14
     names = [platform.name for platform in PLATFORMS]
     assert len(set(names)) == len(names), "platform names must be unique"
     for platform in PLATFORMS:
@@ -197,9 +198,12 @@ def test_catalog_is_reviewable_data() -> None:
         assert re.compile(platform.handle_pattern)
         if not platform.enabled_by_default:
             assert platform.disabled_reason, f"{platform.name} needs a reason for being disabled"
-    # The signed-off default set: every verified platform on, reddit kept but off.
+    # The signed-off default set: every verified platform on, and two deliberately off -
+    # reddit because its endpoint is not operational, huggingface because its shapes have
+    # not been captured from the deployed host yet. Adding a third name here is a decision,
+    # not a side effect: this line is the list of platforms a run will not contact.
     disabled = [platform.name for platform in PLATFORMS if not platform.enabled_by_default]
-    assert disabled == ["reddit"]
+    assert disabled == ["reddit", "huggingface"]
     reddit = platform_by_name("reddit")
     assert reddit is not None
     assert "403" in reddit.disabled_reason
@@ -237,13 +241,14 @@ def test_registry_serves_every_catalog_platform() -> None:
         "github",
         "gitlab",
         "hackernews",
+        "huggingface",
         "keybase",
         "lichess",
         "mastodon",
         "mixcloud",
         "reddit",
     )
-    assert len(registry) == 13
+    assert len(registry) == 14
     assert "github" in registry
     assert "GitLab" in registry
     assert "myspace" not in registry
@@ -259,7 +264,7 @@ def test_registry_serves_every_catalog_platform() -> None:
 def test_registry_does_not_discover_platforms_at_runtime() -> None:
     """An unknown name is unknown, whatever the request asks for."""
     assert CollectorRegistry.default().get("example.com") is None
-    assert len(list(CollectorRegistry.default())) == 13
+    assert len(list(CollectorRegistry.default())) == 14
 
 
 # ------------------------------------------------------------- handle handling

@@ -75,7 +75,7 @@ STRINGS = {
     "home_h1": "Check an identifier against public platforms, and see what was not checked.",
     "home_sample_link": "See a complete report",
     "home_sample_hint": "- a finished report on a placeholder handle, with its Not checked section, action log and PDF.",
-    "home_lead": "Each platform is asked directly. Answers are Found, Not found or Could not check. Of the {examined} platforms examined, {admitted} are admitted, {qualified} qualified but have no collector yet, and {excluded} are documented as excluded.",
+    "home_lead": "Each platform is asked directly. Answers are Found, Not found or Could not check. Of the {examined} platforms examined, {admitted} are admitted, {qualified} qualified but have no collector yet, {capture_pending} capture pending, and {excluded} are documented as excluded.",
     "home_catalog_health": "Catalog: {sentence}",
     "home_input_label": "Username, email or phone number",
     "home_placeholder": "username, name@mail.com or +201012345678",

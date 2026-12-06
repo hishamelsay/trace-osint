@@ -2,24 +2,28 @@
   "by_wave": {
     "W0": {
       "admitted": 5,
+      "capture_pending": 0,
       "examined": 14,
       "excluded": 9,
       "qualified": 0
     },
     "W1": {
       "admitted": 7,
+      "capture_pending": 0,
       "examined": 20,
       "excluded": 11,
       "qualified": 2
     },
     "W2": {
       "admitted": 0,
+      "capture_pending": 1,
       "examined": 43,
       "excluded": 37,
-      "qualified": 6
+      "qualified": 5
     },
     "W3": {
       "admitted": 0,
+      "capture_pending": 0,
       "examined": 11,
       "excluded": 11,
       "qualified": 0
@@ -27,9 +31,10 @@
   },
   "counts": {
     "admitted": 12,
+    "capture_pending": 1,
     "examined": 88,
     "excluded": 68,
-    "qualified": 8
+    "qualified": 7
   },
   "platforms": [
     {
@@ -275,7 +280,7 @@
     {
       "index": "41",
       "platform": "huggingface",
-      "verdict": "QUALIFIED",
+      "verdict": "PENDING",
       "wave": "W2"
     },
     {

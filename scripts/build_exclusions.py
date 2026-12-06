@@ -25,12 +25,13 @@ ROOT = Path(__file__).resolve().parents[1]
 TABLE = ROOT / "docs" / "collectors" / "EXCLUSIONS.md"
 OUT = ROOT / "phase3-evidence" / "exclusions.json"
 
-VERDICTS = ("ADMITTED", "QUALIFIED", "EXCLUDED")
+VERDICTS = ("ADMITTED", "QUALIFIED", "PENDING", "EXCLUDED")
 ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*([a-z0-9_.-]+)\s*\|\s*(W\d)\s*\|\s*([A-Z]+)\s*\|")
 STATED = {
     "examined": re.compile(r"Platforms examined[^|]*\|\s*\**(\d+)\**\s*\|"),
     "admitted": re.compile(r"\| ADMITTED[^|]*\|\s*\**(\d+)\**\s*\|"),
     "qualified": re.compile(r"\| QUALIFIED[^|]*\|\s*\**(\d+)\**\s*\|"),
+    "capture_pending": re.compile(r"\| CAPTURE PENDING[^|]*\|\s*\**(\d+)\**\s*\|"),
     "excluded": re.compile(r"\| EXCLUDED[^|]*\|\s*\**(\d+)\**\s*\|"),
 }
 
@@ -67,6 +68,7 @@ def counts(rows: list[dict[str, str]]) -> dict[str, int]:
         "examined": total,
         "admitted": by_verdict["ADMITTED"],
         "qualified": by_verdict["QUALIFIED"],
+        "capture_pending": by_verdict["PENDING"],
         "excluded": by_verdict["EXCLUDED"],
     }
 

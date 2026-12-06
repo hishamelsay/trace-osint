@@ -1,0 +1,38 @@
+{
+  "captured_at": "2026-12-06T07:14:00Z",
+  "captured_with": "a plain HTTP client from the build sandbox, not the deployed host. The platform's shapes are recorded here as declared, not as confirmed on the host: the host's own self-check re-asks these two handles and its verdict is what admits the platform.",
+  "absent_handle": "zq7xtraceabsent9",
+  "candidates": [],
+  "results": [
+    {
+      "url": "https://huggingface.co/api/users/julien-c/overview",
+      "status": 200,
+      "final_url": "https://huggingface.co/api/users/julien-c/overview",
+      "headers": {"content-type": "application/json; charset=utf-8"},
+      "body_snippet": "{\"_id\":\"5dd96eb166059660ed1ee413\",\"user\":\"julien-c\",\"type\":\"user\",\"isPro\":true,\"numModels\":53,\"avatarUrl\":\"https://cdn-avatars.huggingface.co/v1/production/uploads/5dd96eb166059660ed1ee413",
+      "platform": "huggingface",
+      "kind": "existing",
+      "handle": "julien-c"
+    },
+    {
+      "url": "https://huggingface.co/api/users/zq7xtraceabsent9/overview",
+      "status": 404,
+      "final_url": "https://huggingface.co/api/users/zq7xtraceabsent9/overview",
+      "headers": {"content-type": "application/json; charset=utf-8"},
+      "body_snippet": "{\"error\":\"This user does not exist\"}",
+      "platform": "huggingface",
+      "kind": "absent",
+      "handle": "zq7xtraceabsent9"
+    },
+    {
+      "url": "https://huggingface.co/api/nonsense-route-xyz",
+      "status": 401,
+      "final_url": "https://huggingface.co/api/nonsense-route-xyz",
+      "headers": {"content-type": "application/json; charset=utf-8"},
+      "body_snippet": "{\"error\":\"Invalid username or password.\"}",
+      "platform": "huggingface",
+      "kind": "route",
+      "handle": "nonsense-route-xyz"
+    }
+  ]
+}
