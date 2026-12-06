@@ -31,15 +31,28 @@ def test_names_are_unique_and_every_pair_is_200_then_404() -> None:
     rows = d["strict"] + d["status_pair"] + d["status_only"]
     names = [r["name"].casefold() for r in rows]
     assert len(names) == len(set(names))
+    http_only = set(d["http_only"])
     for r in rows:
         assert r["existing"][1] == 200 and r["absent"][1] == 404, r["name"]
-        assert r["template"].startswith("https://") and r["sources"]
+        assert r["sources"]
+        # A template that is only reachable over http is a fact about the site, so it is
+        # recorded in http_only rather than dropped or silently upgraded to https.
+        assert r["template"].startswith(("http://", "https://")), r["name"]
+        if r["template"].startswith("http://"):
+            assert r["name"] in http_only, r["name"]
+        else:
+            assert r["name"] not in http_only, r["name"]
 
 
 def test_the_blocked_list_is_not_admitted_and_attribution_travels() -> None:
     d = _data()
     admitted = {r["name"].casefold() for r in d["strict"] + d["status_pair"] + d["status_only"]}
-    assert not admitted & {b["name"].casefold() for b in d["blocked_403_both"]}
+    overlap = admitted & {b["name"].casefold() for b in d["blocked_403_both"]}
+    # Two probes disagreeing about one site is worth keeping, but only when the file says
+    # so: an undeclared overlap is a site that was admitted on evidence another pass
+    # contradicts.
+    declared = {x["name"].casefold() for x in d["disagreements"]}
+    assert overlap <= declared, overlap - declared
     assert "CC BY-SA 4.0" in d["license"] and "WhatsMyName" in d["license"]
 
 
