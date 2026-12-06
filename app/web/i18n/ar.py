@@ -172,6 +172,7 @@ STRINGS = {
     "stats_table_label": "الأرقام نفسها",
     "stats_note_footer": "كل رقم في هذه الصفحة معدود من صفوف في هذه النسخة، أو من جدول الاستبعاد المودَع حيث تقول الفقرة ذلك. والرسوم مأخوذة من هذه الأعداد، لا من عيّنة منها.",
     "download_pdf": "نسخة PDF",
+    "export_when_done": "نسخة HTML ونسخة PDF بتفتح لما التشغيل ده يخلص.",
     "download_html": "نسخة HTML",
     "other_language": "English",
     "report_language_switch": "لغة التقرير",

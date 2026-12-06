@@ -116,6 +116,18 @@
   {% if progress %} - {{ S['rep_checks_queued'].format(n=progress.total_tasks, noun=pl(progress.total_tasks, 'check')) }}{% endif %}
   {% if inv.label %} - {{ inv.label }}{% endif %}</p>
 
+{#- The two copies a reader asks for are here, on the page they are already reading, not
+    behind the document screen. A run that has not finished cannot be exported (the API
+    refuses it with 409), so it says when they open instead of offering a dead link. -#}
+{% if s in ('running', 'pending') %}
+<p class="hint" id="export-waiting">{{ S['export_when_done'] }}</p>
+{% else %}
+<p class="toolbar" id="export-links">
+  <a class="btn" id="export-html" href="/api/investigations/{{ inv.id }}/export?format=html&lang={{ lang }}">{{ S['download_html'] }}</a>
+  <a class="btn" id="export-pdf" href="/api/investigations/{{ inv.id }}/export?format=pdf&lang={{ lang }}">{{ S['download_pdf'] }}</a>
+</p>
+{% endif %}
+
 {% if inv.targets|selectattr('kind', 'equalto', 'username')|list %}
 <p class="proves"><b>{{ S['proves_username'].split(':')[0] }}:</b>{{ S['proves_username'].split(':', 1)[1] }}</p>
 {% elif phone_only %}

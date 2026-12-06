@@ -392,6 +392,7 @@ STRINGS = {
     "sample_band_head": "Sample report - handle {handle}",
     "sample_band_body": "This is a demonstration page, not the result of a real check. The handle is a placeholder from the reserved example namespace; it is not a real person, and the results below are sample data recorded to show what the report looks like. Nothing is sent to any platform when this page opens.",
     "download_pdf": "Download the PDF",
+    "export_when_done": "The HTML and PDF copies open when this run finishes.",
     "download_html": "Download the HTML file",
     "other_language": "العربية",
     "report_language_switch": "Report language",
