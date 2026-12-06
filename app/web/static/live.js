@@ -20,6 +20,24 @@
   }
 
   function el(id) { return document.getElementById(id); }
+
+  // The counted noun, in the form this language prints it. English has two forms and
+  // Arabic four: one, two, three to ten, and eleven and up. The forms come from the
+  // catalogue (#i18n), so the script never composes a word of its own.
+  function counted(noun, n) {
+    var forms = T[noun + "_forms"] || [];
+    if (!forms.length) { return String(n); }
+    var lang = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
+    var word;
+    if (lang === "ar") {
+      if (n === 1) { return forms[0]; }
+      if (n === 2) { return forms[1]; }
+      word = (n >= 3 && n <= 10) ? forms[2] : forms[3];
+    } else {
+      word = n === 1 ? forms[0] : forms[1];
+    }
+    return word ? n + " " + word : String(n);
+  }
   function setText(id, v) { var e = el(id); if (e) { e.textContent = v; } }
   function conn(state, text) { var e = el("conn"); if (e) { e.dataset.state = state; e.textContent = text; } }
 
@@ -64,7 +82,7 @@
     if (line) {
       line.textContent = (p.status === "completed" && p.total_tasks === 0)
         ? t("nothing_head") + " " + t("nothing_body")
-        : t("ended_complete", { ok: p.successful_tasks, bad: bad, total: p.total_tasks });
+        : t("ended_complete", { ok: p.successful_tasks, bad: bad, total_phrase: counted("check", p.total_tasks) });
       if (p.status !== "completed") { line.textContent = t("ended_early") + line.textContent; }
     }
     var banner = el("live-banner"), head = el("live-banner-head"), body = el("live-banner-body");

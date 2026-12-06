@@ -256,6 +256,8 @@ STRINGS = {
     "live_note_done_html": "Answered means the platform returned a usable response. It is not the same as Found. Left out of the plan: {skipped} pairs. Identifiers asked nowhere: {notasked}.",
     "live_none_yet": "none yet",
     "live_waiting": "Waiting for the first answers...",
+    # An email run asks one platform, so the count needs to say what that one check was.
+    "live_email_scope_note": "This target is an email address, so the platforms that ask for a username do not apply to it. The address is put to Gravatar and to the breach source only, which is why the run counts a single check.",
     "live_checks_h": "Checks", "live_waiting_row": "waiting",
     "live_nodetail": "Per-check detail is not available from the API yet, so this screen shows counts only.",
     "live_noscript": "JavaScript is off. This page shows the numbers as of load and will not update. Reload to refresh.",
@@ -326,7 +328,11 @@ STRINGS = {
         "none_yet": "none yet",
         "pill_running": "Scanning", "pill_completed": "Complete", "pill_cancelled": "Partial: cancelled",
         "pill_failed": "Failed", "pill_pending": "Not started",
-        "ended_complete": "Scan complete: {ok} answered, {bad} could not be checked or did not finish, out of {total} {checks}.",
+        "ended_complete": "Scan complete: {ok} answered, {bad} could not be checked or did not finish, out of {total_phrase}.",
+        # The counted noun as the language forms it, so the script prints "1 check" and
+        # "3 checks" rather than a bare numeral or an unresolved placeholder. English has
+        # two forms; Arabic has four, and the script picks by the same rule as plural().
+        "check_forms": ["check", "checks"],
         "ended_early": "Run ended early: ",
         # a plural pair, the same words the report page uses, never a "(s)" in the interface
         "banner_noanswer_one": "Complete, but {bad} check gave no answer.",

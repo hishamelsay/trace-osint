@@ -21,7 +21,7 @@ TEMPLATES = Path("app/web/templates")
 #: The pages the interface shows a reader: the landing page, a running scan, its report,
 #: and the sample that stands in for a finished one. The audit and statistics pages are
 #: still English and are listed in docs/stage5-i18n-gap.md.
-PAGES = ("base.html", "home.html", "investigation.html", "report.html")
+PAGES = ("base.html", "home.html", "investigation.html", "report.html", "live.html")
 
 KEY = re.compile(r"S\[['\"]([a-z0-9_]+)['\"]\]")
 
