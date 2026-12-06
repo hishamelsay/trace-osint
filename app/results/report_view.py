@@ -126,6 +126,27 @@ def _phone_rows(panel: Mapping[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def _notes_without_repeats(
+    notes: list[str], rows: list[dict[str, Any]]
+) -> list[str]:
+    """Drop a note that only repeats a row.
+
+    The phone panel carries its disclaimer twice: once as a row and once as a note,
+    and the time zone appears in both. Printed as they come, the page says the same
+    sentence twice, which reads as a rendering bug rather than as emphasis.
+    """
+    values = [str(row.get("value") or "").strip() for row in rows]
+    out: list[str] = []
+    for note in notes:
+        text = str(note).strip()
+        if not text:
+            continue
+        if any(value and (text == value or text in value or value in text) for value in values):
+            continue
+        out.append(text)
+    return out
+
+
 def _panels(body: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The identifier panels the body carries, as rows every rendering can print."""
     stored = body.get("panels") or {}
@@ -137,7 +158,9 @@ def _panels(body: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "key": "phone",
                 "title_key": "phone_h",
                 "rows": _phone_rows(phone),
-                "notes": [str(note) for note in (phone.get("notes") or [])],
+                "notes": _notes_without_repeats(
+                    [str(note) for note in (phone.get("notes") or [])], _phone_rows(phone)
+                ),
             }
         )
     email = stored.get("email")
@@ -147,7 +170,9 @@ def _panels(body: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "key": "email",
                 "title_key": "email_h",
                 "rows": _email_rows(email),
-                "notes": [str(note) for note in (email.get("notes") or [])],
+                "notes": _notes_without_repeats(
+                    [str(note) for note in (email.get("notes") or [])], _email_rows(email)
+                ),
             }
         )
     return out
@@ -174,6 +199,16 @@ def build_view(body: Mapping[str, Any], *, missing: Mapping[str, tuple[str, ...]
         "could_not_check": int(summary["could_not_check"]),
         "total": int(summary["total"]),
     }
+
+    sample = body.get("sample")
+    if sample:
+        reserved = str((sample or {}).get("handle") or "").strip()
+        carried = {str(target.get("value") or "").strip() for target in targets}
+        if not reserved or carried - {reserved}:
+            raise ValueError(
+                "a body marked as a sample may only carry the reserved handle %r, not %r"
+                % (reserved, sorted(carried))
+            )
 
     target_by_id = {target.get("id"): target for target in targets}
     groups: dict[str, list[dict[str, Any]]] = {key: [] for key in OUTCOME_KEYS}

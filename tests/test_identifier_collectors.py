@@ -19,7 +19,8 @@ from app.collectors.registry import ALL_PLATFORMS, CollectorRegistry
 from app.core.states import FindingState, TargetKind
 from app.engine.models import FetchResult
 
-ADDRESS = "hisham@example.com"
+ADDRESS = "example-user-0000@example.org"
+#: A number reserved for fiction (NANP 555-0100): no artefact of a test can carry a real one.
 NUMBER = "+12025550100"
 
 

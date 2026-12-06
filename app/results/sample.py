@@ -278,6 +278,24 @@ def sample_investigation() -> dict[str, Any]:
     }
 
 
+def _reserved_only(investigation: dict[str, Any]) -> None:
+    """Refuse a fixture whose target is not the reserved handle.
+
+    The page says, above everything else, that this is not a real person. A body
+    carrying a real identifier under that banner is the one thing on this site that
+    could embarrass someone, so the guard sits here as well as in the view.
+    """
+    carried = {
+        str(target.get("value") or "").strip()
+        for target in (investigation.get("targets") or [])
+    }
+    if carried != {SAMPLE_HANDLE}:
+        raise ValueError(
+            "the sample report may only render the reserved handle %r, not %r"
+            % (SAMPLE_HANDLE, sorted(carried))
+        )
+
+
 def sample_body(*, app_version: str, schema_head: str) -> dict[str, Any]:
     """The sample report as a body, built by the function every real export uses.
 
@@ -287,8 +305,10 @@ def sample_body(*, app_version: str, schema_head: str) -> dict[str, Any]:
     ``/health``. ``tests/test_report_surface.py`` asserts the served sample prints
     the version the app reports.
     """
+    investigation = sample_investigation()
+    _reserved_only(investigation)
     return build_body(
-        sample_investigation(),
+        investigation,
         progress=_PROGRESS,
         plan=_PLAN,
         exported_at=SAMPLE_EXPORTED_AT,

@@ -408,30 +408,36 @@ def test_the_sample_is_stable(lang: str) -> None:
 # --------------------------------------------------------------- the identifier panels
 
 
+#: A number reserved for fiction (NANP 555-0100), never a real subscriber.
+_RESERVED_PHONE = "+12025550100"
+
+
 def _phone_body():
     """A phone-only run: nothing was asked of any platform, and the panel is the result."""
     from app.results.phone import phone_panel
 
     body = copy.deepcopy(_sample())
+    body["sample"] = None  # a real run, not the sample: the guard must not fire here
     body["investigation"]["targets"] = [
-        {"id": 1, "kind": "phone", "value": "+12025550100"},
+        {"id": 1, "kind": "phone", "value": _RESERVED_PHONE},
     ]
     body["investigation"]["findings"] = []
     body["summary"] = {"found": 0, "not_found": 0, "could_not_check": 0, "total": 0}
     body["progress"] = {"total_tasks": 0, "failed_tasks": 0, "interrupted_tasks": 0, "cancelled_tasks": 0}
-    body["panels"] = {"email": None, "phone": phone_panel("+12025550100")}
+    body["panels"] = {"email": None, "phone": phone_panel(_RESERVED_PHONE)}
     return body
 
 
 def _email_body():
     """An email run: one finding, and the address's own panel beside it."""
     body = copy.deepcopy(_sample())
+    body["sample"] = None
     body["investigation"]["targets"] = [
-        {"id": 1, "kind": "email", "value": "someone@example.org"},
+        {"id": 1, "kind": "email", "value": "example-user-0000@example.org"},
     ]
     body["panels"] = {
         "email": {
-            "normalized": "someone@example.org",
+            "normalized": "example-user-0000@example.org",
             "domain": "example.org",
             "role": {"is_role": False, "detail": "not a functional mailbox"},
             "disposable": {"is_disposable": False, "detail": "not on the list"},
@@ -467,7 +473,7 @@ def test_the_identifier_panels_reach_every_rendering(lang: str) -> None:
     if lang == "en":
         text = _pdf_text(build_pdf(phone, catalogue(lang), sha256=sha256_hex(canonical_json(phone))))
         assert "phone_h" not in text
-        assert "+12025550100" in text, "the number itself must be in the PDF"
+        assert _RESERVED_PHONE in text, "the number itself must be in the PDF"
         text = _pdf_text(build_pdf(email, catalogue(lang), sha256=sha256_hex(canonical_json(email))))
         assert "mx.example.org" in text
         assert "v=spf1 -all" in text
@@ -525,3 +531,21 @@ def test_the_not_checked_section_names_the_platform_it_left_out() -> None:
     assert "mastodon" in html
     text = _pdf_text(build_pdf(body, catalogue("en"), sha256=sha256_hex(canonical_json(body))))
     assert "mastodon (phone)" in text
+
+
+def test_a_body_marked_as_a_sample_may_only_carry_the_reserved_handle() -> None:
+    """The banner says "not a real person". A real identifier under it is the one
+    thing on this site that could embarrass someone, so the view refuses it."""
+    body = _sample()
+    body["investigation"]["targets"] = [{"id": 1, "kind": "phone", "value": _RESERVED_PHONE}]
+    with pytest.raises(ValueError, match="reserved handle"):
+        build_view(body, missing=catalogue("en")["missing"])
+
+    with pytest.raises(ValueError, match="reserved handle"):
+        document.build_html(body, sha256="a", lang="en")
+
+
+def test_the_sample_fixture_is_the_reserved_handle_and_nothing_else() -> None:
+    body = sample_body(app_version="1.0.0", schema_head=SCHEMA_HEAD)
+    assert [t["value"] for t in body["investigation"]["targets"]] == [SAMPLE_HANDLE]
+    assert body["sample"]["handle"] == SAMPLE_HANDLE
