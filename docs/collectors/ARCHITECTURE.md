@@ -23,44 +23,44 @@ the application; the engine depends on it, never the other way round.
 | `bootstrap.py` | Copies the enabled catalog into the `sources` table at startup, skipping disabled entries and never modifying an existing row |
 | `detection.py` | The whole detection policy: one function from (platform, handle, response) to `Detection` |
 | `base.py` | `UsernameCollector`: handle normalisation, per-platform validation, URL construction, delegation to the interpreter |
-| `registry.py` | `CollectorRegistry`: name → collector, built from the catalog, never from a request |
+| `registry.py` | `CollectorRegistry`: name -> collector, built from the catalog, never from a request |
 | `runner.py` | `CollectorRunner`: bounded, cancellable execution of many checks for paths outside the engine |
 | `__init__.py` | The public surface of the layer |
 
 ## Data flow
 
 ```
-investigation (targets × selected sources)
-        │
-        ▼
-app.engine.plan ──► app.engine.scheduler ──► app.engine.worker.SourceWorker
-                                                   │
-                                    request_manager.fetch(url)      ← the only HTTP path
+investigation (targets x selected sources)
+        |
+        v
+app.engine.plan --> app.engine.scheduler --> app.engine.worker.SourceWorker
+                                                   |
+                                    request_manager.fetch(url)      <- the only HTTP path
                                     (allowlist, DNS pinning, retries,
                                      per-host interval, timeouts,
                                      concurrency ceiling, size cap)
-                                                   │
+                                                   |
                                           FetchResult (status, headers, body)
-                                                   │
-                              ┌────────────────────┴─────────────────────┐
-                              │ collector exists for the source name      │ no collector
-                              │ and the target is a username              │
-                              ▼                                          ▼
+                                                   |
+                              +--------------------+---------------------+
+                              | collector exists for the source name      | no collector
+                              | and the target is a username              |
+                              v                                          v
                   CollectorRegistry.get(name)                classify_transport_status(status)
-                              │                                          │
-                              ▼                                          ▼
+                              |                                          |
+                              v                                          v
                   detection.interpret(platform,               "a request ran; it is not an
                   handle, result)                              account verdict"
-                              │                                          │
-                              └────────────────────┬─────────────────────┘
-                                                   ▼
+                              |                                          |
+                              +--------------------+---------------------+
+                                                   v
                                               TaskOutcome
                               (state, verification, confidence, evidence, public_url)
-                                                   │
-                                                   ▼
-                              FindingRepository.upsert(...)  →  findings row
-                                                   │
-                                                   ▼
+                                                   |
+                                                   v
+                              FindingRepository.upsert(...)  ->  findings row
+                                                   |
+                                                   v
                                      progress snapshot + SSE events
 ```
 
@@ -87,7 +87,7 @@ bounded retries with backoff, a per-host interval, timeouts, a concurrency
 ceiling and a response size cap. A collector with its own HTTP client would
 bypass every one of those.
 
-So `UsernameCollector.check(fetcher=…)` takes a `Fetcher` protocol with a single
+So `UsernameCollector.check(fetcher=...)` takes a `Fetcher` protocol with a single
 `fetch` method. Inside the engine, the worker fetches and then calls
 `interpret`; outside the engine, `CollectorRunner` hands the same protocol to a
 check. One request path, one policy.

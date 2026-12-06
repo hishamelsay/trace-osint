@@ -49,7 +49,7 @@ bundles from previous phases stay untracked.
 | `platforms.py` | 195 | catalog of 6 approved and 9 excluded platforms |
 | `detection.py` | 347 | the whole detection policy |
 | `base.py` | 96 | `UsernameCollector`, handle validation, `Fetcher` protocol |
-| `registry.py` | 57 | name → collector, built from the catalog only |
+| `registry.py` | 57 | name -> collector, built from the catalog only |
 | `runner.py` | 81 | bounded, cancellable batch execution |
 
 **Added - tests** (770 lines): `tests/test_collectors.py` (569 lines, 67 tests)
@@ -178,8 +178,8 @@ claimed, because the capture verifies response shapes, not a ground-truth datase
 ## 7. Unified result schema
 
 One shape for every platform, mapped onto the existing findings table without a
-schema change: `state` → `state`, `verification` → `verification_status`,
-`confidence` → `confidence`, `evidence` → `evidence_summary`, `public_url` →
+schema change: `state` -> `state`, `verification` -> `verification_status`,
+`confidence` -> `confidence`, `evidence` -> `evidence_summary`, `public_url` ->
 `public_url`. The existing repository rules still apply and still raise: a
 definitive state requires evidence text, and confidence must be within 0 to 1
 (reinforced by a database constraint).

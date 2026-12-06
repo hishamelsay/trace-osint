@@ -1,5 +1,6 @@
 # Install with: .venv/bin/python -m pip install -r requirements.txt
 # Runtime dependencies, pinned to the versions verified in Phase 1.
+alembic==1.16.5  # applies the migration chain: scripts/run_local.py and the container both run it
 aiohttp==3.14.5
 aiosqlite==0.22.1
 dnspython==2.9.2

@@ -1,13 +1,14 @@
 """Programmatic access to the migration chain.
 
 Production changes the schema from the command line (``alembic upgrade head``).
-Two callers cannot use a shell: the test suite, which has to bring a temporary
-database to head before an application may start, and
-``scripts/dev_create_schema.py``, the documented development utility. Both go
-through this module.
+Three callers cannot use a shell: the test suite, which has to bring a temporary
+database to head before an application may start; ``scripts/run_local.py``, the
+documented local run; and ``scripts/dev_create_schema.py``, the development
+utility. All three go through this module.
 
-Alembic is imported inside the functions, so nothing on the application's import
-or request path pulls in a development dependency.
+Alembic is imported inside the functions, so the application's import and request
+path never imports it. The local run and the container's start command do import
+it, deliberately: both apply the chain.
 """
 
 from __future__ import annotations

@@ -223,7 +223,7 @@ verified platforms, so every row below runs against a fixture.
 | `5xx` | `ERROR` | `test_every_platform_has_the_required_fixture[chesscom-server_error]` |
 | Connection failure | `ERROR` | `test_every_platform_has_the_required_fixture[chesscom-transport_failure]` |
 | Handle the platform's own pattern rejects | rejected before any request is sent | `test_invalid_handle_never_reaches_the_network[chesscom]` |
-| Absent body is `{"code":0,"message":"User … not found."}` on a `404` | the status decides the absence; the message text is not parsed and not stored | `test_every_platform_has_the_required_fixture[chesscom-absence]` |
+| Absent body is `{"code":0,"message":"User ... not found."}` on a `404` | the status decides the absence; the message text is not parsed and not stored | `test_every_platform_has_the_required_fixture[chesscom-absence]` |
 
 ## lichess - `json_object`, identifier `username`
 
@@ -316,7 +316,7 @@ rule is now structural, and every bypass is a test:
 | `text/html; application/json` | `UNKNOWN`: the media type is parsed before the `;` and compared for equality | `test_a_mixed_content_type_is_not_the_platforms_media_type` |
 | `application/jsonx` | `UNKNOWN`: no substring match | `test_a_content_type_that_merely_contains_the_media_type_is_not_an_absence` |
 | A 404 in the shape reddit used to declare | `UNKNOWN`: reddit declares no absent shape, because its probe was a 403 with an HTML body | `test_a_404_in_the_shape_reddit_used_to_declare_is_unknown` |
-| `Retry-After: ²`, `٤٥` or any non-ASCII digit | `RATE_LIMITED` with the fixed label `unreadable`; the value is never stored and never reaches `int` | `test_a_retry_after_that_is_not_ascii_digits_is_unreadable` |
+| `Retry-After: ^2`, `45` or any non-ASCII digit | `RATE_LIMITED` with the fixed label `unreadable`; the value is never stored and never reaches `int` | `test_a_retry_after_that_is_not_ascii_digits_is_unreadable` |
 | The recorded absent body, exactly as captured | `NOT_FOUND`, verified, 0.9 | `test_the_recorded_absent_body_is_a_verified_absence` |
 
 The per-platform table of what each response produces is

@@ -22,7 +22,7 @@
       {% if phone.valid is not none %}<dt>{{ S['phone_valid'] }}</dt><dd>{{ S['yes'] if phone.valid else S['no'] }}</dd>{% endif %}
     </dl>
     {% if phone.notes %}<ul>{% for n in phone.notes %}<li class="hint">{{ n }}</li>{% endfor %}</ul>{% endif %}
-    {% if phone.links %}<p class="hint">{% for l in phone.links %}<a href="{{ l.url }}" target="_blank" rel="noreferrer noopener">{{ l.name }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+    {% if phone.links %}<p class="hint">{% for l in phone.links %}<a href="{{ l.url }}" target="_blank" rel="noreferrer noopener">{{ l.name }}</a>{{ ' - ' if not loop.last }}{% endfor %}</p>{% endif %}
   </section>
   {% endif %}
   {% if email %}
@@ -104,8 +104,8 @@
 <p class="hint">{{ status_pill(inv.status) }}
   {% for k in inv.targets|map(attribute='kind')|map('string')|unique %}<span class="kind">{{ kind(k) }}</span> {% endfor %}
   {{ ts(inv.created_at) }}
-  {% if progress %} · {{ S['rep_checks_queued'].format(n=progress.total_tasks, noun=pl(progress.total_tasks, 'check')) }}{% endif %}
-  {% if inv.label %} · {{ inv.label }}{% endif %}</p>
+  {% if progress %} - {{ S['rep_checks_queued'].format(n=progress.total_tasks, noun=pl(progress.total_tasks, 'check')) }}{% endif %}
+  {% if inv.label %} - {{ inv.label }}{% endif %}</p>
 
 {% if inv.targets|selectattr('kind', 'equalto', 'username')|list %}
 <p class="proves"><b>{{ S['proves_username'].split(':')[0] }}:</b>{{ S['proves_username'].split(':', 1)[1] }}</p>
@@ -205,5 +205,5 @@
   {% endif %}
 </section>
 
-<p class="hint"><a class="act-l" href="/investigations/{{ inv.id }}/audit">{{ S['audit_trail'] }}</a>{% if s == 'running' %} · <a class="act-l" href="/investigations/{{ inv.id }}/live">{{ S['live_progress'] }}</a>{% endif %}</p>
+<p class="hint"><a class="act-l" href="/investigations/{{ inv.id }}/audit">{{ S['audit_trail'] }}</a>{% if s == 'running' %} - <a class="act-l" href="/investigations/{{ inv.id }}/live">{{ S['live_progress'] }}</a>{% endif %}</p>
 {% endblock %}

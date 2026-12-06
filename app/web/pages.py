@@ -52,6 +52,7 @@ from app.web.masking import mask_identifier, mask_operator
 
 WEB_DIR = Path(__file__).parent
 TEMPLATES = Jinja2Templates(directory=str(WEB_DIR / "templates"))
+TEMPLATES.env.filters["urlbreaks"] = document.url_breaks
 TEMPLATES.env.globals["mask"] = mask_identifier
 TEMPLATES.env.globals["mask_op"] = mask_operator
 STATIC_DIR = WEB_DIR / "static"

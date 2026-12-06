@@ -61,7 +61,7 @@ STRINGS = {
     "status_failed": "فشل",
 
     # ---- heading and meta
-    "doc_meta_line": "{status} · {operator} ({operator_note}) · أُنشئ في {created} · صُدِّر في {exported} بواسطة {exported_by}",
+    "doc_meta_line": "{status} - {operator} ({operator_note}) - أُنشئ في {created} - صُدِّر في {exported} بواسطة {exported_by}",
     "proves_username": "ما يثبته هذا التقرير: حسابات مؤكَّدة على المنصّات التي فُحصت. وهو لا يقول شيئًا عن منصّات لم تُسأل.",
     "proves_phone": "ما يثبته هذا التقرير: الرقم نفسه (الدولة، والمنطقة، ونوع الخط). وهو لا يبحث عن حسابات.",
 
@@ -129,12 +129,12 @@ STRINGS = {
     # ---- footer
     "footer_hash": "بصمة SHA-256 لجسم JSON",
     "footer_limits": "اسم المُنفِّذ هو ما كتبه الطالب. والبصمة تُظهر أن هذا الملف يطابق تصدير JSON الخاص به، ولا تُظهر أن قاعدة البيانات لم تُعدَّل. وهذا الملف لا يحتوي قيد تصديره.",
-    "footer_meta": "المخطط {schema} · الإصدار {app} · {id}",
+    "footer_meta": "المخطط {schema} - الإصدار {app} - {id}",
     "page_footer": "صفحة {n}",
 
     # ---- the sample page
     "sample_title": "تقرير نموذجي",
-    "sample_band_head": "تقرير نموذجي — المعرّف «{handle}»",
+    "sample_band_head": "تقرير نموذجي - المعرّف «{handle}»",
     "sample_band_body": "هذه صفحة عرض، وليست نتيجة فحص حقيقي. المعرّف مستعار من نطاق محفوظ للتوثيق ولا يخصّ شخصًا، والنتائج أدناه بيانات نموذجية أُعدّت لعرض شكل التقرير. ولا يُرسل شيء إلى أي منصّة عند فتح هذه الصفحة.",
     "sample_link": "تقرير نموذجي",
     "download_pdf": "نسخة PDF",

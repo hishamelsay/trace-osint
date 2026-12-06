@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -647,6 +648,31 @@ def _panel_table(
     return table
 
 
+def _break_url(url: str, *, width: float, font: str, size: float) -> list[str]:
+    """The address in the largest pieces that fit one line, split at slashes.
+
+    A reader who sees an address broken mid-token reads a rendering fault. Broken
+    between two segments it reads as an address that continues on the next line, so
+    the break is placed at a slash wherever one is available. A single segment wider
+    than the column is left whole and the paragraph's own word splitting takes it.
+    """
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    segments = [segment for segment in re.split(r"(?<=/)", url) if segment]
+    lines: list[str] = []
+    current = ""
+    for segment in segments:
+        candidate = current + segment
+        if current and stringWidth(candidate, font, size) > width:
+            lines.append(current)
+            current = segment
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return lines or [url]
+
+
 def _rows_table(
     group: Mapping[str, Any],
     strings: Mapping[str, Any],
@@ -668,7 +694,11 @@ def _rows_table(
         strings["col_reason"] if group["key"] == "could_not_check" else strings["col_link"],
         strings["col_confidence"],
     ]
-    widths = [38 * mm, 32 * mm, 68 * mm, 22 * mm]
+    # The address column carries the widest run in the table. 72 mm holds a 44
+    # character address at Courier 7.2 on one line; anything longer is broken at a
+    # slash by _break_url rather than inside a token.
+    widths = [38 * mm, 32 * mm, 72 * mm, 22 * mm]
+    link_width = widths[2] - 12  # the table's own left and right cell padding
     if rtl:
         headers = list(reversed(headers))
         widths = list(reversed(widths))
@@ -690,7 +720,18 @@ def _rows_table(
             (
                 Paragraph(_escape(detail), note)
                 if detail is not None
-                else Paragraph(_escape(row["url"]), latin_mono)
+                else Paragraph(
+                    "<br/>".join(
+                        _escape(piece)
+                        for piece in _break_url(
+                            row["url"],
+                            width=link_width,
+                            font=latin_mono.fontName,
+                            size=latin_mono.fontSize,
+                        )
+                    ),
+                    latin_mono,
+                )
             ),
             Paragraph(
                 _escape(

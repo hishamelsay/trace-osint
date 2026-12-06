@@ -22,27 +22,52 @@ run that could not ask about a target says so instead of reporting an absence. T
 application never fabricates a finding. Alembic is the only authority over the
 database schema, and the application refuses to start a database that is not migrated.
 
-## Quickstart
+## Run it in a minute
 
-Needs Python 3.12 and nothing else: no database server, no environment file, no API
-key.
+Three commands from a fresh clone. No database server, no environment file, no API
+key, no Docker. This is the path that was rehearsed in a throwaway clone, and what
+follows is what it printed.
 
 ```bash
-python3 -m venv .venv
-./.venv/bin/python -m pip install -r requirements-dev.txt
+python3.12 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
 ./.venv/bin/python scripts/run_local.py
 ```
 
-Open <http://127.0.0.1:8000/>. The first run creates `trace_local.db` in the project
-directory, applies the migration chain exactly as the deployed instance does, and
-starts the app.
+1. `python3.12 -m venv .venv` creates the virtual environment in about two seconds.
+   Python 3.12 is what this is developed and tested on; the package metadata allows
+   3.11 or newer.
+2. `./.venv/bin/python -m pip install -r requirements.txt` installs the runtime set,
+   Alembic included, in about a dozen seconds. It prints the packages it adds and a
+   last line that begins `Successfully installed`.
+3. `./.venv/bin/python scripts/run_local.py` applies the whole migration chain to a
+   new `trace_local.db` in the project directory, exactly as the deployed instance
+   does, and then serves the app. It prints one line per revision, then the database
+   it chose and the address:
+
+   ```
+   TRACE OSINT - database: sqlite+aiosqlite:///./trace_local.db
+   TRACE OSINT - open http://127.0.0.1:8000/
+   ```
+
+The one thing that trips people is the interpreter. On a machine whose `python3` is
+older than 3.11, `python3 -m venv .venv` succeeds and the install then stops at
+`No matching distribution found for dnspython==2.9.2`, which says nothing about the
+real cause: the pinned dependency has no wheel for that interpreter. Name the
+version, as above. The same hazard has a second half: install
+a hand-picked subset of the requirements and leave Alembic out, and the third
+command dies at `ModuleNotFoundError: No module named 'alembic'`, because the local
+run applies the chain itself.
 
 What you should see, in order:
 
 1. The home page: a search card, the platform counts, and the runs already in that
    database (none on a fresh file).
 2. Type `octocat`, tick the permission box, press **Check**. The run page streams each
-   check as it happens.
+   check as it happens. On the day this was written the run finished in about two
+   seconds with 12 of 12 checks answered: 8 found, 4 not found. Your numbers depend on
+   what the platforms answer, and a check that cannot reach its platform says so
+   instead of counting as absent.
 3. The report: **Found**, **Not found** or **Could not check** per platform, the
    evidence sentence behind each answer, and the list of pairs nobody asked - the
    platforms that cannot answer for that kind of identifier, and the ones the plan
@@ -134,13 +159,13 @@ the database is not at the head this code ships.
 
 ```bash
 # 1. install dependencies
-uv pip install --python ./.venv/bin/python -r requirements-dev.txt
+uv pip install --python ./.venv/bin/python -r requirements.txt
 # 2. configure the environment
 cp .env.example .env                   # TRACE_DATABASE_URL, TRACE_ENVIRONMENT, ...
 # 3. apply the migration chain
 ./.venv/bin/alembic upgrade head
 # 4. verify the revision the database records
-./.venv/bin/alembic current            # must print 0010_audit_guard_jsonb (head)
+./.venv/bin/alembic current            # must print 0011_selfcheck_results (head)
 # 5. (optional) register the platform catalog before the application starts
 ./.venv/bin/python -m scripts.register_platforms   # idempotent; skips disabled platforms
 # 6. start the application
@@ -167,7 +192,7 @@ Phase 2 onwards does not span processes.
 ## Test
 
 ```bash
-./.venv/bin/python -m pytest -q            # 1699 tests
+./.venv/bin/python -m pytest -q            # the whole suite
 ./.venv/bin/python -m pytest -q -m "not integration"   # unit-level subset
 ```
 
@@ -175,12 +200,12 @@ Phase 2 onwards does not span processes.
 
 ```
 app/            application package: api, core, db, engine, collectors, results, web
-tests/          1699 tests across 58 modules
+tests/          the suite: unit, property, evidence and end-to-end tests
 scripts/        dev server, evidence capture, schema head generator, dev schema utility,
                 and the harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
                 process per case), capture_evidence_221.sh
-migrations/     Alembic environment and 10 versions
+migrations/     Alembic environment and 11 versions
 docs/           architecture, API reference, decisions, collector documentation
 alembic.ini     migration configuration
 Dockerfile      one container, one command; docker-compose.yml runs it
@@ -331,8 +356,9 @@ else. The application never performs this step for you.
 The head comes from `app/db/schema_head.py`, which
 `scripts/write_schema_head.py` generates from `migrations/`. Run that script
 after adding a migration; `tests/test_migrations.py` fails if it is stale. This
-is what lets startup check the revision without importing Alembic, which stays a
-development dependency.
+is what lets startup check the revision without importing Alembic. Alembic itself
+is in `requirements.txt`, because the local run and the container's start command
+both apply the chain.
 
 ### Development utility
 

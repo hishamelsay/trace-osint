@@ -21,10 +21,12 @@ line instead of being reordered by it.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+from markupsafe import Markup, escape
 
 from app.results.report_view import build_view
 from app.web.i18n import catalogue
@@ -41,6 +43,28 @@ _ENV = Environment(
     lstrip_blocks=False,
     keep_trailing_newline=True,
 )
+
+#: Where an address may be broken: after a slash, never inside a segment and never
+#: inside the "//" of the scheme, so a line cannot end at "https://" alone.
+_URL_BREAK = re.compile(r"(?<=[^/]/)(?<!:/)(?!/)")
+
+
+def url_breaks(value: object) -> Markup:
+    """The address with a break opportunity after every slash.
+
+    A browser given no break opportunity inside a long address breaks it wherever it
+    runs out of room, so a reader sees "https://www.chess.com/memb" over "er/octocat"
+    and reads a rendering fault. With one after each slash the line ends between two
+    segments and the address reads as continuing on the next line. The text of the
+    address is unchanged; only the opportunities are added.
+    """
+    text = str(value or "")
+    if not text:
+        return Markup("")
+    return Markup("<wbr>".join(escape(part) for part in _URL_BREAK.split(text)))
+
+
+_ENV.filters["urlbreaks"] = url_breaks
 
 
 def stylesheet() -> str:

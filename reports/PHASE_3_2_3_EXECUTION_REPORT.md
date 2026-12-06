@@ -21,8 +21,8 @@ Scope: one defect class, one commit, separate from Phase 3.3.
 >   application/json` passes.
 > - reddit declares an absent shape whose probe was 403 text/html, so its shape was
 >   never observed; it is a guessed signal in a catalog whose own docstring forbids them.
-> - _retry_after_seconds uses str.isdigit(), which is True for "²" and for
->   Arabic-Indic digits, and int("²") raises out of interpret().
+> - _retry_after_seconds uses str.isdigit(), which is True for "^2" and for
+>   Arabic-Indic digits, and int("^2") raises out of interpret().
 >
 > Fix it as 3.2.3, and make the rule structural rather than textual:
 > 1. The body must parse as JSON and the declared key must exist, and the pattern
@@ -43,7 +43,7 @@ Scope: one defect class, one commit, separate from Phase 3.3.
 > Every bypass the reviewer reproduced becomes a test: the gateway "not found"
 > bodies for dockerhub, github, devto and lichess, the extra-key case, the
 > non-JSON-with-JSON-header case, the mixed content-type case, the reddit guessed
-> shape, and Retry-After "²". Commit as 3.2.3 and tell me the hash. Then resume 3.3.
+> shape, and Retry-After "^2". Commit as 3.2.3 and tell me the hash. Then resume 3.3.
 
 ## The six items, answered one by one
 
@@ -83,8 +83,8 @@ HTML block page served under the platform's own JSON media type.
 `test_a_404_in_the_shape_reddit_used_to_declare_is_unknown`.
 
 **6. Retry-After.** `^[0-9]{1,6}$` via `re.fullmatch`, then the existing 0-86400
-bound. `"²"`, `"٤٥"`, `"𝟒𝟓"`, `"1e3"`, `"12.5"`, `"abc"`, `"-5"`, `"9999999"` and
-`" ² "` are all the fixed label `"unreadable"`, never `int()` and never stored.
+bound. `"^2"`, `"45"`, `"45"`, `"1e3"`, `"12.5"`, `"abc"`, `"-5"`, `"9999999"` and
+`" ^2 "` are all the fixed label `"unreadable"`, never `int()` and never stored.
 Tests: `test_a_retry_after_that_is_not_ascii_digits_is_unreadable` and
 `test_a_plain_ascii_retry_after_is_read`.
 

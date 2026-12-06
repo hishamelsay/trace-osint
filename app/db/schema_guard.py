@@ -19,8 +19,8 @@ checkout) is reported as :attr:`SchemaState.UNKNOWN_REVISION`.
 
 The head this code expects comes from :mod:`app.db.schema_head`, a module
 generated from ``migrations/`` by ``scripts/write_schema_head.py``. That keeps
-Alembic a development dependency: the startup check reads the database and
-compares strings, it never imports or runs a migration.
+Alembic off the startup path: the check reads the database and compares strings,
+it never imports or runs a migration.
 """
 
 from __future__ import annotations

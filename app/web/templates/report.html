@@ -95,7 +95,7 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
       <td><b style="font-weight:600">{{ f.platform }}</b><small>{{ f.category }}</small></td>
       <td><span class="kind">{{ S['kind_' ~ f.kind] }}</span> <span class="mono ltr">{{ f.identifier }}</span></td>
       {% if group.key == 'could_not_check' %}<td>{{ S['doc_cnc_' ~ f.state_word] if ('doc_cnc_' ~ f.state_word) in S else '' }}</td>
-      {% else %}<td class="mono ltr">{{ f.url }}</td>{% endif %}
+      {% else %}<td class="mono ltr">{{ f.url|urlbreaks }}</td>{% endif %}
       <td class="num">{{ '%.2f'|format(f.confidence) if f.confidence is not none else S['none_recorded'] }}</td>
     </tr>
     {% if f.evidence or f.missing %}
@@ -151,7 +151,7 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
 <h2 style="margin-top:28px">{{ S['limits_h'] }}</h2>
 <p class="mut">{{ S['limits_p'] }}</p>
 <p class="hint" style="margin-top:28px">{{ S['disclaimer'] }}</p>
-<p class="hint" style="margin-top:18px">{{ S['app_name'] }} {{ view.export.app_version }}{% if view.export.schema_head %} · {{ S['schema_word'] }} {{ view.export.schema_head }}{% endif %} · {{ (view.export.exported_at or '')[:19]|replace('T',' ') }} {{ S['utc'] }} · {{ view.export.exported_by }}<br>
+<p class="hint" style="margin-top:18px">{{ S['app_name'] }} {{ view.export.app_version }}{% if view.export.schema_head %} - {{ S['schema_word'] }} {{ view.export.schema_head }}{% endif %} - {{ (view.export.exported_at or '')[:19]|replace('T',' ') }} {{ S['utc'] }} - {{ view.export.exported_by }}<br>
   {{ S['footer_hash'] }}: <span class="mono ltr">{{ view.export.sha256 }}</span><br>{{ S['footer_limits'] }}</p>
 <script>(function(){var b=document.getElementById("theme-toggle");if(b){b.addEventListener("click",function(){var r=document.documentElement,n=r.getAttribute("data-theme")==="light"?"dark":"light";r.setAttribute("data-theme",n);try{localStorage.setItem("th-theme",n);}catch(e){}});}})();</script>
 </body>

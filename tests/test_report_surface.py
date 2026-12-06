@@ -204,7 +204,8 @@ async def test_the_arabic_html_is_right_to_left_and_in_arabic(
     assert "Each platform is asked directly" not in html
     # one numeral system, and the identifiers stay in Latin script
     assert ARABIC_INDIC.search(html) is None
-    assert "octocat" in html and "https://github.test/octocat" in html
+    # the address carries a break opportunity after each slash, so compare without them
+    assert "octocat" in html and "https://github.test/octocat" in html.replace("<wbr>", "")
 
 
 def test_the_arabic_report_is_not_a_word_for_word_copy() -> None:

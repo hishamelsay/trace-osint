@@ -60,26 +60,26 @@ pinned by `tests/test_collectors.py`.
 
 | Response | `state` | `verification_status` | `confidence` |
 | --- | --- | --- | --- |
-| no response (transport failure) | `ERROR` | `INCONCLUSIVE` | – |
-| no response, retries exhausted on a rate-limit status | `RATE_LIMITED` | `INCONCLUSIVE` | – |
-| `429` | `RATE_LIMITED` | `INCONCLUSIVE` | – |
-| `403` with `x-ratelimit-remaining: 0` or `retry-after` | `RATE_LIMITED` | `INCONCLUSIVE` | – |
-| `401`, or `403` without rate-limit headers | `ERROR` | `INCONCLUSIVE` | – |
-| `500` and above | `ERROR` | `INCONCLUSIVE` | – |
+| no response (transport failure) | `ERROR` | `INCONCLUSIVE` | - |
+| no response, retries exhausted on a rate-limit status | `RATE_LIMITED` | `INCONCLUSIVE` | - |
+| `429` | `RATE_LIMITED` | `INCONCLUSIVE` | - |
+| `403` with `x-ratelimit-remaining: 0` or `retry-after` | `RATE_LIMITED` | `INCONCLUSIVE` | - |
+| `401`, or `403` without rate-limit headers | `ERROR` | `INCONCLUSIVE` | - |
+| `500` and above | `ERROR` | `INCONCLUSIVE` | - |
 | `404` in the platform's declared absent shape, distinct from its bogus-route answer | `NOT_FOUND` | `VERIFIED` | `0.9` |
 | `404` in the declared shape, but the platform's own bogus route answers the same body (github) | `NOT_FOUND` | `INDICATOR` | `0.5` |
-| any other `404`: bare, HTML, a proxy or block page, or the right keys with the wrong wording | `UNKNOWN` | `INCONCLUSIVE` | – (`absent_shape_unverified`) |
-| any other status (3xx, other 2xx) | `UNKNOWN` | `INCONCLUSIVE` | – |
-| `200`, body is not JSON | `UNKNOWN` | `INCONCLUSIVE` | – |
+| any other `404`: bare, HTML, a proxy or block page, or the right keys with the wrong wording | `UNKNOWN` | `INCONCLUSIVE` | - (`absent_shape_unverified`) |
+| any other status (3xx, other 2xx) | `UNKNOWN` | `INCONCLUSIVE` | - |
+| `200`, body is not JSON | `UNKNOWN` | `INCONCLUSIVE` | - |
 | `200`, JSON array, empty | `NOT_FOUND` | `VERIFIED` | `0.9` |
 | `200`, JSON null body, or null/absent identifier field | `NOT_FOUND` | `VERIFIED` | `0.9` |
 | `200`, record names this handle | `FOUND` | `VERIFIED` | `0.95` |
-| `200`, record names a different handle | `UNKNOWN` | `INCONCLUSIVE` | – (`detail.returned_identifier`) |
-| `200`, record has no usable identifier field | `UNKNOWN` | `INCONCLUSIVE` | – |
-| `200`, JSON of the wrong shape | `UNKNOWN` | `INCONCLUSIVE` | – |
+| `200`, record names a different handle | `UNKNOWN` | `INCONCLUSIVE` | - (`detail.returned_identifier`) |
+| `200`, record has no usable identifier field | `UNKNOWN` | `INCONCLUSIVE` | - |
+| `200`, JSON of the wrong shape | `UNKNOWN` | `INCONCLUSIVE` | - |
 | `200`, page with a not-found marker | `NOT_FOUND` | `INDICATOR` | `0.6` |
 | `200`, page mentioning the handle | `FOUND` | `INDICATOR` | `0.5` |
-| handle fails the platform's own pattern | `UNKNOWN` | `INCONCLUSIVE` | – (no request is made) |
+| handle fails the platform's own pattern | `UNKNOWN` | `INCONCLUSIVE` | - (no request is made) |
 
 The three `404` rows are the Phase 3.2.1 rule, set out in full below. The single
 `404 -> NOT_FOUND, verified, 0.9` row this table carried in Phase 3.1 was the
@@ -230,7 +230,7 @@ three checks were textual, so the rule was weaker than its own docstring:
 * the non-JSON branch accepted the wording with no key requirement at all, so an
   HTML block page with a lying `application/json` header passed;
 * the content type was a substring test, so `text/html; application/json` passed;
-* `Retry-After` used `str.isdigit`, which is true for `²` and for Arabic-Indic
+* `Retry-After` used `str.isdigit`, which is true for `^2` and for Arabic-Indic
   digits, and `int` then raised out of the interpreter;
 * reddit declared an absent shape although its probe was a 403 with an HTML body,
   which is a guessed signal in a catalog that forbids them.

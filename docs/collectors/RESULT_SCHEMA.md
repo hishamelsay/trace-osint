@@ -57,7 +57,7 @@ values instead of hard-coding `INCONCLUSIVE`.
 | Invariant | Enforced by | Test |
 | --- | --- | --- |
 | A definitive state always carries evidence text | `FindingRepository.add`/`upsert` raise on an empty summary | `tests/test_repositories.py` |
-| `confidence` is within `0.0`–`1.0` | the repository, plus a database `CHECK` constraint | `tests/test_repositories.py`, `tests/test_migrations.py` |
+| `confidence` is within `0.0`-`1.0` | the repository, plus a database `CHECK` constraint | `tests/test_repositories.py`, `tests/test_migrations.py` |
 | A rate limit or a server failure is never stored as absence | `detection.interpret` returns `RATE_LIMITED`/`ERROR` for those responses | `tests/test_collectors.py` |
 | A check that was refused is not counted as progress | `TaskOutcome.succeeded` excludes `ERROR` and `RATE_LIMITED` | `tests/test_collectors.py` |
 | A handle that fails validation never reaches the network | `UsernameCollector.check` returns before fetching | `tests/test_collectors.py` |

@@ -1,9 +1,9 @@
 """Write ``app/db/schema_head.py`` from the migration chain.
 
-The running application has to know which revision it expects, but Alembic is a
-development dependency: production installs the runtime requirements only. This
-script copies the head and the known revisions out of ``migrations/`` into a
-small generated module, so the startup check needs no Alembic import.
+The running application has to know which revision it expects, and the startup
+check must not import Alembic to find out. This script copies the head and the
+known revisions out of ``migrations/`` into a small generated module, so the check
+reads a constant.
 
 Run it after adding or editing a migration:
 
@@ -30,8 +30,7 @@ TEMPLATE = '''"""The schema revision this code expects - generated, do not edit.
 
 Written by ``scripts/write_schema_head.py`` from the migration chain in
 ``migrations/``. Keeping it generated is what lets the application verify the
-database revision at startup without importing Alembic, which stays a
-development dependency.
+database revision at startup without importing Alembic.
 """
 
 from __future__ import annotations

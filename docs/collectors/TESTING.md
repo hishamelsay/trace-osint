@@ -47,13 +47,13 @@ Detection unit tests, grouped by the rule they pin:
 | --- | --- |
 | The catalog is data a reviewer can check | `test_catalog_is_reviewable_data`, `test_excluded_platforms_are_named_with_a_reason`, `test_platform_lookup_is_case_insensitive` |
 | A request cannot select a platform | `test_registry_does_not_discover_platforms_at_runtime`, `test_registry_serves_every_catalog_platform` |
-| Handle validation, per platform | `test_handle_normalisation_and_validation` (×6), `test_platform_specific_handle_rules` |
-| URLs come from the catalog, handles are quoted | `test_urls_are_built_from_the_catalog` (×6), `test_handle_cannot_alter_the_request_path` |
+| Handle validation, per platform | `test_handle_normalisation_and_validation` (x6), `test_platform_specific_handle_rules` |
+| URLs come from the catalog, handles are quoted | `test_urls_are_built_from_the_catalog` (x6), `test_handle_cannot_alter_the_request_path` |
 | An invalid handle costs no request | `test_invalid_handle_never_reaches_the_network` |
-| A named record is a confirmed match | `test_confirmed_match_uses_the_platforms_own_record` (×6), `test_match_is_case_insensitive_on_the_identifier` |
-| A clean absence is a verified absence | `test_404_is_a_verified_absence` (×6), `test_200_absence_bodies_are_verified_absences` (×3) |
+| A named record is a confirmed match | `test_confirmed_match_uses_the_platforms_own_record` (x6), `test_match_is_case_insensitive_on_the_identifier` |
+| A clean absence is a verified absence | `test_404_is_a_verified_absence` (x6), `test_200_absence_bodies_are_verified_absences` (x3) |
 | Everything else is inconclusive | `test_renamed_account_is_not_a_match`, `test_non_json_200_is_inconclusive`, `test_empty_body_is_inconclusive`, `test_unexpected_shape_is_inconclusive`, `test_record_without_the_identifier_field_is_inconclusive`, `test_redirect_status_is_not_a_signal` |
-| A blocked check is never a negative | `test_429_is_rate_limited`, `test_403_with_rate_limit_headers_is_rate_limited` (×3), `test_403_without_rate_limit_headers_is_an_error`, `test_refusals_and_server_failures_are_errors` (×4) |
+| A blocked check is never a negative | `test_429_is_rate_limited`, `test_403_with_rate_limit_headers_is_rate_limited` (x3), `test_403_without_rate_limit_headers_is_an_error`, `test_refusals_and_server_failures_are_errors` (x4) |
 | Transport failures are not answers | `test_transport_failure_is_an_error_not_an_absence`, `test_exhausted_retries_on_a_rate_limit_status_are_rate_limited` |
 | The runner is bounded and isolated | `test_runner_checks_every_catalog_platform`, `test_runner_reports_an_unregistered_platform_without_requesting`, `test_runner_isolates_a_platform_that_raises`, `test_runner_respects_its_concurrency_ceiling`, `test_runner_rejects_a_useless_ceiling`, `test_runner_propagates_cancellation` |
 | The engine stores the collector's verdict | `test_worker_records_the_collectors_verdict_for_a_catalog_source`, `test_worker_records_a_verified_absence_for_a_catalog_source`, `test_worker_marks_a_rate_limited_catalog_check_as_failed`, `test_worker_uses_the_normalised_handle` |

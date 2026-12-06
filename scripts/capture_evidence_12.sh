@@ -278,8 +278,8 @@ PYCREATE
   echo "\$ alembic --version"
   $ALEMBIC --version 2>&1
   echo
-  echo "alembic is a development dependency: requirements-dev.txt"
-  grep -n "alembic" requirements-dev.txt
+  echo "alembic is in the runtime requirements: requirements.txt"
+  grep -n "alembic" requirements.txt
 } > "$OUT/11_dependencies.txt" 2>&1
 
 # --- 12: import graph

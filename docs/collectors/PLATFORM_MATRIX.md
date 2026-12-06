@@ -36,7 +36,7 @@ Twelve of these are enabled by default; reddit is in the catalog and switched of
 | --- | --- | --- | --- | --- | --- |
 | github | code hosting | `https://api.github.com/users/{handle}` | `200`, JSON object, `login: "torvalds"` | `404`, `{"message":"Not Found"}` | Strong: status plus a named record |
 | gitlab | code hosting | `https://gitlab.com/api/v4/users?username={handle}` | `200`, JSON array, `username: "stanhu"` | `200`, `[]` | Strong: empty list is explicit |
-| codeberg | code hosting | `https://codeberg.org/api/v1/users/{handle}` | `200`, JSON object, `login: "Codeberg"` | `404`, `{"message":"user redirect does not exist…"}` | Strong: status plus a named record |
+| codeberg | code hosting | `https://codeberg.org/api/v1/users/{handle}` | `200`, JSON object, `login: "Codeberg"` | `404`, `{"message":"user redirect does not exist..."}` | Strong: status plus a named record |
 | reddit | social | `https://www.reddit.com/user/{handle}/about.json` | `403`, HTML block page | `403`, HTML block page | **None observed** from a plain HTTP client; kept in the catalog, **disabled by default**, not operational |
 | hackernews | community | `https://hacker-news.firebaseio.com/v0/user/{handle}.json` | `200`, JSON object, `id: "pg"` | `200`, `null` | Strong: `null` is explicit |
 | keybase | identity | `https://keybase.io/_/api/1.0/user/lookup.json?username={handle}` | `200`, `them.basics.username: "max"` | `200`, `status.code: 205`, no `them` key | Strong: named record, explicit not-found code |
@@ -84,7 +84,7 @@ that does not exist.
 
 | Platform | Observed for an absent handle | Why it is out |
 | --- | --- | --- |
-| instagram | `200` after redirect to `/accounts/login/?next=…` | Login wall; automated collection prohibited by its terms |
+| instagram | `200` after redirect to `/accounts/login/?next=...` | Login wall; automated collection prohibited by its terms |
 | facebook | `200`, generic application shell | Same response for existing and absent handles; terms prohibit automated collection |
 | x | `404`, JavaScript application shell | No unauthenticated API (auth and paid access required); a `404` from a non-browser client cannot be told apart from a bot block |
 | twitter | (same service as x) | Same reason |
@@ -141,11 +141,11 @@ default.
 | Platform | Category | Endpoint | Existing handle (observed) | Absent handle (observed) | Signal |
 | --- | --- | --- | --- | --- | --- |
 | devto | community | `https://dev.to/api/users/by_username?url={handle}` | `200`, JSON object, `username: "ben"` | `404`, `{"error":"not found","status":404}` | Strong: status plus a named record |
-| dockerhub | package registry | `https://hub.docker.com/v2/users/{handle}/` | `200`, JSON object, `username: "tianon"` | `404`, `{"errinfo":…,"message":"User not found"}` | Strong: status plus a named record |
+| dockerhub | package registry | `https://hub.docker.com/v2/users/{handle}/` | `200`, JSON object, `username: "tianon"` | `404`, `{"errinfo":...,"message":"User not found"}` | Strong: status plus a named record |
 | mastodon | social (mastodon.social instance) | `https://mastodon.social/api/v1/accounts/lookup?acct={handle}` | `200`, JSON object, `username: "Gargron"` | `404`, `{"error":"Record not found"}` | Strong: status plus a named record |
-| chesscom | games | `https://api.chess.com/pub/player/{handle}` | `200`, JSON object, `username: "hikaru"` | `404`, `{"code":0,"message":"User … not found."}` | Strong: status plus a named record |
+| chesscom | games | `https://api.chess.com/pub/player/{handle}` | `200`, JSON object, `username: "hikaru"` | `404`, `{"code":0,"message":"User ... not found."}` | Strong: status plus a named record |
 | lichess | games | `https://lichess.org/api/user/{handle}` | `200`, JSON object, `username: "thibault"` | `404`, `{"error":"Not found"}` | Strong: status plus a named record |
-| mixcloud | audio | `https://api.mixcloud.com/{handle}/` | `200`, JSON object served as `text/javascript`, `username: "bbcradio1"` | `404`, `{"error":{"type":"ResourceNotFoundException",…}}` | Strong: status plus a named record |
+| mixcloud | audio | `https://api.mixcloud.com/{handle}/` | `200`, JSON object served as `text/javascript`, `username: "bbcradio1"` | `404`, `{"error":{"type":"ResourceNotFoundException",...}}` | Strong: status plus a named record |
 | gitea | code hosting (gitea.com instance) | `https://gitea.com/api/v1/users/{handle}` | `200`, JSON object, `login: "gitea"` | `404`, `{"message":"user not found"}` | Strong: status plus a named record |
 
 Two of the seven are instance-scoped and the catalog entry says so: `mastodon`
@@ -166,7 +166,7 @@ cannot exist; where the existing handle is named, that is what it received too.
 
 | Platform | Observed | Why it is out |
 | --- | --- | --- |
-| npm | `403` with a Cloudflare `Just a moment…` challenge, both probes | Bot challenge; no existence signal without defeating it |
+| npm | `403` with a Cloudflare `Just a moment...` challenge, both probes | Bot challenge; no existence signal without defeating it |
 | twitch | `401` `{"error":"Unauthorized","status":401,"message":"OAuth token is missing"}`, both probes | Authentication required; the catalog admits no source that needs a key |
 | hackerone | `404` `{"status":404,"error":"Not Found"}`, both probes | Could not be shown to distinguish exists from not-exists |
 | bitbucket | `404`, both probes (the known-account probe did not resolve either) | Endpoint unverified rather than negative; re-probe with a confirmed account |
@@ -178,7 +178,7 @@ cannot exist; where the existing handle is named, that is what it received too.
 | duolingo | `200` with `users: []` for an absent handle | The record list is nested under `users`; the interpreter reads a top-level list, so this needs a shape change not made in this batch |
 | pypi | `200` with the same HTML shell for both probes | The status is not an existence signal |
 | soundcloud | `200` for an existing handle, `404` for an absent one, both HTML | It does distinguish, but only at page level. A page-level hit is an unverified indicator, not an account record, and the catalog admits no indicator-only source yet |
-| vimeo | `404` `… not found.` for an absent handle; the existing record carries a numeric id and a display name | No field equal to the requested handle, so a returned record cannot be compared to it |
+| vimeo | `404` `... not found.` for an absent handle; the existing record carries a numeric id and a display name | No field equal to the requested handle, so a returned record cannot be compared to it |
 
 Three of the thirteen are worth separating from the rest, because they are not
 failures of the platform:
@@ -215,12 +215,12 @@ interpreter requires all three before it records a negative finding.
 | github | `404` `{"message":"Not Found"}` | JSON, key `message`, wording "not found" |
 | codeberg | `404` `{"message":"user does not exist [id: 0]"}` | JSON, key `message`, wording "does not exist" |
 | devto | `404` `{"error":"not found","status":404}` | JSON, keys `error`/`status`, wording "not found" |
-| dockerhub | `404` `{"errinfo":…,"message":"User not found"}` | JSON, key `message`, wording "not found" |
+| dockerhub | `404` `{"errinfo":...,"message":"User not found"}` | JSON, key `message`, wording "not found" |
 | mastodon | `404` `{"error":"Record not found"}` | JSON, key `error`, wording "record not found" |
-| chesscom | `404` `{"code":0,"message":"User … not found."}` | JSON, keys `code`/`message`, wording "not found" |
+| chesscom | `404` `{"code":0,"message":"User ... not found."}` | JSON, keys `code`/`message`, wording "not found" |
 | lichess | `404` `{"error":"Not found"}` | JSON, key `error`, wording "not found" |
-| mixcloud | `404` `{"error":{…"User does not exist."}}` | `text/javascript` or JSON, key `error`, wording "does not exist" |
-| gitea | `404` `{"message":"user not found",…}` | JSON, key `message`, wording "user not found" |
+| mixcloud | `404` `{"error":{..."User does not exist."}}` | `text/javascript` or JSON, key `error`, wording "does not exist" |
+| gitea | `404` `{"message":"user not found",...}` | JSON, key `message`, wording "user not found" |
 | gitlab | `200` `[]` | unchanged: an empty list is the absence |
 | hackernews | `200` `null` | unchanged: a null record is the absence |
 | keybase | `200` `status.code: 205` | unchanged: the platform's own code is the absence |

@@ -132,8 +132,9 @@ schema this code does not expect.
 tables exist, and what `alembic_version` holds. It compares that with
 `app/db/schema_head.py`, a module generated from `migrations/` by
 `scripts/write_schema_head.py`. Because the expected head is a constant rather
-than a live Alembic call, Alembic stays a development dependency and the runtime
-never imports it. `tests/test_migrations.py` fails if the generated module is
+than a live Alembic call, the request path never imports Alembic. The local run and
+the container's start command do import it, because both apply the chain before the
+application starts. `tests/test_migrations.py` fails if the generated module is
 stale.
 
 | State | Meaning | Result |

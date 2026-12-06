@@ -66,7 +66,7 @@ async def test_the_home_page_prints_the_table_counts(client: AsyncClient) -> Non
 
     assert response.status_code == 200, response.text
     text = response.text
-    assert f"{expected['admitted']} admitted platforms · {expected['examined']} examined" in text
+    assert f"{expected['admitted']} admitted platforms - {expected['examined']} examined" in text
     assert (
         "Of the %d platforms examined, %d are admitted, %d qualified but have no collector yet, "
         "and %d are documented as excluded."

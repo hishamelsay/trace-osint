@@ -2,8 +2,7 @@
 
 Written by ``scripts/write_schema_head.py`` from the migration chain in
 ``migrations/``. Keeping it generated is what lets the application verify the
-database revision at startup without importing Alembic, which stays a
-development dependency.
+database revision at startup without importing Alembic.
 """
 
 from __future__ import annotations
