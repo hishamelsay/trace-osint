@@ -104,7 +104,7 @@ async def test_every_series_states_the_population_it_counted(
 
     assert "1 check across 1 run." in page
     assert "1 result carry a confidence value." in page
-    assert "88 platforms in the table." in page
+    assert f"{exclusions.counts()['examined']} platforms in the table." in page
 
 
 async def test_the_platform_buckets_are_the_evidence_files_own_words(
