@@ -510,3 +510,35 @@ def _audit_entry_is_append_only(_mapper, _connection, target: AuditEntry) -> Non
 def _audit_entry_cannot_be_deleted(_mapper, _connection, target: AuditEntry) -> None:
     """Refuse deletion of an audit entry: the log has no delete path."""
     raise ValueError("audit entries cannot be deleted; a deleted investigation leaves a tombstone")
+
+
+class SelfCheckResult(Base):
+    """The catalog self-check as it last ran, stored where the service can read it.
+
+    A file on the local filesystem is not a place a deployed service can keep a
+    fact: with no shell and no persistent disk, the report is never written and the
+    page says the catalog was never checked. This row is that fact in the database.
+    Rows are kept rather than replaced, so after a failed attempt the previous
+    result is still there and the page can state its age instead of dropping to
+    zero: a stale-but-real number is honest, a zero is a lie about a tool that is
+    working.
+    """
+
+    __tablename__ = "selfcheck_results"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    #: When the self-check ran, as the report records it (ISO 8601, UTC).
+    checked_at: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    tier: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    checked: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    verified: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    failed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    blocked: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    no_fixture: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    green: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    #: The whole report, so a reader can see each platform's verdict and reason.
+    payload: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )

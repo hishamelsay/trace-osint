@@ -11,11 +11,17 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.deps import SettingsDep
+import secrets
+
+from fastapi import APIRouter, Header, Request
+from fastapi.responses import JSONResponse
+
+from app.api.deps import SessionDep, SettingsDep
 from app.api.schemas import CatalogHealthOut, CatalogPlatformHealthOut
 from app.collectors.fixtures import age_days, fixture_for, tier_for
 from app.collectors.registry import CollectorRegistry
-from app.collectors.selfcheck import health_from_fixtures, health_from_report, read_report
+from app.collectors.selfcheck import health_from_fixtures, health_from_payload
+from app.collectors.selfcheck_service import resolve_stored_report, run_and_store
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -59,10 +65,16 @@ def _unchecked_platforms(verified: dict[str, bool | None] | None = None) -> list
         "a self-check report was read or only the fixtures were available."
     ),
 )
-async def catalog_health(settings: SettingsDep) -> CatalogHealthOut:
-    """The catalog's health, from the last self-check when there is one."""
-    report = read_report(settings.selfcheck_report_path)
-    health = health_from_report(settings.selfcheck_report_path)
+async def catalog_health(settings: SettingsDep, session: SessionDep) -> CatalogHealthOut:
+    """The catalog's health, from the last self-check when there is one.
+
+    The stored row is read first: on a host with no shell and no persistent disk it
+    is the only place a self-check result can live. A written report is read next,
+    so a checkout or a manual run still shows up, and with neither the endpoint says
+    that no self-check is on record rather than implying one.
+    """
+    report, source = await resolve_stored_report(session, settings)
+    health = health_from_payload(report)
     if report is None or health is None:
         fallback = health_from_fixtures()
         return CatalogHealthOut(
@@ -91,6 +103,42 @@ async def catalog_health(settings: SettingsDep) -> CatalogHealthOut:
     rows.extend(
         row for row in _unchecked_platforms(verified) if row.platform not in listed
     )
-    return CatalogHealthOut(
-        **health.to_dict(), source="selfcheck-report", platforms=rows
+    return CatalogHealthOut(**health.to_dict(), source=source, platforms=rows)
+
+
+@router.post(
+    "/selfcheck",
+    include_in_schema=False,
+    summary="Run the catalog self-check now",
+)
+async def trigger_selfcheck(
+    request: Request,
+    settings: SettingsDep,
+    session: SessionDep,
+    x_selfcheck_token: str | None = Header(default=None),
+):
+    """Run one self-check and store it, for an operator with the token.
+
+    The route answers 404 to anyone without the token, including callers who send
+    the wrong one, and it is left out of the OpenAPI document: an unauthenticated
+    caller learns nothing about it, which is the point of a trigger on a public
+    deployment. A token that was never configured means the trigger does not exist,
+    because an unset token must never mean "anyone may run it".
+    """
+    configured = getattr(settings, "selfcheck_trigger_token", "") or ""
+    if not configured or not x_selfcheck_token or not secrets.compare_digest(
+        x_selfcheck_token, configured
+    ):
+        return JSONResponse(status_code=404, content={"error": "Not Found"})
+    # Every platform with a fixture by default, so the stored sentence covers the
+    # whole catalog; ?tier=N narrows it to one tier when that is what an operator wants.
+    tier = request.query_params.get("tier")
+    report = await run_and_store(
+        request.app.state.db, settings, tier=int(tier) if tier and tier.isdigit() else None
     )
+    return {
+        "checked_at": report.checked_at,
+        "green": report.green,
+        "sentence": report.sentence(),
+        "health": report.health().to_dict(),
+    }

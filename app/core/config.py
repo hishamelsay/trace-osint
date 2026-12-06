@@ -96,6 +96,18 @@ class Settings(BaseSettings):
     #: the pages read it; with no report they report the fixtures' age and claim
     #: nothing as verified.
     selfcheck_report_path: str = "reports/selfcheck-latest.json"
+    #: Whether the service runs the catalog self-check itself when its stored result
+    #: is older than :attr:`selfcheck_max_age_hours`. Off on a checkout with no
+    #: network; on in a deployment, which has no shell to run the script from.
+    selfcheck_on_startup: bool = True
+    #: How old a stored self-check result may be before startup runs another one.
+    selfcheck_max_age_hours: int = 24
+    #: How long one self-check may take before it is abandoned and the previous
+    #: result is kept.
+    selfcheck_timeout_seconds: int = 120
+    #: The token that allows a manual self-check over HTTP. Empty means the trigger
+    #: does not exist: an unset token must never mean "anyone may run it".
+    selfcheck_trigger_token: str = ""
 
     # --- investigation input rules
     max_targets_per_investigation: int = Field(default=5, ge=1, le=20)

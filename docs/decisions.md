@@ -598,3 +598,150 @@ sits beside them, in the log entry a reader actually reads.
 **Enforced by.** `tests/test_selfcheck.py` (fixtures, the tier rule, the verdicts,
 the health figure and the endpoint), `tests/test_control_probe.py`, and the report
 `reports/selfcheck-latest.json` written by the last live run.
+
+## Decision AD - each platform declares what counts, and the declaration is the spec (2026-12-06)
+
+**Ground.** A platform's rules were spread across a dozen fields on `Platform`: the
+shape it returns, the field that names the account, the statuses and body shapes its
+absence is captured in, the handle pattern. Each field was read by the interpreter and
+tested on its own, and nothing anywhere stated the whole rule for one platform in one
+place. A reviewer could not answer "what would make this platform say the account
+exists, and what would make it say it does not" without reading the interpreter.
+
+**Rule.** `app/collectors/verification.py` derives a `VerificationSpec` per platform
+from those fields: the positive signals, the negative signals, the JSON endpoint that
+is asked (`probe_template` when declared, otherwise `api_template`), and the redirect
+rule. The spec is derived, never written beside the model, so a catalog entry cannot
+claim a signal the interpreter does not read. Two rules are enforced when a spec is
+built:
+
+* a negative side may not rest on an HTTP status alone. A bare status is what a proxy,
+  a CDN or a wrong URL returns. A platform with no documented absence shape keeps an
+  empty negative list and the spec reports `can_deny = false`;
+* every platform enabled by default declares both sides. A source that can only
+  confirm, or only deny, is not a source.
+
+Reddit is the one entry that cannot deny: its 2026-12-05 capture showed a 403 with an
+HTML body for a handle that cannot exist, so no absence shape was ever captured. It
+stays in the catalog disabled, and its spec says why instead of approximating one.
+
+**Redirects.** `Platform.redirect_policy` is a closed vocabulary. Under both values a
+redirect that reaches the interpreter is `UNKNOWN`: a redirect is not the platform
+speaking about the account. `refuse` records `redirect_unexpected`; `same_host_followed`
+declares that the platform's canonical redirects stay on its own host, so a hop that
+leaves the host is recorded as `redirect_off_host` - a wall or a parking page - and one
+that stays is recorded as the canonical redirect it is. The transport already follows
+validated redirects up to its policy limit, so a redirect here is one it refused to
+follow.
+
+**Enforced by.** `tests/test_verification_spec.py`: every admitted platform declares
+both sides, the only incomplete spec is the one that cannot deny, a bare-status
+negative is refused, a declared probe endpoint is the one asked, and both redirect
+policies leave the answer `UNKNOWN` while differing in the reason recorded.
+
+## Decision AE - confidence is a band with its basis printed beside it (2026-12-06)
+
+**Ground.** Every finding carried a number from 0 to 1 and a verification status, and
+the number was read as if it were a probability. It is not: it encodes the class of
+evidence behind the record, and a reader had no way to see which class produced a
+0.9. Worse, two readers of the same finding could take away different impressions of
+how much the answer could carry.
+
+**Rule.** `app/collectors/result.py` maps each answer to one of three bands - `verified`,
+`likely`, `indeterminate` - read from the state and the verification status the
+interpreter recorded, and prints the band together with the signals it rests on
+(`band_basis`). A weaker verification can never be printed as a verified band; a check
+that produced no statement about the account is `indeterminate` whatever its status.
+Where two sources disagree about one identifier, both results are kept as they are: a
+band describes one source's evidence, not a vote between sources.
+
+The same module defines `CheckResult`, the one normalised shape every consumer reads -
+the engine's outcome, the audit entry, the appendix, the self-check - so a field cannot
+be remembered in one place and forgotten in another. Rate limiting is a field of that
+contract (`RateLimit`), with what stated it: `status` when the platform answered 429,
+`header` when a non-429 carried its allowance header at zero, `none` otherwise.
+
+**Enforced by.** `tests/test_result_contract.py`: the band mapping for all eight
+state-and-verification pairs, the basis naming its signals (and saying so when there
+are none), a 429 stated by status, a 403 stated by header, an uninvented rate-limit
+source refused, and the engine's outcome normalising to the same contract.
+
+## Decision AF - the appendix lists every source, including the ones never asked (2026-12-06)
+
+**Ground.** A limitations section that lists only what failed is decoration: a reader
+cannot tell whether a platform was never asked, was asked and refused, or was not in
+the catalog at all. The run's own task rows knew, but nothing turned them into a
+document.
+
+**Rule.** `app/results/appendix.py` builds one row per catalog source with a state from
+a closed vocabulary - `answered`, `no_answer`, `failed`, `not_asked`, `disabled` - a
+one-sentence reason, how many checks the run sent it, and the finding states it
+recorded. A source the run never touched is `not_asked`; one that is in the catalog but
+not admitted is `disabled` and says so; a source with rows that has left the catalog
+still appears, because dropping it would hide a platform the run really did ask.
+`GET /api/investigations/{id}/appendix` serves the rows with one sentence counting them
+by state. Every value is a closed state or a catalog name, so no platform text can
+reach a report through it.
+
+**Enforced by.** `tests/test_appendix.py`: every catalog source appears whether or not
+it was asked, a not-admitted platform says so, a check that gave no answer is not
+reported as an answer, a check that did not complete is a failure, a source with rows
+that left the catalog still appears, and the endpoint serves the rows and 404s for a
+run that does not exist.
+
+## Decision AG - the run-level warning is published while the run is going (2026-12-06)
+
+**Ground.** The session warning was written into the run's completion entry, which a
+reader sees after the run ends. An operator watching a run could see every check fail
+and still learn the shape of it only at the end, when nothing could be done.
+
+**Rule.** The scheduler exposes the outcomes that have landed, and the manager judges
+the warning on those rather than on the finished list: `ProgressSnapshot.warning` is
+set on every progress snapshot, and the warning is published once as its own `warning`
+event on the same stream. The thresholds are unchanged and named
+(`MINIMUM_CHECKS`, `SAME_ERROR_SHARE`), so a report can state them.
+
+**Enforced by.** `tests/test_live_warning.py`: the field is on the snapshot and in its
+JSON, the warning appears on a snapshot before the last one, a run shorter than the
+minimum does not warn, and the thresholds are named constants.
+
+## Decision AH - the self-check result is a row, because a file is not a place a host can keep it (2026-12-06)
+
+**Ground.** The self-check wrote `reports/selfcheck-latest.json` to the local
+filesystem and the health endpoint read that file. The deployed host has no shell, no
+pre-deploy command and no persistent disk, so the file is never written there: the page
+then said "checked 0 of 13 platforms", which a reader takes as a broken tool rather
+than as a catalog nobody had verified yet. The one sentence the product uses to state
+its own reliability was the one thing the deployment could not produce.
+
+**Rule.** A self-check result is a row in `selfcheck_results` (migration 0011): the run
+time, the tier, the counts, and the whole report as JSON, so a reader can see each
+platform's verdict and reason. One row is the current result and older rows are kept,
+because after a failed attempt the previous answer is still true - the page then states
+its age instead of dropping to zero. A stale-but-real number is honest; a zero is a lie
+about a tool that is working.
+
+`GET /api/catalog/health` reads the newest row first, then a written report, then the
+fixtures: nothing that worked from a checkout stops working, and with neither the
+answer is still "no self-check is on record". The home page reads the same three
+sources in the same order.
+
+The service refreshes the result itself, off the request path: startup starts a
+background task that runs the check only when the stored result is older than
+`selfcheck_max_age_hours` (24 by default), so startup never waits on thirteen outbound
+requests. A refresh that fails or exceeds `selfcheck_timeout_seconds` logs and keeps
+the previous row. Tests never run it (`environment == "test"` is refused explicitly,
+not by accident), because a test that starts the app must not depend on the internet.
+
+A manual run is `POST /api/catalog/selfcheck` with the `x-selfcheck-token` header. The
+token comes from the environment and an unset token means the trigger does not exist:
+an unset secret must never mean "anyone may run it". Anyone without the token, or with
+the wrong one, gets 404 rather than 401, and the route is left out of the OpenAPI
+document, so an unauthenticated caller learns nothing about it.
+
+**Enforced by.** `tests/test_selfcheck_store.py`: a stored result is what the endpoint
+reads and it wins over a file; the newest row is the one reported; a written report is
+still read when there is no row; with neither the page says nothing was checked; a
+stale row is replaced while a fresh one is left alone; a failed refresh keeps the
+previous result; the trigger is a 404 without a token and with the wrong one, runs and
+stores with the right one, and is absent from the OpenAPI document.

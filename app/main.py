@@ -10,7 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import time
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from typing import AsyncIterator
 
 from fastapi import FastAPI
@@ -28,6 +29,7 @@ from app.api.routers import (
     sources,
 )
 from app.collectors.bootstrap import register_catalog_sources
+from app.collectors.selfcheck_service import start_background_refresh
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
@@ -114,6 +116,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # repair can never write through a schema this code does not expect.
         await engine.start(schema_verified_revision=revision)
         app.state.started_at = time.monotonic()
+        # The catalog's own health is refreshed off the request path: a host that is
+        # slow to reach thirteen platforms must still answer requests. The task is
+        # held on the app state so it is not collected, and cancelled on shutdown.
+        app.state.selfcheck_task = start_background_refresh(database, resolved)
         logger.info(
             "application started",
             extra={
@@ -127,6 +133,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            task = getattr(app.state, "selfcheck_task", None)
+            if task is not None and not task.done():
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
             await engine.shutdown()
             await database.dispose()
             logger.info("application stopped")

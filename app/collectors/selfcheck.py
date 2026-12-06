@@ -561,10 +561,21 @@ def read_report(path: str | Path) -> dict[str, Any] | None:
 
 def health_from_report(path: str | Path) -> CatalogHealth | None:
     """The health a written report holds, or None when there is no readable report."""
-    data = read_report(path)
+    return health_from_payload(read_report(path))
+
+
+def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
+    """The health a report payload holds, whether it came from a file or a row.
+
+    A stored result and a written file are the same report, so the reading lives in
+    one place: the database is where a deployed service keeps it, and the file is
+    what a checkout or a manual run leaves behind.
+    """
     if data is None:
         return None
-    health = data["health"]
+    health = data.get("health")
+    if not isinstance(health, dict):
+        return None
     try:
         return CatalogHealth(
             total=int(health["total"]),

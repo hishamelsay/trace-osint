@@ -31,6 +31,7 @@ from app.api.deps import (
     EngineTaskRepoDep,
     FindingRepoDep,
     InvestigationRepoDep,
+    SessionDep,
     SettingsDep,
     SourceRepoDep,
 )
@@ -38,7 +39,8 @@ from app.api.schemas import AuditEntryOut, InvestigationDetailOut, Investigation
 from app.collectors import exclusions
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.registry import CollectorRegistry
-from app.collectors.selfcheck import health_from_fixtures, health_from_report
+from app.collectors.selfcheck import health_from_fixtures, health_from_payload
+from app.collectors.selfcheck_service import resolve_stored_report
 from app.core.states import TargetKind
 from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, canonical_json, sha256_hex
@@ -200,6 +202,7 @@ async def home_page(
     request: Request,
     repository: InvestigationRepoDep,
     sources: SourceRepoDep,
+    session: SessionDep,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> HTMLResponse:
@@ -212,9 +215,8 @@ async def home_page(
     # what the last self-check found. It is read from the last report when there is
     # one and falls back to the fixture dates, which say "no self-check is on record"
     # rather than implying one ran.
-    health = health_from_report(
-        getattr(settings, "selfcheck_report_path", "reports/selfcheck-latest.json")
-    ) or health_from_fixtures()
+    stored, _source = await resolve_stored_report(session, settings)
+    health = health_from_payload(stored) or health_from_fixtures()
     return _render(
         request,
         "home.html",
