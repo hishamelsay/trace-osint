@@ -52,6 +52,7 @@ from app.results.sample import sample_body
 from app.web import charts as charts_module
 from app.web import document
 from app.results.report_view import nothing_sentence
+from app.web.audit_ar import arabic_summary as audit_ar
 from app.web.i18n import ar, catalogue, counted_phrase, en, is_supported
 from app.web.masking import mask_identifier, mask_operator
 
@@ -112,6 +113,7 @@ def _render(
             "app_version": getattr(settings, "app_version", ""),
             "api_prefix": settings.api_prefix,
             "static_url": "/static",
+            "audit_ar": audit_ar,
             **context,
         },
         status_code=status_code,
