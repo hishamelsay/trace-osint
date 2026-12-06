@@ -101,9 +101,7 @@ p{margin:6px 0}
 
 /* statistics: charts drawn as inline SVG, and the table of the same numbers */
 .chart-card{margin:18px auto}
-#stats-language{margin:6px 0 0}
 /* the same link the document's own bar uses, so the switch looks the same on both */
-#stats-language a{display:inline-block;font:400 13px var(--sans);color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:1px}
 .chart-card h2{margin:0 0 6px}
 .chart-card p{color:var(--mut);font-size:14px;max-width:70ch}
 .chart-figure{margin:18px 0 8px}
