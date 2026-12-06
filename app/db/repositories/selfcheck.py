@@ -7,13 +7,14 @@ dropping to "checked 0", which would be a lie about a tool that is working.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.collectors.selfcheck import SelfCheckReport
-from app.db.models import SelfCheckResult
+from app.db.models import CatalogRefreshAttempt, SelfCheckResult
 
 
 class SelfCheckRepository:
@@ -50,3 +51,31 @@ class SelfCheckRepository:
         self._session.add(row)
         await self._session.flush()
         return row
+
+
+class CatalogRefreshRepository:
+    """When the self-check was last re-run because the stored result stopped covering.
+
+    The attempt is recorded before the run, not after it: an attempt that fails is
+    still an attempt, and the point of the record is to keep a platform that cannot
+    be reached from starting a run on every request.
+    """
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def last_attempt(self) -> datetime | None:
+        """When a coverage-triggered refresh last started, or None if it never has."""
+        attempted_at = await self._session.scalars(
+            select(CatalogRefreshAttempt.attempted_at)
+            .order_by(CatalogRefreshAttempt.attempted_at.desc(), CatalogRefreshAttempt.id.desc())
+            .limit(1)
+        )
+        return attempted_at.first()
+
+    async def record(self, *, trigger: str = "coverage", at: datetime | None = None) -> None:
+        """Record an attempt that is about to start."""
+        self._session.add(
+            CatalogRefreshAttempt(attempted_at=at or datetime.now(timezone.utc), trigger=trigger)
+        )
+        await self._session.flush()

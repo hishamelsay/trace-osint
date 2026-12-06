@@ -105,6 +105,11 @@ class Settings(BaseSettings):
     #: How long one self-check may take before it is abandoned and the previous
     #: result is kept.
     selfcheck_timeout_seconds: int = 120
+    #: The shortest gap between two coverage-triggered self-check runs, in minutes.
+    #: Each attempt is recorded in the database before the run starts, so the guard
+    #: survives a restart: a deploy is exactly when a burst of requests arrives, and
+    #: an in-memory guard would read "never attempted" at that moment.
+    selfcheck_coverage_retry_minutes: int = 60
     #: The token that allows a manual self-check over HTTP. Empty means the trigger
     #: does not exist: an unset token must never mean "anyone may run it".
     selfcheck_trigger_token: str = ""

@@ -21,7 +21,11 @@ from app.api.schemas import CatalogHealthOut, CatalogPlatformHealthOut
 from app.collectors.fixtures import age_days, fixture_for, tier_for
 from app.collectors.registry import CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload
-from app.collectors.selfcheck_service import resolve_stored_report, run_and_store
+from app.collectors.selfcheck_service import (
+    refresh_if_uncovered,
+    resolve_stored_report,
+    run_and_store,
+)
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -65,7 +69,9 @@ def _unchecked_platforms(verified: dict[str, bool | None] | None = None) -> list
         "a self-check report was read or only the fixtures were available."
     ),
 )
-async def catalog_health(settings: SettingsDep, session: SessionDep) -> CatalogHealthOut:
+async def catalog_health(
+    request: Request, settings: SettingsDep, session: SessionDep
+) -> CatalogHealthOut:
     """The catalog's health, from the last self-check when there is one.
 
     The stored row is read first: on a host with no shell and no persistent disk it
@@ -75,6 +81,11 @@ async def catalog_health(settings: SettingsDep, session: SessionDep) -> CatalogH
     """
     report, source = await resolve_stored_report(session, settings)
     health = health_from_payload(report)
+    if health is None or not health.covers_catalog:
+        # The stored result cannot speak for the whole catalog: a platform entered it
+        # since the last run. Ask for another run, at most once an hour, and answer
+        # this request from the result that is stored rather than waiting for it.
+        await refresh_if_uncovered(request.app.state.db, settings)
     if report is None or health is None:
         fallback = health_from_fixtures()
         return CatalogHealthOut(

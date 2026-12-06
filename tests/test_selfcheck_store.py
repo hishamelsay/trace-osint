@@ -9,6 +9,7 @@ is no row, and a failed refresh keeps the previous result rather than dropping t
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -72,7 +73,7 @@ async def test_a_stored_result_is_what_the_endpoint_reads(app, client) -> None: 
     body = response.json()
     assert body["source"] == "selfcheck-store"
     assert body["checked"] == 13
-    assert "checked 13 of 13 platforms" in body["sentence"]
+    assert body["sentence"].startswith("checked 13 of ")
 
 
 async def test_the_newest_row_is_the_one_reported(app, client) -> None:  # type: ignore[no-untyped-def]
@@ -109,7 +110,7 @@ async def test_with_neither_the_page_says_nothing_was_checked(app, settings, cli
     body = (await client.get("/api/catalog/health")).json()
 
     assert body["source"] == "fixtures-only"
-    assert body["sentence"].startswith("checked 0 of")
+    assert body["sentence"].startswith("No self-check is on record")
 
 
 async def test_a_stale_row_is_replaced_and_a_fresh_one_is_left_alone(app, monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -259,7 +260,10 @@ def test_a_report_written_before_the_count_still_states_it() -> None:
     assert health is not None
     # reddit is in the catalog held, so two of these three are contacted.
     assert health.enabled == 2
-    assert health.sentence.endswith("2 of 3 are enabled.")
+    # The three it names are fewer than the catalog, so the count is stated over the
+    # platforms the row covers and the ones it cannot speak about are named after it.
+    assert "2 of the 3 it covers are enabled." in health.sentence
+    assert "No verdict for" in health.sentence
 
 
 def test_a_report_with_neither_the_count_nor_the_names_says_nothing() -> None:
@@ -284,3 +288,200 @@ def test_a_report_with_neither_the_count_nor_the_names_says_nothing() -> None:
     assert health is not None
     assert health.enabled is None
     assert "enabled" not in health.sentence
+
+
+def test_a_row_written_before_the_names_were_recorded_still_names_the_gap() -> None:
+    """The row already on the live instance carries its verdicts, so it can be read.
+
+    A report stored before the platform list was recorded as a list of its own still
+    holds one verdict per platform under ``platforms``. The names come out of that,
+    the row renders, and the page can name the platform the row has no verdict for
+    instead of printing a checked count that never reaches the catalog.
+    """
+    from app.collectors.platforms import PLATFORMS
+    from app.collectors.selfcheck import health_from_payload, names_from_payload
+
+    covered = [platform.name for platform in PLATFORMS if platform.name != "huggingface"]
+    payload = {
+        "checked_at": "2026-12-06T04:40:23.633383+00:00",
+        "health": {
+            "total": len(covered),
+            "checked": len(covered),
+            "verified": len(covered) - 1,
+            "failed": 0,
+            "blocked": 1,
+            "no_fixture": 0,
+            "tier1": len(covered) - 2,
+            "oldest_fixture_days": 1,
+            "newest_fixture_days": 1,
+            "checked_at": "2026-12-06T04:40:23.633383+00:00",
+        },
+        "platforms": [{"platform": name, "verdict": "verified"} for name in covered],
+    }
+
+    assert names_from_payload(payload) == tuple(covered)
+    health = health_from_payload(payload)
+    assert health is not None
+    assert health.total == len(covered)
+    assert health.missing == ("huggingface",)
+    assert health.missing_checkable == ("huggingface",)
+    assert not health.covers_catalog, "a refresh could still cover this row"
+    assert health.coverage_total == len(PLATFORMS)
+    assert f"checked {len(covered)} of {len(PLATFORMS)} platforms" in health.sentence
+    assert "No verdict for huggingface" in health.sentence
+
+
+def test_the_recorded_list_wins_over_the_verdicts() -> None:
+    """One report, one answer: the explicit list is what the row recorded as checked."""
+    from app.collectors.selfcheck import names_from_payload
+
+    payload = {
+        "platforms_checked": ["github"],
+        "platforms": [{"platform": "github"}, {"platform": "gitlab"}],
+    }
+    assert names_from_payload(payload) == ("github",)
+
+
+def test_a_platform_with_no_collector_is_named_as_a_missing_build(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A gap no run can close is stated as one, so nothing promises a later run.
+
+    The catalog and the registry are separate claims. If the catalog holds a platform
+    this build has no collector for, the sentence names it as a missing build and the
+    row counts as covering what can be asked: otherwise the page would refresh hourly
+    for a verdict that cannot exist.
+    """
+    from app.collectors import selfcheck as module
+    from app.collectors.platforms import PLATFORMS
+
+    covered = tuple(p.name for p in PLATFORMS if p.name != "huggingface")
+    monkeypatch.setattr(module, "checkable_platform_names", lambda: frozenset(covered))
+    health = module.CatalogHealth(
+        total=len(covered),
+        checked=len(covered),
+        verified=len(covered),
+        failed=0,
+        blocked=0,
+        no_fixture=0,
+        tier1=len(covered),
+        oldest_fixture_days=1,
+        newest_fixture_days=1,
+        checked_at="2026-12-06T04:40:00+00:00",
+        enabled=len(covered),
+        platforms=covered,
+    )
+
+    assert health.uncheckable == ("huggingface",)
+    assert health.missing_checkable == ()
+    assert health.covers_catalog
+    assert "The catalog holds huggingface with no collector in this build" in health.sentence
+
+
+def _covering_report(checked_at: str) -> SelfCheckReport:
+    """A report that covers the whole catalog, as a run in this build would."""
+    from app.collectors.platforms import PLATFORMS
+
+    names = tuple(platform.name for platform in PLATFORMS)
+    verdicts = tuple(_verdict(name) for name in names)
+    return SelfCheckReport(checked_at=checked_at, verdicts=verdicts, platforms_checked=names)
+
+
+async def _store(database, report: SelfCheckReport) -> None:  # type: ignore[no-untyped-def]
+    async with database.transaction() as session:
+        await SelfCheckRepository(session).store(report)
+
+
+async def _attempts(database) -> list:  # type: ignore[no-untyped-def]
+    from sqlalchemy import select
+
+    from app.db.models import CatalogRefreshAttempt
+
+    async with database.transaction() as session:
+        rows = await session.scalars(select(CatalogRefreshAttempt))
+        return list(rows)
+
+
+@pytest.mark.asyncio
+async def test_an_uncovered_row_starts_one_refresh_an_hour(app, db, settings, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The coverage refresh is rate-limited by a record in the database, not in memory.
+
+    A restart is the moment a guard in process memory reads "never attempted", which
+    is exactly when a burst of requests arrives. The guard is a row, so a second call
+    after the process state is gone still finds the attempt and stays quiet.
+    """
+    import app.collectors.selfcheck_service as service
+
+    object.__setattr__(settings, "environment", "production")
+    await _store(db, _report(datetime.now(timezone.utc).isoformat()))
+
+    runs: list[str] = []
+
+    async def fake_run(database, settings, *, tier=None):  # type: ignore[no-untyped-def]
+        runs.append("run")
+        return _covering_report(datetime.now(timezone.utc).isoformat())
+
+    monkeypatch.setattr(service, "run_and_store", fake_run)
+
+    assert await service.refresh_if_uncovered(db, settings) is True
+    await asyncio.sleep(0.01)
+    assert len(runs) == 1
+    assert len(await _attempts(db)) == 1
+
+    # Nothing in the process is carrying the guard: a second call reads the row.
+    assert await service.refresh_if_uncovered(db, settings) is False
+    await asyncio.sleep(0.01)
+    assert len(runs) == 1
+    assert len(await _attempts(db)) == 1
+
+
+@pytest.mark.asyncio
+async def test_the_guard_expires_after_an_hour(app, db, settings, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """An hour later, a row that still does not cover the catalog gets another run."""
+    import app.collectors.selfcheck_service as service
+    from sqlalchemy import update
+
+    from app.db.models import CatalogRefreshAttempt
+
+    object.__setattr__(settings, "environment", "production")
+    await _store(db, _report(datetime.now(timezone.utc).isoformat()))
+
+    runs: list[str] = []
+
+    async def fake_run(database, settings, *, tier=None):  # type: ignore[no-untyped-def]
+        runs.append("run")
+        return _covering_report(datetime.now(timezone.utc).isoformat())
+
+    monkeypatch.setattr(service, "run_and_store", fake_run)
+
+    assert await service.refresh_if_uncovered(db, settings) is True
+    await asyncio.sleep(0.01)
+    async with db.transaction() as session:
+        await session.execute(
+            update(CatalogRefreshAttempt).values(
+                attempted_at=datetime.now(timezone.utc) - timedelta(hours=2)
+            )
+        )
+    assert await service.refresh_if_uncovered(db, settings) is True
+    await asyncio.sleep(0.01)
+    assert len(runs) == 2
+
+
+@pytest.mark.asyncio
+async def test_a_row_that_covers_the_catalog_starts_nothing(app, db, settings, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """With every platform covered there is nothing to fix, so nothing runs."""
+    import app.collectors.selfcheck_service as service
+
+    object.__setattr__(settings, "environment", "production")
+    await _store(db, _covering_report(datetime.now(timezone.utc).isoformat()))
+
+    started: list[str] = []
+
+    async def fake_run(database, settings, *, tier=None):  # type: ignore[no-untyped-def]
+        started.append("run")
+        return _covering_report(datetime.now(timezone.utc).isoformat())
+
+    monkeypatch.setattr(service, "run_and_store", fake_run)
+
+    assert await service.refresh_if_uncovered(db, settings) is False
+    await asyncio.sleep(0.01)
+    assert started == []
+    assert await _attempts(db) == []

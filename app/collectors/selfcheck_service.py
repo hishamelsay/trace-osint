@@ -22,12 +22,20 @@ from urllib.parse import urlsplit
 
 from app.collectors.fixtures import today_utc
 from app.collectors.platforms import PLATFORMS
-from app.collectors.selfcheck import SelfCheckReport, read_report, run_self_check
+from app.collectors.selfcheck import (
+    SelfCheckReport,
+    health_from_payload,
+    read_report,
+    run_self_check,
+)
 from app.core.logging import get_logger
-from app.db.repositories.selfcheck import SelfCheckRepository
+from app.db.repositories.selfcheck import CatalogRefreshRepository, SelfCheckRepository
 from app.engine.request_manager import build_request_manager
 
 logger = get_logger(__name__)
+
+#: Runs started by a coverage refresh, held so they are not collected mid-run.
+_BACKGROUND: set[asyncio.Task[Any]] = set()
 
 
 def catalog_hosts() -> frozenset[str]:
@@ -164,6 +172,70 @@ async def refresh_if_stale(
             exc_info=True,
         )
         return None
+
+
+def _as_utc(stamp: datetime) -> datetime:
+    """A stored timestamp as UTC: SQLite hands back a naive one for a tz-aware column."""
+    return stamp if stamp.tzinfo is not None else stamp.replace(tzinfo=timezone.utc)
+
+
+async def refresh_if_uncovered(database: Any, settings: Any) -> bool:
+    """Start a self-check when the stored result no longer covers the catalog.
+
+    A row describes the catalog as it was when it ran. A platform that entered the
+    catalog since then leaves the page unable to state a verdict for it, and the only
+    fix is another run. Two things keep that from becoming a loop:
+
+    * the attempt is recorded in the database before the run starts, so the guard
+      survives a restart and a run that fails still counts as attempted;
+    * at most one attempt per :attr:`selfcheck_coverage_retry_minutes`, which is a
+      separate clock from the age-based refresh at startup.
+
+    A gap no run could close - a catalog platform this build has no collector for -
+    does not trigger anything: the page names it instead. Returns True when a run was
+    started.
+    """
+    if not getattr(settings, "selfcheck_on_startup", True):
+        return False
+    if getattr(settings, "environment", "") == "test":
+        # Tests never reach the network; the guard's own behaviour is tested directly.
+        return False
+    retry_minutes = int(
+        getattr(settings, "selfcheck_coverage_retry_minutes", 60) or 60
+    )
+    now = datetime.now(timezone.utc)
+    try:
+        async with database.transaction() as session:
+            payload, _source = await resolve_stored_report(session, settings)
+            health = health_from_payload(payload)
+            if health is not None and health.covers_catalog:
+                return False
+            attempts = CatalogRefreshRepository(session)
+            last = await attempts.last_attempt()
+            if last is not None:
+                minutes = (now - _as_utc(last)).total_seconds() / 60.0
+                if minutes < retry_minutes:
+                    logger.info(
+                        "catalog self-check refresh skipped: one was attempted recently",
+                        extra={"attempted_at": _as_utc(last).isoformat(), "retry_minutes": retry_minutes},
+                    )
+                    return False
+            await attempts.record(trigger="coverage", at=now)
+        task = asyncio.create_task(
+            run_and_store(database, settings), name="catalog-selfcheck-coverage"
+        )
+        _BACKGROUND.add(task)
+        task.add_done_callback(_BACKGROUND.discard)
+        logger.info("catalog self-check refresh started: the stored result does not cover the catalog")
+        return True
+    except asyncio.CancelledError:  # pragma: no cover - shutdown, not a failure
+        raise
+    except Exception:  # noqa: BLE001 - the request is answered from the stored result either way
+        logger.warning(
+            "catalog self-check coverage refresh could not be started; the stored result is kept",
+            exc_info=True,
+        )
+        return False
 
 
 def start_background_refresh(database: Any, settings: Any) -> asyncio.Task[Any] | None:

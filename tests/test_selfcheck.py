@@ -227,7 +227,7 @@ async def test_a_clean_self_check_is_green_and_counts_every_platform() -> None:
     assert health.verified == 2
     assert health.failed == 0 and health.blocked == 0
     assert health.tier1 == 2
-    assert "checked 2 of 2 platforms" in report.sentence()
+    assert f"checked 2 of {len(PLATFORMS)} platforms" in report.sentence()
     # Both fixtures plus one control request per platform.
     assert len(fetcher.urls) == 6, fetcher.urls
 
@@ -355,7 +355,8 @@ async def test_the_health_endpoint_claims_nothing_before_a_self_check(
     assert body["verified"] == 0
     assert body["tier1"] == 0
     assert body["total"] == len(PLATFORMS)
-    assert body["sentence"].startswith("checked 0 of")
+    assert body["sentence"].startswith("No self-check is on record")
+    assert "checked 0 of" not in body["sentence"]
     assert len(body["platforms"]) == len(PLATFORMS)
     assert all(row["verdict"] == "unchecked" for row in body["platforms"])
 
@@ -490,7 +491,9 @@ async def test_the_create_page_states_the_catalog_health(client: AsyncClient, ap
 
     assert page.status_code == 200, page.text
     assert 'id="catalog-health"' in page.text
-    assert "checked 1 of 1 platforms" in page.text
+    # The same words as the endpoint, so the page cannot drift from the API.
+    body = (await client.get("/api/catalog/health")).json()
+    assert body["sentence"] in page.text
 
 
 @pytest.mark.asyncio
@@ -503,7 +506,13 @@ async def test_the_sentence_states_how_much_of_the_catalog_a_run_contacts() -> N
     """
     registry = two_platform_registry()
     report = await run_self_check(fetcher=CaptureFetcher(registry), registry=registry, today=TODAY)
-    assert report.health().sentence.endswith("2 of 2 are enabled.")
+    subset = report.health().sentence
+    # The count reaches the catalog it is being read against, not the subset it was
+    # written over, and the platforms it cannot speak about are named rather than
+    # left as a gap between a checked count and a total.
+    assert f"checked 2 of {len(PLATFORMS)} platforms" in subset
+    assert "No verdict for" in subset
+    assert "it covers are enabled" in subset or "it covers is enabled" in subset
 
     # And over the whole catalog, the line separates the one held entry from the rest.
     names = tuple(platform.name for platform in PLATFORMS)

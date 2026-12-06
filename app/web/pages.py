@@ -40,7 +40,7 @@ from app.collectors import exclusions
 from app.collectors.platforms import EXCLUDED_PLATFORMS, PLATFORMS
 from app.collectors.registry import CollectorRegistry
 from app.collectors.selfcheck import health_from_fixtures, health_from_payload
-from app.collectors.selfcheck_service import resolve_stored_report
+from app.collectors.selfcheck_service import refresh_if_uncovered, resolve_stored_report
 from app.core.states import TargetKind
 from app.db.schema_head import SCHEMA_HEAD
 from app.results.export import build_body, build_pdf, canonical_json, sha256_hex
@@ -203,6 +203,11 @@ async def home_page(
     # rather than implying one ran.
     stored, _source = await resolve_stored_report(session, settings)
     health = health_from_payload(stored) or health_from_fixtures()
+    if not health.covers_catalog:
+        # The page names the platform the stored result has no verdict for, and this
+        # asks for a run that would cover it. Rate-limited in the database, so a page
+        # view cannot become a refresh loop.
+        await refresh_if_uncovered(request.app.state.db, settings)
     return _render(
         request,
         "home.html",

@@ -542,3 +542,24 @@ class SelfCheckResult(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )
+
+
+class CatalogRefreshAttempt(Base):
+    """One attempt to re-run the self-check because the stored row stopped covering the catalog.
+
+    The guard against a refresh storm lives here, in the database, rather than in the
+    process: a process is what gets restarted, and a guard held in memory reads "never
+    attempted" after every deploy, which is exactly the moment a burst of requests
+    would start a run each. The row is written before the run begins, so a platform
+    that cannot be reached cannot turn every request into a fresh attempt either.
+    """
+
+    __tablename__ = "catalog_refresh_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    #: When the attempt started, in UTC.
+    attempted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False, index=True
+    )
+    #: Why a run was started: "coverage" when the stored row no longer covers the catalog.
+    trigger: Mapped[str] = mapped_column(String(40), nullable=False, default="coverage")

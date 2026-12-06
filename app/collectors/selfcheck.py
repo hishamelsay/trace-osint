@@ -171,6 +171,20 @@ class PlatformVerdict:
         }
 
 
+def checkable_platform_names() -> frozenset[str]:
+    """The catalog platforms this build can actually ask, read from the registry.
+
+    The catalog and the registry are two different claims: a platform can be listed
+    with a fixture and still have no collector to run, which is the state a platform
+    is in between being admitted and being built. A report can have no verdict for
+    such a platform however often it runs, so the two are counted apart.
+    """
+    from app.collectors.registry import CollectorRegistry
+
+    registry = CollectorRegistry.default()
+    return frozenset(name for name in registry.names() if registry.get(name) is not None)
+
+
 @dataclass(frozen=True, slots=True)
 class CatalogHealth:
     """The numbers a dashboard shows about how much of the catalog is verified."""
@@ -191,6 +205,11 @@ class CatalogHealth:
     #: as the report is built for a subset. ``None`` on a report written before the
     #: number was recorded, which then says nothing rather than something wrong.
     enabled: int | None = None
+    #: Which platforms this result actually has a verdict for. Carried because a stored
+    #: row describes the catalog as it was when it ran: without the names, a page can
+    #: report a total of 13 against a catalog of 14 and be unable to say which one it
+    #: cannot speak about. Empty on a payload written before the names were kept.
+    platforms: tuple[str, ...] = ()
 
     @property
     def _enabled_clause(self) -> str:
@@ -201,7 +220,94 @@ class CatalogHealth:
         """
         if self.enabled is None:
             return ""
+        if self.missing_checkable:
+            # The count was taken over the platforms this result names. Saying "of 14"
+            # would put a figure measured over 13 under the catalog's denominator.
+            if self.enabled == self.total:
+                return f" All {self.total} it covers are enabled."
+            return f" {self.enabled} of the {self.total} it covers are enabled."
         return f" {self.enabled} of {self.total} are enabled."
+
+    @property
+    def missing(self) -> tuple[str, ...]:
+        """Catalog platforms this result has no verdict for.
+
+        A platform added after the row was written is neither a zero nor a failure: it
+        is a platform this row cannot speak about. The sentence names it rather than
+        letting a total that never reaches the catalog imply it measured it.
+        """
+        if not self.platforms:
+            return ()
+        known = set(self.platforms)
+        return tuple(p.name for p in PLATFORMS if p.name not in known)
+
+    @property
+    def missing_checkable(self) -> tuple[str, ...]:
+        """The platforms this result has no verdict for that a run could still ask."""
+        checkable = checkable_platform_names()
+        return tuple(name for name in self.missing if name in checkable)
+
+    @property
+    def uncheckable(self) -> tuple[str, ...]:
+        """Catalog platforms this build has no collector for, so no run can have a verdict."""
+        checkable = checkable_platform_names()
+        return tuple(name for name in self.missing if name not in checkable)
+
+    @property
+    def covers_catalog(self) -> bool:
+        """Whether this result accounts for every platform a run in this build can ask.
+
+        A catalog platform with no collector is not a gap a refresh can close, so it
+        does not count here: a page that refreshed hourly for one would be a refresh
+        loop with nothing to show for it.
+        """
+        if not self.platforms:
+            return self.total >= len(PLATFORMS)
+        return not self.missing_checkable
+
+    @property
+    def _missing_clause(self) -> str:
+        """What this result cannot speak about, said in the one way that is true of it.
+
+        A platform added to the catalog after the row was written is a stale row; a
+        platform the catalog holds with no collector is a missing build. Naming both
+        as "no verdict yet" would promise a later run that can never deliver the
+        second, and naming neither leaves a total that never reaches the catalog.
+        """
+        parts: list[str] = []
+        stale = self.missing_checkable
+        if stale:
+            named = ", ".join(stale)
+            verb = "it" if len(stale) == 1 else "they"
+            parts.append(
+                f" No verdict for {named}: this result was produced before {verb} "
+                "entered the catalog."
+            )
+        elif not self.platforms and self.total < len(PLATFORMS):
+            gap = len(PLATFORMS) - self.total
+            parts.append(
+                f" No verdict for {gap} {'platform' if gap == 1 else 'platforms'} in the "
+                "catalog: this result does not record which platforms it covered."
+            )
+        blind = self.uncheckable
+        if blind:
+            named = ", ".join(blind)
+            parts.append(
+                f" The catalog holds {named} with no collector in this build, so no "
+                f"verdict for {'it' if len(blind) == 1 else 'them'} can exist."
+            )
+        return "".join(parts)
+
+    @property
+    def coverage_total(self) -> int:
+        """The catalog as it stands, so the checked count can reach it.
+
+        ``total`` is the set the row was written over. Adding the platforms it has no
+        verdict for, and a run could still ask, gives the catalog a reader is
+        comparing it against: the denominator that keeps "checked 13 of 13" from
+        being said about a catalog of 14.
+        """
+        return self.total + len(self.missing_checkable)
 
     @property
     def not_verified(self) -> int:
@@ -217,24 +323,29 @@ class CatalogHealth:
         reader can tell from the sentence alone whether the number is current.
         """
         if self.checked_at is None:
+            # Lead with the absence of a record, not with a zero: "checked 0 of 13" reads
+            # as a tool that is not ready, on a tool that will happily scan. What is true
+            # is that nothing has been checked on this instance yet, and how old the
+            # fixtures behind the catalog are.
             window = (
-                "no self-check is on record"
+                "the catalog's platforms have not been confirmed against fixtures"
                 if self.oldest_fixture_days is None
                 else (
-                    f"fixtures were last confirmed {self.oldest_fixture_days} "
+                    "the catalog's platforms were last confirmed against fixtures "
+                    f"{self.oldest_fixture_days} "
                     f"{'day' if self.oldest_fixture_days == 1 else 'days'} ago"
                 )
             )
-            return f"checked 0 of {self.total} platforms; {window}.{self._enabled_clause}"
+            return f"No self-check is on record on this instance; {window}.{self._enabled_clause}"
         window = (
             "verified within the day"
             if self.oldest_fixture_days in (0, 1)
             else f"verified within {self.oldest_fixture_days} days"
         )
         return (
-            f"checked {self.checked} of {self.total} platforms, {window}: "
+            f"checked {self.checked} of {self.coverage_total} platforms, {window}: "
             f"{self.verified} verified, {self.failed} failed, {self.blocked} blocked, "
-            f"{self.no_fixture} without a fixture.{self._enabled_clause}"
+            f"{self.no_fixture} without a fixture.{self._enabled_clause}{self._missing_clause}"
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -313,6 +424,7 @@ class SelfCheckReport:
             oldest_fixture_days=max(ages) if ages else None,
             newest_fixture_days=min(ages) if ages else None,
             checked_at=self.checked_at,
+            platforms=tuple(verdict.platform for verdict in self.verdicts),
         )
 
     def sentence(self) -> str:
@@ -613,6 +725,25 @@ def _enabled_among(names: Any) -> int | None:
     return counted
 
 
+def names_from_payload(data: dict[str, Any]) -> tuple[str, ...]:
+    """The platforms a stored report has a verdict for, in either shape it was kept.
+
+    A payload written after the names were recorded carries them under
+    ``platforms_checked``. One written before that still carries the per-platform
+    verdicts under ``platforms``, so the names are recoverable from the row that is
+    already stored rather than needing a column of their own: the report is one
+    document, and the names live in it.
+    """
+    recorded = data.get("platforms_checked")
+    if recorded:
+        return tuple(str(name) for name in recorded)
+    return tuple(
+        str(entry["platform"])
+        for entry in data.get("platforms") or ()
+        if isinstance(entry, dict) and "platform" in entry
+    )
+
+
 def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
     """The health a report payload holds, whether it came from a file or a row.
 
@@ -625,6 +756,7 @@ def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
     health = data.get("health")
     if not isinstance(health, dict):
         return None
+    names = names_from_payload(data)
     try:
         return CatalogHealth(
             total=int(health["total"]),
@@ -636,12 +768,13 @@ def health_from_payload(data: dict[str, Any] | None) -> CatalogHealth | None:
             enabled=(
                 int(health["enabled"])
                 if health.get("enabled") is not None
-                else _enabled_among(data.get("platforms_checked"))
+                else _enabled_among(names)
             ),
             tier1=int(health["tier1"]),
             oldest_fixture_days=health.get("oldest_fixture_days"),
             newest_fixture_days=health.get("newest_fixture_days"),
             checked_at=health.get("checked_at"),
+            platforms=names,
         )
     except (KeyError, TypeError, ValueError):
         return None

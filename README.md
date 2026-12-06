@@ -165,7 +165,7 @@ cp .env.example .env                   # TRACE_DATABASE_URL, TRACE_ENVIRONMENT, 
 # 3. apply the migration chain
 ./.venv/bin/alembic upgrade head
 # 4. verify the revision the database records
-./.venv/bin/alembic current            # must print 0011_selfcheck_results (head)
+./.venv/bin/alembic current            # must print 0012_catalog_refresh_attempts (head)
 # 5. (optional) register the platform catalog before the application starts
 ./.venv/bin/python -m scripts.register_platforms   # idempotent; skips disabled platforms
 # 6. start the application
@@ -205,7 +205,7 @@ scripts/        dev server, evidence capture, schema head generator, dev schema 
                 and the harnesses: engine_e2e_stress.py (lifecycle), benchmark_planning.py
                 (lazy vs materialised planning), benchmark_batch_rss.py (batch size, one
                 process per case), capture_evidence_221.sh
-migrations/     Alembic environment and 11 versions
+migrations/     Alembic environment and 12 versions
 docs/           architecture, API reference, decisions, collector documentation
 alembic.ini     migration configuration
 Dockerfile      one container, one command; docker-compose.yml runs it
