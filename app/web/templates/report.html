@@ -77,6 +77,8 @@ table.doc-table td.note{font-size:12.5px;color:var(--mut);border-top:0;padding-t
 
 <p class="proves"><b>{{ (S['proves_phone'] if view.phone_only else S['proves_username']).split(':')[0] }}:</b>{{ (S['proves_phone'] if view.phone_only else S['proves_username']).split(':',1)[1] }}</p>
 
+<p class="hint" id="breach-scope">{{ S['breach_scope_note'] }}</p>
+
 {% if not view.phone_only %}
 <div class="stats" style="--n:3">
   <div class="s-found"><b>{{ view.counts.found }}</b><span>{{ S['found'] }}</span></div>
