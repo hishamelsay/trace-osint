@@ -99,6 +99,17 @@ class HostRateLimiter:
         self._deferrals += 1
         return self._deferred_until[host]
 
+    def reset(self) -> None:
+        """Forget every host's deadline, for a run that is about to start.
+
+        A ``Retry-After`` is a statement about a host at one moment, and the manager
+        that holds this limiter outlives the run that met it. Carrying the deadline
+        into the next run made a host that asked for quiet during one scan hold up a
+        different scan minutes later, with its tasks waiting and nothing recorded.
+        """
+        self._next_slot.clear()
+        self._deferred_until.clear()
+
     def snapshot(self) -> dict[str, object]:
         """Counters for the report."""
         return {

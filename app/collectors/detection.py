@@ -135,6 +135,9 @@ _TRANSPORT_CLASSES: Final[dict[str, str]] = {
     # name is what it used to pass. Both mean the deadline expired with no answer.
     "timeout": "total_timeout",
     "TotalTimeout": "total_timeout",
+    # The check waited for its turn at the host and was never sent: no request was
+    # made, so nothing was learned about the account.
+    "permit_timeout": "permit_timeout",
     "ClientPayloadError": "connection_reset",
     "ServerDisconnectedError": "connection_reset",
     "ClientOSError": "connect_failure",
@@ -149,6 +152,7 @@ TRANSPORT_REASONS: Final[dict[str, str]] = {
     "connect_failure": "the connection could not be established",
     "connect_timeout": "the connection timed out",
     "total_timeout": "the request timed out before an answer arrived",
+    "permit_timeout": "the check waited too long for its turn at the host and was not sent",
     "connection_reset": "the connection was reset before an answer arrived",
     "transport_failure": "the request failed at the transport layer",
 }
