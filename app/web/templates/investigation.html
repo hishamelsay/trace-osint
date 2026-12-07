@@ -53,13 +53,13 @@
     <p class="hint">{{ (S[email.dmarc.detail_key] if email.dmarc.detail_key else email.dmarc.detail)|replace('{name}', email.dmarc.detail_vars['name'] if email.dmarc.detail_vars else '')|replace('{policy}', email.dmarc.detail_vars['policy'] if email.dmarc.detail_vars else '')|replace('{meaning}', S[email.dmarc.meaning_key] if email.dmarc.meaning_key else '') }}{% if email.dmarc.rua %} {{ S['email_dmarc_rua'] }}{% endif %}</p>
     {% if email.dmarc.record %}<p class="mono">{{ email.dmarc.record }}</p>{% endif %}
     <h4>{{ S["email_rdap"] }}: {{ S['email_mx_' ~ email.rdap.state] }}</h4>
-    <p class="hint">{{ email.rdap.detail }}</p>
+    <p class="hint">{{ (S[email.rdap.detail_key] if email.rdap.detail_key else email.rdap.detail)|replace('{host}', email.rdap.detail_vars['host'] if email.rdap.detail_vars else '')|replace('{name}', email.rdap.detail_vars['name'] if email.rdap.detail_vars else '')|replace('{status}', email.rdap.detail_vars['status']|string if email.rdap.detail_vars else '')|replace('{error}', email.rdap.detail_vars['error'] if email.rdap.detail_vars else '')|replace('{publication}', email.rdap.detail_vars['publication'] if email.rdap.detail_vars else '')|replace('{tld}', email.rdap.detail_vars['tld'] if email.rdap.detail_vars else '') }}</p>
     {% if email.rdap.facts %}
     <dl class="defs kv">
-      {% for f in email.rdap.facts %}<dt>{{ f.label }}</dt><dd class="mono">{{ f.value }}</dd>{% endfor %}
+      {% for f in email.rdap.facts %}<dt>{{ S[f.label_key] if f.label_key else f.label }}</dt><dd class="mono">{{ f.value }}</dd>{% endfor %}
     </dl>
     {% endif %}
-    {% if email.rdap.disclaimer %}<p class="hint">{{ email.rdap.disclaimer }}</p>{% endif %}
+    {% if email.rdap.disclaimer %}<p class="hint">{{ S[email.rdap.disclaimer_key] if email.rdap.disclaimer_key else email.rdap.disclaimer }}</p>{% endif %}
     {% if email.breaches %}
     <h4>{{ S['email_breaches'] }}: {{ S['email_breach_' ~ email.breaches.state] }}{% if email.breaches.state == 'found' %} ({{ email.breaches.count }}){% endif %}</h4>
     <p class="hint">{{ S['email_breach_src'] }}</p>

@@ -32,6 +32,7 @@ import re
 from typing import Any, Awaitable, Callable
 
 from app.results.domain import DISCLAIMER as RDAP_DISCLAIMER
+from app.results.domain import DISCLAIMER_KEY as RDAP_DISCLAIMER_KEY
 from app.results.domain import check_domain, fetch_rdap
 
 #: Functional mailboxes: a message sent here reaches a role, not a person. The list is
@@ -178,7 +179,7 @@ async def mx_block(domain: str, *, resolve: MxResolver = resolve_mx) -> dict[str
     return {
         "state": MX_FOUND,
         "records": [{"priority": priority, "host": host} for priority, host in records],
-        "detail_key": "email_mx_found",
+        "detail_key": "email_mx_found_detail",
         "detail_vars": {"n": len(records)},
         "detail": (
             f"The domain publishes {len(records)} mail exchanger"
@@ -299,7 +300,7 @@ def _rdap_facts(record: dict[str, Any] | None) -> list[dict[str, str]]:
             return
         if isinstance(value, (list, tuple)):
             value = ", ".join(str(item) for item in value)
-        facts.append({"label": label, "value": str(value)})
+        facts.append({"label": label, "label_key": "rdap_fact_" + label.lower().replace(" ", "_"), "value": str(value)})
 
     add("Registry handle", record.get("handle"))
     add("Registrar", record.get("registrar"))
@@ -321,10 +322,13 @@ async def rdap_block(domain: str, *, fetch: RdapFetch = _default_rdap_fetch) -> 
     return {
         "state": check.state,
         "detail": check.sentence,
+        "detail_key": check.sentence_key,
+        "detail_vars": check.sentence_vars,
         "domain": check.domain,
         "url": check.url,
         "facts": _rdap_facts(check.record),
         "disclaimer": RDAP_DISCLAIMER,
+        "disclaimer_key": RDAP_DISCLAIMER_KEY,
     }
 
 

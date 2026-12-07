@@ -591,5 +591,68 @@ async def test_the_panel_speaks_the_page_language(client, db, monkeypatch) -> No
         "mail for it is delivered to the lowest",
         "publishes an SPF policy naming the hosts",
         "No DMARC policy is published at",
+        # the RDAP block, whose sentences are built in app/results/domain.py
+        "which is the registry saying it holds no record",
+        "RDAP is the registration data a registry publishes",
+        "Registry handle",
     ):
         assert english not in body, english
+    # and the RDAP sentence itself is the Arabic one
+    assert "مفيش عنده سجل بالاسم" in body or "خدمة RDAP" in body
+
+
+def test_the_rdap_sentence_is_chosen_by_key_not_built_as_english() -> None:
+    """Every RDAP answer carries the key of its sentence, so a page can say it in Arabic."""
+    from app.results.domain import DISCLAIMER_KEY, DomainCheck
+
+    check = DomainCheck(
+        domain="example.com",
+        tld="com",
+        state="found",
+        sentence="The RDAP service at rdap.example answered 200 for example.com.",
+        sentence_key="rdap_found",
+        sentence_vars={"host": "rdap.example", "name": "example.com"},
+    )
+    payload = check.to_dict()
+    assert payload["note_key"] == "rdap_found"
+    assert payload["note_vars"] == {"host": "rdap.example", "name": "example.com"}
+    assert payload["disclaimer_key"] == DISCLAIMER_KEY
+
+    from app.web.i18n import ar, en
+
+    for key in (
+        "rdap_disclaimer",
+        "rdap_found",
+        "rdap_not_found",
+        "rdap_unreachable",
+        "rdap_not_json",
+        "rdap_redirect",
+        "rdap_other",
+        "rdap_http_only",
+        "rdap_no_service",
+        "rdap_not_a_domain",
+        "rdap_fact_registry_handle",
+        "rdap_fact_registrar",
+        "rdap_fact_registered",
+        "rdap_fact_expires",
+        "rdap_fact_last_changed",
+        "rdap_fact_status",
+        "rdap_fact_nameservers",
+    ):
+        assert key in en.STRINGS, key
+        assert key in ar.STRINGS, key
+        assert ar.STRINGS[key] != en.STRINGS[key], key
+
+
+def test_a_block_sentence_never_takes_the_key_of_a_state_word() -> None:
+    """The panel prints the state word from the same catalogue the sentences live in.
+
+    A sentence that took the state word's key would print a paragraph where the page
+    says "Found", which is how one shipped once.
+    """
+    from app.web.i18n import ar, en
+
+    for catalogue in (en.STRINGS, ar.STRINGS):
+        for key in ("email_mx_found", "email_mx_not_found", "email_mx_unknown"):
+            assert len(catalogue[key]) < 40, key
+            assert "{" not in catalogue[key], key
