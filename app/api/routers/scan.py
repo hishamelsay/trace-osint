@@ -277,8 +277,14 @@ async def read_scan(
         # time zone its range sits in, and the disclaimer that says this is allocation
         # data rather than a live carrier query. It is built from the stored value, not
         # from the target this payload prints: that one is shortened, and half a number
-        # parses as no number at all.
-        payload["phone"] = phone_panel(investigation.targets[0].value)
+        # parses as no number at all. The panel's own copy of the number is shortened
+        # after the fact, so no field of this response carries it in full.
+        number = investigation.targets[0].value
+        shortened = mask_identifier(investigation.targets[0].kind, number)
+        payload["phone"] = {
+            key: (shortened if value == number else value)
+            for key, value in phone_panel(number).items()
+        }
 
     return JSONResponse(status_code=200, content=payload)
 

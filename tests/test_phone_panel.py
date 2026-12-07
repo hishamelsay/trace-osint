@@ -71,7 +71,7 @@ async def test_a_phone_scan_carries_the_panel_and_its_disclaimer(client: AsyncCl
 
     assert body["kind"] == "phone"
     assert PANEL_KEYS <= set(body["phone"])
-    assert body["phone"]["normalized"] == "+201012345678"
+    assert body["phone"]["normalized"] == "+2010...5678", "the scan view shortens the number it prints"
     assert body["phone"]["line_type"] == "mobile"
     assert body["phone"]["disclaimer"]
 
