@@ -417,7 +417,10 @@ PLATFORMS: tuple[Platform, ...] = (
             "length and for one above its maximum, which is why only the reason word decides "
             "and every other word is unknown."
         ),
-        handle_pattern=r"^[A-Za-z0-9_]{4,15}$",
+        # Five, not four: X's own endpoint answers a 4-character name with
+        # reason:"invalid_username" ("Your username must be longer than 4 characters"),
+        # so a four-character handle would be sent for an answer X cannot give.
+        handle_pattern=r"^[A-Za-z0-9_]{5,15}$",
         policy_url="https://x.com/en/tos",
         policy_note=(
             "One unauthenticated request per handle to the public availability endpoint; no "
