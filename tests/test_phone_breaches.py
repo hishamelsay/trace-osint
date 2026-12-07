@@ -28,7 +28,7 @@ from app.results.phone_breaches import (
     parse_answer,
 )
 
-NUMBER = "+201099075348"
+NUMBER = "+201000000000"
 
 #: One body in the shape the source answers with, including the password and hash a
 #: panel must never print.
@@ -100,7 +100,7 @@ async def test_a_found_answer_carries_the_breach_names_and_no_credential() -> No
     assert "hunter2" not in flat and "letmein" not in flat
     assert "f3bbbd66" not in flat and "sha1" not in flat
     assert len(fetch.calls) == 1
-    assert "%2B201099075348" in fetch.calls[0], "the number is sent quoted"
+    assert "%2B201000000000" in fetch.calls[0], "the number is sent quoted"
 
 
 async def test_the_sources_own_zero_is_no_known_breaches() -> None:
@@ -202,7 +202,7 @@ def test_the_check_sends_the_key_and_the_host_the_source_expects() -> None:
         "X-RapidAPI-Key": "abc123",
         "X-RapidAPI-Host": "breachdirectory.p.rapidapi.com",
     }
-    assert collector.url_for(NUMBER).endswith("term=%2B201099075348")
+    assert collector.url_for(NUMBER).endswith("term=%2B201000000000")
 
 
 def test_the_collector_reports_a_found_list_and_the_sources_own_zero() -> None:

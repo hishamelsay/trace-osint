@@ -128,7 +128,7 @@ def test_the_panel_offers_the_same_notes_in_the_page_language() -> None:
     from app.results.phone import phone_panel
     from app.web.i18n import ar, en
 
-    panel = phone_panel("+201099075348")
+    panel = phone_panel("+201000000000")
     keys = [n["key"] for n in panel["note_keys"]]
     assert keys == ["phone_note_timezones", "phone_note_disclaimer"]
     for key in keys:
@@ -142,7 +142,7 @@ def test_the_area_name_is_offered_in_both_languages() -> None:
     """The region is a fact; how it is written comes from the reference data's tables."""
     from app.results.phone import phone_panel
 
-    panel = phone_panel("+201099075348")
+    panel = phone_panel("+201000000000")
     assert panel["region"] == "Egypt"
     assert panel["region_ar"] == "مصر"
 
@@ -155,7 +155,7 @@ async def test_the_page_says_the_notes_and_the_area_in_its_own_language(client, 
     """
     created = await client.post(
         "/api/investigations",
-        json={"targets": [{"kind": "phone", "value": "+201099075348"}]},
+        json={"targets": [{"kind": "phone", "value": "+201000000000"}]},
     )
     assert created.status_code == 201, created.text
     path = f"/investigations/{created.json()['id']}"
@@ -193,11 +193,11 @@ async def test_the_number_is_laid_out_left_to_right_on_an_arabic_page(client, db
 
     created = await client.post(
         "/api/investigations",
-        json={"targets": [{"kind": "phone", "value": "+201099075348"}]},
+        json={"targets": [{"kind": "phone", "value": "+201000000000"}]},
     )
     body = (await client.get(f"/investigations/{created.json()['id']}?lang=ar")).text
-    assert '<dd class="mono ltr">+201099075348</dd>' in body
-    assert '<span class="mono ltr">+201099075348</span>' in body
+    assert '<dd class="mono ltr">+201000000000</dd>' in body
+    assert '<span class="mono ltr">+201000000000</span>' in body
 
     css = Path("app/web/static/trace.css").read_text(encoding="utf-8")
     assert ".ltr{unicode-bidi:isolate;direction:ltr}" in css
