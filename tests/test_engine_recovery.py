@@ -221,3 +221,54 @@ def test_the_task_repository_imports_without_the_engine_facade() -> None:
     )
     assert result.returncode == 0, result.stderr
     assert "EngineTaskRepository" in result.stdout
+
+
+async def test_recovery_closes_a_run_that_finished_its_tasks_but_is_still_marked_running(
+    env: SimpleNamespace,
+) -> None:
+    """The state a deploy leaves: every task done, the run itself still 'running'.
+
+    A run interrupted by a restart can have finished every task it had while the
+    investigation row was never closed. It reads as 100% and running forever, which is
+    the worst of both: nothing will finish it and nothing says it is over. Startup
+    recovery closes it and records that it was interrupted.
+    """
+    async with env.database.transaction() as session:
+        investigations = InvestigationRepository(session)
+        investigation = await investigations.create(
+            [TargetSpec(kind=TargetKind.USERNAME, value="alice")]
+        )
+        investigation_id = investigation.id
+        target_id = investigation.targets[0].id
+        source = await SourceRepository(session).get_or_create(
+            "example", category="test", base_url="https://example.com"
+        )
+        tasks = EngineTaskRepository(session)
+        row = await tasks.get_or_create(
+            investigation_id=investigation_id, target_id=target_id, source_id=source.id
+        )
+        await tasks.mark_running(row)
+        await tasks.mark_finished(
+            row,
+            status=TaskStatus.COMPLETED,
+            finding_state=FindingState.UNKNOWN.value,
+            attempts=1,
+            http_status=200,
+            error=None,
+        )
+        await investigations.set_status(investigation_id, InvestigationStatus.RUNNING)
+
+    engine = engine_for(env)
+    await engine.start(schema_verified_revision="0003_engine_tasks")
+    report = engine.recovery
+    snapshot = await engine.progress(investigation_id)
+    after = await read_state(env, investigation_id)
+    await engine.shutdown()
+
+    assert report is not None
+    assert report.investigations_recovered == 1
+    assert report.tasks_interrupted == 0  # nothing was left unfinished
+    assert after["status"] == "failed"  # closed, not left running at 100%
+    assert snapshot.status == "failed"
+    assert snapshot.total_tasks == 1
+    assert snapshot.completed_tasks == 1

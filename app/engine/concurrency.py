@@ -51,9 +51,13 @@ class ConcurrencyController:
             self._hosts[host] = semaphore
         return semaphore
 
-    @asynccontextmanager
-    async def permit(self, host: str) -> AsyncIterator[None]:
-        """Hold one global and one host permit for the duration of the block."""
+    async def acquire(self, host: str) -> None:
+        """Take one global and one host permit.
+
+        Separate from :meth:`permit` so a caller can bound the wait with its own
+        deadline: a task that waits forever for its turn holds the whole run open and
+        never reaches the code that would record a failure for it.
+        """
         self._waiting += 1
         try:
             await self._global.acquire()
@@ -74,13 +78,22 @@ class ConcurrencyController:
         self._active_per_host[host] = self._active_per_host.get(host, 0) + 1
         self._peak = max(self._peak, self._active)
         self._peak_per_host[host] = max(self._peak_per_host.get(host, 0), self._active_per_host[host])
+
+    def release(self, host: str) -> None:
+        """Return the two permits :meth:`acquire` took."""
+        self._active -= 1
+        self._active_per_host[host] -= 1
+        self._host_semaphore(host).release()
+        self._global.release()
+
+    @asynccontextmanager
+    async def permit(self, host: str) -> AsyncIterator[None]:
+        """Hold one global and one host permit for the duration of the block."""
+        await self.acquire(host)
         try:
             yield
         finally:
-            self._active -= 1
-            self._active_per_host[host] -= 1
-            host_semaphore.release()
-            self._global.release()
+            self.release(host)
 
     def snapshot(self) -> dict[str, object]:
         """Current and peak usage, for the progress payload and the report."""

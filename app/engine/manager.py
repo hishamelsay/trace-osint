@@ -544,6 +544,11 @@ class InvestigationEngine:
                 self._requests = build_request_manager(
                     settings=self._settings, registry_hosts=registry.hosts
                 )
+            else:
+                # Each run starts with no host under a Retry-After deadline. The limiter
+                # outlives a run, and a deferral one scan met was holding up the next
+                # one minutes later, with its tasks waiting and nothing recorded.
+                self._requests.limiter.reset()
             plan = self._plan(investigation, registry)
             self._last_prepare_stats = await self._prepare_plan(investigation_id, plan)
             tracker = ProgressTracker(
