@@ -409,6 +409,11 @@ section.doc + section.doc{margin-top:0}
 .hintline a:hover{color:var(--txt);border-color:var(--acc)}
 .rule{border:0;border-top:1px solid var(--line);margin:64px auto 0;max-width:960px}
 .consent-line{margin:14px 0 0;justify-content:center;font-size:13px;color:var(--mut)}
+/* The refusal is the answer to the press, so it is styled like one: the card's own
+   colour, its own line, and never hidden at any width. */
+.hero-min .scan .err{color:var(--bad);font-size:14px;line-height:1.5;margin:12px 2px 0}
+.consent-line.needs-consent{color:var(--bad)}
+.consent-line.needs-consent input{outline:2px solid var(--bad);outline-offset:2px;border-radius:3px}
 .consent-line input{width:15px;height:15px}
 .steps-4{grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);
   border-radius:12px;overflow:hidden}
@@ -420,7 +425,6 @@ section.doc + section.doc{margin-top:0}
 
 /* The landing card ends at its content: no reserved row for an empty alert, and the
    options row sits on the card's own padding. */
-.hero-min .scan .err,.hero-min .scan .err:empty{display:none}
 .hero-min .scan .opts-min{margin-bottom:0}
 
 /* The three numbers, horizontal, working count first. */

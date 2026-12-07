@@ -9,6 +9,8 @@ comparison never calls a check that did not run an absence.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from httpx import AsyncClient
 
@@ -16,6 +18,8 @@ from app.core.states import FindingState, InvestigationStatus, TargetKind, Verif
 from app.db.repositories import InvestigationRepository, SourceRepository, TargetSpec
 from app.db.repositories.findings import FindingRepository
 from app.db.session import Database
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 async def make_run(
@@ -284,3 +288,69 @@ async def test_the_landing_page_prints_counts_the_code_computes(client: AsyncCli
     assert str(len(username)) in page.text
     assert str(catalog["username_contactable"]) in page.text
     assert str(catalog["username_verified"]) in page.text
+
+
+async def test_the_home_card_can_show_the_refusal_it_writes(client: AsyncClient) -> None:
+    """The alert is on the page, next to the button, and nothing hides it.
+
+    A live report: type a handle, press Start scan, the button comes back and nothing
+    happens. The card did write the refusal - "tick the box" - but the element sat past
+    the collapsed options block, and the landing page's own stylesheet hid it outright
+    (``.hero-min .scan .err{display:none}``). A refusal nobody can see is a button that
+    does nothing, so the three things that made it invisible are pinned here: the element
+    is present, it comes before the consent line (so it renders under the button), and no
+    rule hides a non-empty alert.
+    """
+    response = await client.get("/")
+    page = response.text
+
+    assert 'id="form-err"' in page
+    assert page.index('id="form-err"') < page.index('id="consent"'), (
+        "the alert must render under the field, not past the options block"
+    )
+
+    stylesheet = (ROOT / "app" / "web" / "static" / "trace.css").read_text(encoding="utf-8")
+    assert ".err:empty{display:none" in stylesheet, "an empty alert must not leave a gap"
+    for rule in stylesheet.split("}"):
+        if "display:none" in rule and ".err" in rule and ":empty" not in rule:
+            raise AssertionError(f"a rule hides a filled alert: {rule.strip()}")
+
+
+def test_every_refusal_the_card_can_write_has_words_in_both_languages() -> None:
+    """The card refuses in five places; an empty string would be another silent button."""
+    from app.web.i18n import ar, en
+
+    keys = ("type_first", "tick_consent", "pick_platform", "kind_blocked", "server_refused",
+            "cannot_reach")
+    for language, module in (("en", en), ("ar", ar)):
+        for key in keys:
+            assert module.STRINGS["js"].get(key), f"{language}: {key} has no words"
+
+
+def test_the_card_disables_its_button_when_it_refuses_and_releases_it_on_a_change() -> None:
+    """A refusal the reader can see, on a button that stops looking ready.
+
+    The handler used to write the message and return, leaving the button live: on a phone
+    that read as "nothing happened". Every refusal now goes through one function that
+    fills the alert, takes the button down, and points at what has to change; editing the
+    field or the consent box is what makes the button usable again.
+    """
+    script = (ROOT / "app" / "web" / "static" / "app.js").read_text(encoding="utf-8")
+
+    assert "function refuse(m, where)" in script
+    refuse_body = script.split("function refuse(m, where)")[1].split("\n  }")[0]
+    assert "go.disabled = true" in refuse_body
+    assert 'classList.toggle("needs-consent"' in refuse_body
+
+    submit = script.split('form.addEventListener("submit"')[1]
+    assert "say(t(" not in submit, "a refusal bypasses the button state and stays invisible"
+    for key in ("type_first", "tick_consent", "kind_blocked", "pick_platform"):
+        assert f'refuse(t("{key}"' in submit, key
+
+    # and the release: the field and the consent box are what clear it
+    assert 'input.addEventListener("input", allow)' in script
+    assert 'consent.addEventListener("change", allow)' in script
+
+    stylesheet = (ROOT / "app" / "web" / "static" / "trace.css").read_text(encoding="utf-8")
+    assert ".consent-line.needs-consent input{outline:2px solid var(--bad)" in stylesheet
+    assert ".hero-min .scan .err{color:var(--bad)" in stylesheet
