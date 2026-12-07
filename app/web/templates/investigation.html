@@ -37,9 +37,9 @@
       <dt>{{ S['email_role'] }}</dt><dd>{{ S['yes'] if email.role.is_role else S['no'] }}.</dd>
     </dl>
     <p class="hint">{{ S['email_syntax_detail'] }}</p>
-    <p class="hint">{{ email.role.detail }}</p>
+    <p class="hint">{{ (S[email.role.detail_key] if email.role.detail_key else email.role.detail)|replace('{local}', email.role.detail_vars['local'] if email.role.detail_vars else '') }}</p>
     <h4>{{ S["email_mx"] }}: {{ S['email_mx_' ~ email.mx.state] }}</h4>
-    <p class="hint">{{ email.mx.detail }}</p>
+    <p class="hint">{{ (S[email.mx.detail_key] if email.mx.detail_key else email.mx.detail)|replace('{n}', email.mx.detail_vars['n']|string if email.mx.detail_vars else '')|replace('{error}', email.mx.detail_vars['error'] if email.mx.detail_vars else '') }}</p>
     {% if email.mx.records %}
     <table class="grid"><thead><tr><th scope="col">{{ S['email_mx_priority'] }}</th><th scope="col">{{ S['email_mx_host'] }}</th></tr></thead>
       <tbody>{% for r in email.mx.records %}<tr><td class="mono">{{ r.priority }}</td><td class="mono">{{ r.host }}</td></tr>{% endfor %}</tbody></table>
@@ -47,10 +47,10 @@
     <h4>{{ S["email_provider"] }}: {% if email.provider.state == 'found' %}{{ email.provider.name }}{% else %}{{ S['email_provider_unknown'] }}{% endif %}</h4>
     <p class="hint">{% if email.provider.state == 'found' %}{{ S['email_provider_from']|replace('{name}', email.provider.name)|replace('{host}', email.provider.host) }}{% else %}{{ S['email_provider_unknown_detail'] }}{% endif %}{% if email.provider.mixed %} {{ S['email_provider_mixed'] }}{% endif %}</p>
     <h4>{{ S["email_spf"] }}: {{ S['email_mx_' ~ email.spf.state] }}</h4>
-    <p class="hint">{{ email.spf.detail }}</p>
+    <p class="hint">{{ (S[email.spf.detail_key] if email.spf.detail_key else email.spf.detail)|replace('{n}', email.spf.detail_vars['n']|string if email.spf.detail_vars else '')|replace('{name}', email.spf.detail_vars['name'] if email.spf.detail_vars else '')|replace('{error}', email.spf.detail_vars['error'] if email.spf.detail_vars else '') }}</p>
     {% if email.spf.record %}<p class="mono">{{ email.spf.record }}</p>{% endif %}
     <h4>{{ S["email_dmarc"] }}: {{ S['email_mx_' ~ email.dmarc.state] }}</h4>
-    <p class="hint">{{ email.dmarc.detail }}</p>
+    <p class="hint">{{ (S[email.dmarc.detail_key] if email.dmarc.detail_key else email.dmarc.detail)|replace('{name}', email.dmarc.detail_vars['name'] if email.dmarc.detail_vars else '')|replace('{policy}', email.dmarc.detail_vars['policy'] if email.dmarc.detail_vars else '')|replace('{meaning}', S[email.dmarc.meaning_key] if email.dmarc.meaning_key else '') }}{% if email.dmarc.rua %} {{ S['email_dmarc_rua'] }}{% endif %}</p>
     {% if email.dmarc.record %}<p class="mono">{{ email.dmarc.record }}</p>{% endif %}
     <h4>{{ S["email_rdap"] }}: {{ S['email_mx_' ~ email.rdap.state] }}</h4>
     <p class="hint">{{ email.rdap.detail }}</p>
@@ -71,7 +71,7 @@
     <dl class="defs kv">
       <dt>{{ S['email_disposable'] }}</dt><dd>{{ S['yes'] if email.disposable.is_disposable else S['no'] }}.</dd>
     </dl>
-    <p class="hint">{{ email.disposable.detail }}</p>
+    <p class="hint">{{ (S[email.disposable.detail_key] if email.disposable.detail_key else email.disposable.detail)|replace('{domain}', email.disposable.detail_vars['domain'] if email.disposable.detail_vars else '') }}</p>
   </section>
   {% endif %}
   {% for grp in ['domain','registration'] %}

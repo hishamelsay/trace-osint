@@ -139,12 +139,24 @@ async def test_the_page_renders_the_email_panel(client, db, monkeypatch) -> None
             "normalized": address,
             "local_part": address.split("@")[0],
             "domain": address.split("@")[1],
-            "role": {"is_role": False, "detail": "not a functional mailbox"},
-            "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "role": {
+                "is_role": False,
+                "detail_key": "email_role_no",
+                "detail_vars": {"local": address.split("@")[0]},
+                "detail": "not a functional mailbox",
+            },
+            "disposable": {
+                "is_disposable": False,
+                "detail_key": "email_disposable_no",
+                "detail_vars": {"domain": address.split("@")[1]},
+                "detail": "not on the offline list",
+            },
             "syntax": {"state": "found"},
             "mx": {
                 "state": "found",
                 "records": [{"priority": 10, "host": "mx.example.com"}],
+                "detail_key": "email_mx_found",
+                "detail_vars": {"n": 1},
                 "detail": "The domain publishes 1 mail exchanger.",
             },
             "provider": {"state": "found", "name": "Example Mail", "host": "mx.example.com", "mixed": False, "others": []},
@@ -275,12 +287,24 @@ async def test_the_report_document_carries_mx_spf_and_dmarc(client, monkeypatch)
             "normalized": address,
             "local_part": address.split("@")[0],
             "domain": address.split("@")[1],
-            "role": {"is_role": False, "detail": "not a functional mailbox"},
-            "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "role": {
+                "is_role": False,
+                "detail_key": "email_role_no",
+                "detail_vars": {"local": address.split("@")[0]},
+                "detail": "not a functional mailbox",
+            },
+            "disposable": {
+                "is_disposable": False,
+                "detail_key": "email_disposable_no",
+                "detail_vars": {"domain": address.split("@")[1]},
+                "detail": "not on the offline list",
+            },
             "syntax": {"state": "found"},
             "mx": {
                 "state": "found",
                 "records": [{"priority": 10, "host": "mx.example.com"}],
+                "detail_key": "email_mx_found",
+                "detail_vars": {"n": 1},
                 "detail": "The domain publishes 1 mail exchanger.",
             },
             "provider": {"state": "found", "name": "Example Mail", "host": "mx.example.com", "mixed": False, "others": []},
@@ -324,8 +348,18 @@ async def test_an_email_run_with_no_phone_still_prints_its_own_panel(client, mon
             "normalized": address,
             "local_part": address.split("@")[0],
             "domain": address.split("@")[1],
-            "role": {"is_role": False, "detail": "not a functional mailbox"},
-            "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "role": {
+                "is_role": False,
+                "detail_key": "email_role_no",
+                "detail_vars": {"local": address.split("@")[0]},
+                "detail": "not a functional mailbox",
+            },
+            "disposable": {
+                "is_disposable": False,
+                "detail_key": "email_disposable_no",
+                "detail_vars": {"domain": address.split("@")[1]},
+                "detail": "not on the offline list",
+            },
             "mx": {"state": "not_found", "records": [], "detail": "No MX is published."},
             "spf": {"state": "not_found", "record": "", "detail": "No SPF is published."},
             "dmarc": {"state": "unknown", "record": "", "detail": "The TXT lookup timed out."},
@@ -520,3 +554,42 @@ def test_both_languages_name_the_provider_and_the_syntax() -> None:
     assert "{name}" in en.STRINGS["email_provider_from"]
     assert "{host}" in en.STRINGS["email_provider_from"]
     assert "{name}" in ar.STRINGS["email_provider_from"]
+
+
+async def test_the_panel_speaks_the_page_language(client, db, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """An Arabic page must not carry an English sentence from the email panel.
+
+    The block details are sentences, not codes: they are chosen by key so the page's own
+    language is the one the reader gets. A detail that came back in English would show up
+    here as Latin words inside an otherwise Arabic panel.
+    """
+    real = panels.email_panel
+
+    async def panel(address: str, **kwargs):
+        return await real(
+            address,
+            resolve=_resolver([(5, "gmail-smtp-in.l.google.com")]),
+            resolve_text=_txt([]),
+            fetch=_rdap(),
+        )
+
+    monkeypatch.setattr(panels, "email_panel", panel)
+    created = await client.post(
+        "/api/investigations",
+        json={"targets": [{"kind": "email", "value": "someone@gmail.com"}]},
+    )
+    assert created.status_code == 201, created.text
+    page = await client.get(f"/investigations/{created.json()['id']}?lang=ar")
+    assert page.status_code == 200, page.text
+    body = page.text
+    # the panel's own sentences, in Arabic
+    assert "صندوق وظيفي" in body
+    assert "سيرفر بريد" in body or "سجلات MX" in body
+    for english in (
+        "does not match any conventional functional mailbox",
+        "is not on the offline list of throwaway",
+        "mail for it is delivered to the lowest",
+        "publishes an SPF policy naming the hosts",
+        "No DMARC policy is published at",
+    ):
+        assert english not in body, english

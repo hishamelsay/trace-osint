@@ -135,6 +135,7 @@ async def mx_block(domain: str, *, resolve: MxResolver = resolve_mx) -> dict[str
         return {
             "state": MX_UNKNOWN,
             "records": [],
+            "detail_key": "email_mx_nxdomain",
             "detail": (
                 "The domain does not resolve at all (NXDOMAIN), so no mail exchanger could "
                 "be read. That is a fact about the domain name, not a verdict on the address."
@@ -144,6 +145,7 @@ async def mx_block(domain: str, *, resolve: MxResolver = resolve_mx) -> dict[str
         return {
             "state": MX_NOT_FOUND,
             "records": [],
+            "detail_key": "email_mx_no_mx",
             "detail": (
                 "The domain resolves but publishes no MX record. It can still receive mail "
                 "on its A record, so this is not evidence that the address is dead."
@@ -159,12 +161,15 @@ async def mx_block(domain: str, *, resolve: MxResolver = resolve_mx) -> dict[str
         return {
             "state": MX_UNKNOWN,
             "records": [],
+            "detail_key": "email_mx_failed",
+            "detail_vars": {"error": type(error).__name__},
             "detail": f"The DNS lookup failed ({type(error).__name__}). Nothing was learned about the domain.",
         }
     if not records:
         return {
             "state": MX_NOT_FOUND,
             "records": [],
+            "detail_key": "email_mx_no_mx",
             "detail": (
                 "The domain resolves but publishes no MX record. It can still receive mail "
                 "on its A record, so this is not evidence that the address is dead."
@@ -173,6 +178,8 @@ async def mx_block(domain: str, *, resolve: MxResolver = resolve_mx) -> dict[str
     return {
         "state": MX_FOUND,
         "records": [{"priority": priority, "host": host} for priority, host in records],
+        "detail_key": "email_mx_found",
+        "detail_vars": {"n": len(records)},
         "detail": (
             f"The domain publishes {len(records)} mail exchanger"
             f"{'' if len(records) == 1 else 's'}; mail for it is delivered to the lowest "
@@ -217,6 +224,8 @@ def _txt_failure(error: BaseException, name: str) -> dict[str, Any] | None:
         return {
             "state": POLICY_NOT_FOUND,
             "record": "",
+            "detail_key": "email_txt_nxdomain",
+            "detail_vars": {"name": name},
             "detail": (
                 f"'{name}' does not resolve, so nothing is published there. That is a fact "
                 "about the domain name, not a verdict on the address."
@@ -228,12 +237,15 @@ def _txt_failure(error: BaseException, name: str) -> dict[str, Any] | None:
         return {
             "state": POLICY_UNKNOWN,
             "record": "",
+            "detail_key": "email_txt_timeout",
             "detail": "The TXT lookup timed out. Nothing was learned about the domain.",
         }
     if isinstance(error, (dns.resolver.NoNameservers, dns.exception.DNSException, OSError)):
         return {
             "state": POLICY_UNKNOWN,
             "record": "",
+            "detail_key": "email_txt_failed",
+            "detail_vars": {"error": type(error).__name__},
             "detail": (
                 f"The TXT lookup failed ({type(error).__name__}). Nothing was learned about "
                 "the domain."
@@ -334,6 +346,7 @@ async def spf_block(domain: str, *, resolve: TxtResolver = resolve_txt) -> dict[
         return {
             "state": POLICY_NOT_FOUND,
             "record": "",
+            "detail_key": "email_spf_no_policy",
             "detail": (
                 "The domain publishes TXT records but none of them is an SPF policy, so it "
                 "does not say who may send mail as it. That is a fact about the domain's "
@@ -344,6 +357,8 @@ async def spf_block(domain: str, *, resolve: TxtResolver = resolve_txt) -> dict[
         return {
             "state": POLICY_FOUND,
             "record": " ".join(spf),
+            "detail_key": "email_spf_multi",
+            "detail_vars": {"n": len(spf)},
             "detail": (
                 f"The domain publishes {len(spf)} SPF records. More than one is a "
                 "misconfiguration: a receiver cannot tell which applies and treats the "
@@ -354,6 +369,7 @@ async def spf_block(domain: str, *, resolve: TxtResolver = resolve_txt) -> dict[
     return {
         "state": POLICY_FOUND,
         "record": record,
+        "detail_key": "email_spf_found",
         "detail": (
             "The domain publishes an SPF policy naming the hosts allowed to send mail as "
             "it; the trailing 'all' term says what a receiver should do with anything else."
@@ -380,6 +396,8 @@ async def dmarc_block(domain: str, *, resolve: TxtResolver = resolve_txt) -> dic
         return {
             "state": POLICY_NOT_FOUND,
             "record": "",
+            "detail_key": "email_dmarc_no_policy",
+            "detail_vars": {"name": name},
             "detail": (
                 f"No DMARC policy is published at '{name}', so the domain does not tell "
                 "receivers what to do with mail that fails its SPF and DKIM checks. That is "
@@ -395,7 +413,15 @@ async def dmarc_block(domain: str, *, resolve: TxtResolver = resolve_txt) -> dic
     )
     if "rua=" in record.lower():
         detail += " It also names an address for aggregate reports."
-    return {"state": POLICY_FOUND, "record": record, "detail": detail}
+    return {
+        "state": POLICY_FOUND,
+        "record": record,
+        "detail_key": "email_dmarc_policy" if meaning else "email_dmarc_tag",
+        "detail_vars": {"name": name, "policy": policy},
+        "meaning_key": f"email_dmarc_meaning_{policy}" if meaning else "",
+        "rua": "rua=" in record.lower(),
+        "detail": detail,
+    }
 
 
 #: Mail providers, by the hostname their MX records end with. A provider is named from
@@ -512,6 +538,8 @@ async def email_panel(
         "domain": domain,
         "role": {
             "is_role": role,
+            "detail_key": "email_role_yes" if role else "email_role_no",
+            "detail_vars": {"local": local_part},
             "detail": (
                 f"'{local_part}' is a functional mailbox: a message sent here reaches a role "
                 "rather than a person."
@@ -521,6 +549,8 @@ async def email_panel(
         },
         "disposable": {
             "is_disposable": disposable,
+            "detail_key": "email_disposable_yes" if disposable else "email_disposable_no",
+            "detail_vars": {"domain": domain},
             "detail": (
                 f"'{domain}' is on the offline list of throwaway mail providers. The list is "
                 "static and incomplete: a domain missing from it is not a domain that keeps "
