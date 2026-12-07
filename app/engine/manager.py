@@ -828,10 +828,20 @@ class InvestigationEngine:
         """The worker in use, created from the request manager."""
         if self._requests is None:
             raise EngineShutdown("no request manager is configured")
+        settings = self._settings
+        # One ceiling per task: the permit wait, the request, and five seconds of slack
+        # for the parts neither of them owns. Read from the same settings the request
+        # manager uses, so the two bounds cannot drift apart.
+        deadline = (
+            float(getattr(settings, "host_permit_timeout_seconds", 20.0))
+            + float(getattr(settings, "request_timeout_seconds", 8.0))
+            + 5.0
+        )
         return SourceWorker(
             request_manager=self._requests,
             database=self._database,
             collectors=self._collectors,
+            task_deadline_seconds=deadline,
         )
 
     def _publish(self, investigation_id: str, snapshot: ProgressSnapshot) -> None:
