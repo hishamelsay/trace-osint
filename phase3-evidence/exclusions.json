@@ -1,10 +1,10 @@
 {
   "by_wave": {
     "W0": {
-      "admitted": 5,
+      "admitted": 8,
       "capture_pending": 0,
       "examined": 14,
-      "excluded": 9,
+      "excluded": 6,
       "qualified": 0
     },
     "W1": {
@@ -15,10 +15,10 @@
       "qualified": 2
     },
     "W2": {
-      "admitted": 1,
+      "admitted": 2,
       "capture_pending": 0,
       "examined": 43,
-      "excluded": 37,
+      "excluded": 36,
       "qualified": 5
     },
     "W3": {
@@ -30,10 +30,10 @@
     }
   },
   "counts": {
-    "admitted": 13,
+    "admitted": 17,
     "capture_pending": 0,
     "examined": 88,
-    "excluded": 68,
+    "excluded": 64,
     "qualified": 7
   },
   "platforms": [
@@ -76,7 +76,7 @@
     {
       "index": "7",
       "platform": "x",
-      "verdict": "EXCLUDED",
+      "verdict": "ADMITTED",
       "wave": "W0"
     },
     {
@@ -94,7 +94,7 @@
     {
       "index": "10",
       "platform": "tiktok",
-      "verdict": "EXCLUDED",
+      "verdict": "ADMITTED",
       "wave": "W0"
     },
     {
@@ -112,7 +112,7 @@
     {
       "index": "13",
       "platform": "telegram",
-      "verdict": "EXCLUDED",
+      "verdict": "ADMITTED",
       "wave": "W0"
     },
     {
@@ -364,7 +364,7 @@
     {
       "index": "55",
       "platform": "youtube",
-      "verdict": "EXCLUDED",
+      "verdict": "ADMITTED",
       "wave": "W2"
     },
     {

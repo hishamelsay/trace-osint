@@ -35,6 +35,7 @@
         <a href="/method{{ lang_q|default('') }}#ethics">{{ S['nav_ethics'] }}</a>
         <a href="/investigations{{ lang_q|default('') }}" {% if nav|default('') == 'history' %}aria-current="page"{% endif %}>{{ S['nav_history'] }}</a>
         <a href="/statistics{{ lang_q|default('') }}" {% if nav|default('') == 'statistics' %}aria-current="page"{% endif %}>{{ S['nav_statistics'] }}</a>
+        <a href="/platforms{{ lang_q|default('') }}" {% if nav|default('') == 'platforms' %}aria-current="page"{% endif %}>{{ S['nav_platforms'] }}</a>
       </nav>
       <a class="lang" id="lang-switch" href="?lang={{ other_lang|default('ar') }}" hreflang="{{ other_lang|default('ar') }}" aria-label="{{ other_lang_label|default('العربية') }}">{{ other_lang_label|default('العربية') }}</a>
       <button class="tog" id="theme-toggle" type="button" aria-label="{{ S['theme_toggle'] }}">

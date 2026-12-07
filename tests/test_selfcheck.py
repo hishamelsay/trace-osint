@@ -65,7 +65,7 @@ from app.engine.session_health import (
 from tests.capture_fixtures import observed
 from tests.collectors_shared import json_response, response
 
-TODAY = date(2026, 12, 6)
+TODAY = date(2026, 12, 7)
 
 
 # --------------------------------------------------------------- the fixture data

@@ -144,6 +144,13 @@ FIXTURES: tuple[PlatformFixture, ...] = (
         source="platform-candidates-2026-12-05T16-32-48Z.json, captured 2026-12-05",
     ),
     PlatformFixture(
+        platform="linkedin",
+        exists="williamhgates",
+        absent="zzq9x4k2m7p1v8t3w6y0",
+        confirmed_at="2026-12-07",
+        source="platform-probes-2026-12-07.json, captured 2026-12-07",
+    ),
+    PlatformFixture(
         platform="mastodon",
         exists="Gargron",
         absent="zzqtraceprobe9f3k2",
@@ -163,6 +170,34 @@ FIXTURES: tuple[PlatformFixture, ...] = (
         absent="zzq_trace_probe_9f3k2",
         confirmed_at="2026-12-05",
         source="platform-probes.json, captured 2026-12-05",
+    ),
+    PlatformFixture(
+        platform="telegram",
+        exists="telegram",
+        absent="zzq9x4k2m7p1v8t3w6y0",
+        confirmed_at="2026-12-07",
+        source="platform-probes-2026-12-07.json, captured 2026-12-07",
+    ),
+    PlatformFixture(
+        platform="tiktok",
+        exists="nasa",
+        absent="zzq9x4k2m7p1v8t3w6y0",
+        confirmed_at="2026-12-07",
+        source="platform-probes-2026-12-07.json, captured 2026-12-07",
+    ),
+    PlatformFixture(
+        platform="x",
+        exists="elonmusk",
+        absent="zzq9x4k2m7p1",
+        confirmed_at="2026-12-07",
+        source="platform-probes-2026-12-07.json, captured 2026-12-07",
+    ),
+    PlatformFixture(
+        platform="youtube",
+        exists="github",
+        absent="zzq9x4k2m7p1v8t3w6y0",
+        confirmed_at="2026-12-07",
+        source="platform-probes-2026-12-07.json, captured 2026-12-07",
     ),
 )
 

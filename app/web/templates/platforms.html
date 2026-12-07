@@ -1,0 +1,48 @@
+{#- PLATFORMS: what this build can ask, and what it will not.
+    Context: S, lang, dir; catalog (counted from the code); asked, held, unsupported. -#}
+{% extends "base.html" %}
+{% set nav = 'platforms' %}
+{% block title %}{{ S['platforms_title'] }}{% endblock %}
+{% block bodyclass %}platforms{% endblock %}
+
+{% block content %}
+<section class="doc page-head">
+  <h1>{{ S['platforms_title'] }}</h1>
+  <p class="lead">{{ S['platforms_lead'].format(asked=catalog.username_contactable, catalog=catalog.username_catalog) }}</p>
+</section>
+
+<section class="doc" id="asked">
+  <h2>{{ S['platforms_asked_h'].format(asked=catalog.username_contactable) }}</h2>
+  <p>{{ S['platforms_asked_p'] }}</p>
+  <ul class="chips">
+    {% for platform in asked %}<li>{{ platform.label }}</li>{% endfor %}
+  </ul>
+</section>
+
+{% if held %}
+<section class="doc" id="held">
+  <h2>{{ S['platforms_held_h'] }}</h2>
+  <p>{{ S['platforms_held_p'] }}</p>
+  <dl class="defs">
+    {% for platform in held %}
+    <dt>{{ platform.label }}</dt><dd>{{ S.get('platform_held_' ~ platform.slug, platform.label) }}</dd>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}
+
+<section class="doc" id="not-supported">
+  <h2>{{ S['platforms_unsupported_h'] }}</h2>
+  <p>{{ S['platforms_unsupported_p'] }}</p>
+  <dl class="defs">
+    {% for platform in unsupported %}
+    <dt>{{ S['platform_name_' ~ platform.slug] }}</dt><dd>{{ S['platform_unsupported_' ~ platform.slug] }}</dd>
+    {% endfor %}
+  </dl>
+</section>
+
+<section class="doc" id="limits">
+  <h2>{{ S['platforms_limits_h'] }}</h2>
+  <p>{{ S['platforms_limits_p'] }}</p>
+</section>
+{% endblock %}
