@@ -28,6 +28,7 @@ exists: that is what a platform check is for, and it is reported separately.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Awaitable, Callable
 
 from app.results.domain import DISCLAIMER as RDAP_DISCLAIMER
@@ -397,6 +398,99 @@ async def dmarc_block(domain: str, *, resolve: TxtResolver = resolve_txt) -> dic
     return {"state": POLICY_FOUND, "record": record, "detail": detail}
 
 
+#: Mail providers, by the hostname their MX records end with. A provider is named from
+#: the records the domain publishes; nobody is asked, and the domain's own records are
+#: the only evidence. Gateways and security front ends (Mimecast, Proofpoint, Barracuda)
+#: are deliberately absent: they sit in front of a provider, so naming one as the
+#: provider would be wrong. A domain served by one of them reads as unrecognised.
+MAIL_PROVIDERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Google", ("google.com", "googlemail.com", "googleusercontent.com")),
+    ("Microsoft 365", ("outlook.com", "hotmail.com", "protection.outlook.com")),
+    ("Apple iCloud", ("icloud.com", "me.com", "mac.com")),
+    ("Proton", ("protonmail.ch", "protonmail.com", "proton.me")),
+    ("Zoho", ("zoho.com", "zoho.eu", "zohomail.com", "zohomail.eu")),
+    ("Yahoo", ("yahoodns.net", "yahoo.com")),
+    ("Fastmail", ("messagingengine.com", "fastmail.com")),
+    ("GoDaddy", ("secureserver.net",)),
+    ("Yandex", ("yandex.net", "yandex.ru", "yandex.com")),
+    ("Mail.ru", ("mail.ru",)),
+    ("GMX", ("gmx.net", "gmx.de", "gmx.com", "gmx.at")),
+    ("IONOS", ("ionos.com", "kundenserver.de", "1and1.com")),
+    ("Amazon WorkMail", ("awsapps.com",)),
+    ("Cloudflare Email Routing", ("mx.cloudflare.net",)),
+    ("ImprovMX", ("improvmx.com",)),
+    ("Tencent", ("qq.com",)),
+    ("NetEase", ("163.com", "126.com")),
+    ("Mailbox.org", ("mailbox.org",)),
+    ("Posteo", ("posteo.de",)),
+    ("Tuta", ("tutanota.de", "tutanota.com", "tuta.io")),
+)
+
+#: The provider block's two states. There is no ``not_found``: a domain that publishes
+#: MX records always has somewhere mail goes, so the honest answer when the hostnames are
+#: not recognised is that this build cannot name it.
+PROVIDER_FOUND = "found"
+PROVIDER_UNKNOWN = "unknown"
+
+
+def _provider_for(host: str) -> str | None:
+    """The provider a single MX hostname belongs to, or None if this build cannot say."""
+    name = host.rstrip(".").lower()
+    for provider, suffixes in MAIL_PROVIDERS:
+        for suffix in suffixes:
+            if name == suffix or name.endswith("." + suffix):
+                return provider
+    return None
+
+
+def provider_block(mx: dict[str, Any]) -> dict[str, Any]:
+    """Who runs the domain's mail, inferred from the MX hostnames and nothing else.
+
+    The lowest priority number is the exchanger that is tried first, so the provider is
+    read from that one. A domain whose records name more than one provider is reported
+    with the first, and the block says so rather than pretending there is one answer.
+    """
+    if mx.get("state") != MX_FOUND:
+        return {"state": PROVIDER_UNKNOWN, "name": None, "host": None, "mixed": False}
+    records = mx.get("records") or []
+    if not records:
+        return {"state": PROVIDER_UNKNOWN, "name": None, "host": None, "mixed": False}
+    ordered = sorted(records, key=lambda r: r.get("priority", 0))
+    names: list[str] = []
+    first: tuple[str, str] | None = None
+    for record in ordered:
+        provider = _provider_for(record.get("host", ""))
+        if provider is None:
+            continue
+        if first is None:
+            first = (provider, record.get("host", ""))
+        if provider not in names:
+            names.append(provider)
+    if first is None:
+        return {"state": PROVIDER_UNKNOWN, "name": None, "host": None, "mixed": False}
+    return {
+        "state": PROVIDER_FOUND,
+        "name": first[0],
+        "host": first[1],
+        "mixed": len(names) > 1,
+        "others": names[1:],
+    }
+
+
+def syntax_block(address: str) -> dict[str, Any]:
+    """Whether the address has the shape the rest of the build accepts, and what shape.
+
+    This is the same check the request path applies to a target before a run is created
+    (``EMAIL_PATTERN``), so the panel can never say an address is malformed after the run
+    accepted it. It is a shape check, not a delivery check: whether the domain takes mail
+    is the MX block's question.
+    """
+    from app.collectors.identifiers import EMAIL_PATTERN
+
+    ok = bool(re.match(EMAIL_PATTERN, address or ""))
+    return {"state": MX_FOUND if ok else MX_NOT_FOUND}
+
+
 async def email_panel(
     address: str,
     *,
@@ -411,6 +505,7 @@ async def email_panel(
     role = local_part in ROLE_LOCAL_PARTS
     disposable = domain in DISPOSABLE_DOMAINS
     breaches = await breach_check(normalized) if breach_check else None
+    mx = await mx_block(domain, resolve=resolve)
     panel = {
         "normalized": normalized,
         "local_part": local_part,
@@ -436,7 +531,9 @@ async def email_panel(
                 "domain is a permanent one."
             ),
         },
-        "mx": await mx_block(domain, resolve=resolve),
+        "syntax": syntax_block(normalized),
+        "mx": mx,
+        "provider": provider_block(mx),
         "spf": await spf_block(domain, resolve=resolve_text),
         "dmarc": await dmarc_block(domain, resolve=resolve_text),
         "rdap": await rdap_block(domain, fetch=fetch),

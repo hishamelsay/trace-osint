@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import dns.exception
 import dns.resolver
 import pytest
@@ -11,11 +13,15 @@ from app.results.email import (
     MX_FOUND,
     MX_NOT_FOUND,
     MX_UNKNOWN,
+    PROVIDER_FOUND,
+    PROVIDER_UNKNOWN,
     dmarc_block,
     email_panel,
     mx_block,
+    provider_block,
     rdap_block,
     spf_block,
+    syntax_block,
 )
 
 
@@ -135,11 +141,13 @@ async def test_the_page_renders_the_email_panel(client, db, monkeypatch) -> None
             "domain": address.split("@")[1],
             "role": {"is_role": False, "detail": "not a functional mailbox"},
             "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "syntax": {"state": "found"},
             "mx": {
                 "state": "found",
                 "records": [{"priority": 10, "host": "mx.example.com"}],
                 "detail": "The domain publishes 1 mail exchanger.",
             },
+            "provider": {"state": "found", "name": "Example Mail", "host": "mx.example.com", "mixed": False, "others": []},
             "spf": {"state": "found", "record": "v=spf1 include:_spf.example.com -all", "detail": "SPF is published."},
             "dmarc": {"state": "not_found", "record": "", "detail": "No DMARC policy is published."},
             "rdap": {
@@ -269,11 +277,13 @@ async def test_the_report_document_carries_mx_spf_and_dmarc(client, monkeypatch)
             "domain": address.split("@")[1],
             "role": {"is_role": False, "detail": "not a functional mailbox"},
             "disposable": {"is_disposable": False, "detail": "not on the offline list"},
+            "syntax": {"state": "found"},
             "mx": {
                 "state": "found",
                 "records": [{"priority": 10, "host": "mx.example.com"}],
                 "detail": "The domain publishes 1 mail exchanger.",
             },
+            "provider": {"state": "found", "name": "Example Mail", "host": "mx.example.com", "mixed": False, "others": []},
             "spf": {"state": "found", "record": "v=spf1 -all", "detail": "SPF is published."},
             "dmarc": {
                 "state": "found",
@@ -418,3 +428,95 @@ async def test_the_panel_carries_rdap_beside_mx_spf_and_dmarc() -> None:
     assert panel["mx"]["state"] == "found"
     assert panel["spf"]["state"] == "found"
     assert panel["dmarc"]["state"] == "found"
+
+
+# ---- the provider, read from the domain's own MX records
+
+def test_the_provider_is_named_from_the_first_mail_exchanger_the_domain_publishes() -> None:
+    """The panel says Google because the domain's own records say Google, nothing else."""
+    block = provider_block(
+        {
+            "state": MX_FOUND,
+            "records": [
+                {"priority": 20, "host": "alt2.gmail-smtp-in.l.google.com"},
+                {"priority": 5, "host": "gmail-smtp-in.l.google.com"},
+            ],
+        }
+    )
+    assert block["state"] == PROVIDER_FOUND
+    assert block["name"] == "Google"
+    assert block["host"] == "gmail-smtp-in.l.google.com"
+    assert block["mixed"] is False
+
+
+def test_a_second_provider_in_the_records_is_named_rather_than_hidden() -> None:
+    block = provider_block(
+        {
+            "state": MX_FOUND,
+            "records": [
+                {"priority": 10, "host": "example-com.mail.protection.outlook.com"},
+                {"priority": 20, "host": "mx.zoho.com"},
+            ],
+        }
+    )
+    assert block["name"] == "Microsoft 365"
+    assert block["mixed"] is True
+    assert block["others"] == ["Zoho"]
+
+
+def test_a_domain_running_its_own_mail_server_is_unknown_not_guessed() -> None:
+    """A gateway or a self-hosted server must not be labelled with the nearest name."""
+    block = provider_block({"state": MX_FOUND, "records": [{"priority": 10, "host": "mx1.mailguard.example"}]})
+    assert block["state"] == PROVIDER_UNKNOWN
+    assert block["name"] is None
+
+
+def test_no_mail_exchangers_means_no_provider_claim() -> None:
+    for state in (MX_NOT_FOUND, MX_UNKNOWN):
+        block = provider_block({"state": state, "records": []})
+        assert block["state"] == PROVIDER_UNKNOWN
+
+
+async def test_the_panel_carries_the_provider_and_the_syntax_it_accepted() -> None:
+    panel = await email_panel(
+        "Hisham@Gmail.com",
+        resolve=_resolver([(5, "gmail-smtp-in.l.google.com")]),
+        resolve_text=_txt([]),
+        fetch=_rdap(),
+    )
+    assert panel["provider"]["name"] == "Google"
+    assert panel["syntax"]["state"] == MX_FOUND
+
+
+def test_the_syntax_check_is_the_one_the_request_path_applies() -> None:
+    """The panel must never call malformed an address the run accepted."""
+    from app.collectors.identifiers import EMAIL_PATTERN
+
+    for address in ("someone@example.com", "a.b+c@sub.example.co.uk"):
+        assert re.match(EMAIL_PATTERN, address)
+        assert syntax_block(address)["state"] == MX_FOUND
+    for address in ("a@b", "a@@b.com", "a b@example.com", ""):
+        assert not re.match(EMAIL_PATTERN, address)
+        assert syntax_block(address)["state"] == MX_NOT_FOUND
+
+
+def test_both_languages_name_the_provider_and_the_syntax() -> None:
+    from app.web.i18n import ar, en
+
+    for key in (
+        "email_syntax",
+        "email_syntax_found",
+        "email_syntax_not_found",
+        "email_syntax_detail",
+        "email_provider",
+        "email_provider_unknown",
+        "email_provider_from",
+        "email_provider_unknown_detail",
+        "email_provider_mixed",
+    ):
+        assert key in en.STRINGS, key
+        assert key in ar.STRINGS, key
+        assert ar.STRINGS[key] != en.STRINGS[key], key
+    assert "{name}" in en.STRINGS["email_provider_from"]
+    assert "{host}" in en.STRINGS["email_provider_from"]
+    assert "{name}" in ar.STRINGS["email_provider_from"]

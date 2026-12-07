@@ -33,14 +33,19 @@
     <dl class="defs kv">
       {% if email.normalized %}<dt>{{ S['email_address'] }}</dt><dd class="mono">{{ email.normalized }}</dd>{% endif %}
       {% if email.domain %}<dt>{{ S['email_domain'] }}</dt><dd class="mono">{{ email.domain }}</dd>{% endif %}
-      <dt>{{ S['email_role'] }}</dt><dd>{{ S['yes'] if email.role.is_role else S['no'] }} <span class="hint">{{ email.role.detail }}</span></dd>
+      <dt>{{ S['email_syntax'] }}</dt><dd>{{ S['email_syntax_found'] if email.syntax.state == 'found' else S['email_syntax_not_found'] }}</dd>
+      <dt>{{ S['email_role'] }}</dt><dd>{{ S['yes'] if email.role.is_role else S['no'] }}.</dd>
     </dl>
+    <p class="hint">{{ S['email_syntax_detail'] }}</p>
+    <p class="hint">{{ email.role.detail }}</p>
     <h4>{{ S["email_mx"] }}: {{ S['email_mx_' ~ email.mx.state] }}</h4>
     <p class="hint">{{ email.mx.detail }}</p>
     {% if email.mx.records %}
     <table class="grid"><thead><tr><th scope="col">{{ S['email_mx_priority'] }}</th><th scope="col">{{ S['email_mx_host'] }}</th></tr></thead>
       <tbody>{% for r in email.mx.records %}<tr><td class="mono">{{ r.priority }}</td><td class="mono">{{ r.host }}</td></tr>{% endfor %}</tbody></table>
     {% endif %}
+    <h4>{{ S["email_provider"] }}: {% if email.provider.state == 'found' %}{{ email.provider.name }}{% else %}{{ S['email_provider_unknown'] }}{% endif %}</h4>
+    <p class="hint">{% if email.provider.state == 'found' %}{{ S['email_provider_from']|replace('{name}', email.provider.name)|replace('{host}', email.provider.host) }}{% else %}{{ S['email_provider_unknown_detail'] }}{% endif %}{% if email.provider.mixed %} {{ S['email_provider_mixed'] }}{% endif %}</p>
     <h4>{{ S["email_spf"] }}: {{ S['email_mx_' ~ email.spf.state] }}</h4>
     <p class="hint">{{ email.spf.detail }}</p>
     {% if email.spf.record %}<p class="mono">{{ email.spf.record }}</p>{% endif %}
@@ -64,8 +69,9 @@
     {% endif %}
     {% endif %}
     <dl class="defs kv">
-      <dt>{{ S['email_disposable'] }}</dt><dd>{{ S['yes'] if email.disposable.is_disposable else S['no'] }} <span class="hint">{{ email.disposable.detail }}</span></dd>
+      <dt>{{ S['email_disposable'] }}</dt><dd>{{ S['yes'] if email.disposable.is_disposable else S['no'] }}.</dd>
     </dl>
+    <p class="hint">{{ email.disposable.detail }}</p>
   </section>
   {% endif %}
   {% for grp in ['domain','registration'] %}
