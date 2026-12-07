@@ -142,6 +142,28 @@ transition), `heartbeat` (when quiet), `done` (terminal; the stream then ends).
 A finished investigation delivers `snapshot` and `done` and closes. `429` when
 the investigation already has `sse_max_subscribers` streams.
 
+## Identifiers in responses (2026-12-07)
+
+A response anyone can read is a directory. Every route that returns an identifier
+as data - `GET /api/investigations`, `GET /api/investigations/{id}`,
+`GET /api/investigations/{id}/tasks`, `GET /api/investigations/{id}/diff/{other}`,
+`GET /api/scan/{id}` and `GET /api/observations` - shortens a phone number or an
+email address the way the public history page does, through the same
+`app.web.masking.mask_identifier`:
+
+| Kind | Shown as | Example |
+| --- | --- | --- |
+| phone | a third of its digits at each end, at least four at the front and three at the back | `+201099075348` -> `+2010...5348` |
+| email | the first letter of the local part and the domain | `hisham@example.com` -> `h***@example.com` |
+| username | unchanged, because a username is not private in the same way | `octocat` -> `octocat` |
+
+Three things are deliberately left in full. `POST /api/investigations` echoes the
+value the caller has just sent, so shortening it would hide nothing. The run page,
+the report and the HTML/PDF export name the identifier, because a report that will
+not say what it is about is useless. And the stored row is untouched: this is a
+display change on the way out, not a redaction, so the database still holds the
+value for a reader with the database.
+
 ## Source selection (Phase 3.1)
 
 `POST /api/investigations` accepts an optional `sources` list:

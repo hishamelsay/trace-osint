@@ -53,6 +53,7 @@ from app.core.errors import AppError, NotFoundError
 from app.results.phone import phone_panel
 from app.results.domain import check_domain, fetch_rdap
 from app.core.states import FindingState, InvestigationStatus
+from app.web.masking import mask_identifier
 
 router = APIRouter(prefix="/scan", tags=["scan"])
 
@@ -247,7 +248,11 @@ async def read_scan(
     payload: dict[str, Any] = {
         "id": investigation.id,
         "kind": investigation.targets[0].kind if investigation.targets else "username",
-        "target": investigation.targets[0].value if investigation.targets else "",
+        "target": (
+            mask_identifier(investigation.targets[0].kind, investigation.targets[0].value)
+            if investigation.targets
+            else ""
+        ),
         "state": state_word,
         "total": len(rows),
         "done": sum(1 for row in rows if row["status"] in FINISHED_TASK_STATUSES),
@@ -267,11 +272,13 @@ async def read_scan(
         payload["skipped_pairs"] = progress.get("skipped_pairs")
         payload["not_asked"] = progress.get("not_asked_targets")
 
-    if payload["kind"] == "phone" and payload["target"]:
+    if payload["kind"] == "phone" and investigation.targets:
         # The same panel the run page and the report print: the number's own facts, the
         # time zone its range sits in, and the disclaimer that says this is allocation
-        # data rather than a live carrier query.
-        payload["phone"] = phone_panel(payload["target"])
+        # data rather than a live carrier query. It is built from the stored value, not
+        # from the target this payload prints: that one is shortened, and half a number
+        # parses as no number at all.
+        payload["phone"] = phone_panel(investigation.targets[0].value)
 
     return JSONResponse(status_code=200, content=payload)
 

@@ -47,6 +47,7 @@ from app.core.errors import BadRequestError, ConflictError, NotFoundError, RateL
 from app.core.states import InvestigationStatus, TargetKind
 from app.results.appendix import build_appendix, summarise
 from app.results.diff import DiffResult, RunContext, RunSide, build_diff
+from app.web.masking import mask_identifier
 from app.core.logging import get_logger
 from app.engine.exceptions import (
     EngineShutdown,
@@ -56,6 +57,12 @@ from app.engine.exceptions import (
 )
 
 logger = get_logger(__name__)
+
+
+def _masked_target(target: dict[str, str]) -> dict[str, str]:
+    """The identifier of one check, shortened for a response anyone can read."""
+    return {**target, "value": mask_identifier(target.get("kind"), target.get("value", ""))}
+
 
 router = APIRouter(prefix="/investigations", tags=["investigations"])
 
@@ -163,7 +170,7 @@ async def list_investigations(
     investigations = await repository.list(limit=limit, offset=offset)
     total = await repository.count()
     return InvestigationListOut(
-        items=[InvestigationOut.from_model(item) for item in investigations],
+        items=[InvestigationOut.from_model(item, mask_targets=True) for item in investigations],
         total=total,
         limit=limit,
         offset=offset,
@@ -185,7 +192,7 @@ async def get_investigation(
     investigation = await repository.get(investigation_id)
     if investigation is None:
         raise NotFoundError("investigation", investigation_id)
-    return InvestigationDetailOut.from_model(investigation)
+    return InvestigationDetailOut.from_model(investigation, mask_targets=True)
 
 
 @router.post(
@@ -510,7 +517,7 @@ async def get_run_diff(
         rows=[
             DiffRowOut(
                 kind=row.kind,
-                value=row.value,
+                value=mask_identifier(row.kind, row.value),
                 source_id=row.source_id,
                 source_name=row.source_name,
                 row_class=row.row_class,
@@ -580,4 +587,7 @@ async def list_tasks(
     if investigation is None:
         raise NotFoundError("investigation", investigation_id)
     rows = await tasks.list_with_names(investigation_id)
-    return TaskListOut(items=[TaskRowOut(**row) for row in rows], total=len(rows))
+    return TaskListOut(
+        items=[TaskRowOut(**{**row, "target": _masked_target(row["target"])}) for row in rows],
+        total=len(rows),
+    )

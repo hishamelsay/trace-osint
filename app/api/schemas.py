@@ -24,6 +24,7 @@ from app.core.states import (
 )
 from app.db.models import AuditEntry, Finding, FindingChange, FindingObservation, Investigation
 from app.results.explain import ConfidenceExplanation, explain
+from app.web.masking import mask_identifier
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -266,8 +267,23 @@ class InvestigationOut(BaseModel):
         return _as_utc(value)
 
     @classmethod
-    def from_model(cls, investigation: Investigation) -> "InvestigationOut":
-        """Build the response model from a fully loaded ORM row."""
+    def from_model(
+        cls, investigation: Investigation, *, mask_targets: bool = False
+    ) -> "InvestigationOut":
+        """Build the response model from a fully loaded ORM row.
+
+        ``mask_targets`` shortens a phone number or an email address the way the public
+        history page does. A response anyone can read is a directory, and the identifier
+        is what a crawler harvests from it. The run page, the report and its exports build
+        their own payload from the row, so they keep naming the identifier in full: a
+        report that will not say what it is about is useless.
+        """
+        targets = [TargetOut.model_validate(target) for target in investigation.targets]
+        if mask_targets:
+            targets = [
+                target.model_copy(update={"value": mask_identifier(target.kind, target.value)})
+                for target in targets
+            ]
         return cls(
             id=investigation.id,
             status=InvestigationStatus(investigation.status),
@@ -275,7 +291,7 @@ class InvestigationOut(BaseModel):
             operator=investigation.operator,
             created_at=investigation.created_at,
             updated_at=investigation.updated_at,
-            targets=[TargetOut.model_validate(target) for target in investigation.targets],
+            targets=targets,
             selected_sources=(
                 list(investigation.selected_sources)
                 if investigation.selected_sources is not None
@@ -290,9 +306,11 @@ class InvestigationDetailOut(InvestigationOut):
     findings: list[FindingOut] = Field(default_factory=list)
 
     @classmethod
-    def from_model(cls, investigation: Investigation) -> "InvestigationDetailOut":
+    def from_model(
+        cls, investigation: Investigation, *, mask_targets: bool = False
+    ) -> "InvestigationDetailOut":
         """Build the response model, including findings and their sources."""
-        base = InvestigationOut.from_model(investigation)
+        base = InvestigationOut.from_model(investigation, mask_targets=mask_targets)
         return cls(
             **base.model_dump(),
             findings=[FindingOut.from_model(finding) for finding in investigation.findings],

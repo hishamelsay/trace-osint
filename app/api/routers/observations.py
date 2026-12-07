@@ -14,6 +14,7 @@ from app.api.deps import ObservationRepoDep, SourceRepoDep
 from app.api.schemas import ObservationListOut, ObservationOut, ObservationSummaryOut
 from app.core.errors import NotFoundError
 from app.core.states import TargetKind
+from app.web.masking import mask_identifier
 
 router = APIRouter(prefix="/observations", tags=["observations"])
 
@@ -40,7 +41,11 @@ async def get_observation(
         raise NotFoundError("observation", str(observation_id))
     changes = list(await observations.changes_for(observation_id))
     source = await sources.get_by_id(observation.source_id)
-    return ObservationOut.from_model(observation, changes, source=source)
+    return ObservationOut.from_model(observation, changes, source=source).model_copy(
+        update={
+            "target_value": mask_identifier(observation.target_kind, observation.target_value)
+        }
+    )
 
 
 @router.get(
@@ -73,6 +78,12 @@ async def list_observations(
         items.append(
             ObservationSummaryOut.from_model(
                 observation, source=source, change_count=counts.get(observation.id, 0)
+            ).model_copy(
+                update={
+                    "target_value": mask_identifier(
+                        observation.target_kind, observation.target_value
+                    )
+                }
             )
         )
     return ObservationListOut(
