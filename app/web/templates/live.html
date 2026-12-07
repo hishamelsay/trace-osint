@@ -92,7 +92,9 @@
       {% if phone.line_type %}<dt>{{ S['phone_line'] }}</dt><dd>{% set lt = 'phone_type_' ~ (phone.line_type_key or 'unknown') %}{{ S[lt] if lt in S else phone.line_type }}</dd>{% endif %}
       {% if phone.carrier %}<dt>{{ S['phone_carrier'] }}</dt><dd>{{ phone.carrier }}</dd>{% endif %}
       {% if phone.timezone %}<dt>{{ S['phone_timezone'] }}</dt><dd>{{ phone.timezone }}</dd>{% endif %}
+      {% if phone.breaches %}{% set b = phone.breaches %}<dt>{{ S['phone_breaches'] }}</dt><dd>{{ S['phone_breach_' ~ b.state] }}{% if b.state == 'found' %}<ul class="rows">{% for i in b['items'] %}<li class="mono ltr">{{ i.name }}</li>{% endfor %}</ul>{% endif %}{% if b.state == 'unknown' and b.reason_key %}<p class="hint">{{ S[b.reason_key] }}</p>{% endif %}</dd>{% endif %}
     </dl>
+    {% if phone.breaches %}<p class="hint">{{ S['phone_breach_src'] }}</p>{% endif %}
     <p class="hint">{{ S['live_phone_note'] }}</p>
   </section>
   {% endif %}

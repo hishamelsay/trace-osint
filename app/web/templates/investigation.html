@@ -20,8 +20,10 @@
       {% if phone.carrier %}<dt>{{ S['phone_carrier'] }}</dt><dd>{{ phone.carrier }}</dd>{% endif %}
       {% if phone.timezone %}<dt>{{ S['phone_timezone'] }}</dt><dd>{{ phone.timezone }}</dd>{% endif %}
       {% if phone.valid is not none %}<dt>{{ S['phone_valid'] }}</dt><dd>{{ S['yes'] if phone.valid else S['no'] }}</dd>{% endif %}
+      {% if phone.breaches %}{% set b = phone.breaches %}<dt>{{ S['phone_breaches'] }}</dt><dd>{{ S['phone_breach_' ~ b.state] }}{% if b.state == 'found' %}<ul class="rows">{% for i in b['items'] %}<li class="mono ltr">{{ i.name }}</li>{% endfor %}</ul>{% endif %}{% if b.state == 'unknown' and b.reason_key %}<p class="hint">{{ S[b.reason_key] }}</p>{% endif %}</dd>{% endif %}
     </dl>
     {% if phone.note_keys %}<ul>{% for n in phone.note_keys %}<li class="hint">{{ S[n.key]|replace('{zones}', n.vars['zones'] if n.vars else '') }}</li>{% endfor %}</ul>{% elif phone.notes %}<ul>{% for n in phone.notes %}<li class="hint">{{ n }}</li>{% endfor %}</ul>{% endif %}
+    {% if phone.breaches %}<p class="hint">{{ S['phone_breach_src'] }}</p>{% endif %}
     {% if phone.links %}<p class="hint">{% for l in phone.links %}<a href="{{ l.url }}" target="_blank" rel="noreferrer noopener">{{ l.name }}</a>{{ ' - ' if not loop.last }}{% endfor %}</p>{% endif %}
   </section>
   {% endif %}

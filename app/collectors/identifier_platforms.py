@@ -88,4 +88,40 @@ IDENTIFIER_PLATFORMS: tuple[Platform, ...] = (
             "Needs TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN, and each lookup is billed."
         ),
     ),
+    Platform(
+        name="breachdirectory",
+        display_name="BreachDirectory",
+        category="phone",
+        api_template="https://breachdirectory.p.rapidapi.com/?func=auto&term={value}",
+        profile_template="https://rapidapi.com/rohan-paul/api/breachdirectory",
+        base_url="https://breachdirectory.p.rapidapi.com",
+        detection="json_object",
+        identifier_field=None,
+        handle_pattern=PHONE_PATTERN,
+        target_kinds=("phone",),
+        policy_url="https://rapidapi.com/rohan-paul/api/breachdirectory",
+        policy_note=(
+            "Documented RapidAPI endpoint; needs an X-RapidAPI-Key and is metered by the "
+            "plan, not by the request."
+        ),
+        rate_limit_note=(
+            "The free plan allows ten requests a month. A 429 or the plan's own limit is "
+            "reported as could not check, never as clean."
+        ),
+        notes=(
+            "The breaches a phone number appears in, by name. **What the check sends:** the "
+            "number itself, to breachdirectory.p.rapidapi.com, with this build's RapidAPI "
+            "key. The source also returns passwords and hashes; this build reads the breach "
+            "names and nothing else, so no credential can reach a page. A number the source "
+            "holds no record for is its own zero, not a 404 guess - and it is still only "
+            "the breaches this one source knows about."
+        ),
+        enabled_by_default=False,
+        disabled_reason=(
+            "Needs BREACH_API_KEY, which this build does not have. The phone panel's "
+            "breach line turns on when the key is set."
+        ),
+    ),
 )
+
+

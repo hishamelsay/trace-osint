@@ -12,18 +12,27 @@ The builders are the ones the page always used (:mod:`app.results.email` and
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping
+from typing import Any, Awaitable, Callable, Iterable, Mapping
 
 from app.results.breaches import default_checker
 from app.results.email import email_panel
 from app.results.phone import phone_panel
+from app.results.phone_breaches import default_checker as default_phone_checker
+
+#: One number, as the phone panel's breach line needs it. Injected so a test never
+#: touches RapidAPI, the same way the email panel takes its breach checker.
+PhoneBreachCheck = Callable[[str], Awaitable[dict[str, Any]]]
 
 
 def _kind(target: Mapping[str, Any]) -> str:
     return str(target.get("kind") or "").split(".")[-1].lower()
 
 
-async def panels_for(targets: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+async def panels_for(
+    targets: Iterable[Mapping[str, Any]],
+    *,
+    phone_breach_check: PhoneBreachCheck | None = None,
+) -> dict[str, Any]:
     """The panels for this investigation's targets, or ``None`` where none applies.
 
     One email target and one phone target: a run has one of each at most, and a
@@ -38,4 +47,9 @@ async def panels_for(targets: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
             email = await email_panel(value, breach_check=default_checker().check)
         elif kind == "phone" and phone is None:
             phone = phone_panel(value)
+            # The number's own facts come from offline reference data; whether it appears
+            # in a known breach is the one question on this panel that needs a source, and
+            # the answer is attached here so the page and the document read one panel.
+            check = phone_breach_check or default_phone_checker().check
+            phone["breaches"] = await check(value)
     return {"email": email, "phone": phone}
