@@ -59,6 +59,17 @@ through. The same hazard has a second half: install a hand-picked subset of the
 requirements and leave Alembic out, and the run dies at `ModuleNotFoundError: No
 module named 'alembic'`, because the local run applies the chain itself.
 
+### Windows and macOS: one icon
+
+`run.bat` (Windows) and `run.command` (macOS) run the same command and open the
+browser once the server answers. Double-click the one your system uses. The first
+run installs everything, so the page appears after a minute or two rather than
+immediately. On macOS, if Gatekeeper refuses the file the first time, right-click
+it and choose Open.
+
+Neither file takes an argument or a setting: each finds Python itself, and the run
+prints the sentence to follow when Python is missing or older than 3.11.
+
 What you should see, in order:
 
 1. The home page: a search card, the platform counts, and the runs already in that
