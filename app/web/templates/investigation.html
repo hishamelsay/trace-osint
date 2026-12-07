@@ -39,7 +39,7 @@
     <p class="hint">{{ S['email_syntax_detail'] }}</p>
     <p class="hint">{{ (S[email.role.detail_key] if email.role.detail_key else email.role.detail)|replace('{local}', email.role.detail_vars['local'] if email.role.detail_vars else '') }}</p>
     <h4>{{ S["email_mx"] }}: {{ S['email_mx_' ~ email.mx.state] }}</h4>
-    <p class="hint">{{ (S[email.mx.detail_key] if email.mx.detail_key else email.mx.detail)|replace('{n}', email.mx.detail_vars['n']|string if email.mx.detail_vars else '')|replace('{error}', email.mx.detail_vars['error'] if email.mx.detail_vars else '') }}</p>
+    <p class="hint">{{ (S[email.mx.detail_key] if email.mx.detail_key else email.mx.detail)|replace('{n}', email.mx.detail_vars['n']|string if email.mx.detail_vars else '')|replace('{exchangers}', pl(email.mx.detail_vars['n'], 'exchanger') if email.mx.detail_vars else '')|replace('{error}', email.mx.detail_vars['error'] if email.mx.detail_vars else '') }}</p>
     {% if email.mx.records %}
     <table class="grid"><thead><tr><th scope="col">{{ S['email_mx_priority'] }}</th><th scope="col">{{ S['email_mx_host'] }}</th></tr></thead>
       <tbody>{% for r in email.mx.records %}<tr><td class="mono">{{ r.priority }}</td><td class="mono">{{ r.host }}</td></tr>{% endfor %}</tbody></table>
