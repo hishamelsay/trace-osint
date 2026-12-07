@@ -159,6 +159,25 @@ async def test_an_oversized_response_is_refused(settings: Settings) -> None:
     assert "exceeded" in (result.error or "")
 
 
+async def test_the_default_cap_covers_a_page_as_large_as_a_channel_page() -> None:
+    """A page the platform really serves is read, not refused.
+
+    YouTube's channel page measured 2,817,869 bytes on 2026-12-07. With the old 512 KB
+    cap every real channel was recorded as a size error, so an admitted platform could
+    only ever report that a handle was missing. The default has to be above the pages an
+    admitted platform actually serves; the refusal test above keeps the cap a cap.
+    """
+    shipped = Settings(_env_file=None)
+    async with LocalServer(large_bytes=2_900_000) as server:
+        manager = build_test_manager(settings=shipped, max_bytes=shipped.max_response_bytes)
+        try:
+            result = await manager.fetch(server.url("/large"))
+        finally:
+            await manager.aclose()
+    assert result.status == 200
+    assert len(result.body or b"") == 2_900_000
+
+
 async def test_a_redirect_to_a_public_path_is_followed(settings: Settings) -> None:
     async with LocalServer() as server:
         manager = build_test_manager(settings=settings)

@@ -68,7 +68,13 @@ class Settings(BaseSettings):
     #: ``Retry-After`` deferral - before it is recorded as a failure instead. A wait
     #: with no ceiling leaves the task pending and the run open with nothing to show.
     host_permit_timeout_seconds: float = Field(default=20.0, gt=0, le=300)
-    max_response_bytes: int = Field(default=524_288, ge=1024)
+    #: The most of one response body the transport will read. 512 KB was enough for a JSON
+    #: lookup and too small for a platform that answers with its own page: YouTube's
+    #: channel page measured 2,817,869 bytes for @github and 2,000,531 for @nasa on
+    #: 2026-12-07, so every real channel was recorded as a size error and the platform
+    #: could only ever report an absence. The cap is a guard against an unbounded body, not
+    #: a statement about how big an honest answer is.
+    max_response_bytes: int = Field(default=4_194_304, ge=1024)
     user_agent: str = "TraceOSINT/0.1 (academic research project)"
 
     # --- retry policy (consumed by the engine in Phase 2)
