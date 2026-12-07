@@ -65,10 +65,15 @@ def phone_panel(e164: str, default_region: str = "EG") -> dict[str, Any]:
     kind = int(getattr(raw, "value", raw))
 
     notes: list[str] = []
+    #: The same two notes as catalogue keys, with their values, so an Arabic page says
+    #: them in Arabic. ``notes`` keeps the sentences a caller without a catalogue prints.
+    note_keys: list[dict[str, Any]] = []
     zones = facts.get("time_zones") or []
     if zones:
         notes.append("Time zones in this number's region: %s." % ", ".join(str(z) for z in zones))
+        note_keys.append({"key": "phone_note_timezones", "vars": {"zones": ", ".join(str(z) for z in zones)}})
     notes.append(str(facts["disclaimer"]))
+    note_keys.append({"key": "phone_note_disclaimer", "vars": {}})
 
     return {
         **facts,
@@ -77,6 +82,9 @@ def phone_panel(e164: str, default_region: str = "EG") -> dict[str, Any]:
         "normalized": facts["e164"],
         "country": facts["region"],
         "region": facts["area_description"],
+        # The area name in the other language, from the reference data's own tables: the
+        # number's region is a fact, and how it is written is the page's business.
+        "region_ar": geocoder.description_for_number(parsed, "ar") or None,
         "line_type": LINE_TYPES.get(kind, "unknown"),
         # The same fact as a catalogue key, so an Arabic page says «موبايل» where the
         # English edition says «mobile»: the word is a label, not a stored value.
@@ -90,6 +98,7 @@ def phone_panel(e164: str, default_region: str = "EG") -> dict[str, Any]:
         # print the limit with it.
         "disclaimer": str(facts["disclaimer"]),
         "notes": notes,
+        "note_keys": note_keys,
         "links": [],
     }
 

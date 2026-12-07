@@ -378,3 +378,21 @@ async def test_the_assets_are_asked_for_at_an_address_that_carries_their_content
     page = (await client.get("/")).text
     assert f"trace.css?v={ASSET_VERSION}" in page
     assert f"app.js?v={ASSET_VERSION}" in page
+
+
+def test_a_key_value_list_is_one_column_on_a_phone() -> None:
+    """A 200px label column on a 390px screen leaves the value too narrow to read.
+
+    The rule that keeps two columns was written after the small-screen rule, so it won on
+    every width: a registry status wrapped one word per line on a phone. Two columns are
+    now asked for only above 640px, and the value breaks anywhere only as a last resort,
+    for a value with no spaces in it.
+    """
+    css = (ROOT / "app" / "web" / "static" / "trace.css").read_text(encoding="utf-8")
+
+    assert "@media (min-width:641px){dl.defs.kv{grid-template-columns:200px 1fr}}" in css
+    assert "\ndl.defs.kv{grid-template-columns:200px 1fr}" not in css
+    start = css.index("@media (max-width:640px){\n  th,td{padding:9px 8px}")
+    small = css[start : css.index("\n}\n", start) + 3]
+    assert "dl.defs.kv,dl.defs{grid-template-columns:1fr}" in small
+    assert "overflow-wrap:anywhere" in small

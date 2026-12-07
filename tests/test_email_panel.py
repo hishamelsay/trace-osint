@@ -601,6 +601,36 @@ async def test_the_panel_speaks_the_page_language(client, db, monkeypatch) -> No
     assert "مفيش عنده سجل بالاسم" in body or "خدمة RDAP" in body
 
 
+async def test_the_registry_values_are_laid_out_left_to_right_on_an_arabic_page(client, db, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A value like "MarkMonitor Inc." keeps its full stop at the end on an RTL line.
+
+    In a right-to-left line a trailing full stop is a neutral character and moves to the
+    start, so the value reads as ".MarkMonitor Inc". The cell is marked as a left-to-right
+    run and the value itself is left exactly as the registry wrote it.
+    """
+    import json
+
+    real = panels.email_panel
+
+    async def panel(address: str, **kwargs):
+        return await real(
+            address,
+            resolve=_resolver([(5, "gmail-smtp-in.l.google.com")]),
+            resolve_text=_txt([]),
+            fetch=_rdap(200, json.dumps(RDAP_RECORD)),
+        )
+
+    monkeypatch.setattr(panels, "email_panel", panel)
+    created = await client.post(
+        "/api/investigations",
+        json={"targets": [{"kind": "email", "value": "someone@gmail.com"}]},
+    )
+    assert created.status_code == 201, created.text
+    body = (await client.get(f"/investigations/{created.json()['id']}?lang=ar")).text
+    assert '<dd class="mono ltr">MarkMonitor Inc.</dd>' in body
+    assert "المسجّل" in body
+
+
 def test_the_rdap_sentence_is_chosen_by_key_not_built_as_english() -> None:
     """Every RDAP answer carries the key of its sentence, so a page can say it in Arabic."""
     from app.results.domain import DISCLAIMER_KEY, DomainCheck
