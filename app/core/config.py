@@ -60,10 +60,14 @@ class Settings(BaseSettings):
     log_format: LogFormat = "json"
 
     # --- asynchronous engine limits (consumed by app/engine/)
-    max_concurrent_requests: int = Field(default=10, ge=1, le=25)
+    max_concurrent_requests: int = Field(default=20, ge=1, le=25)
     per_host_max_concurrent: int = Field(default=2, ge=1, le=10)
-    request_timeout_seconds: float = Field(default=12.0, gt=0, le=60)
+    request_timeout_seconds: float = Field(default=8.0, gt=0, le=60)
     connect_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+    #: How long one check may wait for its turn at a host - the per-host permit and a
+    #: ``Retry-After`` deferral - before it is recorded as a failure instead. A wait
+    #: with no ceiling leaves the task pending and the run open with nothing to show.
+    host_permit_timeout_seconds: float = Field(default=20.0, gt=0, le=300)
     max_response_bytes: int = Field(default=524_288, ge=1024)
     user_agent: str = "TraceOSINT/0.1 (academic research project)"
 

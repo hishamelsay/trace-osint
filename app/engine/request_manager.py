@@ -243,6 +243,7 @@ class HttpRequestManager:
         max_bytes: int,
         user_agent: str,
         sleep: Any = asyncio.sleep,
+        permit_wait_seconds: float = 20.0,
     ) -> None:
         self._transport = transport
         self._policy = policy
@@ -253,6 +254,7 @@ class HttpRequestManager:
         self._max_bytes = max_bytes
         self._user_agent = user_agent
         self._sleep = sleep
+        self._permit_wait = float(permit_wait_seconds)
 
     @property
     def controller(self) -> ConcurrencyController:
@@ -296,15 +298,46 @@ class HttpRequestManager:
         last_error: Exception | None = None
         while attempts < self._retry.total_attempts:
             attempts += 1
-            await self._limiter.acquire(host)
+            # The wait for a turn is bounded. A host that asked for quiet through
+            # Retry-After, or a host already at its concurrency cap, otherwise holds the
+            # task pending with no attempt recorded: the run stays open with nothing to
+            # show and nothing that ever fails.
             try:
-                async with self._controller.permit(host):
-                    response = await self._transport.fetch(
-                        url,
-                        headers=request_headers,
-                        timeouts=self._timeouts,
-                        max_bytes=self._max_bytes,
-                    )
+                async with asyncio.timeout(self._permit_wait):
+                    await self._limiter.acquire(host)
+                # permit() releases the global permit itself if this await is
+                # cancelled, so a bounded wait cannot leak capacity.
+                permit = self._controller.permit(host)
+                await permit.__aenter__()
+            except TimeoutError:
+                logger.info(
+                    "host permit wait expired",
+                    extra={
+                        "url": url,
+                        "label": label,
+                        "host": host,
+                        "waited_seconds": self._permit_wait,
+                    },
+                )
+                return FetchResult(
+                    url=url,
+                    status=None,
+                    body=b"",
+                    headers={},
+                    attempts=attempts,
+                    elapsed_seconds=time.perf_counter() - started,
+                    error=(
+                        f"waited {self._permit_wait:g}s for a turn at {host} and was not sent"
+                    ),
+                    error_type="permit_timeout",
+                )
+            try:
+                response = await self._transport.fetch(
+                    url,
+                    headers=request_headers,
+                    timeouts=self._timeouts,
+                    max_bytes=self._max_bytes,
+                )
             except asyncio.CancelledError:
                 # Cancellation is never retried and never swallowed.
                 raise
@@ -339,6 +372,32 @@ class HttpRequestManager:
                     error=str(exc),
                     error_type="refused",
                 )
+            except (TotalTimeout, ConnectTimeout) as exc:
+                # A timeout is not retried. Waiting the full deadline three times turns
+                # one slow platform into 3x its deadline in the scan's wall time, and the
+                # second and third attempts almost never answer when the first did not:
+                # a host that could not answer in eight seconds is not going to answer in
+                # the next eight. One attempt, then the failure is recorded. A status
+                # worth retrying (429, 5xx) still is, below and in the retry policy.
+                logger.info(
+                    "timeout not retried",
+                    extra={
+                        "url": url,
+                        "label": label,
+                        "attempt": attempts,
+                        "error_type": type(exc).__name__,
+                    },
+                )
+                return FetchResult(
+                    url=url,
+                    status=None,
+                    body=b"",
+                    headers={},
+                    attempts=attempts,
+                    elapsed_seconds=time.perf_counter() - started,
+                    error=str(exc),
+                    error_type="timeout",
+                )
             except TransportFailure as exc:
                 last_error = exc
                 retry_after = None
@@ -371,6 +430,10 @@ class HttpRequestManager:
                         error=f"HTTP {response.status}",
                         error_type="status",
                     )
+            finally:
+                # Every exit from the block above - a return, a retry, or a raise - gives
+                # the two permits back before the next attempt asks for them again.
+                await permit.__aexit__(None, None, None)
             delay = self._retry.backoff(attempts, retry_after=retry_after)
             if delay is None or attempts >= self._retry.total_attempts:
                 break
@@ -443,4 +506,5 @@ def build_request_manager(
         timeouts=timeouts,
         max_bytes=settings.max_response_bytes,
         user_agent=settings.user_agent,
+        permit_wait_seconds=float(getattr(settings, "host_permit_timeout_seconds", 20.0)),
     )

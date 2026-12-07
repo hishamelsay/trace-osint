@@ -13,7 +13,13 @@ import pytest
 
 from app.core.config import Settings
 from app.core.states import FindingState, classify_transport_status
-from app.engine.exceptions import ConnectTimeout, ResponseTooLarge, SourceNotApproved
+from app.engine.exceptions import (
+    ConnectTimeout,
+    ResponseTooLarge,
+    SourceNotApproved,
+    TotalTimeout,
+    TransportFailure,
+)
 from tests.engine_support import FailingTransport, LocalServer, build_test_manager
 
 
@@ -93,8 +99,9 @@ async def test_a_total_timeout_is_bounded_and_classified(settings: Settings) -> 
         finally:
             await manager.aclose()
     assert result.status is None
-    assert result.error_type == "TotalTimeout"
+    assert result.error_type == "timeout"
     assert result.elapsed_seconds < 0.5
+    assert result.attempts == 1  # the deadline is not paid three times
 
 
 async def test_a_connect_timeout_is_classified(settings: Settings) -> None:
@@ -107,8 +114,37 @@ async def test_a_connect_timeout_is_classified(settings: Settings) -> None:
     finally:
         await manager.aclose()
     assert result.status is None
-    assert result.error_type == "ConnectTimeout"
-    assert transport.calls == 2  # a network failure is retried once
+    # A timeout is not retried: a host that could not answer inside the deadline will
+    # not answer inside the next one, and each extra attempt costs the whole deadline.
+    assert result.error_type == "timeout"
+    assert transport.calls == 1
+    assert result.attempts == 1
+
+
+async def test_a_total_timeout_is_not_retried(settings: Settings) -> None:
+    transport = FailingTransport(TotalTimeout("request timed out"))
+    manager = build_test_manager(settings=settings, transport=transport, max_attempts=2)
+    try:
+        result = await manager.fetch("http://127.0.0.1:9/ok")
+    finally:
+        await manager.aclose()
+    assert result.status is None
+    assert result.error_type == "timeout"
+    assert transport.calls == 1  # one attempt, not three
+    assert result.attempts == 1
+
+
+async def test_a_connection_failure_that_is_not_a_timeout_is_still_retried(
+    settings: Settings,
+) -> None:
+    transport = FailingTransport(TransportFailure("connection reset"))
+    manager = build_test_manager(settings=settings, transport=transport, max_attempts=1)
+    try:
+        result = await manager.fetch("http://127.0.0.1:9/ok")
+    finally:
+        await manager.aclose()
+    assert result.status is None
+    assert transport.calls == 2  # an ordinary transport failure is still retried
 
 
 async def test_an_oversized_response_is_refused(settings: Settings) -> None:

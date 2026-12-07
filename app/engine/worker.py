@@ -47,10 +47,17 @@ class SourceWorker:
         database: Database,
         clock: Callable[[], float] = time.perf_counter,
         collectors: CollectorRegistry | None = None,
+        task_deadline_seconds: float = 33.0,
     ) -> None:
         self._requests = request_manager
         self._database = database
         self._clock = clock
+        #: One ceiling for the whole task, not one per wait inside it. The permit wait
+        #: and the request each have their own bound, but a task can still be held by
+        #: something neither of them owns (a name lookup, a body read, a connection the
+        #: client never returns). Without this the task stays in flight, the run never
+        #: closes, and nothing is recorded about the check that never happened.
+        self._task_deadline = float(task_deadline_seconds)
         # A source only gets platform-aware detection when a collector exists for
         # its name and the target is a username. Everything else keeps the
         # transport-only classification, which is what every earlier phase used.
@@ -99,7 +106,35 @@ class SourceWorker:
         started = self._clock()
         await self._mark_running(task, investigation_id)
         try:
-            result = await self._requests.fetch(url, label=task.key)
+            async with asyncio.timeout(self._task_deadline):
+                result = await self._requests.fetch(url, label=task.key)
+        except TimeoutError:
+            # The task's own ceiling, reached somewhere the request's own bounds do not
+            # cover. The check is recorded as a failure and the run moves on: a run that
+            # waits on one task forever never closes, and a closed run with a counted
+            # failure says more than an open one that says nothing.
+            duration = self._clock() - started
+            logger.warning(
+                "task exceeded its deadline",
+                extra={
+                    "investigation_id": investigation_id,
+                    "task": task.key,
+                    "deadline_seconds": self._task_deadline,
+                },
+            )
+            outcome = TaskOutcome(
+                task=task,
+                status=TaskStatus.FAILED,
+                state=FindingState.ERROR,
+                error=(
+                    f"the check did not finish within its {self._task_deadline:g}s deadline "
+                    "and was abandoned; no answer was received, so this is not a statement "
+                    "about whether the account exists"
+                ),
+                duration_seconds=duration,
+            )
+            await self._persist(task, investigation_id, outcome, None, operator)
+            return outcome
         except asyncio.CancelledError:
             raise
         except EngineError as exc:
@@ -119,7 +154,29 @@ class SourceWorker:
         duration = self._clock() - started
         try:
             outcome = self._classify(task, result, duration)
-            outcome = await self._probe_absence(task, result, outcome, duration)
+            async with asyncio.timeout(self._task_deadline):
+                outcome = await self._probe_absence(task, result, outcome, duration)
+        except TimeoutError:
+            # The control request is a second request in the same task. If it is the one
+            # that never returns, the answer it was meant to confirm is withdrawn rather
+            # than left waiting: an unconfirmed absence is recorded as unknown.
+            logger.warning(
+                "control probe exceeded the task deadline",
+                extra={"investigation_id": investigation_id, "task": task.key},
+            )
+            outcome = TaskOutcome(
+                task=task,
+                status=TaskStatus.FAILED,
+                state=FindingState.ERROR,
+                error=(
+                    "the control check did not finish within the task's deadline, so the "
+                    "answer was withdrawn; this is not a statement about whether the "
+                    "account exists"
+                ),
+                duration_seconds=self._clock() - started,
+            )
+            await self._persist(task, investigation_id, outcome, None, operator)
+            return outcome
         except asyncio.CancelledError:
             raise
         except Exception as exc:
