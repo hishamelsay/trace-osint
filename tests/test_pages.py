@@ -354,3 +354,27 @@ def test_the_card_disables_its_button_when_it_refuses_and_releases_it_on_a_chang
     stylesheet = (ROOT / "app" / "web" / "static" / "trace.css").read_text(encoding="utf-8")
     assert ".consent-line.needs-consent input{outline:2px solid var(--bad)" in stylesheet
     assert ".hero-min .scan .err{color:var(--bad)" in stylesheet
+
+
+async def test_the_assets_are_asked_for_at_an_address_that_carries_their_contents(
+    client: AsyncClient,
+) -> None:
+    """A cached app.js beside a fresh page is a form whose handler does not match it.
+
+    The report was "the button comes back and nothing happens", and the handler that was
+    meant to answer the press is a separate file a browser is free to keep. Both assets
+    now carry the digest of their own bytes, so a deploy that changes either one changes
+    the address, and a browser cannot pair an old script with a new page.
+    """
+    import hashlib
+
+    from app.web.pages import ASSET_VERSION
+
+    digest = hashlib.sha256()
+    for name in ("trace.css", "app.js"):
+        digest.update((ROOT / "app" / "web" / "static" / name).read_bytes())
+    assert ASSET_VERSION == digest.hexdigest()[:12]
+
+    page = (await client.get("/")).text
+    assert f"trace.css?v={ASSET_VERSION}" in page
+    assert f"app.js?v={ASSET_VERSION}" in page

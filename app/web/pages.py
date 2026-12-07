@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -69,6 +70,25 @@ TEMPLATES.env.globals["mask_op"] = mask_operator
 # "GitHub" is the label. The template asks for the label and never builds it.
 TEMPLATES.env.globals["plat"] = platform_label
 STATIC_DIR = WEB_DIR / "static"
+
+
+def _asset_version() -> str:
+    """A short digest of the stylesheet and the script, for the ``?v=`` on both.
+
+    A browser that keeps an old app.js beside a new page is a page whose form does
+    nothing: the handler it holds was written for other markup. The name of an asset is
+    what a cache keys on, so the name carries the digest of its contents: a deploy that
+    changes either file changes the address the page asks for, and nothing else moves.
+    Read once, at import, because the files do not change while the process runs.
+    """
+    digest = hashlib.sha256()
+    for name in ("trace.css", "app.js"):
+        path = STATIC_DIR / name
+        digest.update(path.read_bytes() if path.exists() else b"")
+    return digest.hexdigest()[:12]
+
+
+ASSET_VERSION = _asset_version()
 
 router = APIRouter(tags=["pages"], include_in_schema=False)
 
@@ -123,6 +143,9 @@ def _render(
             "app_version": getattr(settings, "app_version", ""),
             "api_prefix": settings.api_prefix,
             "static_url": "/static",
+            # The two assets are asked for at an address that carries their contents,
+            # so a cached copy cannot outlive the page that uses it.
+            "asset_version": ASSET_VERSION,
             "audit_ar": audit_ar,
             "confidence_ar": _confidence_ar,
             **context,

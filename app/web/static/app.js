@@ -117,7 +117,19 @@
   }
 
   var consent = $("#consent"), consentLine = consent ? consent.closest(".consent-line") : null;
+  // The alert is looked up once, but a page whose markup predates it must still be able
+  // to say what went wrong: an element that is missing is created inside the form rather
+  // than throwing a TypeError that kills the handler and leaves the button looking live.
+  function alertBox() {
+    if (!err) {
+      err = doc.createElement("p");
+      err.id = "form-err"; err.className = "err"; err.setAttribute("role", "alert");
+      form.appendChild(err);
+    }
+    return err;
+  }
   function say(m) {
+    err = alertBox();
     err.textContent = m || "";
     // The alert is filled, so it is on the page: bring it into view. A refusal a phone
     // never scrolled to is the same as no refusal at all.
@@ -173,6 +185,14 @@
           .then(function (r) { return r.json().then(function (b) { if (!r.ok) { throw new Error(apiError(r, b)); } return inv; }); });
       })
       .then(function (inv) { window.location.href = "/investigations/" + encodeURIComponent(inv.id) + "/live"; })
-      .catch(function (ex) { go.disabled = false; say(ex && ex.message ? ex.message : t("cannot_reach")); });
+      .catch(function (ex) {
+        // The reason goes to the console as well as to the reader: a report of "nothing
+        // happens" is answerable in one look when the page has already said why.
+        if (window.console && console.error) { console.error("scan could not start", ex); }
+        refuse(ex && ex.message ? ex.message : t("cannot_reach"));
+        // A failure that was not about the reader's input releases itself, so a transient
+        // one does not leave the card's only button down until the page is reloaded.
+        window.setTimeout(allow, 4000);
+      });
   });
 })();
