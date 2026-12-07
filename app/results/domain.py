@@ -28,6 +28,8 @@ DISCLAIMER = (
     "RDAP is the registration data a registry publishes. It does not say who owns a "
     "domain, and a record here is not a finding about the person who registered it."
 )
+#: The same sentence as a catalogue key, so a page can print it in its own language.
+DISCLAIMER_KEY = "rdap_disclaimer"
 
 #: (status, body) for one GET, without following redirects.
 Fetch = Callable[[str], Awaitable[tuple[int, str]]]
@@ -49,6 +51,8 @@ class DomainCheck:
     http_status: int | None = None
     record: dict[str, Any] | None = None
     bootstrap_publication: str | None = None
+    sentence_key: str | None = None
+    sentence_vars: dict[str, Any] | None = None
     notes: tuple[str, ...] = field(default_factory=tuple)
 
     def to_dict(self) -> dict[str, Any]:
@@ -65,6 +69,9 @@ class DomainCheck:
             "http_status": self.http_status,
             "record": self.record,
             "disclaimer": DISCLAIMER,
+            "disclaimer_key": DISCLAIMER_KEY,
+            "note_key": self.sentence_key,
+            "note_vars": self.sentence_vars,
             "bootstrap_publication": self.bootstrap_publication,
             "notes": list(self.notes),
         }
@@ -175,6 +182,7 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
             tld="",
             state=STATE_UNKNOWN,
             sentence="That is not a domain name this build can ask a registry about.",
+            sentence_key="rdap_not_a_domain",
             bootstrap_publication=_PUBLICATION,
         )
     name, tld = parts
@@ -196,6 +204,8 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
             tld=tld,
             state=STATE_UNKNOWN,
             sentence=sentence,
+            sentence_key="rdap_http_only" if tld in _HTTP_ONLY else "rdap_no_service",
+            sentence_vars={"publication": _PUBLICATION, "tld": tld},
             bootstrap_publication=_PUBLICATION,
         )
 
@@ -211,6 +221,8 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
             url=url,
             sentence="The RDAP service at %s could not be reached (%s), so this build "
             "has no record to show." % (host, type(error).__name__),
+            sentence_key="rdap_unreachable",
+            sentence_vars={"host": host, "error": type(error).__name__},
             bootstrap_publication=_PUBLICATION,
         )
 
@@ -226,6 +238,8 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
                 http_status=status,
                 sentence="The RDAP service at %s answered 200 for %s, but the body was "
                 "not JSON, so nothing was read." % (host, name),
+                sentence_key="rdap_not_json",
+                sentence_vars={"host": host, "name": name},
                 bootstrap_publication=_PUBLICATION,
             )
         return DomainCheck(
@@ -237,6 +251,8 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
             record=parse_record(payload if isinstance(payload, dict) else {}),
             sentence="The RDAP service at %s answered 200 for %s. The record it returned "
             "is shown as the registry publishes it." % (host, name),
+            sentence_key="rdap_found",
+            sentence_vars={"host": host, "name": name},
             bootstrap_publication=_PUBLICATION,
         )
 
@@ -249,6 +265,8 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
             http_status=status,
             sentence="The RDAP service at %s answered 404 for %s, which is the registry "
             "saying it holds no record of that name." % (host, name),
+            sentence_key="rdap_not_found",
+            sentence_vars={"host": host, "name": name},
             bootstrap_publication=_PUBLICATION,
         )
 
@@ -261,6 +279,8 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
             http_status=status,
             sentence="The RDAP service at %s answered %d for %s, and this build does not "
             "follow redirects, so nothing was read." % (host, status, name),
+            sentence_key="rdap_redirect",
+            sentence_vars={"host": host, "status": status, "name": name},
             bootstrap_publication=_PUBLICATION,
         )
 
@@ -272,6 +292,8 @@ async def check_domain(domain: str, *, fetch: Fetch) -> DomainCheck:
         http_status=status,
         sentence="The RDAP service at %s answered %d for %s, so this build has no record "
         "to show." % (host, status, name),
+        sentence_key="rdap_other",
+        sentence_vars={"host": host, "status": status, "name": name},
         bootstrap_publication=_PUBLICATION,
     )
 
