@@ -199,6 +199,8 @@ STRINGS = {
     "report_language_switch": "لغة التقرير",
     # --- the identifier panels, and the words a count chooses between
     "phone_h": "بيانات الرقم",
+    "phone_note_timezones": "المناطق الزمنية في منطقة الرقم ده: {zones}.",
+    "phone_note_disclaimer": "دي بيانات مرجعية من libphonenumber وشغالة أوفلاين: تخصيص الأرقام بس. مش استعلام على شركة الاتصالات في الوقت الحقيقي، ومش تحديد موقع ولا فحص وجود.",
     "phone_number": "الرقم",
     "phone_country": "الدولة (رمز التسجيل)",
     "phone_region": "المنطقة",

@@ -298,6 +298,12 @@ b.acc{color:var(--acc)}
 .dot-ok{background:var(--acc)}.dot-info{background:var(--link)}.dot-warn{background:var(--warn)}.dot-bad{background:var(--bad)}
 ul.extras{list-style:none;margin:8px 0 0;padding:0}ul.extras li{padding:8px 0;border-top:1px solid var(--line)}ul.extras b{font-weight:600}ul.extras .hint{margin-left:18px}
 ul.rows{list-style:none;margin:0;padding:0}
+/* A machine value (a number, an address, a host) reads left to right even on an Arabic
+   page: a phone number's leading "+" otherwise jumps to the end of the line, and the
+   number reads as a different number. The printed document isolates them the same way. */
+.ltr{unicode-bidi:isolate;direction:ltr}
+html[dir="rtl"] dd.ltr{text-align:right}
+
 /* The key/value lists hold two columns on a wide screen only. At 390px a 200px label
    column leaves the value too narrow to read: a registry status or a nameserver list
    wrapped one word per line. Below 641px the label sits above its value, on its own

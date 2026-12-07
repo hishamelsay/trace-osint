@@ -247,6 +247,8 @@ STRINGS = {
     "email_dmarc_meaning_quarantine": "a receiver that sees mail failing the check is asked to treat it as suspicious",
     "email_dmarc_meaning_reject": "a receiver that sees mail failing the check is asked to refuse it",
     "phone_h": "Phone analysis",
+    "phone_note_timezones": "Time zones in this number's region: {zones}.",
+    "phone_note_disclaimer": "Offline libphonenumber reference data: number allocation only. Not a real-time carrier lookup and not a location or presence verification.",
     "phone_help": "What the number itself shows. Nothing is contacted to produce this: it is offline reference data about allocation, not a carrier query and not a presence check.",
     "phone_number": "Number", "phone_country": "Country", "phone_region": "Region", "phone_line": "Line type",
     "phone_type_fixed_line": 'fixed line',
