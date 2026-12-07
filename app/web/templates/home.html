@@ -23,6 +23,10 @@
       <span class="kind" id="kind-tag" hidden></span>
       <button class="btn" id="go" type="submit">{{ S['home_start'] }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
+    {#- The refusal, under the button that caused it. It used to sit past the options
+        block, where a phone showed nothing at all: the card fills the alert and the
+        stylesheet hid it. -#}
+    <p class="err" id="form-err" role="alert"></p>
 
     <label class="chk consent-line"><input type="checkbox" id="consent" name="consent"><span>{{ S['home_consent_html']|safe }}</span></label>
 
@@ -51,7 +55,6 @@
       </div>
     </details>
 
-    <p class="err" id="form-err" role="alert"></p>
   </form>
 
   <p class="hintline">{{ S['home_after'] }} <a href="/sample">{{ S['home_sample_link'] }}</a> <a href="/investigations">{{ S['home_view_history'] }}</a></p>
