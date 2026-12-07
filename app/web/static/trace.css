@@ -281,6 +281,9 @@ dl.defs dd{margin:0;padding:14px 0;border-top:1px solid var(--line);font-size:15
   .field input{flex:1 1 100%;height:56px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);padding:0 16px}
   .field input:focus{border-color:var(--acc);outline:1px solid var(--acc)}
   .field .btn{width:100%;height:52px}
+  dl.defs.kv,dl.defs{grid-template-columns:1fr}
+  dl.defs.kv dt,dl.defs dt{padding-bottom:2px}
+  dl.defs.kv dd,dl.defs dd{padding-top:0;border-top:0;overflow-wrap:anywhere}
 }
 @media (max-width:380px){.wrap{padding:0 16px}.hero h1{font-size:28px}}
 @media (prefers-reduced-motion:reduce){
@@ -295,7 +298,12 @@ b.acc{color:var(--acc)}
 .dot-ok{background:var(--acc)}.dot-info{background:var(--link)}.dot-warn{background:var(--warn)}.dot-bad{background:var(--bad)}
 ul.extras{list-style:none;margin:8px 0 0;padding:0}ul.extras li{padding:8px 0;border-top:1px solid var(--line)}ul.extras b{font-weight:600}ul.extras .hint{margin-left:18px}
 ul.rows{list-style:none;margin:0;padding:0}
-dl.defs.kv{grid-template-columns:200px 1fr}
+/* The key/value lists hold two columns on a wide screen only. At 390px a 200px label
+   column leaves the value too narrow to read: a registry status or a nameserver list
+   wrapped one word per line. Below 641px the label sits above its value, on its own
+   line, and the value uses the width it has. overflow-wrap:anywhere is the last resort
+   for a value with no spaces in it, like a handle or a token. */
+@media (min-width:641px){dl.defs.kv{grid-template-columns:200px 1fr}}
 
 /* small action links inside tables (Open, Watch live) and the "All n" link */
 .act-l,.more{display:inline-block;border:1px solid var(--line);border-radius:var(--r);padding:1px 8px;
