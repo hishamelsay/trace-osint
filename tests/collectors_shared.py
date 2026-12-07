@@ -28,10 +28,12 @@ def response(
     error_type: str | None = None,
     attempts: int = 1,
     url: str = "https://example.test/check",
+    requested_url: str | None = None,
 ) -> FetchResult:
     """One canned HTTP outcome."""
     return FetchResult(
         url=url,
+        requested_url=requested_url,
         status=status,
         body=body,
         headers=dict(headers or {}),
@@ -80,9 +82,32 @@ def mark_every_string(payload: Any) -> Any:
 #: asserted here and every rule about a response body is asserted on the rest. Both
 #: tuples come from the catalog, so a platform changing shape moves itself between them
 #: instead of leaving a test behind that silently stops covering it.
+#: The shapes that read a record out of a JSON body and check that it names the handle.
+RECORD_SHAPES = ("json_object", "json_array", "json_null_field", "json_absent_marker")
+
 STATUS_PLATFORMS = tuple(
     platform for platform in PLATFORMS if platform.detection == "html_status"
 )
 BODY_PLATFORMS = tuple(
-    platform for platform in PLATFORMS if platform.detection != "html_status"
+    platform for platform in PLATFORMS if platform.detection in RECORD_SHAPES
+)
+#: The shapes that read something other than a record: a status word, a page marker, or
+#: a status that can only confirm. Each has its own tests.
+WORD_PLATFORMS = tuple(
+    platform for platform in PLATFORMS if platform.detection == "json_status_word"
+)
+MARKER_PLATFORMS = tuple(
+    platform for platform in PLATFORMS if platform.detection == "html_marker"
+)
+CONFIRM_ONLY_PLATFORMS = tuple(
+    platform for platform in PLATFORMS if platform.detection == "html_present_only"
+)
+#: The shapes that compare no record out of the body: the status, a status word, a page
+#: marker, or a status that can only confirm. A platform in one of these names no
+#: identifier field, because there is no field to name; it carries the capture instead.
+RECORDLESS_DETECTIONS = (
+    "html_status",
+    "json_status_word",
+    "html_marker",
+    "html_present_only",
 )

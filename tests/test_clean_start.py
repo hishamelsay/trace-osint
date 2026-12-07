@@ -49,12 +49,17 @@ def test_a_clean_start_reports_the_catalog_numbers() -> None:
     )
     numbers = json.loads(completed.stdout.strip().splitlines()[-1])
 
-    # Counted from the files this build ships: 401 username platforms load (the catalog
+    # Counted from the files this build ships: 406 username platforms load (the catalog
     # file lists github, gitea and huggingface twice and the registry keeps the reviewed
-    # one), 176 of them are asked (verified AND terms allow AND robots.txt permits), and
-    # 381 carry a verified verdict in the merged self-check report.
-    assert numbers["catalog"] == 401, "the shipped catalog must load with no variable set"
-    assert numbers["contactable"] == 176
+    # one), 180 of them are asked (enabled, plus verified AND terms allow AND robots.txt
+    # permits), and 381 carry a verified verdict in the merged self-check report.
+    #
+    # Five platforms joined the catalog in this release: X, YouTube, TikTok and Telegram
+    # ship enabled (+4 asked), and LinkedIn ships registered and disabled because it can
+    # only confirm, so it is in the 406 and in neither the asked set nor the 381. That is
+    # why the asked count moved by four and the verified count did not move at all.
+    assert numbers["catalog"] == 406, "the shipped catalog must load with no variable set"
+    assert numbers["contactable"] == 180
     assert numbers["verified"] == 381
     assert numbers["report"].endswith("docs/selfcheck-report.json"), (
         "the report must default to the file this repository ships"

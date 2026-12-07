@@ -23,6 +23,10 @@
     {
       "name": "YouTube User2",
       "reason": "the same site as YouTube Channel; one definition per site"
+    },
+    {
+      "name": "youtube-channel",
+      "reason": "the same site as the reviewed YouTube platform in app/collectors/platforms.py, which answers that site itself from the 2026-12-07 capture; one definition per site"
     }
   ],
   "platforms": [
@@ -830,29 +834,6 @@
       ],
       "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
       "notes": "Measured on 2026-12-06 by the catalog probe: WordPress.com (Public) answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname."
-    },
-    {
-      "name": "youtube-channel",
-      "category": "video",
-      "api_template": "https://www.youtube.com/c/{value}/about",
-      "profile_template": "https://www.youtube.com/c/{value}/about",
-      "base_url": "https://www.youtube.com",
-      "detection": "html_status",
-      "identifier_field": "username",
-      "target_kinds": [
-        "username"
-      ],
-      "enabled_by_default": false,
-      "disabled_reason": "Converted from the measured catalog: the capture proves a 200/404 pair on this endpoint, but the platform has not been run against a live account here and its terms are recorded for review rather than accepted by a reviewer.",
-      "policy_url": "https://www.youtube.com/t/terms",
-      "policy_note": "Opened 2026-12-06 while converting the catalog: Terms of Service.",
-      "rate_limit_note": "Unknown; the engine's per-host limits apply. One request per identifier per run.",
-      "status_discriminator_capture": "2026-12-06: GET https://www.youtube.com/c/OvylarockTHR/about (desktop Chrome UA, unauthenticated) returned HTTP 200 and the body contained the existence marker \"joinedDateText\"; GET https://www.youtube.com/c/zq7v9k2m4x/about (impossible handle zq7v9k2m4x) returned HTTP 404 and the body did not contain that marker, and contained the absence marker \"<title>404 Not Found\".",
-      "absent_http_statuses": [
-        404
-      ],
-      "handle_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,38}$",
-      "notes": "Measured on 2026-12-06 by the catalog probe: YouTube Channel answered 200 for a real handle and 404 for an impossible one. Source: whatsmyname, tracehound."
     },
     {
       "name": "cnet",

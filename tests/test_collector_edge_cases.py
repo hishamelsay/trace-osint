@@ -28,7 +28,12 @@ from app.collectors import PLATFORMS, platform_by_name
 from app.collectors.models import SUPPORTED_DETECTIONS, Platform
 from app.core.states import FindingState
 from tests.capture_fixtures import observed
-from tests.collectors_shared import collector, json_response, response
+from tests.collectors_shared import (
+    RECORDLESS_DETECTIONS,
+    collector,
+    json_response,
+    response,
+)
 
 VERIFIED = (
     "github",
@@ -560,9 +565,9 @@ def test_catalog_platforms_use_only_the_documented_detection_modes() -> None:
     """A catalog entry cannot smuggle in a shape the interpreter does not read."""
     for platform in PLATFORMS:
         assert platform.detection in SUPPORTED_DETECTIONS
-        if platform.detection == "html_status":
-            # The status shape names no identifier field, because it compares none; what
-            # it must carry instead is the capture that makes its status a signal.
+        if platform.detection in RECORDLESS_DETECTIONS:
+            # A shape that compares no record names no identifier field; what it must
+            # carry instead is the capture that makes its answer a signal.
             assert platform.status_discriminator_capture, platform.name
         else:
             assert platform.identifier_field, platform.name

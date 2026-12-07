@@ -90,7 +90,10 @@ def test_the_absent_probe_matches_the_documented_signal(platform) -> None:  # ty
     # 200 (its absent shape is a body that says so). A status-only platform's absent
     # answer is the not-found status itself, which is what its capture recorded.
     if platform.detection == "html_status":
-        expected = 404
+        # A status-only platform's absence is a status, and which one is a property of
+        # the platform: YouTube's capture recorded 404, TikTok's recorded 400.
+        assert status in (platform.absent_http_statuses or (404,)), platform.name
+        return
     else:
         expected = 404 if platform.absent_content_types else 200
     assert status == expected

@@ -904,6 +904,47 @@ async def method_page(request: Request, sources: SourceRepoDep, session: Session
     )
 
 
+@router.get("/platforms", response_class=HTMLResponse)
+async def platforms_page(request: Request) -> HTMLResponse:
+    """The platforms this build can ask, and the ones it cannot.
+
+    Two lists, both counted rather than typed: the sites a run asks (the same set
+    ``_catalog`` counts as contactable, through the same function), and the sites the
+    catalog registers and holds off, with the reason recorded on the declaration. The
+    four large networks this build does not support are named with the capture that
+    keeps them out, so a reader can check the claim instead of taking it.
+    """
+    settings = request.app.state.settings
+    catalog = _catalog([], settings)
+    verdicts = verdict_map(settings.selfcheck_report_path)
+    asked_names = _contactable_names(settings, verdicts, _policy_classes())
+    asked = sorted(
+        (
+            {"slug": platform.name, "label": platform_label(platform.name)}
+            for platform in ALL_PLATFORMS
+            if "username" in platform.target_kinds and platform.name in asked_names
+        ),
+        key=lambda row: row["label"].casefold(),
+    )
+    held = sorted(
+        ({"slug": platform.name, "label": platform_label(platform.name)} for platform in PLATFORMS
+         if not platform.enabled_by_default),
+        key=lambda row: row["label"].casefold(),
+    )
+    return _render(
+        request,
+        "platforms.html",
+        nav="platforms",
+        catalog=catalog,
+        asked=asked,
+        held=held,
+        # The networks a person is most likely to look for, each with the recorded reason
+        # it is not here. The slug is the key: the sentence lives in the catalogue, so the
+        # Arabic edition cannot fall back to English by accident.
+        unsupported=[{"slug": slug} for slug in ("instagram", "facebook", "threads", "snapchat")],
+    )
+
+
 @router.get("/statistics", response_class=HTMLResponse)
 async def statistics_page(
     request: Request,

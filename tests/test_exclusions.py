@@ -119,7 +119,7 @@ def test_a_status_flip_moves_the_sentence_through_the_generator(tmp_path) -> Non
     """The chain, not the string: table -> generator -> artefact -> page.
 
     Flipping Hugging Face from PENDING to ADMITTED in the table must move the page's
-    sentence to 12 admitted / 1 capture pending with no other edit. That is the whole
+    sentence to 16 admitted / 1 capture pending with no other edit. That is the whole
     claim of the fourth bucket: it is a state of the census, not a word someone typed,
     and it has to work in both directions - the bucket is empty today because the host
     confirmed the platform, not because the bucket was removed.
@@ -133,8 +133,8 @@ def test_a_status_flip_moves_the_sentence_through_the_generator(tmp_path) -> Non
         "| CAPTURE PENDING (shapes recorded off-host; waiting on a capture from the deployed host) | **0** |",
         "| CAPTURE PENDING (shapes recorded off-host; waiting on a capture from the deployed host) | **1** |",
     )
-    flipped = flipped.replace("| ADMITTED (registered in the catalog and enabled) | **13** |",
-                              "| ADMITTED (registered in the catalog and enabled) | **12** |")
+    flipped = flipped.replace("| ADMITTED (registered in the catalog and enabled) | **17** |",
+                              "| ADMITTED (registered in the catalog and enabled) | **16** |")
     assert flipped != table
 
     # Regenerate from the flipped table in a scratch copy of the tree.
@@ -151,6 +151,6 @@ def test_a_status_flip_moves_the_sentence_through_the_generator(tmp_path) -> Non
     assert out.returncode == 0, out.stdout + out.stderr
     counts = json.loads(scratch.read_text(encoding="utf-8"))["counts"]
 
-    assert counts["admitted"] == 12
+    assert counts["admitted"] == 16
     assert counts["capture_pending"] == 1
     assert counts["examined"] == 88

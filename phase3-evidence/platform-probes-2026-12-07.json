@@ -1,0 +1,149 @@
+{
+  "about": "Captures taken 2026-12-07 for the five platforms examined in this release: one request per URL, no retry, desktop Chrome User-Agent, unauthenticated. The existing handle and a handle that cannot exist were asked in the same session, so the pair is comparable. LinkedIn's absent answer is the block status, which is why it can only ever confirm.",
+  "captured_at": "2026-12-07T00:25:02Z",
+  "captured_with": "urllib, one request per URL, no retry, desktop Chrome UA, unauthenticated",
+  "absent_handle": {
+    "x": "zzq9x4k2m7p1",
+    "youtube": "zzq9x4k2m7p1v8t3w6y0",
+    "tiktok": "zzq9x4k2m7p1v8t3w6y0",
+    "telegram": "zzq9x4k2m7p1v8t3w6y0",
+    "linkedin": "zzq9x4k2m7p1v8t3w6y0"
+  },
+  "results": [
+    {
+      "platform": "x",
+      "kind": "existing",
+      "handle": "elonmusk",
+      "url": "https://api.x.com/i/users/username_available.json?username=elonmusk",
+      "final_url": "https://api.x.com/i/users/username_available.json?username=elonmusk",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8",
+        "server": "cloudflare envoy"
+      },
+      "body_snippet": "{\"valid\":false,\"reason\":\"taken\",\"msg\":\"Username has already been taken\",\"desc\":\"That username has been taken. Please choose another.\"}"
+    },
+    {
+      "platform": "x",
+      "kind": "absent",
+      "handle": "zzq9x4k2m7p1",
+      "url": "https://api.x.com/i/users/username_available.json?username=zzq9x4k2m7p1",
+      "final_url": "https://api.x.com/i/users/username_available.json?username=zzq9x4k2m7p1",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8",
+        "server": "cloudflare envoy"
+      },
+      "body_snippet": "{\"valid\":true,\"reason\":\"available\",\"msg\":\"Available!\",\"desc\":\"Available!\"}"
+    },
+    {
+      "platform": "youtube",
+      "kind": "existing",
+      "handle": "github",
+      "url": "https://www.youtube.com/@github",
+      "final_url": "https://www.youtube.com/@github",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "server": "ESF"
+      },
+      "body_snippet": "<!DOCTYPE html><html style=\"font-size: 62.5%;font-family: Roboto, Arial, sans-serif;\" lang=\"en\" darker-dark-theme darker-dark-theme-deprecate system-icons color-version=\"v2_0\" typography typography-spacing><head><script data-id=\"_gd\" nonce=\"jMROp1MR98goMdwcSqSGkw\">window.WIZ_global_data = {\"AfY8Hf\":false,\"FL1an\":false,\"HiPsbb\":0,\"MUE6Ne\":\"youtube_web\",\"MuJWjd\":false,\"TSDtV\":\"%.@.[[null,[[45862259,null,false,null,null,null,\\\"sZycyd\\\"],[45905662,null,false,null,null,null,\\\"xKOE3b\\\"],[45824912,131072,null,null,null,null,\\\"b2C2B\\\"]],\\\"\\\"]]]\",\"UUFaWc\":\"%.@.null,1000,2]\",\"cfb2h\":\"youtube.web-front-end-critical_20261202.13_p0\",\"gTCm1\":true,\"hsFLT\":\"%.@.null,10,3]\",\"nQyAE\":{},\"oxN3nb\":{\"1\":false,\"0\":false,\"899588437\":false,\"772657768\":true,\"513659523\":false,\"568333945\":true,\"651175828\":false,\"722764542\":false,\"748402145\":false,\"748402146\":false,\"748402147\":true,\"1602613185\":true,\"861377723\":false,\"861377724\":false,\"869336903\":false,\"882674507\":false,\"869336904\":true,\"869336905\":true,\"386066704\":true,\"1329341681\":false,\"283953155\":true,\"995371348\":false,\"582785864\":true,\"408176738\":false,\"1014124192\":false,\"262854461\":false,\"955500419\":false,\"281223213\":false,\"683749201\":false,\"1797454991\":false,\"1240557993\":false,\"1587166691\":false},\"u4g7r\":\"%.@.null,1,3]\",\"xnI9P\":false,\"xwAfE\":true,\"yFnxrf\":2486};</script><meta http-equiv=\"origin-trial\" content=\"ApvK67ociHgr2egd6c2ZjrfPuRs8BHcvSggogIOPQNH7GJ3cVlyJ1NOq/COCdj0+zxskqHt9HgLLETc8qqD+vwsAAABteyJvcmlnaW4iOiJodHRwczovL3lvdXR1YmUuY29tOjQ0MyIsImZlYXR1cmUiOiJQcml2YWN5U2FuZGJveEFkc0FQSXMiLCJleHBpcnkiOjE2OTUxNjc5OTksImlzU3ViZG9tYWluIjp0cnVlfQ==\"/><meta name=\"apple-itunes-app\" content=\"app-id=544007664, app-argument=https://www.youtube.com/@github?referring_app=com.apple.mobilesafari-smartbanner, affiliate-data=ct=smart_app_banner_polymer&amp;pt=9008\"><script nonce=\"jMROp1MR98goMdwcSqSGkw\">var ytcfg={d:function(){return window.yt&&yt.config_||ytcfg.data_||(ytcfg.data_={})},get:function(k,o){return k in ytcfg.d()?ytcfg.d()[k]:o},set:func"
+    },
+    {
+      "platform": "youtube",
+      "kind": "absent",
+      "handle": "zzq9x4k2m7p1v8t3w6y0",
+      "url": "https://www.youtube.com/@zzq9x4k2m7p1v8t3w6y0",
+      "final_url": "https://www.youtube.com/@zzq9x4k2m7p1v8t3w6y0",
+      "status": 404,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "server": "ESF"
+      },
+      "body_snippet": "<html lang=\"en\" dir=\"ltr\"><head><title>404 Not Found</title><style nonce=\"04n5HE9Wf0lbu753QJbWrg\">*{margin:0;padding:0;border:0}html,body{height:100%;}</style><link rel=\"shortcut icon\" href=\"https://www.youtube.com/img/favicon.ico\" type=\"image/x-icon\"><link rel=\"icon\" href=\"https://www.youtube.com/img/favicon_32.png\" sizes=\"32x32\"><link rel=\"icon\" href=\"https://www.youtube.com/img/favicon_48.png\" sizes=\"48x48\"><link rel=\"icon\" href=\"https://www.youtube.com/img/favicon_96.png\" sizes=\"96x96\"><link rel=\"icon\" href=\"https://www.youtube.com/img/favicon_144.png\" sizes=\"144x144\"></head><body><iframe style=\"display:block;border:0;\" src=\"/error?src=404&amp;ifr=1&amp;error=\" width=\"100%\" height=\"100%\" frameborder=\"\\\" scrolling=\"no\"></iframe></body></html>"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "existing",
+      "handle": "nasa",
+      "url": "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@nasa",
+      "final_url": "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@nasa",
+      "status": 200,
+      "headers": {
+        "server": "nginx",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "668"
+      },
+      "body_snippet": "{\"version\":\"1.0\",\"type\":\"rich\",\"title\":\"NASA's Creator Profile\",\"author_url\":\"https://www.tiktok.com/@nasa\",\"author_name\":\"NASA\",\"width\":\"100%\",\"height\":\"100%\",\"html\":\"<blockquote class=\\\"tiktok-embed\\\" cite=\\\"https://www.tiktok.com/@nasa\\\" data-unique-id=\\\"nasa\\\" data-embed-from=\\\"oembed\\\" data-embed-type=\\\"creator\\\" style=\\\"max-width:780px; min-width:288px;\\\"> <section> <a target=\\\"_blank\\\" href=\\\"https://www.tiktok.com/@nasa?refer=creator_embed\\\">@nasa</a> </section> </blockquote> <script async src=\\\"https://www.tiktok.com/embed.js\\\"></script>\",\"provider_url\":\"https://www.tiktok.com\",\"provider_name\":\"TikTok\",\"embed_product_id\":\"nasa\",\"embed_type\":\"profile\"}"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "absent",
+      "handle": "zzq9x4k2m7p1v8t3w6y0",
+      "url": "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@zzq9x4k2m7p1v8t3w6y0",
+      "final_url": "https://www.tiktok.com/oembed?url=https://www.tiktok.com/@zzq9x4k2m7p1v8t3w6y0",
+      "status": 400,
+      "headers": {
+        "server": "nginx",
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "45"
+      },
+      "body_snippet": "{\"message\":\"Something went wrong\",\"code\":400}"
+    },
+    {
+      "platform": "telegram",
+      "kind": "existing",
+      "handle": "telegram",
+      "url": "https://t.me/telegram",
+      "final_url": "https://t.me/telegram",
+      "status": 200,
+      "headers": {
+        "server": "nginx/1.30.7",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "11140"
+      },
+      "body_snippet": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"utf-8\">\n    <title>Telegram: View @telegram</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <script>location.hash=''</script>\n    <script>try{if(window.parent!=null&&window!=window.parent){window.parent.postMessage(JSON.stringify({eventType:'web_app_open_tg_link',eventData:{path_full:\"\\/telegram\"}}),'https://web.telegram.org');}}catch(e){}</script>\n    <meta property=\"og:title\" content=\"Telegram News\">\n<meta property=\"og:image\" content=\"https://cdn1.telesco.pe/file/M8hqM2UuF5uf08xOLt2Yn6DXUwvvP7EQ-DxMEH0d83KvK0UhTDjp6C1DLhP2ozaAlXlkOHdezaRq7mkbfs9L1eXsPJCIlq7TkcSAMM8UtyOmHFBNjD9d29JW_IAGY9rUqo7UJ2QnWye-bQLedb2McqIxy_W7FOCuKI51aNEosqhzV5uI6PL8ES_KvGzQzDVVY63rkNKCxpb2fAff0iU_aq4o3FR9a605zUW2jUg7nSnK-Wca9Pj0u8lqBgREa9mvnUmaRnREQN7cuKjKstGEXGDcqfdHuQ13Rr7WbR70EoA94uMWxWCOlodVsjS3JvGe0VzzsrN3hsBE7eC1cpV0Mw.jpg\">\n<meta property=\"og:site_name\" content=\"Telegram\">\n<meta property=\"og:description\" content=\"The official Telegram on Telegram. Much recursion. Very Telegram. Wow.\">\n\n<meta property=\"twitter:title\" content=\"Telegram News\">\n<meta property=\"twitter:image\" content=\"https://cdn1.telesco.pe/file/M8hqM2UuF5uf08xOLt2Yn6DXUwvvP7EQ-DxMEH0d83KvK0UhTDjp6C1DLhP2ozaAlXlkOHdezaRq7mkbfs9L1eXsPJCIlq7TkcSAMM8UtyOmHFBNjD9d29JW_IAGY9rUqo7UJ2QnWye-bQLedb2McqIxy_W7FOCuKI51aNEosqhzV5uI6PL8ES_KvGzQzDVVY63rkNKCxpb2fAff0iU_aq4o3FR9a605zUW2jUg7nSnK-Wca9Pj0u8lqBgREa9mvnUmaRnREQN7cuKjKstGEXGDcqfdHuQ13Rr7WbR70EoA94uMWxWCOlodVsjS3JvGe0VzzsrN3hsBE7eC1cpV0Mw.jpg\">\n<meta property=\"twitter:site\" content=\"@Telegram\">\n\n<meta name=\"twitter:card\" content=\"summary\">\n<meta name=\"twitter:site\" content=\"@Telegram\">\n<meta name=\"twitter:description\" content=\"The official Telegram on Telegram. Much recursion. Very Telegram. Wow.\n\">\n<meta property=\"al:ios:app_store_id\" content=\"686449807\">\n<meta property=\"al:ios:app_name\" content=\"Telegram Messenger\">\n<meta property=\"al:ios:url\" content=\"tg://resolve?domain=telegram\">\n\n<m"
+    },
+    {
+      "platform": "telegram",
+      "kind": "absent",
+      "handle": "zzq9x4k2m7p1v8t3w6y0",
+      "url": "https://t.me/zzq9x4k2m7p1v8t3w6y0",
+      "final_url": "https://t.me/zzq9x4k2m7p1v8t3w6y0",
+      "status": 200,
+      "headers": {
+        "server": "nginx/1.30.7",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "9771"
+      },
+      "body_snippet": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"utf-8\">\n    <title>Telegram: Contact @zzq9x4k2m7p1v8t3w6y0</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <script>location.hash=''</script>\n    <script>try{if(window.parent!=null&&window!=window.parent){window.parent.postMessage(JSON.stringify({eventType:'web_app_open_tg_link',eventData:{path_full:\"\\/zzq9x4k2m7p1v8t3w6y0\"}}),'https://web.telegram.org');}}catch(e){}</script>\n    <meta name=\"robots\" content=\"noindex, nofollow\"><meta property=\"og:title\" content=\"Telegram: Contact @zzq9x4k2m7p1v8t3w6y0\">\n<meta property=\"og:image\" content=\"https://telegram.org/img/t_logo_2x.png\">\n<meta property=\"og:site_name\" content=\"Telegram\">\n<meta property=\"og:description\" content=\"\">\n\n<meta property=\"twitter:title\" content=\"Telegram: Contact @zzq9x4k2m7p1v8t3w6y0\">\n<meta property=\"twitter:image\" content=\"https://telegram.org/img/t_logo_2x.png\">\n<meta property=\"twitter:site\" content=\"@Telegram\">\n\n<meta name=\"twitter:card\" content=\"summary\">\n<meta name=\"twitter:site\" content=\"@Telegram\">\n<meta name=\"twitter:description\" content=\"\n\">\n<meta property=\"al:ios:app_store_id\" content=\"686449807\">\n<meta property=\"al:ios:app_name\" content=\"Telegram Messenger\">\n<meta property=\"al:ios:url\" content=\"tg://resolve?domain=zzq9x4k2m7p1v8t3w6y0\">\n\n<meta property=\"al:android:url\" content=\"tg://resolve?domain=zzq9x4k2m7p1v8t3w6y0\">\n<meta property=\"al:android:app_name\" content=\"Telegram\">\n<meta property=\"al:android:package\" content=\"org.telegram.messenger\">\n\n<meta name=\"twitter:app:name:iphone\" content=\"Telegram Messenger\">\n<meta name=\"twitter:app:id:iphone\" content=\"686449807\">\n<meta name=\"twitter:app:url:iphone\" content=\"tg://resolve?domain=zzq9x4k2m7p1v8t3w6y0\">\n<meta name=\"twitter:app:name:ipad\" content=\"Telegram Messenger\">\n<meta name=\"twitter:app:id:ipad\" content=\"686449807\">\n<meta name=\"twitter:app:url:ipad\" content=\"tg://resolve?domain=zzq9x4k2m7p1v8t3w6y0\">\n<meta name=\"twitter:app:name:googleplay\" content="
+    },
+    {
+      "platform": "linkedin",
+      "kind": "existing",
+      "handle": "williamhgates",
+      "url": "https://www.linkedin.com/in/williamhgates",
+      "final_url": "https://www.linkedin.com/in/williamhgates",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "server": "cloudflare"
+      },
+      "body_snippet": "<!DOCTYPE html>\n\n    \n    \n    \n    \n    \n    \n    \n\n    \n    <html lang=\"en\">\n      <head>\n        <meta name=\"pageKey\" content=\"public_profile_v3_desktop\">\n          \n    <meta name=\"robots\" content=\"max-image-preview:large, noarchive\">\n    <meta name=\"bingbot\" content=\"max-image-preview:large, archive\">\n  \n<!---->          <meta name=\"linkedin:pageTag\" content=\"openToProvider\">\n        <meta name=\"locale\" content=\"en_US\">\n<!---->        <meta id=\"config\" data-app-version=\"2.0.4768\" data-call-tree-id=\"AAZiAEGwXjYstMqLHfc9hA==\" data-multiproduct-name=\"public-profile-frontend\" data-service-name=\"public-profile-frontend\" data-browser-id=\"ab6e9349-cf7c-45a5-841e-c2c5fd2b1b23\" data-is-bot=\"false\" data-enable-page-view-heartbeat-tracking data-page-instance=\"urn:li:page:public_profile_v3;sHfSoF0wTVWwS4XSvpPTtg==\" data-disable-jsbeacon-pagekey-suffix=\"false\" data-member-id=\"0\" data-msafdf-lib=\"https://static.licdn.com/aero-v1/sc/h/80ndnja80f2uvg4l8sj2su82m\" data-logout-url=\"/uas/logout\" data-is-li-sugr-tracking-enabled data-should-use-full-url-in-pve-path=\"true\" data-dna-member-lix-treatment=\"enabled\" data-human-member-lix-treatment=\"enabled\" data-dfp-member-lix-treatment=\"control\" data-sync-apfc-headers-lix-treatment=\"control\" data-sync-apfc-cb-lix-treatment=\"control\" data-recaptcha-v3-integration-lix-value=\"enabled\" data-network-interceptor-lix-value=\"control\" data-is-epd-audit-event-enabled=\"false\" data-is-feed-sponsored-tracking-kill-switch-enabled=\"false\" data-sequence-auto-redirect-before-request-enabled=\"true\">\n\n        <link rel=\"canonical\" href=\"https://www.linkedin.com/in/williamhgates\">\n<!----><!---->\n<!---->\n<!---->\n          <meta property=\"al:android:url\" content=\"https://www.linkedin.com/in/williamhgates\">\n          <meta property=\"al:android:package\" content=\"com.linkedin.android\">\n          <meta property=\"al:android:app_name\" content=\"LinkedIn\">\n          <meta property=\"al:ios:url\" content=\"https://www.linkedin.com/in/williamhgates\">\n          <meta pro"
+    },
+    {
+      "platform": "linkedin",
+      "kind": "absent",
+      "handle": "zzq9x4k2m7p1v8t3w6y0",
+      "url": "https://www.linkedin.com/in/zzq9x4k2m7p1v8t3w6y0",
+      "final_url": "https://www.linkedin.com/in/zzq9x4k2m7p1v8t3w6y0",
+      "status": 999,
+      "headers": {
+        "content-type": "text/html",
+        "content-length": "1530",
+        "server": "cloudflare"
+      },
+      "body_snippet": "<html><head>\n<script type=\"text/javascript\">\nwindow.onload = function() {\n  // Parse the tracking code from cookies.\n  var trk = \"bf\";\n  var trkInfo = \"bf\";\n  var cookies = document.cookie.split(\"; \");\n  for (var i = 0; i < cookies.length; ++i) {\n    if ((cookies[i].indexOf(\"trkCode=\") == 0) && (cookies[i].length > 8)) {\n      trk = cookies[i].substring(8);\n    }\n    else if ((cookies[i].indexOf(\"trkInfo=\") == 0) && (cookies[i].length > 8)) {\n      trkInfo = cookies[i].substring(8);\n    }\n  }\n\n  if (window.location.protocol == \"http:\") {\n    // If \"sl\" cookie is set, redirect to https.\n    for (var i = 0; i < cookies.length; ++i) {\n      if ((cookies[i].indexOf(\"sl=\") == 0) && (cookies[i].length > 3)) {\n        window.location.href = \"https:\" + window.location.href.substring(window.location.protocol.length);\n        return;\n      }\n    }\n  }\n\n  // Get the new domain. For international domains such as\n  // fr.linkedin.com, we convert it to www.linkedin.com\n  // treat .cn similar to .com here\n  var domain = location.host;\n  if (domain != \"www.linkedin.com\" && domain != \"www.linkedin.cn\") {\n    var subdomainIndex = location.host.indexOf(\".linkedin\");\n    if (subdomainIndex != -1) {\n      domain = \"www\" + location.host.substring(subdomainIndex);\n    }\n  }\n\n  window.location.href = \"https://\" + domain + \"/authwall?trk=\" + trk + \"&trkInfo=\" + trkInfo +\n      \"&original_referer=\" + document.referrer.substr(0, 200) +\n      \"&sessionRedirect=\" + encodeURIComponent(window.location.href);\n}\n</script>\n</head></html>\n"
+    }
+  ]
+}
