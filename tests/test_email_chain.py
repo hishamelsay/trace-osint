@@ -59,7 +59,7 @@ def test_linked_accounts_map_only_on_an_exact_catalog_template() -> None:
             {"service_type": "github", "url": "https://github.com/octocat", "is_hidden": False},
             {"service_type": "github", "url": "https://github.com.evil.test/octocat"},
             {"service_type": "github", "url": "http://github.com/octocat"},
-            {"service_type": "twitter", "url": "https://x.com/someone"},
+            {"service_type": "instagram", "url": "https://instagram.com/someone"},
             {"service_type": "github", "url": "https://github.com/hidden-one", "is_hidden": True},
         ],
     )
@@ -69,7 +69,7 @@ def test_linked_accounts_map_only_on_an_exact_catalog_template() -> None:
     # The unmapped ones are kept as claims, the hidden one is not read, the http one is dropped.
     assert [a.url for a in accounts if not a.platform] == [
         "https://github.com.evil.test/octocat",
-        "https://x.com/someone",
+        "https://instagram.com/someone",
     ]
     assert all("hidden-one" not in a.url for a in accounts)
 

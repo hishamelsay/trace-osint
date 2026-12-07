@@ -38,7 +38,10 @@ from app.core.states import FindingState
 from tests.collectors_shared import (
     BODY_MARKER,
     BODY_PLATFORMS,
+    CONFIRM_ONLY_PLATFORMS,
+    MARKER_PLATFORMS,
     STATUS_PLATFORMS,
+    WORD_PLATFORMS,
     collector,
     json_response,
     response,
@@ -323,8 +326,19 @@ def test_the_generator_covers_every_platform_and_the_ten_situations() -> None:
     status_names = {platform.name for platform, _, _ in STATUS_CASES}
     assert body_names == {platform.name for platform in BODY_PLATFORMS}
     assert status_names == {platform.name for platform in STATUS_PLATFORMS}
-    assert body_names | status_names == {platform.name for platform in PLATFORMS}
-    assert body_names & status_names == set()
+    # The three shapes added in this release read neither a record nor the status: a
+    # status word, a page marker, and a status that can only confirm. Each has its own
+    # generated and hand-pinned cases (test_new_detection_shapes.py), so what this test
+    # keeps is the census: every catalog platform is covered by exactly one family.
+    families = [
+        body_names,
+        status_names,
+        {platform.name for platform in WORD_PLATFORMS},
+        {platform.name for platform in MARKER_PLATFORMS},
+        {platform.name for platform in CONFIRM_ONLY_PLATFORMS},
+    ]
+    assert set().union(*families) == {platform.name for platform in PLATFORMS}
+    assert sum(len(family) for family in families) == len(set().union(*families))
     assert len(CASES) >= 200
 
 
@@ -393,7 +407,10 @@ def test_status_only_properties(platform: Platform, status: int, body: bytes) ->
     4. every non-definitive outcome names a class from the closed vocabulary.
     """
     url = platform.api_template.replace("{value}", HANDLE)
-    canned = response(status=status, body=body, url=url)
+    # The address the request was made with, recorded the way the transport records it:
+    # the status shape refuses a 200 that landed somewhere other than the address asked,
+    # and for TikTok the address asked is the oembed endpoint, not the profile page.
+    canned = response(status=status, body=body, url=url, requested_url=url)
     detection = collector(platform.name).interpret(HANDLE, canned)
 
     lowered = body.lower()

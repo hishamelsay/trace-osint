@@ -54,7 +54,7 @@ EXPECTED_FOUND = 8
 EXPECTED_NOT_FOUND = 4
 # The shipped username sources plus the verified-and-allowed ones that startup
 # activates: a username run asks every source that answers for a handle.
-EXPECTED_ANSWERS = 176
+EXPECTED_ANSWERS = 180
 
 API = "/api/investigations"
 

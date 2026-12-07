@@ -317,11 +317,28 @@ def test_a_404_is_not_an_absence_when_the_platform_declares_400() -> None:
     assert detection.detail["error_class"] == "unexpected_status"
 
 
-def test_the_default_absence_status_is_still_404() -> None:
-    """Nothing changes for the twelve platforms already in the catalog."""
+def test_a_non_404_absence_status_has_to_be_the_one_its_capture_recorded() -> None:
+    """404 is the default, and a platform that reads another status says so with evidence.
+
+    Every platform but TikTok declares 404 as its absence. TikTok's oembed endpoint answers
+    400 for a handle nobody holds, so 400 is what its declared set holds - and the status
+    has to appear in the capture the declaration names, because a bare status is only a
+    signal when a recorded pair shows the platform using it that way.
+    """
     from app.collectors import PLATFORMS
 
-    assert all(platform.absent_http_statuses == (404,) for platform in PLATFORMS)
+    # An empty set is a platform that never reads a status as an absence at all, which
+    # is a different claim and is covered by its own shape's tests.
+    others = {
+        platform.name: platform.absent_http_statuses
+        for platform in PLATFORMS
+        if platform.absent_http_statuses and platform.absent_http_statuses != (404,)
+    }
+    assert set(others) == {"tiktok"}, others
+    for platform in PLATFORMS:
+        for status in platform.absent_http_statuses:
+            if status != 404:
+                assert str(status) in platform.status_discriminator_capture, platform.name
 
 
 def test_the_page_shape_is_refused_and_a_page_records_nothing() -> None:

@@ -102,3 +102,12 @@ MARKER_PLATFORMS = tuple(
 CONFIRM_ONLY_PLATFORMS = tuple(
     platform for platform in PLATFORMS if platform.detection == "html_present_only"
 )
+#: The shapes that compare no record out of the body: the status, a status word, a page
+#: marker, or a status that can only confirm. A platform in one of these names no
+#: identifier field, because there is no field to name; it carries the capture instead.
+RECORDLESS_DETECTIONS = (
+    "html_status",
+    "json_status_word",
+    "html_marker",
+    "html_present_only",
+)
