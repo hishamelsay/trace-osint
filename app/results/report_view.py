@@ -144,6 +144,22 @@ def _phone_rows(panel: Mapping[str, Any]) -> list[dict[str, Any]]:
         rows.append(row)
     if panel.get("valid") is not None:
         rows.append({"label_key": "phone_valid", "flag_key": _flag(bool(panel.get("valid"))), "value": ""})
+    breaches = panel.get("breaches")
+    if breaches is not None:
+        state = str(breaches.get("state") or "unknown")
+        items = breaches.get("items") or []
+        breach_row: dict[str, Any] = {
+            "label_key": "phone_breaches",
+            "state_key": "phone_breach_" + state,
+            "value": "",
+            "extra": [str(item.get("name")) for item in items if item.get("name")],
+            "mono_extra": True,
+        }
+        # A check that produced no answer says why, in the reader's language: the reason
+        # is a catalogue key, not an English sentence stored in the body.
+        if state == "unknown" and breaches.get("reason_key"):
+            breach_row["value_key"] = str(breaches["reason_key"])
+        rows.append(breach_row)
     if panel.get("disclaimer"):
         rows.append({"label_key": "phone_disclaimer", "value": str(panel["disclaimer"])})
     return rows

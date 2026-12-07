@@ -62,6 +62,9 @@ class Credentials:
     twilio_auth_token: str = field(
         default_factory=lambda: os.environ.get("TWILIO_AUTH_TOKEN", "")
     )
+    breach_api_key: str = field(
+        default_factory=lambda: os.environ.get("BREACH_API_KEY", "")
+    )
 
     @property
     def has_hibp(self) -> bool:
@@ -70,6 +73,10 @@ class Credentials:
     @property
     def has_twilio(self) -> bool:
         return bool(self.twilio_account_sid.strip() and self.twilio_auth_token.strip())
+
+    @property
+    def has_breach(self) -> bool:
+        return bool(self.breach_api_key.strip())
 
 
 def _unknown(platform: str, reason: str, *, public_url: str | None = None) -> Detection:
@@ -264,6 +271,99 @@ class TwilioLookupCollector(IdentifierCollector):
                 f"Twilio Lookup did not confirm the number (HTTP {result.status}). A number "
                 "a carrier lookup does not resolve is not a number that does not exist, so "
                 "nothing can be concluded either way."
+            ),
+            public_url=url,
+        )
+
+
+class BreachDirectoryCollector(IdentifierCollector):
+    """The breaches a phone number appears in, from BreachDirectory on RapidAPI.
+
+    Keyed, and metered by the plan rather than by the request: the free plan allows ten
+    requests a month. A key is the whole gate, so without one the check is not made and
+    the answer is UNKNOWN - never "no breaches".
+
+    Its own zero is the one absence this build reads: the source answers a successful
+    body with ``found`` at 0 for a term it holds no record for, which is the source's own
+    absent shape and not a 404 that a proxy could have produced. Only the breach names
+    are read from the body: the records also carry passwords and hashes, and a credential
+    on a page is not something this build will print.
+    """
+
+    def available(self) -> bool:
+        return self.credentials.has_breach
+
+    def status(self) -> str:
+        return STATUS_ENABLED if self.credentials.has_breach else STATUS_NO_KEY
+
+    def status_reason(self) -> str:
+        if not self.credentials.has_breach:
+            return (
+                "Needs BREACH_API_KEY, which this build does not have. Without it the check "
+                "is not made and the answer is UNKNOWN, never 'no breaches'."
+            )
+        return (
+            "Key configured. Reports the breaches a number appears in, by name, and the "
+            "source's own zero when it holds no record. The free plan allows ten requests "
+            "a month."
+        )
+
+    def url_for(self, number: str) -> str:  # type: ignore[override]
+        from urllib.parse import quote
+
+        return self._platform.api_template.replace("{value}", quote(number.strip(), safe=""))
+
+    def request_headers(self) -> Mapping[str, str] | None:
+        if not self.credentials.has_breach:
+            return None
+        from app.results.phone_breaches import API_HOST
+
+        return {
+            "X-RapidAPI-Key": self.credentials.breach_api_key.strip(),
+            "X-RapidAPI-Host": API_HOST,
+        }
+
+    def interpret(self, number: str, result: FetchResult) -> Detection:  # type: ignore[override]
+        from app.results.phone_breaches import FOUND as BREACH_FOUND
+        from app.results.phone_breaches import NOT_FOUND as BREACH_NONE
+        from app.results.phone_breaches import parse_answer
+
+        url = self.url_for(number)
+        if not self.credentials.has_breach:
+            return _unknown(self.name, self.status_reason(), public_url=url)
+        answer = parse_answer(result.status, result.body.decode("utf-8", "replace"))
+        if answer["state"] == BREACH_FOUND:
+            names = ", ".join(item["name"] for item in answer["items"])
+            return Detection(
+                state=FindingState.FOUND,
+                verification=VerificationStatus.INDICATOR,
+                confidence=0.6,
+                evidence=(
+                    f"BreachDirectory holds a record for this number in: {names}. That is "
+                    "the source's list of known breaches, not a statement about the person "
+                    "holding the number, and this build does not print the passwords or "
+                    "hashes the source returned."
+                ),
+                public_url=url,
+            )
+        if answer["state"] == BREACH_NONE:
+            return Detection(
+                state=FindingState.NOT_FOUND,
+                verification=VerificationStatus.VERIFIED,
+                confidence=0.7,
+                evidence=(
+                    "BreachDirectory answered that it holds no record for this number. That "
+                    "is this one source's zero, not a statement that the number was never in "
+                    "a breach."
+                ),
+                public_url=url,
+            )
+        return _unknown(
+            self.name,
+            (
+                f"BreachDirectory could not be read for this number (HTTP {result.status}). "
+                "A refused, limited or unreadable answer is not a clean one, so nothing can "
+                "be concluded either way. The free plan allows ten requests a month."
             ),
             public_url=url,
         )

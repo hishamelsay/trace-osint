@@ -81,8 +81,16 @@ def test_a_path_that_is_not_a_profile_is_not_mapped() -> None:
 
 
 def test_the_census_does_not_move() -> None:
-    # This module is not registered: the identifier catalog is still the three it was.
-    assert [p.name for p in IDENTIFIER_PLATFORMS] == ["gravatar", "haveibeenpwned", "twilio_lookup"]
+    # This module is not registered, so the identifier catalog is still the four the
+    # catalog ships: the three identifier sources plus the phone breach source, all of
+    # them keyed or deferred and none of them registered by a new installation.
+    assert [p.name for p in IDENTIFIER_PLATFORMS] == [
+        "gravatar",
+        "haveibeenpwned",
+        "twilio_lookup",
+        "breachdirectory",
+    ]
+    assert not any(p.enabled_by_default for p in IDENTIFIER_PLATFORMS if p.name == "breachdirectory")
     assert not any(p.name.startswith("gravatar_") for p in ALL_PLATFORMS)
 
 
